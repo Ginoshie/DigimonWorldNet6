@@ -92,8 +92,8 @@ public sealed class MemoryReaderRoundTripTests
     [Test]
     public void LearnedTechniqueCount_ShouldIncludeFilth_WhenEveryTechniqueIsSetInTheCheatSheet()
     {
-        // Act & Assert - 7 categories of 8 techniques
-        CountAllTechniques().ShouldBe(56);
+        // Act & Assert - 7 categories of 8 techniques, of which two count twice
+        CountAllTechniques().ShouldBe(58);
     }
 
     [TestCase(44, 48, TestName = "LearnedTechniqueCount_ShouldCountTwice_WhenDynamiteKickIsLearned")]
@@ -116,6 +116,27 @@ public sealed class MemoryReaderRoundTripTests
 
         // Assert
         sut.LearnedTechniqueCount().ShouldBe(2);
+    }
+
+    [TestCase(nameof(TechniqueStats.DynamiteKick), 44, 48)]
+    [TestCase(nameof(TechniqueStats.HorizontalKick), 55, 57)]
+    public void KickSetter_ShouldChangeBothFlags_WhenTechniqueHasTwoVariations(string technique, int firstFlag, int secondFlag)
+    {
+        // Arrange
+        FakeRam ram = new();
+        using TechniqueStats sut = new(ram, FakeRam.Psx);
+        PropertyInfo property = typeof(TechniqueStats).GetProperty(technique)!;
+
+        // Act & Assert
+        property.SetValue(sut, true);
+        ReadFlags().ShouldBe(1L << firstFlag | 1L << secondFlag);
+        sut.LearnedTechniqueCount().ShouldBe(2);
+
+        property.SetValue(sut, false);
+        ReadFlags().ShouldBe(0);
+        sut.LearnedTechniqueCount().ShouldBe(0);
+
+        long ReadFlags() => BitConverter.ToInt64(ram.ReadBytes(0x00155800, sizeof(long)));
     }
 
     private static int CountAllTechniques()

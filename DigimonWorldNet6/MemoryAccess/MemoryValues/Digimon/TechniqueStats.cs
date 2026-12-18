@@ -124,7 +124,11 @@ public sealed class TechniqueStats(ProcessMemory mem, PsxRam ram) : MemoryValueS
     public bool DynamiteKick
     {
         get => HasBit(BattleFlags, 4);
-        set => SetBattle(4, value);
+        set
+        {
+            SetBattle(4, value);
+            SetFilth(0, value);
+        }
     }
 
     public bool Counter
@@ -381,7 +385,11 @@ public sealed class TechniqueStats(ProcessMemory mem, PsxRam ram) : MemoryValueS
     public bool HorizontalKick
     {
         get => HasBit(FilthFlags, 7);
-        set => SetFilth(7, value);
+        set
+        {
+            SetFilth(7, value);
+            SetFilthUltimate(1, value);
+        }
     }
 
     public bool UltimatePoopHell
