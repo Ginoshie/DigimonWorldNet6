@@ -38,6 +38,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
     private readonly SerialDisposable _recruitment = new();
     private readonly SerialDisposable _tamer = new();
     private readonly SerialDisposable _technical = new();
+    private readonly SerialDisposable _evolutionData = new();
 
     public static LiveMemoryReader Instance => _instance.Value;
 
@@ -60,6 +61,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         _recruitment.Disposable = Recruitment.Empty;
         _tamer.Disposable = Tamer.Empty;
         _technical.Disposable = Technical.Empty;
+        _evolutionData.Disposable = EvolutionData.Empty;
     }
 
     public ParameterStats ParameterStats
@@ -132,6 +134,12 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
     {
         get => (Technical)_technical.Disposable!;
         private set => _technical.Disposable = value;
+    }
+
+    public EvolutionData EvolutionData
+    {
+        get => (EvolutionData)_evolutionData.Disposable!;
+        private set => _evolutionData.Disposable = value;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -274,6 +282,8 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         Tamer.UpdateData();
         Technical = new Technical(mem, ram);
         Technical.UpdateData();
+        EvolutionData = new EvolutionData(mem, ram);
+        EvolutionData.UpdateData();
 
         try
         {
@@ -322,6 +332,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         Recruitment = Recruitment.Empty;
         Tamer = Tamer.Empty;
         Technical = Technical.Empty;
+        EvolutionData = EvolutionData.Empty;
     }
 
     public void Dispose()

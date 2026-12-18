@@ -21,7 +21,7 @@ public sealed class BonusCriteriaCalculator
             return true;
         }
 
-        if (TechniqueCriteriaIsMet(evolutionCalculationInput, bonusCriteria))
+        if (TechniqueCriteriaEnabled(bonusCriteria) && TechniqueCriteriaIsMet(evolutionCalculationInput, bonusCriteria))
         {
             return true;
         }
@@ -63,6 +63,11 @@ public sealed class BonusCriteriaCalculator
     {
         return (evolutionCalculationInput.Battles <= bonusCriteria.Battles && bonusCriteria.IsBattlesCriteriaAMaximum) ||
                (evolutionCalculationInput.Battles >= bonusCriteria.Battles && !bonusCriteria.IsBattlesCriteriaAMaximum);
+    }
+
+    private bool TechniqueCriteriaEnabled(BonusCriteria bonusCriteria)
+    {
+        return bonusCriteria.TechniqueCount >= 0;
     }
 
     private bool TechniqueCriteriaIsMet(EvolutionCalculationInput evolutionCalculationInput, BonusCriteria bonusCriteria)

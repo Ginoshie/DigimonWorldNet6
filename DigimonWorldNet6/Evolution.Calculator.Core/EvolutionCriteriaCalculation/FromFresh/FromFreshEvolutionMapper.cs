@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DigimonWorld.Evolution.Calculator.Core.EvolutionCriteria.Live;
 using DigimonWorld.Evolution.Calculator.Core.EvolutionCriteria.Original.InTraining;
 using DigimonWorld.Evolution.Calculator.Core.Interfaces.EvolutionCriteria;
 using Shared.Enums;
@@ -21,6 +22,11 @@ public sealed class FromFreshEvolutionMapper
     {
         get
         {
+            if (LiveEvolutionCriteriaProvider.Get(digimonName) is { } liveEvolutions)
+            {
+                return liveEvolutions[0];
+            }
+
             if (_fromFreshEvolutionMappings.TryGetValue(digimonName, out IEvolutionCriteria? evolutionResult))
             {
                 return evolutionResult;

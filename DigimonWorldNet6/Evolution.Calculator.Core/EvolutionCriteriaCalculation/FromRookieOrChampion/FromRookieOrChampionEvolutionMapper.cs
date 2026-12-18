@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using DigimonWorld.Evolution.Calculator.Core.EvolutionCriteria.Live;
 using DigimonWorld.Evolution.Calculator.Core.EvolutionCriteria.Myotismon.Ultimate;
 using DigimonWorld.Evolution.Calculator.Core.EvolutionCriteria.Original.Champion;
 using DigimonWorld.Evolution.Calculator.Core.EvolutionCriteria.Original.Ultimate;
@@ -85,6 +86,11 @@ public sealed class FromRookieOrChampionEvolutionMapper
 
     public List<IEvolutionCriteria> GetEvolutionCriteria(DigimonName digimonName)
     {
+        if (LiveEvolutionCriteriaProvider.Get(digimonName) is { } liveEvolutions)
+        {
+            return liveEvolutions;
+        }
+
         GameVariant gameVariant = UserConfigurationManager.EvolutionCalculatorConfig.GameVariant;
         
         List<KeyValuePair<Digimon, IEnumerable<IEvolutionCriteria>>> candidates = _fromRookieOrChampionEvolutionMappings
