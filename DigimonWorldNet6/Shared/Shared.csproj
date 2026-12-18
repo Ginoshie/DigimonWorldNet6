@@ -20,6 +20,11 @@
     </ItemGroup>
 
     <ItemGroup>
+      <InternalsVisibleTo Include="Shared.Tests" />
+      <InternalsVisibleTo Include="Frontend.WPF.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
       <Compile Remove="AppVersion.cs" />
     </ItemGroup>
 

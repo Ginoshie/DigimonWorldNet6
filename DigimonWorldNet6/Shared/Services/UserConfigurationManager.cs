@@ -11,13 +11,15 @@ namespace Shared.Services;
 public static class UserConfigurationManager
 {
     private static readonly UserConfiguration _userConfiguration;
-    private static readonly string _userConfigFullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "userconfig.json");
     private static readonly JsonSerializerOptions _jsonSerializerOptions = new() { WriteIndented = true };
 
     private static readonly BehaviorSubject<SpeakingSimulatorConfig> _currentSpeakingSimulatorConfigSubject;
     private static readonly BehaviorSubject<MusicPlayerConfig> _currentMusicPlayerConfigSubject;
     private static readonly BehaviorSubject<EvolutionCalculatorConfig> _currentEvolutionCalculatorConfigSubject;
     private static readonly BehaviorSubject<TamerVisionConfig> _currentTamerVisionConfigSubject;
+
+    // Must stay outside the install directory: Velopack replaces that directory on every update. Tests point it at a temporary file.
+    internal static string ConfigFilePath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DW1Tool", "userconfig.json");
 
     static UserConfigurationManager()
     {
@@ -144,7 +146,8 @@ public static class UserConfigurationManager
         try
         {
             string json = JsonSerializer.Serialize(_userConfiguration, _jsonSerializerOptions);
-            File.WriteAllText(_userConfigFullPath, json);
+            Directory.CreateDirectory(Path.GetDirectoryName(ConfigFilePath)!);
+            File.WriteAllText(ConfigFilePath, json);
         }
         catch (Exception ex)
         {
@@ -152,16 +155,16 @@ public static class UserConfigurationManager
         }
     }
 
-    private static UserConfiguration GetConfiguration()
+    internal static UserConfiguration GetConfiguration()
     {
-        if (!File.Exists(_userConfigFullPath))
+        if (!File.Exists(ConfigFilePath))
         {
             return new UserConfiguration();
         }
 
         try
         {
-            string json = File.ReadAllText(_userConfigFullPath);
+            string json = File.ReadAllText(ConfigFilePath);
             return JsonSerializer.Deserialize<UserConfiguration>(json) ?? new UserConfiguration();
         }
         catch (Exception ex)
