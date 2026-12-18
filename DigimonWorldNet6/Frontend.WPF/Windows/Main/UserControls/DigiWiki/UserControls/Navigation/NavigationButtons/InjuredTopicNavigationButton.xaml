@@ -54,7 +54,7 @@
                 </ContentControl>
             </Button.Content>
         </Button>
-        <TextBlock Text="Injury"
+        <TextBlock Text="Injured"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
                    FontWeight="Bold"
