@@ -16,5 +16,5 @@ public sealed class PanjyamonEvolutionCriteria : IEvolutionCriteria
 
     public MainCriteriaWeight Weight => new(20);
 
-    public BonusCriteria BonusCriteria => new(battles: 10, isBattlesCriteriaAMaximum: true, techniqueCount: 35, precursorDigimon: DigimonName.Gabumon);
+    public BonusCriteria BonusCriteria => new(battles: 10, isBattlesCriteriaAMaximum: false, techniqueCount: 35);
 }

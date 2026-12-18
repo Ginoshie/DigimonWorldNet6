@@ -32,6 +32,7 @@ public sealed class FromRookieOrChampionEvolutionMapper
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.CentarumonVice] = CentarumonViceEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Coelamon] = CoelamonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.CoelamonVice] = CoelamonViceEvolutions;
+        _fromRookieOrChampionEvolutionMappings[DigimonTypes.CoelamonPanjyamon] = CoelamonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Devimon] = DevimonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.DevimonMyotismon] = DevimonMyotismonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Drimogemon] = DrimogemonEvolutions;
@@ -39,10 +40,12 @@ public sealed class FromRookieOrChampionEvolutionMapper
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Elecmon] = ElecmonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Frigimon] = FrigimonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.FrigimonVice] = FrigimonViceEvolutions;
+        _fromRookieOrChampionEvolutionMappings[DigimonTypes.FrigimonPanjyamon] = FrigimonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Gabumon] = GabumonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.GabumonPanjyamon] = GabumonPanjyamonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Garurumon] = GarurumonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.GarurumonVice] = GarurumonViceEvolutions;
+        _fromRookieOrChampionEvolutionMappings[DigimonTypes.GarurumonPanjyamon] = GarurumonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Greymon] = GreymonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.GreymonVice] = GreymonViceEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Kabuterimon] = KabuterimonEvolutions;
@@ -59,6 +62,7 @@ public sealed class FromRookieOrChampionEvolutionMapper
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Ninjamon] = NinjamonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Numemon] = NumemonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.NumemonVice] = NumemonViceEvolutions;
+        _fromRookieOrChampionEvolutionMappings[DigimonTypes.NumemonMyotismon] = NumemonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Ogremon] = OgremonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.OgremonVice] = OgremonViceEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Palmon] = PalmonEvolutions;
@@ -70,6 +74,7 @@ public sealed class FromRookieOrChampionEvolutionMapper
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Shellmon] = ShellmonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Sukamon] = SukamonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.SukamonVice] = SukamonViceEvolutions;
+        _fromRookieOrChampionEvolutionMappings[DigimonTypes.SukamonMyotismon] = SukamonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Tyrannomon] = TyrannomonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Unimon] = UnimonEvolutions;
         _fromRookieOrChampionEvolutionMappings[DigimonTypes.Vegiemon] = VegiemonEvolutions;

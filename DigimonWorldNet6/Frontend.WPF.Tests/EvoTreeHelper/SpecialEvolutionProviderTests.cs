@@ -2,6 +2,7 @@ using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper.Models;
 using NUnit.Framework;
 using Shared.Enums;
+using Shared.Services;
 using Shouldly;
 
 namespace Frontend.WPF.Tests.EvoTreeHelper;
@@ -9,6 +10,25 @@ namespace Frontend.WPF.Tests.EvoTreeHelper;
 [TestFixture]
 public sealed class SpecialEvolutionProviderTests
 {
+    [TearDown]
+    public void TearDown() => UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Original);
+
+    [TestCase(GameVariant.Original, DigimonName.Agumon, false)]
+    [TestCase(GameVariant.Vice, DigimonName.Agumon, true)]
+    [TestCase(GameVariant.Vice, DigimonName.Koromon, false)]
+    [TestCase(GameVariant.Vice, DigimonName.Greymon, false)]
+    public void GetAvailableSpecialEvolutions_ShouldIncludeDevimonForRookies_OnlyInVice(GameVariant variant, DigimonName digimon, bool expected)
+    {
+        // Arrange
+        UserConfigurationManager.SetEvolutionCalculatorMode(variant);
+
+        // Act
+        List<SpecialEvolutionInfo> result = SpecialEvolutionProvider.GetAvailableSpecialEvolutions(digimon);
+
+        // Assert
+        result.Any(s => s.Target == DigimonName.Devimon).ShouldBe(expected);
+    }
+
     [Test]
     [TestCase(DigimonName.Koromon)]
     [TestCase(DigimonName.Tokomon)]

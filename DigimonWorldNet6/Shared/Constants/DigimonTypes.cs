@@ -29,7 +29,8 @@ public static class DigimonTypes
     public static Digimon CentarumonVice { get; } = new(36, DigimonName.Centarumon, GameVariant.Vice);
 
     public static Digimon Coelamon { get; } = new(49, DigimonName.Coelamon, GameVariant.Original);
-    public static Digimon CoelamonVice { get; } = new(49, DigimonName.Coelamon, GameVariant.Vice);
+    public static Digimon CoelamonVice { get; } = new(49, DigimonName.Coelamon, GameVariant.Vice, GameVariant.PanjyamonPatch);
+    public static Digimon CoelamonPanjyamon { get; } = new(49, DigimonName.Coelamon, GameVariant.Vice | GameVariant.PanjyamonPatch);
 
     public static Digimon Devimon { get; } = new(6, DigimonName.Devimon, GameVariant.Original | GameVariant.Vice, GameVariant.MyotismonPatch);
     public static Digimon DevimonMyotismon { get; } = new(6, DigimonName.Devimon, GameVariant.Vice | GameVariant.MyotismonPatch);
@@ -44,13 +45,15 @@ public static class DigimonTypes
     public static Digimon Etemon { get; } = new(42, DigimonName.Etemon, GameVariant.Original | GameVariant.Vice);
 
     public static Digimon Frigimon { get; } = new(23, DigimonName.Frigimon, GameVariant.Original);
-    public static Digimon FrigimonVice { get; } = new(23, DigimonName.Frigimon, GameVariant.Vice);
+    public static Digimon FrigimonVice { get; } = new(23, DigimonName.Frigimon, GameVariant.Vice, GameVariant.PanjyamonPatch);
+    public static Digimon FrigimonPanjyamon { get; } = new(23, DigimonName.Frigimon, GameVariant.Vice | GameVariant.PanjyamonPatch);
 
     public static Digimon Gabumon { get; } = new(17, DigimonName.Gabumon, GameVariant.Original | GameVariant.Vice, GameVariant.PanjyamonPatch);
     public static Digimon GabumonPanjyamon { get; } = new(17, DigimonName.Gabumon, GameVariant.Vice | GameVariant.PanjyamonPatch);
 
     public static Digimon Garurumon { get; } = new(22, DigimonName.Garurumon, GameVariant.Original);
-    public static Digimon GarurumonVice { get; } = new(22, DigimonName.Garurumon, GameVariant.Vice);
+    public static Digimon GarurumonVice { get; } = new(22, DigimonName.Garurumon, GameVariant.Vice, GameVariant.PanjyamonPatch);
+    public static Digimon GarurumonPanjyamon { get; } = new(22, DigimonName.Garurumon, GameVariant.Vice | GameVariant.PanjyamonPatch);
 
     public static Digimon Gigadramon { get; } = new(64, DigimonName.Gigadramon, GameVariant.Vice);
 
@@ -96,7 +99,7 @@ public static class DigimonTypes
 
     public static Digimon Monzaemon { get; } = new(14, DigimonName.Monzaemon, GameVariant.Original | GameVariant.Vice);
 
-    public static Digimon Myotismon { get; } = new(63, DigimonName.Myotismon, GameVariant.Vice | GameVariant.MyotismonPatch);
+    public static Digimon Myotismon { get; } = new(62, DigimonName.Myotismon, GameVariant.Vice | GameVariant.MyotismonPatch);
 
     public static Digimon Nanimon { get; } = new(53, DigimonName.Nanimon, GameVariant.Original | GameVariant.Vice, GameVariant.MyotismonPatch);
     public static Digimon NanimonMyotismon { get; } = new(53, DigimonName.Nanimon, GameVariant.Vice | GameVariant.MyotismonPatch);
@@ -104,7 +107,8 @@ public static class DigimonTypes
     public static Digimon Ninjamon { get; } = new(58, DigimonName.Ninjamon, GameVariant.Original | GameVariant.Vice);
 
     public static Digimon Numemon { get; } = new(11, DigimonName.Numemon, GameVariant.Original);
-    public static Digimon NumemonVice { get; } = new(11, DigimonName.Numemon, GameVariant.Vice);
+    public static Digimon NumemonVice { get; } = new(11, DigimonName.Numemon, GameVariant.Vice, GameVariant.MyotismonPatch);
+    public static Digimon NumemonMyotismon { get; } = new(11, DigimonName.Numemon, GameVariant.Vice | GameVariant.MyotismonPatch);
 
     public static Digimon Ogremon { get; } = new(34, DigimonName.Ogremon, GameVariant.Original);
     public static Digimon OgremonVice { get; } = new(34, DigimonName.Ogremon, GameVariant.Vice);
@@ -133,7 +137,8 @@ public static class DigimonTypes
     public static Digimon SkullGreymon { get; } = new(26, DigimonName.SkullGreymon, GameVariant.Original | GameVariant.Vice);
 
     public static Digimon Sukamon { get; } = new(39, DigimonName.Sukamon, GameVariant.Original);
-    public static Digimon SukamonVice { get; } = new(39, DigimonName.Sukamon, GameVariant.Vice);
+    public static Digimon SukamonVice { get; } = new(39, DigimonName.Sukamon, GameVariant.Vice, GameVariant.MyotismonPatch);
+    public static Digimon SukamonMyotismon { get; } = new(39, DigimonName.Sukamon, GameVariant.Vice | GameVariant.MyotismonPatch);
 
     public static Digimon Tanemon { get; } = new(44, DigimonName.Tanemon, GameVariant.Original | GameVariant.Vice);
 
@@ -174,6 +179,7 @@ public static class DigimonTypes
         CentarumonVice,
         Coelamon,
         CoelamonVice,
+        CoelamonPanjyamon,
         Devimon,
         DevimonMyotismon,
         Digitamamon,
@@ -183,10 +189,12 @@ public static class DigimonTypes
         Etemon,
         Frigimon,
         FrigimonVice,
+        FrigimonPanjyamon,
         Gabumon,
         GabumonPanjyamon,
         Garurumon,
         GarurumonVice,
+        GarurumonPanjyamon,
         Gigadramon,
         Giromon,
         Greymon,
@@ -216,6 +224,7 @@ public static class DigimonTypes
         Ninjamon,
         Numemon,
         NumemonVice,
+        NumemonMyotismon,
         Ogremon,
         OgremonVice,
         Palmon,
@@ -232,6 +241,7 @@ public static class DigimonTypes
         SkullGreymon,
         Sukamon,
         SukamonVice,
+        SukamonMyotismon,
         Tanemon,
         Tokomon,
         Tsunomon,

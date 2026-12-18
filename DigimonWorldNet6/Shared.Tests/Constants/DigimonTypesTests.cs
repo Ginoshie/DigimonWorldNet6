@@ -1,6 +1,8 @@
 using NUnit.Framework;
 using Shared.Constants;
 using Shared.Enums;
+using Shared.Extensions;
+using Shouldly;
 using GameVariant = Shared.Enums.GameVariant;
 
 namespace Shared.Tests.Constants;
@@ -241,5 +243,24 @@ public class DigimonTypesTests
         Assert.That(result, Has.Member(DigimonName.Panjyamon));
         Assert.That(result, Has.None.EqualTo(DigimonName.Machinedramon));
         Assert.That(result, Has.None.EqualTo(DigimonName.Weregarurumon));
+    }
+
+    [TestCase(GameVariant.Original)]
+    [TestCase(GameVariant.Vice)]
+    [TestCase(GameVariant.Vice | GameVariant.PanjyamonPatch)]
+    [TestCase(GameVariant.Vice | GameVariant.MyotismonPatch)]
+    [TestCase(GameVariant.Vice | GameVariant.MyotismonPatch | GameVariant.PanjyamonPatch)]
+    public void AllDigimonTypes_ShouldHaveUniqueIds_WithinAVariant(GameVariant variant)
+    {
+        // Act
+        string[] sharedIds = DigimonTypes.AllDigimonTypes
+            .Where(digimon => digimon.IncludeGameVariantFlags.IsAvailableIn(digimon.ExcludeGameVariantFlags, variant))
+            .GroupBy(digimon => digimon.ByteValue)
+            .Where(group => group.Count() > 1)
+            .Select(group => $"{group.Key}: {string.Join(", ", group.Select(digimon => digimon.DigimonName))}")
+            .ToArray();
+
+        // Assert
+        sharedIds.ShouldBeEmpty();
     }
 }

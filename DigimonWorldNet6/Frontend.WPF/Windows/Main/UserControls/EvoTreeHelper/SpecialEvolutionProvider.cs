@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper.Models;
 using Shared;
 using Shared.Enums;
+using Shared.Services;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper;
 
@@ -60,6 +61,15 @@ public static class SpecialEvolutionProvider
                 DigimonName.Bakemon,
                 "Lose a life either by battle or illness.\n\nNote: 10% chance",
                 Services.DigimonIconFactory.Create(DigimonName.Bakemon).IconPath));
+        }
+
+        // Any Rookie ⇒ Devimon, only in Vice: sleep in one room of Grey Lord's Mansion (map 62). 50% chance. Read from the game's code.
+        if (stage == EvolutionStage.Rookie && UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.HasFlag(GameVariant.Vice))
+        {
+            specials.Add(new SpecialEvolutionInfo(
+                DigimonName.Devimon,
+                "Sleep in one specific room of Grey Lord's Mansion.\n\nNote: 50% chance",
+                Services.DigimonIconFactory.Create(DigimonName.Devimon).IconPath));
         }
 
         // Angemon ⇒ Devimon: lose a life while discipline ≤ 50. 50% chance.
