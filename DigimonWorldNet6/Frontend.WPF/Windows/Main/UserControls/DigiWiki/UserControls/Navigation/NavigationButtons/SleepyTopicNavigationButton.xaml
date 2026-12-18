@@ -42,7 +42,7 @@
             </Button.Style>
 
             <Button.ToolTip>
-                <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Information about sleep" />
+                <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Information about the sleepy condition" />
             </Button.ToolTip>
             <Button.Content>
                 <ContentControl Content="/Frontend.WPF;component/Images/Icons/Emotions/Sleep/sleepy-condition.png">

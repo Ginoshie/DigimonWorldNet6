@@ -43,7 +43,7 @@
             </Button.Style>
 
             <Button.ToolTip>
-                <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Information about weight" />
+                <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Information about area preference" />
             </Button.ToolTip>
             <Button.Content>
                 <ContentControl Content="/Frontend.WPF;component/Images/Icons/Emotions/Area Preference/prefered.png">

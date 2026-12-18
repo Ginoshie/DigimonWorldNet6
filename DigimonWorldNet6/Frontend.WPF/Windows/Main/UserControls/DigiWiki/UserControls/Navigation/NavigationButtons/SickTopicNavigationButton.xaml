@@ -42,7 +42,7 @@
             </Button.Style>
 
             <Button.ToolTip>
-                <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Information about injury" />
+                <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Information about the sick condition" />
             </Button.ToolTip>
             <Button.Content>
                 <ContentControl Content="/Frontend.WPF;component/Images/Icons/Emotions/Sick/sick-condition.png">

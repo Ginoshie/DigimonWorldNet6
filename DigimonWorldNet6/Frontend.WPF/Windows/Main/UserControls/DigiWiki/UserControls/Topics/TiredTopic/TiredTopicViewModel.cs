@@ -18,7 +18,7 @@ public class TiredTopicViewModel : TopicViewModelBase
             ShellmonDigiWikiNarratorText.TiredWiki.SHELL_FACTS,
             ShellmonDigiWikiNarratorText.TiredWiki.WIKI_TEXT)
     {
-        speakShellmonTextShortDelayAction(ShellmonDigiWikiNarratorText.TirednessWiki.WIKI_TEXT, SpeakShellmonTextAction);
+        speakShellmonTextShortDelayAction(ShellmonDigiWikiNarratorText.TiredWiki.WIKI_TEXT, SpeakShellmonTextAction);
 
         OpenGuideTirednessChapterCommand = new CommandHandler(() => Process.Start(new ProcessStartInfo { FileName = Url.GUIDE_TIREDNESS_CHAPTER, UseShellExecute = true }));
         OpenGuideTiredChapterCommand = new CommandHandler(() => Process.Start(new ProcessStartInfo { FileName = Url.GUIDE_TIRED_CHAPTER, UseShellExecute = true }));

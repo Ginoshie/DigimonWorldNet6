@@ -153,7 +153,7 @@ public class DigiWikiViewModel : BaseViewModel, IDisposable
         private set => SetField(ref _currentSelectedMenuNavigation, value);
     }
 
-    private void OpenCombatChapter() => CurrentSelectedMenuNavigation = new CombatTopicsMenuNavigation();
+    private void OpenCombatChapter() { ActiveTopic = string.Empty; CurrentSelectedMenuNavigation = new CombatTopicsMenuNavigation(); }
     private void OpenTamerMechanicsChapter() { ActiveTopic = string.Empty; CurrentSelectedMenuNavigation = new TamerMechanicTopicsMenuNavigation(); }
     private void OpenConditionsChapter() { ActiveTopic = string.Empty; CurrentSelectedMenuNavigation = new ConditionTopicsMenuNavigation(); }
     private void OpenChapters() { ActiveTopic = string.Empty; CurrentSelectedMenuNavigation = new ChapterMenuNavigation(); }

@@ -42,7 +42,7 @@
             </Button.Style>
 
             <Button.ToolTip>
-                <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Information about food and energy" />
+                <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Information about the hungry condition" />
             </Button.ToolTip>
             <Button.Content>
                 <ContentControl Content="/Frontend.WPF;component/Images/Icons/Emotions/Food/hungry-condition.png">
