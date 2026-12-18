@@ -70,12 +70,12 @@ public class EmulatorProcessPickerViewModel : BaseViewModel, IDisposable
 
     private void AttachEmulatorProcess()
     {
-        _memorySyncSubscription?.Dispose();
-
         if (SelectedProcess == null)
         {
             return;
         }
+
+        _memorySyncSubscription?.Dispose();
 
         UserConfigurationManager.SetEmulatorProcessName(SelectedProcess.Name);
 
