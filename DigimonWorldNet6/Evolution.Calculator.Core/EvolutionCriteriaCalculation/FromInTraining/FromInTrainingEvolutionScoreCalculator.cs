@@ -1,91 +1,48 @@
+using System;
+using System.Linq;
 using DigimonWorld.Evolution.Calculator.Core.DataObjects.EvolutionCriteria;
+using DigimonWorld.Evolution.Calculator.Core.EvolutionCriteriaCalculation.FromRookieOrChampion;
+using DigimonWorld.Evolution.Calculator.Core.Interfaces.EvolutionCriteria;
 
 namespace DigimonWorld.Evolution.Calculator.Core.EvolutionCriteriaCalculation.FromInTraining;
 
 public sealed class FromInTrainingEvolutionScoreCalculator
 {
+    private readonly CareMistakeCriteriaCalculator _careMistakeCriteriaCalculator = new();
+    private readonly WeightCriteriaCalculator _weightCriteriaCalculator = new();
+    private readonly BonusCriteriaCalculator _bonusCriteriaCalculator = new();
+
     /// <summary>
-    /// Calculates the evolution score for an InTraining → Rookie evolution.
-    /// Per the game guide, the stats requirement for InTraining evolutions only counts as fulfilled
-    /// if the Digimon's currently highest stat is one the target evolution requires.
-    /// Returns the value of the highest stat if it is required by this evolution (enabling it),
-    /// or 0 if the highest stat is not among this evolution's required stats (disabling it).
-    /// HP and MP are divided by 10 for comparison purposes.
+    /// The score of an InTraining → Rookie evolution is the number of criteria categories that are met (0 to 4).
     /// </summary>
-    public int CalculateEvolutionScore(EvolutionCalculationInput evolutionCalculationInput, MainCriteriaStats statsCriteria)
+    public int CalculateEvolutionScore(EvolutionCalculationInput input, IEvolutionCriteria evolutionCriteria)
     {
-        int hpScore = evolutionCalculationInput.Hp / 10;
-        int mpScore = evolutionCalculationInput.Mp / 10;
-        int offScore = evolutionCalculationInput.Off;
-        int defScore = evolutionCalculationInput.Def;
-        int speedScore = evolutionCalculationInput.Speed;
-        int brainsScore = evolutionCalculationInput.Brains;
+        bool[] criteriaMet =
+        [
+            HighestStatIsRequired(input.Hp, input.Mp, input.Off, input.Def, input.Speed, input.Brains, evolutionCriteria.Stats),
+            _careMistakeCriteriaCalculator.CriteriaIsMet(input, evolutionCriteria.CareMistakes),
+            _weightCriteriaCalculator.CriteriaIsMet(input, evolutionCriteria.Weight),
+            _bonusCriteriaCalculator.CriteriaIsMet(input, evolutionCriteria.BonusCriteria)
+        ];
 
-        int overallHighestStat = Max6(hpScore, mpScore, offScore, defScore, speedScore, brainsScore);
-
-        // The stats requirement only counts if the current overall highest stat is one this evolution requires.
-        // If so, the score is that stat's value (for priority ordering among enabled evolutions).
-        if (statsCriteria.Hp > 0 && hpScore == overallHighestStat)
-        {
-            return hpScore;
-        }
-
-        if (statsCriteria.Mp > 0 && mpScore == overallHighestStat)
-        {
-            return mpScore;
-        }
-
-        if (statsCriteria.Off > 0 && offScore == overallHighestStat)
-        {
-            return offScore;
-        }
-
-        if (statsCriteria.Def > 0 && defScore == overallHighestStat)
-        {
-            return defScore;
-        }
-
-        if (statsCriteria.Speed > 0 && speedScore == overallHighestStat)
-        {
-            return speedScore;
-        }
-
-        if (statsCriteria.Brains > 0 && brainsScore == overallHighestStat)
-        {
-            return brainsScore;
-        }
-
-        return 0;
+        return criteriaMet.Count(isMet => isMet);
     }
 
-    private static int Max6(int a, int b, int c, int d, int e, int f)
+    /// <summary>
+    /// The stats of a Rookie are not minimums: the Digimon's highest stat has to be one of them.
+    /// </summary>
+    public static bool HighestStatIsRequired(int hp, int mp, int off, int def, int speed, int brains, MainCriteriaStats statsCriteria)
     {
-        int max = a;
-        if (b > max)
-        {
-            max = b;
-        }
+        int[] required = [statsCriteria.Hp, statsCriteria.Mp, statsCriteria.Off, statsCriteria.Def, statsCriteria.Speed, statsCriteria.Brains];
 
-        if (c > max)
-        {
-            max = c;
-        }
+        return required[GetHighestStatIndex(hp, mp, off, def, speed, brains)] > 0;
+    }
 
-        if (d > max)
-        {
-            max = d;
-        }
+    /// <returns>The position in the order HP, MP, offense, defense, speed, brains. Of equal stats, the game uses the last one.</returns>
+    public static int GetHighestStatIndex(int hp, int mp, int off, int def, int speed, int brains)
+    {
+        int[] stats = [hp / 10, mp / 10, off, def, speed, brains];
 
-        if (e > max)
-        {
-            max = e;
-        }
-
-        if (f > max)
-        {
-            max = f;
-        }
-
-        return max;
+        return Array.LastIndexOf(stats, stats.Max());
     }
 }

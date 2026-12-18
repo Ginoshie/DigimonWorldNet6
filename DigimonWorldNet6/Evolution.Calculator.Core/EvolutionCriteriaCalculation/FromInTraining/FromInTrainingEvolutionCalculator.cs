@@ -2,12 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DigimonWorld.Evolution.Calculator.Core.Interfaces.EvolutionCriteria;
+using Domain;
 using Shared.Enums;
+using Shared.Extensions;
 
 namespace DigimonWorld.Evolution.Calculator.Core.EvolutionCriteriaCalculation.FromInTraining;
 
 public sealed class FromInTrainingEvolutionCalculator : IEvolutionCalculator
 {
+    private const int MINIMUM_CRITERIA_MET = 3;
+
     private readonly FromInTrainingEvolutionMapper _fromInTrainingEvolutionMapper = new();
     private readonly FromInTrainingEvolutionScoreCalculator _fromInTrainingEvolutionScoreCalculator = new();
 
@@ -27,7 +31,29 @@ public sealed class FromInTrainingEvolutionCalculator : IEvolutionCalculator
 
         foreach (IEvolutionCriteria evolutionCriteria in evolutionCriteriaOfPossibleEvolutions)
         {
-            int evolutionScore = _fromInTrainingEvolutionScoreCalculator.CalculateEvolutionScore(evolutionCalculationInput, evolutionCriteria.Stats);
+            int evolutionScore = _fromInTrainingEvolutionScoreCalculator.CalculateEvolutionScore(evolutionCalculationInput, evolutionCriteria);
+
+            if (evolutionScore < MINIMUM_CRITERIA_MET)
+            {
+                continue;
+            }
+
+            if (evolutionResult != EvolutionResult.None)
+            {
+                bool bestIsHistoric = Session.HistoricEvolutions.Contains(evolutionResult.ToDigimonType());
+                bool nextIsHistoric = Session.HistoricEvolutions.Contains(evolutionCriteria.EvolutionResult.ToDigimonType());
+
+                if (nextIsHistoric && !bestIsHistoric)
+                {
+                    continue;
+                }
+
+                // The game prefers a new evolution over a historic one by giving it an extra point.
+                if (bestIsHistoric && !nextIsHistoric)
+                {
+                    evolutionScore++;
+                }
+            }
 
             if (evolutionScore <= highestEvolutionScore)
             {

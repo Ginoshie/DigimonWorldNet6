@@ -35,24 +35,27 @@ public sealed class FromRookieOrChampionEvolutionCalculator : IEvolutionCalculat
 
         foreach (IEvolutionCriteria evolutionCriteria in evolutionCriteriaOfPossibleEvolutions)
         {
-            if (!EvolutionEnabled(input, evolutionCriteria))
+            if (!EvolutionEnabled(input, evolutionCriteria) ||
+                (ValidEvolutionResult(evolutionResult) &&
+                 CurrentBestEnabledEvolutionIsNewEvolution(evolutionResult.ToDigimonType()) &&
+                 NextEvolutionIsHistoricEvolution(evolutionCriteria.EvolutionResult.ToDigimonType())))
             {
                 continue;
             }
 
             EvolutionScoreCalculationResult evolutionScoreCalculationResult = _fromRookieOrChampionEvolutionScoreCalculator.CalculateEvolutionScore(input, evolutionCriteria.Stats, carriedOverStatTotal, carriedOverStatCount);
 
-            if ((ValidEvolutionResult(evolutionResult) &&
-                 CurrentBestEnabledEvolutionIsNewEvolution(evolutionResult.ToDigimonType()) &&
-                 NextEvolutionIsHistoricEvolution(evolutionCriteria.EvolutionResult.ToDigimonType())) ||
-                evolutionScoreCalculationResult.EvolutionScore <= highestEvolutionScore)
+            if (evolutionScoreCalculationResult.EvolutionScore <= highestEvolutionScore)
             {
-                break;
+                // The original game does not clear its counters here, so the next evolution's score includes them.
+                carriedOverStatTotal = evolutionScoreCalculationResult.EvolutionScore;
+                carriedOverStatCount = evolutionScoreCalculationResult.StatCount;
+                continue;
             }
 
             highestEvolutionScore = evolutionScoreCalculationResult.EvolutionScore;
-            carriedOverStatTotal = evolutionScoreCalculationResult.StatTotal;
-            carriedOverStatCount = evolutionScoreCalculationResult.StatCount;
+            carriedOverStatTotal = 0;
+            carriedOverStatCount = 0;
             evolutionResult = evolutionCriteria.EvolutionResult;
         }
 
@@ -108,5 +111,17 @@ public sealed class FromRookieOrChampionEvolutionCalculator : IEvolutionCalculat
     private bool ValidEvolutionResult(EvolutionResult evolutionResult) => evolutionResult != EvolutionResult.None;
 
     private bool CurrentBestEnabledEvolutionIsNewEvolution(DigimonName digimonName) => !Session.HistoricEvolutions.Contains(digimonName);
-    private bool NextEvolutionIsHistoricEvolution(DigimonName digimonName) => Session.HistoricEvolutions.Contains(digimonName);
+    private bool NextEvolutionIsHistoricEvolution(DigimonName digimonName) => Session.HistoricEvolutions.Contains(GetDigimonCheckedByGame(digimonName));
+
+    /// <summary>
+    /// Vice keeps the requirements of these Digimon in the entries of other Digimon, and mistakenly also checks whether that other Digimon was raised before.
+    /// </summary>
+    private static DigimonName GetDigimonCheckedByGame(DigimonName digimonName) => digimonName switch
+    {
+        DigimonName.Weregarurumon => DigimonName.Botamon,
+        DigimonName.Panjyamon => DigimonName.Leomon,
+        DigimonName.Gigadramon => DigimonName.Punimon,
+        DigimonName.MetalEtemon => DigimonName.Poyomon,
+        _ => digimonName
+    };
 }

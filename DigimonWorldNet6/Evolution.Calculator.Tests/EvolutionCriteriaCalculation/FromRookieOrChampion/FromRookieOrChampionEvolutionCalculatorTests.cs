@@ -83,7 +83,7 @@ public sealed class FromRookieOrChampionEvolutionCalculatorTests
     }
 
     [Test]
-    [TestCase(DigimonName.Agumon, 1000, 1000, 90, 100, 100, 100, 0, 25, 100, 100, 0, 40, EvolutionResult.Greymon)]
+    [TestCase(DigimonName.Agumon, 1000, 1000, 99, 100, 100, 90, 0, 25, 100, 100, 0, 40, EvolutionResult.Greymon)]
     public void DetermineEvolutionResult_ShouldReturnGreymon_WhenBirdramonHasHigherPrioScoreThanGreymonAndGreymonIsNotAHistoricEvolutionAndBirdramonIsAHistoricEvolution(DigimonName digimonName, int hp, int mp, int off, int def, int speed, int brains,
         int careMistakes, int weight, int happiness,
         int discipline, int battles, int techniqueCount, EvolutionResult evolutionResult)
