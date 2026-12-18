@@ -16,7 +16,7 @@ public sealed class ActiveTimeMapperTests
     public void GetActiveTime_ShouldReturnBaby1_WhenStandardAwakeTimeIsBaby1(int startTime, int endTime)
     {
         // Act
-        ActiveTime result = ActiveTimeMapper.GetActiveTime(startTime, endTime, ActiveTimeHour.BABY1_AWAKE_PERIOD_HOURS);
+        ActiveTime? result = ActiveTimeMapper.GetActiveTime(startTime, endTime, ActiveTimeHour.BABY1_AWAKE_PERIOD_HOURS);
 
         // Assert
         result.ShouldBe(ActiveTime.Baby1);
@@ -29,7 +29,7 @@ public sealed class ActiveTimeMapperTests
     public void GetActiveTime_ShouldReturnBaby2_WhenStandardAwakeTimeIsBaby2(int startTime, int endTime)
     {
         // Act
-        ActiveTime result = ActiveTimeMapper.GetActiveTime(startTime, endTime, ActiveTimeHour.BABY2_AWAKE_PERIOD_HOURS);
+        ActiveTime? result = ActiveTimeMapper.GetActiveTime(startTime, endTime, ActiveTimeHour.BABY2_AWAKE_PERIOD_HOURS);
 
         // Assert
         result.ShouldBe(ActiveTime.Baby2);
@@ -86,80 +86,17 @@ public sealed class ActiveTimeMapperTests
             .ShouldBe(ActiveTime.Baby1);
     }
 
-    // Unhappy path: startTime out of range
-    [TestCase(-1, 10, 0)]
-    [TestCase(24, 10, 0)]
-    [TestCase(-100, 10, 0)]
-    public void GetActiveTime_ShouldThrowArgumentOutOfRangeException_WhenStartTimeIsInvalid(int startTime, int endTime, int standardAwakeTime)
+    // Unhappy path: hours outside the day, or a combination that is not a known schedule
+    [TestCase(-1, 10)]
+    [TestCase(24, 10)]
+    [TestCase(10, -1)]
+    [TestCase(10, 24)]
+    [TestCase(0, 0)]
+    [TestCase(5, 5)]
+    [TestCase(23, 23)]
+    public void GetActiveTime_ShouldReturnNull_WhenScheduleIsUnknown(int startTime, int endTime)
     {
-        // Act
-        Action act = () => ActiveTimeMapper.GetActiveTime(startTime, endTime, standardAwakeTime);
-
-        // Assert
-        act.ShouldThrow<ArgumentOutOfRangeException>();
-    }
-
-    // Unhappy path: endTime out of range
-    [TestCase(10, -1, 0)]
-    [TestCase(10, 24, 0)]
-    [TestCase(10, -50, 0)]
-    public void GetActiveTime_ShouldThrowArgumentOutOfRangeException_WhenEndTimeIsInvalid(int startTime, int endTime, int standardAwakeTime)
-    {
-        // Act
-        Action act = () => ActiveTimeMapper.GetActiveTime(startTime, endTime, standardAwakeTime);
-
-        // Assert
-        act.ShouldThrow<ArgumentOutOfRangeException>();
-    }
-
-    // Unhappy path: valid range but unmapped combination
-    [TestCase(0, 0, 0)]
-    [TestCase(5, 5, 0)]
-    [TestCase(12, 12, 0)]
-    [TestCase(23, 23, 0)]
-    public void GetActiveTime_ShouldThrowException_WhenStartAndEndCombinationIsUnmapped(int startTime, int endTime, int standardAwakeTime)
-    {
-        // Act
-        Action act = () => ActiveTimeMapper.GetActiveTime(startTime, endTime, standardAwakeTime);
-
-        // Assert
-        act.ShouldThrow<Exception>();
-    }
-
-    // Edge case: boundary values for start/end time (0 and 23 are valid)
-    [Test]
-    public void GetActiveTime_ShouldNotThrowForStartTimeBoundary_WhenStartTimeIsZero()
-    {
-        // startTime=0 is valid, should not throw ArgumentOutOfRangeException
-        // It may throw Exception for unmapped combo, but not ArgumentOutOfRange for the input itself
-        try
-        {
-            ActiveTimeMapper.GetActiveTime(0, 10, 0);
-        }
-        catch (ArgumentOutOfRangeException)
-        {
-            Assert.Fail("startTime=0 should be within valid range");
-        }
-        catch (Exception)
-        {
-            // unmapped combo is fine — we only care that the input validation passed
-        }
-    }
-
-    [Test]
-    public void GetActiveTime_ShouldNotThrowForEndTimeBoundary_WhenEndTimeIs23()
-    {
-        try
-        {
-            ActiveTimeMapper.GetActiveTime(10, 23, 0);
-        }
-        catch (ArgumentOutOfRangeException)
-        {
-            Assert.Fail("endTime=23 should be within valid range");
-        }
-        catch (Exception)
-        {
-            // unmapped combo is fine
-        }
+        // Act & Assert
+        ActiveTimeMapper.GetActiveTime(startTime, endTime, 0).ShouldBeNull();
     }
 }

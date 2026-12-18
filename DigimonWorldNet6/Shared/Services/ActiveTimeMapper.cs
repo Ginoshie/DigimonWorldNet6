@@ -5,18 +5,9 @@ namespace Shared.Services;
 
 public static class ActiveTimeMapper
 {
-    public static ActiveTime GetActiveTime(int startTime, int endTime, int standardAwakeTime)
+    /// <returns>Null when the hours do not match a known schedule.</returns>
+    public static ActiveTime? GetActiveTime(int startTime, int endTime, int standardAwakeTime)
     {
-        if (startTime is < 0 or > 23)
-        {
-            throw new ArgumentOutOfRangeException(nameof(startTime));
-        }
-
-        if (endTime is < 0 or > 23)
-        {
-            throw new ArgumentOutOfRangeException(nameof(endTime));
-        }
-
         switch (standardAwakeTime)
         {
             case ActiveTimeHour.BABY1_AWAKE_PERIOD_HOURS:
@@ -41,6 +32,6 @@ public static class ActiveTimeMapper
                 return ActiveTime.Sunset;
         }
 
-        throw new Exception($"Unknown start and end time combination; start time: {startTime} | end time: {endTime}");
+        return null;
     }
 }

@@ -268,7 +268,8 @@ public class TamerVisionViewModel : BaseViewModel, IDisposable
         set => SetField(ref field, value);
     }
 
-    public int EvoReadyAge
+    /// <summary>Null for an Ultimate, which does not evolve by age.</summary>
+    public int? EvoReadyAge
     {
         get;
         set => SetField(ref field, value);
@@ -452,7 +453,7 @@ public class TamerVisionViewModel : BaseViewModel, IDisposable
             EvolutionStage.InTraining => 24,
             EvolutionStage.Rookie => 72,
             EvolutionStage.Champion => 144,
-            EvolutionStage.Ultimate => throw new ArgumentOutOfRangeException(),
+            EvolutionStage.Ultimate => null,
             _ => throw new ArgumentOutOfRangeException()
         };
     }
@@ -478,11 +479,11 @@ public class TamerVisionViewModel : BaseViewModel, IDisposable
         int awakeFromHour = profileStats.WakeUpHour;
         int awakeTillHour = profileStats.SleepyHour;
         int standardAwakeTime = profileStats.StandardAwakeTime;
-        ActiveTime activeType = ActiveTimeMapper.GetActiveTime(awakeFromHour, awakeTillHour, standardAwakeTime);
+        ActiveTime? activeType = ActiveTimeMapper.GetActiveTime(awakeFromHour, awakeTillHour, standardAwakeTime);
 
         Active = activeType is ActiveTime.Baby1 or ActiveTime.Baby2
             ? $"Active until {awakeTillHour} o'clock and again after {awakeFromHour} o'clock ({activeType})"
-            : $"Active from {awakeFromHour} o'clock till {awakeTillHour} o'clock ({activeType})";
+            : $"Active from {awakeFromHour} o'clock till {awakeTillHour} o'clock ({activeType?.ToString() ?? "Unknown"})";
     }
 
     // Parameter
