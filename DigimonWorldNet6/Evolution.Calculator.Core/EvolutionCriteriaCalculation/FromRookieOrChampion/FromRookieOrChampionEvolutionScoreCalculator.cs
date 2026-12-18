@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using DigimonWorld.Evolution.Calculator.Core.DataObjects.EvolutionCriteria;
 using Shared.Enums;
 using Shared.Services;
@@ -72,44 +71,5 @@ public sealed class FromRookieOrChampionEvolutionScoreCalculator
             StatTotal = carriedOverStatTotal + evolutionStatsTotal,
             StatCount = carriedOverStatCount + evolutionStatCountTotal
         };
-    }
-
-    /// <summary>
-    /// Determines the index of the winning evolution from an ordered list of evolutions.
-    /// Each evolution is represented by (isEnabled, scoreTotal, statCount).
-    /// Returns -1 if no evolution wins.
-    /// </summary>
-    public static int DetermineWinningEvolutionIndex(IReadOnlyList<(bool IsEnabled, int ScoreTotal, int StatCount)> evolutions, bool useCarriedOverStats)
-    {
-        int highestScore = 0;
-        int winnerIndex = -1;
-        int carriedOverTotal = 0;
-        int carriedOverCount = 0;
-
-        for (int i = 0; i < evolutions.Count; i++)
-        {
-            (bool isEnabled, int scoreTotal, int statCount) = evolutions[i];
-
-            if (!isEnabled)
-            {
-                continue;
-            }
-
-            int effectiveTotal = useCarriedOverStats ? carriedOverTotal + scoreTotal : scoreTotal;
-            int effectiveCount = useCarriedOverStats ? carriedOverCount + statCount : statCount;
-            int cumulativeScore = effectiveCount > 0 ? effectiveTotal / effectiveCount : 0;
-
-            if (cumulativeScore <= highestScore && winnerIndex != -1)
-            {
-                break;
-            }
-
-            highestScore = cumulativeScore;
-            carriedOverTotal += scoreTotal;
-            carriedOverCount += statCount;
-            winnerIndex = i;
-        }
-
-        return winnerIndex;
     }
 }

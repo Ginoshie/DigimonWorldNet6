@@ -1,7 +1,7 @@
 using System;
-using System.Linq;
 using DigimonWorld.Evolution.Calculator.Core.DataObjects.EvolutionCriteria;
 using DigimonWorld.Evolution.Calculator.Core.EvolutionCriteriaCalculation;
+using DigimonWorld.Evolution.Calculator.Core.EvolutionCriteriaCalculation.FromInTraining;
 using DigimonWorld.Evolution.Calculator.Core.EvolutionCriteriaCalculation.FromRookieOrChampion;
 using DigimonWorld.Evolution.Calculator.Core.Interfaces.EvolutionCriteria;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
@@ -157,18 +157,6 @@ public class CriteriaColumnViewModel : BaseViewModel
         private set => SetField(ref field, value);
     }
 
-    public int ScoreTotal
-    {
-        get;
-        private set => SetField(ref field, value);
-    }
-
-    public int StatCount
-    {
-        get;
-        private set => SetField(ref field, value);
-    }
-
     public bool IsWinningEvolution
     {
         get;
@@ -185,11 +173,9 @@ public class CriteriaColumnViewModel : BaseViewModel
                 IsEnabled = true;
                 break;
             case EvolutionStage.Rookie:
-                SetRookieEvolutionStats(userHp, userMp, userOff, userDef, userSpeed, userBrains);
-                break;
             case EvolutionStage.Champion:
             case EvolutionStage.Ultimate:
-                SetChampionAndUltimateEvolutionStats(userHp, userMp, userOff, userDef, userSpeed, userBrains,
+                SetEvolutionStats(userHp, userMp, userOff, userDef, userSpeed, userBrains,
                     userWeight, userCareMistakes, userHappiness, userDiscipline, userBattles, userTechniqueCount);
                 break;
             default:
@@ -197,53 +183,13 @@ public class CriteriaColumnViewModel : BaseViewModel
         }
     }
 
-    private void SetRookieEvolutionStats(int userHp, int userMp, int userOff, int userDef, int userSpeed,
-        int userBrains)
-    {
-        const string hp = "hp", mp = "mp", off = "off", def = "def", speed = "speed", brains = "brains";
-
-        (string statName, int statValue)[] prioOrderedEvoCriteriaStats =
-        [
-            (hp, userHp),
-            (mp, userMp),
-            (off, userOff),
-            (def, userDef),
-            (speed, userSpeed),
-            (brains, userBrains)
-        ];
-
-        (string statName, int statValue) highestEvoStat = prioOrderedEvoCriteriaStats.MaxBy(s => s.statValue);
-
-        IsHpMet = Criteria.Stats.Hp > 0 ? highestEvoStat.statName == hp : null;
-        IsMpMet = Criteria.Stats.Mp > 0 ? highestEvoStat.statName == mp : null;
-        IsOffMet = Criteria.Stats.Off > 0 ? highestEvoStat.statName == off : null;
-        IsDefMet = Criteria.Stats.Def > 0 ? highestEvoStat.statName == def : null;
-        IsSpeedMet = Criteria.Stats.Speed > 0 ? highestEvoStat.statName == speed : null;
-        IsBrainsMet = Criteria.Stats.Brains > 0 ? highestEvoStat.statName == brains : null;
-
-        if (IsHpMet == true || IsMpMet == true)
-        {
-            EvolutionScore = highestEvoStat.statValue / 10;
-
-            IsEnabled = true;
-        }
-
-        if (IsOffMet == true ||
-            IsDefMet == true ||
-            IsSpeedMet == true ||
-            IsBrainsMet == true)
-        {
-            EvolutionScore = highestEvoStat.statValue;
-
-            IsEnabled = true;
-        }
-    }
-
-    private void SetChampionAndUltimateEvolutionStats(int userHp, int userMp, int userOff, int userDef, int userSpeed,
+    private void SetEvolutionStats(int userHp, int userMp, int userOff, int userDef, int userSpeed,
         int userBrains, int userWeight, int userCareMistakes, int userHappiness, int userDiscipline, int userBattles,
         int userTechniqueCount)
     {
         BonusCriteria bonusCriteria = Criteria.BonusCriteria;
+
+        bool isRookie = Criteria.EvolutionStage == EvolutionStage.Rookie;
 
         IsHpMet = Criteria.Stats.Hp > 0 ? userHp >= Criteria.Stats.Hp : null;
         IsMpMet = Criteria.Stats.Mp > 0 ? userMp >= Criteria.Stats.Mp : null;
@@ -251,6 +197,12 @@ public class CriteriaColumnViewModel : BaseViewModel
         IsDefMet = Criteria.Stats.Def > 0 ? userDef >= Criteria.Stats.Def : null;
         IsSpeedMet = Criteria.Stats.Speed > 0 ? userSpeed >= Criteria.Stats.Speed : null;
         IsBrainsMet = Criteria.Stats.Brains > 0 ? userBrains >= Criteria.Stats.Brains : null;
+
+        if (isRookie)
+        {
+            SetHighestStatMet(FromInTrainingEvolutionScoreCalculator.GetHighestStatIndex(userHp, userMp, userOff, userDef, userSpeed, userBrains));
+        }
+
         IsWeightMet = userWeight >= Criteria.Weight.LowerWeightLimit && userWeight <= Criteria.Weight.UpperWeightLimit;
 
         if (Criteria.CareMistakes.CareMistakes < 0)
@@ -287,7 +239,9 @@ public class CriteriaColumnViewModel : BaseViewModel
 
         IsPrecursorMet = bonusCriteria.PrecursorDigimon == UserDigimonDigimonName;
 
-        bool statsMet = userHp >= Criteria.Stats.Hp
+        bool statsMet = isRookie
+            ? FromInTrainingEvolutionScoreCalculator.HighestStatIsRequired(userHp, userMp, userOff, userDef, userSpeed, userBrains, Criteria.Stats)
+            : userHp >= Criteria.Stats.Hp
                         && userMp >= Criteria.Stats.Mp
                         && userOff >= Criteria.Stats.Off
                         && userDef >= Criteria.Stats.Def
@@ -305,16 +259,16 @@ public class CriteriaColumnViewModel : BaseViewModel
                         || (bonusCriteria.Battles >= 0 && (bonusCriteria.IsBattlesCriteriaAMaximum
                             ? userBattles <= bonusCriteria.Battles
                             : userBattles >= bonusCriteria.Battles))
-                        || userTechniqueCount >= bonusCriteria.TechniqueCount
-                        || !string.IsNullOrWhiteSpace(bonusCriteria.PrecursorDigimon.ToString()) &&
-                        bonusCriteria.PrecursorDigimon.ToString() == Precursor;
+                        || (bonusCriteria.TechniqueCount >= 0 && userTechniqueCount >= bonusCriteria.TechniqueCount)
+                        || IsPrecursorMet == true;
 
         int criteriaMetCount = (statsMet ? 1 : 0) + (careMistakesMet ? 1 : 0)
                                                   + (weightMet ? 1 : 0) + (bonusMet ? 1 : 0);
         IsEnabled = criteriaMetCount >= 3;
 
-        if (Criteria.EvolutionStage != EvolutionStage.Champion && Criteria.EvolutionStage != EvolutionStage.Ultimate)
+        if (isRookie)
         {
+            EvolutionScore = criteriaMetCount;
             return;
         }
 
@@ -322,8 +276,16 @@ public class CriteriaColumnViewModel : BaseViewModel
             FromRookieOrChampionEvolutionScoreCalculator.CalculateEvolutionScore(userHp, userMp, userOff, userDef,
                 userSpeed, userBrains, Criteria.Stats, 0, 0, false);
 
-        ScoreTotal = scoreResult.StatTotal;
-        StatCount = scoreResult.StatCount;
         EvolutionScore = scoreResult.EvolutionScore;
+    }
+
+    private void SetHighestStatMet(int highestStatIndex)
+    {
+        IsHpMet = Criteria.Stats.Hp > 0 ? highestStatIndex == 0 : null;
+        IsMpMet = Criteria.Stats.Mp > 0 ? highestStatIndex == 1 : null;
+        IsOffMet = Criteria.Stats.Off > 0 ? highestStatIndex == 2 : null;
+        IsDefMet = Criteria.Stats.Def > 0 ? highestStatIndex == 3 : null;
+        IsSpeedMet = Criteria.Stats.Speed > 0 ? highestStatIndex == 4 : null;
+        IsBrainsMet = Criteria.Stats.Brains > 0 ? highestStatIndex == 5 : null;
     }
 }

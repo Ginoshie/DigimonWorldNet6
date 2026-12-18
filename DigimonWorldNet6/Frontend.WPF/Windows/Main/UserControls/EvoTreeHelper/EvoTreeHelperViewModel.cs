@@ -9,9 +9,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using DigimonWorld.Evolution.Calculator.Core.EvolutionCriteriaCalculation.FromFresh;
-using DigimonWorld.Evolution.Calculator.Core.EvolutionCriteriaCalculation.FromInTraining;
-using DigimonWorld.Evolution.Calculator.Core.EvolutionCriteriaCalculation.FromRookieOrChampion;
+using DigimonWorld.Evolution.Calculator.Core;
 using DigimonWorld.Evolution.Calculator.Core.Interfaces.EvolutionCriteria;
 using DigimonWorld.Frontend.WPF.Constants;
 using DigimonWorld.Frontend.WPF.Enums;
@@ -50,9 +48,7 @@ public class EvoTreeHelperViewModel : BaseViewModel, IDisposable
     private readonly CompositeDisposable _disposables;
     private readonly SpeakingSimulator _speakingSimulator;
 
-    private GameVariant _gameVariant = GameVariant.Original;
     private SpeechDelay _speechDelay;
-    private Dictionary<DigimonName, IEvolutionCriteria> _criteriaMap = new();
     private List<DigimonName> _evolutions = [];
 
     public EvoTreeHelperViewModel()
@@ -76,7 +72,7 @@ public class EvoTreeHelperViewModel : BaseViewModel, IDisposable
                 .Subscribe(_ => OnConditionStatsSynchronized()),
             UserConfigurationManager.CurrentEvolutionCalculatorConfig
                 .ObserveOn(uiSynchronizationContext)
-                .Subscribe(config => _gameVariant = config.GameVariant),
+                .Subscribe(_ => BuildGraph()),
             UserConfigurationManager.CurrentSpeakingSimulatorConfig
                 .ObserveOn(uiSynchronizationContext)
                 .Subscribe(config => _speechDelay = config.NarratorMode == NarratorMode.Instant ? SpeechDelay.None : SpeechDelay.Short),
@@ -358,6 +354,9 @@ public class EvoTreeHelperViewModel : BaseViewModel, IDisposable
             CurrentBattles = "0";
             CurrentTechniqueCount = "0";
         }
+
+        // The connected game brings its own evolutions, which lead over the stored ones.
+        BuildGraph();
     }
 
     private void RefreshCriteria()
@@ -369,12 +368,9 @@ public class EvoTreeHelperViewModel : BaseViewModel, IDisposable
         int userDiscipline = userDigimon.Discipline, userBattles = userDigimon.Battles, userTechniqueCount = userDigimon.TechniqueCount;
 
         List<CriteriaColumnViewModel> evolutionCriteriaDisplayViewModels = [];
-        foreach (DigimonName evolutionCandidate in _evolutions)
+        foreach (IEvolutionCriteria criteria in EvolutionPathProvider.GetEvolutionCriteria(CurrentDigimon))
         {
-            if (!_criteriaMap.TryGetValue(evolutionCandidate, out IEvolutionCriteria? criteria))
-            {
-                continue;
-            }
+            DigimonName evolutionCandidate = criteria.EvolutionResult.ToDigimonType();
 
             CriteriaColumnViewModel criteriaColumnViewModel = new(userDigimon.DigimonName, evolutionCandidate.ToString(), DigimonIconFactory.Create(evolutionCandidate).IconPath, criteria, userHp, userMp, userOff, userDef,
                 userSpeed, userBrains, userWeight, userCareMistakes, userHappiness, userDiscipline, userBattles, userTechniqueCount);
@@ -382,35 +378,14 @@ public class EvoTreeHelperViewModel : BaseViewModel, IDisposable
             evolutionCriteriaDisplayViewModels.Add(criteriaColumnViewModel);
         }
 
-        int winnerIndex = -1;
-
-        switch (userDigimon.EvolutionStage)
+        if (evolutionCriteriaDisplayViewModels.Count > 0 && userDigimon.DigimonName == CurrentDigimon)
         {
-            case EvolutionStage.Fresh:
-                winnerIndex = 0;
-                break;
-            case EvolutionStage.InTraining:
-                winnerIndex = evolutionCriteriaDisplayViewModels.FindIndex(x =>
-                    x.IsHpMet == true ||
-                    x.IsMpMet == true ||
-                    x.IsOffMet == true ||
-                    x.IsDefMet == true ||
-                    x.IsSpeedMet == true ||
-                    x.IsBrainsMet == true
-                );
-                break;
-            case EvolutionStage.Rookie or EvolutionStage.Champion:
+            EvolutionResult evolutionResult = ServiceRelay.CalculateEvolutionResult(new EvolutionCalculationInput(userDigimon));
+
+            foreach (CriteriaColumnViewModel column in evolutionCriteriaDisplayViewModels)
             {
-                List<(bool IsEnabled, int ScoreTotal, int StatCount)> evolutionData = evolutionCriteriaDisplayViewModels.Select(c => (c.IsEnabled, c.ScoreTotal, c.StatCount)).ToList();
-                bool useCarriedOverStats = _gameVariant == GameVariant.Original;
-                winnerIndex = FromRookieOrChampionEvolutionScoreCalculator.DetermineWinningEvolutionIndex(evolutionData, useCarriedOverStats);
-                break;
+                column.IsWinningEvolution = column.Criteria.EvolutionResult == evolutionResult;
             }
-        }
-
-        if (winnerIndex >= 0 && winnerIndex < evolutionCriteriaDisplayViewModels.Count)
-        {
-            evolutionCriteriaDisplayViewModels[winnerIndex].IsWinningEvolution = true;
         }
 
         Evolution1 = evolutionCriteriaDisplayViewModels.Count > 0 ? evolutionCriteriaDisplayViewModels[0] : null;
@@ -432,15 +407,13 @@ public class EvoTreeHelperViewModel : BaseViewModel, IDisposable
         CurrentIconPath = DigimonIconFactory.Create(currentDigimon).IconPath;
         CurrentDigimonName = currentDigimon.ToString();
 
-        _evolutions = EvolutionPathProvider.GetEvolutions(currentDigimon).ToList();
+        _evolutions = EvolutionPathProvider.GetEvolutionCriteria(currentDigimon).Select(criteria => criteria.EvolutionResult.ToDigimonType()).ToList();
 
         Dictionary<DigimonName, EvoTreeNode> nodeMap = new();
 
         EvoTreeNode centerNode = CreateNode(currentDigimon, CURRENT_DIGIMON_NODE_X_POSITION, CURRENT_DIGIMON_NODE_Y_POSITION);
         newNodes.Add(centerNode);
         nodeMap[currentDigimon] = centerNode;
-
-        _criteriaMap = GetEvolutionCriteriaMap(currentDigimon);
 
         PlaceColumn(_evolutions, newNodes, nodeMap);
 
@@ -540,48 +513,6 @@ public class EvoTreeHelperViewModel : BaseViewModel, IDisposable
     {
         string iconPath = DigimonIconFactory.Create(digimon).IconPath;
         return new EvoTreeNode(x, y, iconPath, digimon);
-    }
-
-    private Dictionary<DigimonName, IEvolutionCriteria> GetEvolutionCriteriaMap(DigimonName center)
-    {
-        Dictionary<DigimonName, IEvolutionCriteria> map = new();
-        try
-        {
-            List<IEvolutionCriteria> criteriaList = [];
-
-            switch (center.EvolutionStage())
-            {
-                case EvolutionStage.Fresh:
-                    FromFreshEvolutionMapper fromFreshEvolutionMapper = new();
-                    criteriaList = [fromFreshEvolutionMapper[center]];
-                    break;
-                case EvolutionStage.InTraining:
-                    FromInTrainingEvolutionMapper fromInTrainingEvolutionMapper = new();
-                    criteriaList = fromInTrainingEvolutionMapper[center].ToList();
-                    break;
-                case EvolutionStage.Rookie:
-                case EvolutionStage.Champion:
-                    FromRookieOrChampionEvolutionMapper fromRookieOrChampionEvolutionMapper = new();
-                    criteriaList = fromRookieOrChampionEvolutionMapper.GetEvolutionCriteria(center);
-                    break;
-                case EvolutionStage.Ultimate:
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
-
-            foreach (IEvolutionCriteria criteria in criteriaList)
-            {
-                DigimonName evoName = criteria.EvolutionResult.ToDigimonType();
-                map[evoName] = criteria;
-            }
-        }
-        catch
-        {
-            // Criteria may not be available for this digimon stage
-        }
-
-        return map;
     }
 
     public void Dispose() => _disposables.Dispose();
