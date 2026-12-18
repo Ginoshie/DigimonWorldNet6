@@ -7,6 +7,7 @@ using MemoryAccess.MemoryValues.Evolution;
 using MemoryAccess.MemoryValues.Tamer;
 using MemoryAccess.MemoryValues.Technical;
 using MemoryAccess.MemoryValues.World;
+using Shared.Enums;
 using Shared.Services;
 using Shared.Services.Events;
 
@@ -221,6 +222,9 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
                     attachedProcess = proc;
                 }
 
+                // Before connecting, because consumers look up the Digimon of this version as soon as they are told about the connection.
+                UpdateGameVariant();
+
                 if (AreParameterStatsWithinExpectedRanges())
                 {
                     Connected = true;
@@ -296,6 +300,18 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         }
 
         return mem.ReadBytes(ram.A(AGUMON_NAME_OFFSET), 7).AsSpan().SequenceEqual("Agumon\0"u8);
+    }
+
+    /// <remarks>Saved right away, so the last played version is still used without a connection.</remarks>
+    private void UpdateGameVariant()
+    {
+        if (EvolutionData.GetGameVariant() is not { } gameVariant || gameVariant == UserConfigurationManager.EvolutionCalculatorConfig.GameVariant)
+        {
+            return;
+        }
+
+        UserConfigurationManager.SetEvolutionCalculatorMode(gameVariant);
+        UserConfigurationManager.SaveConfiguration();
     }
 
     private void OnPropertyChanged(string name) =>

@@ -1,5 +1,6 @@
 using System.Text;
 using MemoryAccess.Core;
+using Shared.Enums;
 
 namespace MemoryAccess.MemoryValues.Evolution;
 
@@ -38,6 +39,17 @@ public sealed class EvolutionData(ProcessMemory mem, PsxRam ram) : MemoryValueSy
 
     public string GetName(int digimonId) =>
         Encoding.ASCII.GetString(Names, digimonId * NAMES_ENTRY_SIZE, NAME_LENGTH).Split('\0')[0];
+
+    /// <returns>The version of the game, recognized by the two Digimon that differ between all versions, or null when it is unknown or not loaded yet.</returns>
+    public GameVariant? GetGameVariant() => (GetName(62), GetName(63)) switch
+    {
+        ("WereGarurumon", "Panjyamon") => GameVariant.Original,
+        ("Machinedramon", "WereGarurumon") => GameVariant.Vice,
+        ("Myotismon", "WereGarurumon") => GameVariant.Vice | GameVariant.MyotismonPatch,
+        ("Machinedramon", "Panjyamon") => GameVariant.Vice | GameVariant.PanjyamonPatch,
+        ("Myotismon", "Panjyamon") => GameVariant.Vice | GameVariant.MyotismonPatch | GameVariant.PanjyamonPatch,
+        _ => null
+    };
 
     /// <returns>The Digimon IDs, in the order in which the game checks them.</returns>
     public int[] GetEvolutions(int digimonId) =>
