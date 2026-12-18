@@ -108,6 +108,13 @@ public static class UserConfigurationManager
         _currentEvolutionCalculatorConfigSubject.OnNext(EvolutionCalculatorConfig);
     }
 
+    public static void SetAutoDetectGameVariant(bool autoDetect)
+    {
+        EvolutionCalculatorConfig.AutoDetectGameVariant = autoDetect;
+
+        _currentEvolutionCalculatorConfigSubject.OnNext(EvolutionCalculatorConfig);
+    }
+
     public static void SetEmulatorProcessName(string processName)
     {
         if (EmulatorLinkConfig.SelectedProcessName == processName)

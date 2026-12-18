@@ -31,7 +31,7 @@
 
 ## :pushpin: Notes
 - The emulator synchronization only works for the US version of the rom.
-- The emulator synchronization supports the Vice mod, including the Myotismon and Panjyamon patches. The version is recognized automatically.
+- The emulator synchronization supports the Vice mod, including the Myotismon and Panjyamon patches. The version is recognized automatically, or can be set by hand in the settings.
 
 <br/>
 

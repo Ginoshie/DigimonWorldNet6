@@ -67,6 +67,7 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
 
                                         <Button Grid.Row="0"
@@ -93,11 +94,18 @@
                                         <Button Grid.Row="3"
                                                 Style="{StaticResource DefaultOptionPickerButtonStyle}"
                                                 Padding="10"
+                                                Content="GAME VERSION"
+                                                Command="{Binding ShowEvolutionConfigurationSectionCommand}"
+                                                Tag="{Binding EvolutionConfigurationSectionIsSelected}" />
+
+                                        <Button Grid.Row="4"
+                                                Style="{StaticResource DefaultOptionPickerButtonStyle}"
+                                                Padding="10"
                                                 Content="EMULATOR LINK"
                                                 Command="{Binding ShowEmulatorLinkConfigurationSectionCommand}"
                                                 Tag="{Binding EmulatorLinkConfigurationSectionIsSelected}" />
 
-                                        <Button Grid.Row="4"
+                                        <Button Grid.Row="5"
                                                 Style="{StaticResource DefaultOptionPickerButtonStyle}"
                                                 Padding="10"
                                                 Content="TAMER VISION"

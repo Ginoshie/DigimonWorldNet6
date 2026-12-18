@@ -24,6 +24,7 @@ public sealed class GameVariantDetectionTests
         UiThread.Initialize();
         Session.HistoricEvolutions.Clear();
         UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Original);
+        UserConfigurationManager.SetAutoDetectGameVariant(true);
         _emulator = new FakeEmulatorProcess();
         LiveMemoryReader.Instance.Start();
     }
@@ -34,6 +35,7 @@ public sealed class GameVariantDetectionTests
         _emulator.Dispose();
         UiThread.WaitUntil(() => !LiveMemoryReader.Instance.Connected, "the emulator is disconnected");
         UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Original);
+        UserConfigurationManager.SetAutoDetectGameVariant(true);
         File.Delete(UserConfigurationManager.ConfigFilePath);
         SynchronizationContext.SetSynchronizationContext(null);
     }
@@ -86,6 +88,38 @@ public sealed class GameVariantDetectionTests
         LiveMemoryReader.Instance.Connected.ShouldBeFalse();
         _emulator.Dispose();
         UiThread.TryWaitUntil(() => CurrentVariant != BOTH_PATCHES, timeoutSeconds: 3).ShouldBeFalse();
+    }
+
+    [Test]
+    public void Connection_ShouldKeepTheChosenVersion_WhenDetectionIsOff()
+    {
+        // Arrange
+        UserConfigurationManager.SetAutoDetectGameVariant(false);
+        UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Vice);
+        WriteNames("Myotismon", "Panjyamon");
+
+        // Act
+        _emulator.InsertGame();
+        UiThread.WaitUntil(() => LiveMemoryReader.Instance.Connected, "the emulator is connected");
+
+        // Assert - the game has both patches, but the choice stays
+        UiThread.TryWaitUntil(() => CurrentVariant != GameVariant.Vice, timeoutSeconds: 3).ShouldBeFalse();
+    }
+
+    [Test]
+    public void Connection_ShouldDetectTheVersionAgain_WhenDetectionIsTurnedBackOn()
+    {
+        // Arrange
+        UserConfigurationManager.SetAutoDetectGameVariant(false);
+        WriteNames("Myotismon", "Panjyamon");
+        _emulator.InsertGame();
+        UiThread.WaitUntil(() => LiveMemoryReader.Instance.Connected, "the emulator is connected");
+
+        // Act
+        UserConfigurationManager.SetAutoDetectGameVariant(true);
+
+        // Assert
+        UiThread.WaitUntil(() => CurrentVariant == BOTH_PATCHES, "the version is recognized");
     }
 
     private static GameVariant CurrentVariant => UserConfigurationManager.EvolutionCalculatorConfig.GameVariant;

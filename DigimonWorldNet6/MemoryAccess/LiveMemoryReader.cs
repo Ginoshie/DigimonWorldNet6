@@ -302,10 +302,10 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         return mem.ReadBytes(ram.A(AGUMON_NAME_OFFSET), 7).AsSpan().SequenceEqual("Agumon\0"u8);
     }
 
-    /// <remarks>Saved right away, so the last played version is still used without a connection.</remarks>
+    /// <remarks>Does nothing when the version is chosen by hand. Saved right away, so the last played version is still used without a connection.</remarks>
     private void UpdateGameVariant()
     {
-        if (EvolutionData.GetGameVariant() is not { } gameVariant || gameVariant == UserConfigurationManager.EvolutionCalculatorConfig.GameVariant)
+        if (!UserConfigurationManager.EvolutionCalculatorConfig.AutoDetectGameVariant || EvolutionData.GetGameVariant() is not { } gameVariant || gameVariant == UserConfigurationManager.EvolutionCalculatorConfig.GameVariant)
         {
             return;
         }

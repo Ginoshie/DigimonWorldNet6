@@ -1,5 +1,7 @@
 using System;
 using System.Reactive.Disposables;
+using System.Reactive.Linq;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -20,6 +22,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     private readonly HomeConfigurationSection _homeConfigurationSection = new();
     private readonly MusicPlayerConfigurationSection _musicPlayerConfigurationSection = new();
     private readonly NarrationConfigurationSection _narrationConfigurationSection = new();
+    private readonly EvolutionConfigurationSection _evolutionConfigurationSection = new();
     private readonly EmulatorLinkConfigurationSection _emulatorLinkConfigurationSection = new();
     private readonly TamerVisionConfigurationSection _tamerVisionConfigurationSection = new();
 
@@ -35,6 +38,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
         ShowHomeConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _homeConfigurationSection);
         ShowMusicPlayerConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _musicPlayerConfigurationSection);
         ShowNarrationConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _narrationConfigurationSection);
+        ShowEvolutionConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _evolutionConfigurationSection);
         ShowEmulatorLinkConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _emulatorLinkConfigurationSection);
         ShowTamerVisionConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _tamerVisionConfigurationSection);
 
@@ -53,6 +57,15 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
         SetPauseOnCloseCommand = new CommandHandler(() => SetOnCloseAction(MusicPlayerOnCloseAction.Pause));
         SetDoNothingOnCloseCommand = new CommandHandler(() => SetOnCloseAction(MusicPlayerOnCloseAction.Nothing));
 
+        SetGameVariantDetectionAutoCommand = new CommandHandler(() => SetAutoDetect(true));
+        SetGameVariantDetectionManualCommand = new CommandHandler(() => SetAutoDetect(false));
+        SetEvolutionCalculatorModeOriginalCommand = new CommandHandler(() => SetEvolutionCalculatorBaseMode(GameVariant.Original));
+        SetEvolutionCalculatorModeViceCommand = new CommandHandler(() => SetEvolutionCalculatorBaseMode(GameVariant.Vice));
+        SetEvolutionCalculatorModeViceMyotismonEnabledCommand = new CommandHandler(() => SetVicePatch(GameVariant.MyotismonPatch, true));
+        SetEvolutionCalculatorModeViceMyotismonDisabledCommand = new CommandHandler(() => SetVicePatch(GameVariant.MyotismonPatch, false));
+        SetEvolutionCalculatorModeVicePanjyamonEnabledCommand = new CommandHandler(() => SetVicePatch(GameVariant.PanjyamonPatch, true));
+        SetEvolutionCalculatorModeVicePanjyamonDisabledCommand = new CommandHandler(() => SetVicePatch(GameVariant.PanjyamonPatch, false));
+
         OpenEmulatorSelectorCommand = new CommandHandler(OpenEmulatorSelector);
         ReconnectEmulatorCommand = new CommandHandler(EmulatorLinkEventHub.SignalEmulatorReconnectRequested);
         SetEmulatorSyncModeAutoCommand = new CommandHandler(SetEmulatorSyncModeAuto);
@@ -68,7 +81,13 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
         _currentSelectedSettingCategoryUserControl = _homeConfigurationSection;
 
         _disposables = new CompositeDisposable(
-            EmulatorLinkEventHub.EmulatorProcessNameChangedObservable.Subscribe(processName => SelectedEmulatorProcessName = processName)
+            EmulatorLinkEventHub.EmulatorProcessNameChangedObservable.Subscribe(processName => SelectedEmulatorProcessName = processName),
+
+            // The version follows the game while it is detected automatically.
+            UserConfigurationManager.CurrentEvolutionCalculatorConfig
+                .Skip(1)
+                .ObserveOn(SynchronizationContext.Current!)
+                .Subscribe(_ => RaiseEvolutionCalculatorProperties())
         );
 
         LoadConfig();
@@ -79,6 +98,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     public bool HomeConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(HomeConfigurationSection);
     public bool MusicPlayerConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(MusicPlayerConfigurationSection);
     public bool NarrationConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(NarrationConfigurationSection);
+    public bool EvolutionConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(EvolutionConfigurationSection);
     public bool EmulatorLinkConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(EmulatorLinkConfigurationSection);
     public bool TamerVisionConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(TamerVisionConfigurationSection);
 
@@ -158,6 +178,22 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
 
     #endregion
 
+    #region Game Version Properties
+
+    private static GameVariant CurrentGameVariant => UserConfigurationManager.EvolutionCalculatorConfig.GameVariant;
+
+    public bool GameVariantIsAutoDetected => UserConfigurationManager.EvolutionCalculatorConfig.AutoDetectGameVariant;
+    public bool GameVariantIsManual => !GameVariantIsAutoDetected;
+    public bool EvolutionCalculatorModeIsOriginal => CurrentGameVariant.HasFlag(GameVariant.Original);
+    public bool EvolutionCalculatorModeIsVice => CurrentGameVariant.HasFlag(GameVariant.Vice);
+    public bool ViceMyotismonEnabled => EvolutionCalculatorModeIsVice && CurrentGameVariant.HasFlag(GameVariant.MyotismonPatch);
+    public bool VicePanjyamonEnabled => EvolutionCalculatorModeIsVice && CurrentGameVariant.HasFlag(GameVariant.PanjyamonPatch);
+    public bool ViceMyotismonDisabled => !ViceMyotismonEnabled;
+    public bool VicePanjyamonDisabled => !VicePanjyamonEnabled;
+    public bool ViceOptionsAreEnabled => GameVariantIsManual && EvolutionCalculatorModeIsVice;
+
+    #endregion
+
     #region Tamer Vision Properties
 
     public bool TamerVisionShowEvo
@@ -212,6 +248,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
             OnPropertyChanged(nameof(HomeConfigurationSectionIsSelected));
             OnPropertyChanged(nameof(MusicPlayerConfigurationSectionIsSelected));
             OnPropertyChanged(nameof(NarrationConfigurationSectionIsSelected));
+            OnPropertyChanged(nameof(EvolutionConfigurationSectionIsSelected));
             OnPropertyChanged(nameof(EmulatorLinkConfigurationSectionIsSelected));
             OnPropertyChanged(nameof(TamerVisionConfigurationSectionIsSelected));
         }
@@ -226,6 +263,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     public ICommand ShowHomeConfigurationSectionCommand { get; }
     public ICommand ShowMusicPlayerConfigurationSectionCommand { get; }
     public ICommand ShowNarrationConfigurationSectionCommand { get; }
+    public ICommand ShowEvolutionConfigurationSectionCommand { get; }
     public ICommand ShowEmulatorLinkConfigurationSectionCommand { get; }
     public ICommand ShowTamerVisionConfigurationSectionCommand { get; }
     public ICommand SetNarratorModeSpeechCommand { get; }
@@ -238,6 +276,14 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     public ICommand SetRepeatModeAllCommand { get; }
     public ICommand SetPauseOnCloseCommand { get; }
     public ICommand SetDoNothingOnCloseCommand { get; }
+    public ICommand SetGameVariantDetectionAutoCommand { get; }
+    public ICommand SetGameVariantDetectionManualCommand { get; }
+    public ICommand SetEvolutionCalculatorModeOriginalCommand { get; }
+    public ICommand SetEvolutionCalculatorModeViceCommand { get; }
+    public ICommand SetEvolutionCalculatorModeViceMyotismonEnabledCommand { get; }
+    public ICommand SetEvolutionCalculatorModeViceMyotismonDisabledCommand { get; }
+    public ICommand SetEvolutionCalculatorModeVicePanjyamonEnabledCommand { get; }
+    public ICommand SetEvolutionCalculatorModeVicePanjyamonDisabledCommand { get; }
     public ICommand OpenEmulatorSelectorCommand { get; }
     public ICommand ReconnectEmulatorCommand { get; }
     public ICommand SetEmulatorSyncModeAutoCommand { get; }
@@ -283,6 +329,48 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     {
         PauseOnCloseWindow = action == MusicPlayerOnCloseAction.Pause;
         DoNothingOnCloseWindow = action == MusicPlayerOnCloseAction.Nothing;
+    }
+
+    private void SetAutoDetect(bool autoDetect) => UserConfigurationManager.SetAutoDetectGameVariant(autoDetect);
+
+    private void SetEvolutionCalculatorBaseMode(GameVariant baseMode)
+    {
+        if (baseMode != GameVariant.Original && baseMode != GameVariant.Vice)
+        {
+            throw new ArgumentException("Only Original or Vice are valid base modes.");
+        }
+
+        GameVariant variant = CurrentGameVariant & ~(GameVariant.Original | GameVariant.Vice) | baseMode;
+
+        if (baseMode != GameVariant.Vice)
+        {
+            variant &= ~(GameVariant.MyotismonPatch | GameVariant.PanjyamonPatch);
+        }
+
+        UserConfigurationManager.SetEvolutionCalculatorMode(variant);
+    }
+
+    private void SetVicePatch(GameVariant patch, bool enabled)
+    {
+        if (!EvolutionCalculatorModeIsVice)
+        {
+            return;
+        }
+
+        UserConfigurationManager.SetEvolutionCalculatorMode(enabled ? CurrentGameVariant | patch : CurrentGameVariant & ~patch);
+    }
+
+    private void RaiseEvolutionCalculatorProperties()
+    {
+        OnPropertyChanged(nameof(GameVariantIsAutoDetected));
+        OnPropertyChanged(nameof(GameVariantIsManual));
+        OnPropertyChanged(nameof(EvolutionCalculatorModeIsOriginal));
+        OnPropertyChanged(nameof(EvolutionCalculatorModeIsVice));
+        OnPropertyChanged(nameof(ViceMyotismonEnabled));
+        OnPropertyChanged(nameof(VicePanjyamonEnabled));
+        OnPropertyChanged(nameof(ViceMyotismonDisabled));
+        OnPropertyChanged(nameof(VicePanjyamonDisabled));
+        OnPropertyChanged(nameof(ViceOptionsAreEnabled));
     }
 
     private void SetTamerVisionShowEvo(bool show)

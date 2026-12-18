@@ -41,6 +41,7 @@ public sealed class GeneralConfigWindowViewModelTests
         [
             (_sut.ShowMusicPlayerConfigurationSectionCommand, () => _sut.MusicPlayerConfigurationSectionIsSelected),
             (_sut.ShowNarrationConfigurationSectionCommand, () => _sut.NarrationConfigurationSectionIsSelected),
+            (_sut.ShowEvolutionConfigurationSectionCommand, () => _sut.EvolutionConfigurationSectionIsSelected),
             (_sut.ShowEmulatorLinkConfigurationSectionCommand, () => _sut.EmulatorLinkConfigurationSectionIsSelected),
             (_sut.ShowTamerVisionConfigurationSectionCommand, () => _sut.TamerVisionConfigurationSectionIsSelected),
             (_sut.ShowHomeConfigurationSectionCommand, () => _sut.HomeConfigurationSectionIsSelected)
@@ -123,7 +124,8 @@ public sealed class GeneralConfigWindowViewModelTests
         _sut.SetRepeatModeSingleCommand.Execute(null);
         _sut.SetPauseOnCloseCommand.Execute(null);
         _sut.SetNarratorModeInstantCommand.Execute(null);
-        UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Vice);
+        _sut.SetGameVariantDetectionManualCommand.Execute(null);
+        _sut.SetEvolutionCalculatorModeViceCommand.Execute(null);
         _sut.SetEmulatorSyncModeManualCommand.Execute(null);
         _sut.SetTamerVisionShowEvoCommand.Execute(null);
         _sut.SetTamerVisionEvoResultMaskDigiGuessCommand.Execute(null);
@@ -140,9 +142,99 @@ public sealed class GeneralConfigWindowViewModelTests
         saved.MusicPlayerConfig.OnCloseAction.ShouldBe(MusicPlayerOnCloseAction.Pause);
         saved.SpeakingSimulatorConfig.NarratorMode.ShouldBe(NarratorMode.Instant);
         saved.EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Vice);
+        saved.EvolutionCalculatorConfig.AutoDetectGameVariant.ShouldBeFalse();
         saved.EmulatorLinkConfiguration.EmulatorLinkSyncMode.ShouldBe(EmulatorLinkSyncMode.Manual);
         saved.TamerVisionConfig.ShowEvo.ShouldBeTrue();
         saved.TamerVisionConfig.EvoResultMask.ShouldBe(EvoResultMask.DigiGuess);
+    }
+
+    [Test]
+    public void GameVersion_ShouldBeDetectedAutomatically_WhenNothingIsChosen()
+    {
+        // Assert
+        _sut.GameVariantIsAutoDetected.ShouldBeTrue();
+        _sut.GameVariantIsManual.ShouldBeFalse();
+        _sut.ViceOptionsAreEnabled.ShouldBeFalse();
+    }
+
+    [Test]
+    public void DetectionCommands_ShouldSwitchBetweenAutoAndManual_WhenExecuted()
+    {
+        // Act & Assert
+        _sut.SetGameVariantDetectionManualCommand.Execute(null);
+        UserConfigurationManager.EvolutionCalculatorConfig.AutoDetectGameVariant.ShouldBeFalse();
+        UiThread.WaitUntil(() => _sut.GameVariantIsManual, "the setting is shown");
+
+        _sut.SetGameVariantDetectionAutoCommand.Execute(null);
+        UserConfigurationManager.EvolutionCalculatorConfig.AutoDetectGameVariant.ShouldBeTrue();
+        UiThread.WaitUntil(() => _sut.GameVariantIsAutoDetected, "the setting is shown");
+    }
+
+    [TestCase(GameVariant.Original)]
+    [TestCase(GameVariant.Vice)]
+    public void VariantCommands_ShouldChooseTheBaseGame_WhenExecuted(GameVariant variant)
+    {
+        // Arrange
+        UserConfigurationManager.SetEvolutionCalculatorMode(variant == GameVariant.Vice ? GameVariant.Original : GameVariant.Vice);
+
+        // Act
+        (variant == GameVariant.Vice ? _sut.SetEvolutionCalculatorModeViceCommand : _sut.SetEvolutionCalculatorModeOriginalCommand).Execute(null);
+
+        // Assert
+        UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.ShouldBe(variant);
+    }
+
+    [Test]
+    public void PatchCommands_ShouldToggleThePatches_WhenTheGameIsVice()
+    {
+        // Arrange
+        _sut.SetGameVariantDetectionManualCommand.Execute(null);
+        _sut.SetEvolutionCalculatorModeViceCommand.Execute(null);
+
+        // Act & Assert
+        _sut.SetEvolutionCalculatorModeViceMyotismonEnabledCommand.Execute(null);
+        _sut.SetEvolutionCalculatorModeVicePanjyamonEnabledCommand.Execute(null);
+        UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Vice | GameVariant.MyotismonPatch | GameVariant.PanjyamonPatch);
+
+        _sut.SetEvolutionCalculatorModeViceMyotismonDisabledCommand.Execute(null);
+        UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Vice | GameVariant.PanjyamonPatch);
+
+        _sut.SetEvolutionCalculatorModeOriginalCommand.Execute(null);
+        UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Original);
+    }
+
+    [Test]
+    public void PatchCommands_ShouldDoNothing_WhenTheGameIsNotVice()
+    {
+        // Act
+        _sut.SetEvolutionCalculatorModeViceMyotismonEnabledCommand.Execute(null);
+
+        // Assert
+        UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Original);
+    }
+
+    [Test]
+    public void ViceOptions_ShouldBeEnabled_OnlyWhenChosenByHandForVice()
+    {
+        // Act & Assert
+        _sut.SetEvolutionCalculatorModeViceCommand.Execute(null);
+        UiThread.WaitUntil(() => _sut.EvolutionCalculatorModeIsVice, "the version is shown");
+        _sut.ViceOptionsAreEnabled.ShouldBeFalse();
+
+        _sut.SetGameVariantDetectionManualCommand.Execute(null);
+        UiThread.WaitUntil(() => _sut.ViceOptionsAreEnabled, "the options are enabled");
+    }
+
+    [Test]
+    public void GameVersion_ShouldFollowTheDetectedVersion_WhenDetectedAutomatically()
+    {
+        // Act - what the emulator link does after recognizing the game
+        UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Vice | GameVariant.PanjyamonPatch);
+
+        // Assert
+        UiThread.WaitUntil(() => _sut.VicePanjyamonEnabled, "the version is shown");
+        _sut.EvolutionCalculatorModeIsOriginal.ShouldBeFalse();
+        _sut.ViceMyotismonEnabled.ShouldBeFalse();
     }
 
     [Test]
@@ -164,6 +256,7 @@ public sealed class GeneralConfigWindowViewModelTests
         UserConfigurationManager.SetOnCloseAction(MusicPlayerOnCloseAction.Nothing);
         UserConfigurationManager.SetNarratorMode(NarratorMode.Speech);
         UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Original);
+        UserConfigurationManager.SetAutoDetectGameVariant(true);
         UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Auto);
         UserConfigurationManager.SetTamerVisionShowEvo(false);
         UserConfigurationManager.SetTamerVisionEvoResultMask(EvoResultMask.None);
