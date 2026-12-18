@@ -38,7 +38,7 @@ Shared                enums, constants, extensions, Rx EventHubs, config DTOs
   ← Frontend.WPF (WinExe)       MVVM UI
 ```
 
-- Test projects mirror source folders. `Domain` exposes `InternalsVisibleTo` to `Evolution.Calculator.Tests` and `Frontend.WPF`.
+- Test projects mirror source folders. `Domain` exposes `InternalsVisibleTo` to `Evolution.Calculator.Tests`, `Frontend.WPF` and `Frontend.WPF.Tests`.
 - `UserDigimon`/`Session` live in **`Domain`**. Tests build throwaway `UserDigimon`s with `DigimonBuilder`.
 - **Cross-project comms = static EventHubs** in `Shared/Services/Events/` (`EmulatorLinkEventHub`, etc.): private `Subject`/`BehaviorSubject` → public `IObservable<T>` → static `Signal…()`. Consumers collect subs in a `CompositeDisposable`; **UI-bound subs must `.ObserveOn(SynchronizationContext.Current!)`** (signals + the 1s poll fire on background threads).
 - **Evolution engine:** `EvolutionCalculator.CalculateEvolutionResult` dispatches by `EvolutionStage` (Strategy) to a stage calculator; pulls a priority-ordered `IEvolutionCriteria` list filtered by `GameVariant` (`[Flags]`); evolution "enabled" when **≥3 of 4 criteria categories** met; all enabled candidates are scored in list order and the highest score wins (first one on a tie); a historic candidate is skipped while the current best is new. Original carries the score and stat count of a losing candidate over to the next one (a game bug), Vice does not. For Rookies the score is the number of categories met, and the stats category only needs the highest stat to be one the Rookie requires. These rules match the code of the original game and Vice; don't "fix" oddities without checking the game. Criteria-list order is load-bearing. Pinned in `EvolutionEngineBehaviorTests`.
@@ -71,7 +71,7 @@ Intentionally avoids abstraction. **No DI containers, service interfaces, IoC, o
 
 ### Tests
 
-NUnit 4 + **Shouldly** (`result.ShouldBe(...)`, never `Assert.AreEqual`). `[TestFixture] sealed`; methods `Method_ShouldExpected_WhenCondition`; AAA comments. Use `DigimonBuilder` + an inner `SetupBuilder` for the SUT. **`SetupBuilder` ctor must `Session.HistoricEvolutions.Clear()`** (static-state bleed). Exceptions: `Action act = () => …; act.ShouldThrow<T>();`.
+NUnit 4 + **Shouldly** (`result.ShouldBe(...)`, never `Assert.AreEqual`). `[TestFixture] sealed`; methods `Method_ShouldExpected_WhenCondition`; AAA comments. Use `DigimonBuilder` + an inner `SetupBuilder` for the SUT. **`SetupBuilder` ctor must `Session.HistoricEvolutions.Clear()`** (static-state bleed). Exceptions: `Action act = () => …; act.ShouldThrow<T>();`. Memory readers: use `FakeRam`. Code that needs a live connection: derive from `ConnectedEmulatorTestBase`, which runs the real reader against the `FakeEmulator` helper process (`[Category("Emulator")]`, ~30s; skip with `--filter "TestCategory!=Emulator"`). `TestSetup` (Frontend.WPF.Tests) isolates the suite: `SoundOutputFactory` gives a silent `FakeSoundOutput`, `UserConfigurationManager.ConfigFilePath` points at a test file, and an `App` runs on its own thread so views find their resources. `ViewTests` picks up new views by itself and fails on missing resources or broken bindings. Use `UiThread` in STA tests that wait for UI updates. Known bugs get a test for the correct behavior with `Ignore = "Known issue: …"`; remove the ignore when fixing.
 
 ## Skills
 

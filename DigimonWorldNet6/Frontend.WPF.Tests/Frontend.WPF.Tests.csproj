@@ -18,6 +18,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Frontend.WPF\Frontend.WPF.csproj" />
+      <ProjectReference Include="..\FakeEmulator\FakeEmulator.csproj" />
     </ItemGroup>
 
 </Project>
