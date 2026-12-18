@@ -17,7 +17,7 @@ public static class MusicPlayer
 {
     private const string LEOMON_SONG_TITLE = "19) Leomon";
 
-    private static readonly WaveOutEvent _soundOut;
+    private static readonly IWavePlayer _soundOut;
     private static readonly CompositeDisposable _compositeDisposable;
 
     private static readonly BehaviorSubject<string> _currentSongTitleSubject = new(string.Empty);
@@ -44,7 +44,7 @@ public static class MusicPlayer
 
     static MusicPlayer()
     {
-        _soundOut = new WaveOutEvent();
+        _soundOut = SoundOutputFactory.Create();
 
         _compositeDisposable = new CompositeDisposable(_soundOut,
             _currentSongTitleSubject,
@@ -97,7 +97,7 @@ public static class MusicPlayer
 
     public static void PreviousSong()
     {
-        int trackIndexIncrease = ShuffleMode == ShuffleMode.Shuffle ? new Random().Next(0, _activePlaylist.Count) : 1;
+        int trackIndexIncrease = ShuffleMode == ShuffleMode.Shuffle ? new Random().Next(1, _activePlaylist.Count) : 1;
 
         _currentTrackIndex = (_currentTrackIndex - trackIndexIncrease + _activePlaylist.Count) % _activePlaylist.Count;
 
@@ -109,6 +109,7 @@ public static class MusicPlayer
         }
 
         _soundOut.Play();
+        PlayMode = PlayMode.Playing;
 
         if (_currentSongTitle == LEOMON_SONG_TITLE)
         {
@@ -140,7 +141,7 @@ public static class MusicPlayer
 
     public static void NextSong()
     {
-        int trackIndexIncrease = ShuffleMode == ShuffleMode.Shuffle ? new Random().Next(0, _activePlaylist.Count) : 1;
+        int trackIndexIncrease = ShuffleMode == ShuffleMode.Shuffle ? new Random().Next(1, _activePlaylist.Count) : 1;
 
         _currentTrackIndex = (_currentTrackIndex + trackIndexIncrease) % _activePlaylist.Count;
 
@@ -152,6 +153,7 @@ public static class MusicPlayer
         }
 
         _soundOut.Play();
+        PlayMode = PlayMode.Playing;
 
         if (_currentSongTitle == LEOMON_SONG_TITLE)
         {
@@ -355,7 +357,7 @@ public static class MusicPlayer
 
         if (RepeatMode == RepeatMode.All)
         {
-            int trackIndexIncrease = ShuffleMode == ShuffleMode.Shuffle ? new Random().Next(0, _activePlaylist.Count) : 1;
+            int trackIndexIncrease = ShuffleMode == ShuffleMode.Shuffle ? new Random().Next(1, _activePlaylist.Count) : 1;
 
             _currentTrackIndex = (_currentTrackIndex + trackIndexIncrease) % _activePlaylist.Count;
         }

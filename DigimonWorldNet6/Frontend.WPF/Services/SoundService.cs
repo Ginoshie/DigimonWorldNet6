@@ -18,7 +18,7 @@ public static class SoundService
             }
 
             AudioFileReader audioFile = new(sfxPath);
-            WaveOutEvent soundOut = new();
+            IWavePlayer soundOut = SoundOutputFactory.Create();
             soundOut.Init(audioFile);
             soundOut.Volume = volume;
             soundOut.PlaybackStopped += (_, _) =>

@@ -21,7 +21,7 @@ public class MusicPlayerViewModel : BaseWindowViewModel, IDisposable
     private readonly CompositeDisposable _compositeDisposable;
 
     private TimeSpan _songLength;
-    private int _volume = (int)(Services.MusicPlayer.Volume * 100f);
+    private int _volume = (int)MathF.Round(Services.MusicPlayer.Volume * 100f);
 
     public MusicPlayerViewModel(Window window) : base(window)
     {
@@ -167,14 +167,14 @@ public class MusicPlayerViewModel : BaseWindowViewModel, IDisposable
     {
         get;
         set => SetField(ref field, value);
-    } = Services.MusicPlayer.Volume > 0;
+    } = Services.MusicPlayer.Volume == 0;
 
     public float Volume
     {
         get => _volume;
         set
         {
-            if (Math.Abs(Services.MusicPlayer.Volume - value) < 0.001)
+            if (Math.Abs(Services.MusicPlayer.Volume - value / 100) < 0.001)
             {
                 return;
             }
@@ -284,7 +284,7 @@ public class MusicPlayerViewModel : BaseWindowViewModel, IDisposable
 
     private void OnVolumeChanged(float newVolume)
     {
-        _volume = (int)(newVolume * 100f);
+        _volume = (int)MathF.Round(newVolume * 100f);
         OnPropertyChanged(nameof(Volume));
     }
 
