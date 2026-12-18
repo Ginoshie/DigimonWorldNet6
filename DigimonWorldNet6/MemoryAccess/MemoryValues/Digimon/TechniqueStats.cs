@@ -31,6 +31,10 @@ public sealed class TechniqueStats(ProcessMemory mem, PsxRam ram) : MemoryValueS
     private byte FilthFlags { get; set; }
     private byte FilthUltimateFlags { get; set; }
 
+    /// <summary>
+    /// Counts like the game does for evolutions: every flag, filth included. Dynamite Kick and Horizontal Kick count twice,
+    /// because learning them also sets a second flag (the first filth flag and the second ultimate filth flag).
+    /// </summary>
     public int LearnedTechniqueCount()
     {
         return BitOperations.PopCount(FireFlags)
@@ -38,7 +42,9 @@ public sealed class TechniqueStats(ProcessMemory mem, PsxRam ram) : MemoryValueS
                + BitOperations.PopCount(IceFlags)
                + BitOperations.PopCount(MechFlags)
                + BitOperations.PopCount(EarthFlags)
-               + BitOperations.PopCount(BattleFlags);
+               + BitOperations.PopCount(BattleFlags)
+               + BitOperations.PopCount(FilthFlags)
+               + BitOperations.PopCount(FilthUltimateFlags);
     }
 
     // ===== Fire attacks =====
