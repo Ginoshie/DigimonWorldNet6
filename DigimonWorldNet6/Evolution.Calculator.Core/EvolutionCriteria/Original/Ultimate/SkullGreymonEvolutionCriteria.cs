@@ -16,5 +16,5 @@ public sealed class SkullGreymonEvolutionCriteria : IEvolutionCriteria
 
     public MainCriteriaWeight Weight => new(30);
 
-    public BonusCriteria BonusCriteria => new(battles: 40, isBattlesCriteriaAMaximum: false, techniqueCount: 30);
+    public BonusCriteria BonusCriteria => new(battles: 40, isBattlesCriteriaAMaximum: false, techniqueCount: 45);
 }

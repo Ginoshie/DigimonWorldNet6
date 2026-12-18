@@ -16,5 +16,5 @@ public sealed class MetalMamemonEvolutionCriteria : IEvolutionCriteria
 
     public MainCriteriaWeight Weight => new(10);
 
-    public BonusCriteria BonusCriteria => new(happiness: 95, battles: 30, isBattlesCriteriaAMaximum: false, techniqueCount: 30);
+    public BonusCriteria BonusCriteria => new(happiness: 95, techniqueCount: 30);
 }

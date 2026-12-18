@@ -10,7 +10,7 @@ public sealed class ElecmonEvolutionCriteria : IEvolutionCriteria
 
     public EvolutionResult EvolutionResult => EvolutionResult.Elecmon;
 
-    public MainCriteriaStats Stats => new(hp: 10, off: 10, speed: 1);
+    public MainCriteriaStats Stats => new(hp: 10, off: 1, speed: 1);
 
     public MainCriteriaCareMistakes CareMistakes => new(0);
 

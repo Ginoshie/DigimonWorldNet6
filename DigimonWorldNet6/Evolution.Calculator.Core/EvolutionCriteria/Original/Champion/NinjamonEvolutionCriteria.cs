@@ -16,5 +16,5 @@ public sealed class NinjamonEvolutionCriteria : IEvolutionCriteria
 
     public MainCriteriaWeight Weight => new(10);
 
-    public BonusCriteria BonusCriteria => new(battles: 15, isBattlesCriteriaAMaximum: true, techniqueCount: 35);
+    public BonusCriteria BonusCriteria => new(battles: 15, isBattlesCriteriaAMaximum: false, techniqueCount: 35);
 }

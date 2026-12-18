@@ -10,7 +10,7 @@ public sealed class GiromonEvolutionCriteria : IEvolutionCriteria
 
     public EvolutionResult EvolutionResult => EvolutionResult.Giromon;
 
-    public MainCriteriaStats Stats => new(off: 400, speed: 3200, brains: 400);
+    public MainCriteriaStats Stats => new(off: 400, speed: 300, brains: 400);
 
     public MainCriteriaCareMistakes CareMistakes => new(15);
 
