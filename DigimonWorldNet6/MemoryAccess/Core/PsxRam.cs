@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace MemoryAccess.Core
 {
@@ -37,7 +38,7 @@ namespace MemoryAccess.Core
 
         public virtual IntPtr A(int offset) => Base + offset;
 
-        private static IntPtr ScanForPattern(IntPtr processHandle, byte[] pattern)
+        private static IntPtr ScanForPattern(SafeProcessHandle processHandle, byte[] pattern)
         {
             IntPtr address = IntPtr.Zero;
             while (VirtualQueryEx(processHandle, address, out MemoryBasicInformation mbi, Marshal.SizeOf<MemoryBasicInformation>()) != 0)
@@ -108,11 +109,11 @@ namespace MemoryAccess.Core
         }
 
         [DllImport("kernel32.dll")]
-        private static extern int VirtualQueryEx(IntPtr hProcess, IntPtr lpAddress, out MemoryBasicInformation lpBuffer, int dwLength);
+        private static extern int VirtualQueryEx(SafeProcessHandle hProcess, IntPtr lpAddress, out MemoryBasicInformation lpBuffer, int dwLength);
 
         [DllImport("kernel32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool ReadProcessMemory(IntPtr hProcess, IntPtr lpBaseAddress, [Out] byte[] lpBuffer, int dwSize, out int lpNumberOfBytesRead);
+        private static extern bool ReadProcessMemory(SafeProcessHandle hProcess, IntPtr lpBaseAddress, [Out] byte[] lpBuffer, int dwSize, out int lpNumberOfBytesRead);
 
         private class EmptyPsxRam : PsxRam
         {

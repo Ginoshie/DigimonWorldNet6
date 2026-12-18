@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace MemoryAccess.Core;
 
@@ -12,13 +13,14 @@ public class ProcessMemory
     public ProcessMemory(Process process)
     {
         Handle = OpenProcess(0x1F0FFF, false, process.Id);
-        if (Handle == IntPtr.Zero)
+        if (Handle.IsInvalid)
         {
             throw new Exception("Failed to open process");
         }
     }
 
-    public IntPtr Handle { get; }
+    /// <summary>Closes itself once no reader uses it anymore.</summary>
+    public SafeProcessHandle Handle { get; } = new();
 
     public static ProcessMemory Empty { get; } = new EmptyProcessMemory();
 
@@ -73,11 +75,11 @@ public class ProcessMemory
     }
 
     [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern IntPtr OpenProcess(int dwDesiredAccess, bool bInheritHandle, int dwProcessId);
+    private static extern SafeProcessHandle OpenProcess(int dwDesiredAccess, bool bInheritHandle, int dwProcessId);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool ReadProcessMemory(
-        IntPtr hProcess,
+        SafeProcessHandle hProcess,
         IntPtr lpBaseAddress,
         [Out] byte[] lpBuffer,
         int dwSize,
@@ -86,7 +88,7 @@ public class ProcessMemory
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool WriteProcessMemory(
-        IntPtr hProcess,
+        SafeProcessHandle hProcess,
         IntPtr lpBaseAddress,
         [In] byte[] lpBuffer,
         int dwSize,
