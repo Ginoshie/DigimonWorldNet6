@@ -5,6 +5,9 @@ namespace MemoryAccess.Core
 {
     public class PsxRam
     {
+        private const int SIGNATURE_OFFSET = 0x90800;
+        private const int PAGE_SIZE = 0x1000;
+
         private PsxRam()
         {
         }
@@ -23,13 +26,11 @@ namespace MemoryAccess.Core
                 0x72, 0x00, 0x09, 0x24, 0x00, 0x00, 0x00, 0x00
             ];
 
-            Base = ScanForPattern(mem.Handle, sig);
+            Base = FindRamBase(mem.Handle, sig);
             if (Base == IntPtr.Zero)
             {
                 throw new Exception("PSX RAM base not found. Signature mismatch or DuckStation build not compatible.");
             }
-
-            Base -= 0x90800;
         }
 
         public static PsxRam Empty { get; } = new EmptyPsxRam();
@@ -38,7 +39,10 @@ namespace MemoryAccess.Core
 
         public virtual IntPtr A(int offset) => Base + offset;
 
-        private static IntPtr ScanForPattern(SafeProcessHandle processHandle, byte[] pattern)
+        /// <summary>
+        /// The emulator can also hold leftover copies of the game, such as a loading buffer. The real RAM starts at a page boundary, those usually do not.
+        /// </summary>
+        private static IntPtr FindRamBase(SafeProcessHandle processHandle, byte[] pattern)
         {
             IntPtr address = IntPtr.Zero;
             while (VirtualQueryEx(processHandle, address, out MemoryBasicInformation mbi, Marshal.SizeOf<MemoryBasicInformation>()) != 0)
@@ -51,10 +55,14 @@ namespace MemoryAccess.Core
                     byte[] buffer = new byte[(int)mbi.RegionSize];
                     if (ReadProcessMemory(processHandle, mbi.BaseAddress, buffer, buffer.Length, out _))
                     {
-                        int index = IndexOf(buffer, pattern);
-                        if (index >= 0)
+                        for (int index = IndexOf(buffer, pattern, 0); index >= 0; index = IndexOf(buffer, pattern, index + 1))
                         {
-                            return mbi.BaseAddress + index;
+                            IntPtr ramBase = mbi.BaseAddress + index - SIGNATURE_OFFSET;
+
+                            if (ramBase % PAGE_SIZE == 0)
+                            {
+                                return ramBase;
+                            }
                         }
                     }
                 }
@@ -65,9 +73,9 @@ namespace MemoryAccess.Core
             return IntPtr.Zero;
         }
 
-        private static int IndexOf(byte[] buffer, byte[] pattern)
+        private static int IndexOf(byte[] buffer, byte[] pattern, int start)
         {
-            for (int i = 0; i <= buffer.Length - pattern.Length; i++)
+            for (int i = start; i <= buffer.Length - pattern.Length; i++)
             {
                 bool match = true;
                 for (int j = 0; j < pattern.Length; j++)
