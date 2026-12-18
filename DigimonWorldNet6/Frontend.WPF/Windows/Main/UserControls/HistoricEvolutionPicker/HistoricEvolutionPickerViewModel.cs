@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive.Disposables;
+using System.Reactive.Linq;
+using System.Threading;
 using System.Windows.Input;
 using DigimonWorld.Evolution.Calculator.Core;
 using DigimonWorld.Frontend.WPF.Models;
@@ -26,7 +28,10 @@ public class HistoricEvolutionPickerViewModel : BaseViewModel, IDisposable
 
         _disposables = new CompositeDisposable
         {
-            UserConfigurationManager.CurrentEvolutionCalculatorConfig.Subscribe(OnCurrentEvolutionCalculatorConfigChanged),
+            UserConfigurationManager.CurrentEvolutionCalculatorConfig
+                .Skip(1)
+                .ObserveOn(SynchronizationContext.Current!)
+                .Subscribe(OnCurrentEvolutionCalculatorConfigChanged),
             HistoricEvolutionEventHub.SyncFreshStageHistoricEvolutionsObservable.Subscribe(_ => SyncHistoricEvolutions(AllActiveFreshDigimonNames)),
             HistoricEvolutionEventHub.SyncInTrainingStageHistoricEvolutionsObservable.Subscribe(_ => SyncHistoricEvolutions(AllActiveInTrainingDigimonNames)),
             HistoricEvolutionEventHub.SyncRookieStageHistoricEvolutionsObservable.Subscribe(_ => SyncHistoricEvolutions(AllActiveRookieDigimonNames)),
@@ -34,6 +39,8 @@ public class HistoricEvolutionPickerViewModel : BaseViewModel, IDisposable
             HistoricEvolutionEventHub.SyncUltimateStageHistoricEvolutionsObservable.Subscribe(_ => SyncHistoricEvolutions(AllActiveUltimateDigimonNames)),
             HistoricEvolutionEventHub.SyncAllStagesHistoricEvolutionsObservable.Subscribe(_ => SyncHistoricEvolutions(AllActiveDigimonNames()))
         };
+
+        OnCurrentEvolutionCalculatorConfigChanged(UserConfigurationManager.EvolutionCalculatorConfig);
     }
 
     public ICommand HistoricEvolutionClickedCommand { get; }

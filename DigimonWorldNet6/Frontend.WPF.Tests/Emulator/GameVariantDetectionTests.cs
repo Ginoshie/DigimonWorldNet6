@@ -53,8 +53,8 @@ public sealed class GameVariantDetectionTests
         // Assert
         CurrentVariant.ShouldBe(BOTH_PATCHES);
         UserConfigurationManager.GetConfiguration().EvolutionCalculatorConfig.GameVariant.ShouldBe(BOTH_PATCHES);
-        viewModel.AvailableDigimonTypes.ShouldContain(DigimonName.Myotismon);
         UiThread.WaitUntil(() => viewModel.PlayerDigimonType == DigimonName.Panjyamon, "the Digimon is shown");
+        viewModel.AvailableDigimonTypes.ShouldContain(DigimonName.Myotismon);
     }
 
     [Test]

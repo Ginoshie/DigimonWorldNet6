@@ -24,7 +24,6 @@ using Shared.Enums;
 using Shared.Extensions;
 using Shared.Services;
 using Shared.Services.Events;
-using GameVariant = Shared.Enums.GameVariant;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.TamerVision;
 
@@ -44,7 +43,6 @@ public class TamerVisionViewModel : BaseViewModel, IDisposable
     private readonly Brush _defaultEvolutionResultBackground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#354A5B"));
     private readonly SynchronizationContext _uiSynchronizationContext;
 
-    private GameVariant _gameVariant = GameVariant.Original;
     private Digimon _syncedDigimon;
     private EvoResultMask _currentEvoResultMask;
     private bool _emulatorIsConnected;
@@ -77,7 +75,6 @@ public class TamerVisionViewModel : BaseViewModel, IDisposable
 
         _disposables = new CompositeDisposable(
             _speakingSimulator,
-            UserConfigurationManager.CurrentEvolutionCalculatorConfig.Subscribe(evolutionCalculatorConfig => _gameVariant = evolutionCalculatorConfig.GameVariant),
             UserConfigurationManager.CurrentTamerVisionConfig.Subscribe(OnTamerVisionConfigChanged),
             EmulatorLinkEventHub.EmulatorConnectedObservable.Subscribe(OnEmulatorConnectedChanged),
             _memorySyncDisposable
@@ -465,7 +462,7 @@ public class TamerVisionViewModel : BaseViewModel, IDisposable
 
         if (profileStats.DigimonType != 0)
         {
-            _syncedDigimon = DigimonTypes.Get(profileStats.DigimonType, _gameVariant);
+            _syncedDigimon = DigimonTypes.Get(profileStats.DigimonType, UserConfigurationManager.EvolutionCalculatorConfig.GameVariant);
         }
 
         Virus = profileStats.VirusBar;

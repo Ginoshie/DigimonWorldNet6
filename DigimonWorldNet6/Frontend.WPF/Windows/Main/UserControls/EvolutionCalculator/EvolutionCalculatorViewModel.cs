@@ -66,11 +66,16 @@ public sealed class EvolutionCalculatorViewModel : BaseViewModel, IDisposable
             EmulatorLinkEventHub.EmulatorConnectedObservable.Subscribe(OnEmulatorConnectedChanged),
 
             // UserConfig
-            UserConfigurationManager.CurrentEvolutionCalculatorConfig.Subscribe(UpdateAvailableDigimon),
+            UserConfigurationManager.CurrentEvolutionCalculatorConfig
+                .Skip(1)
+                .ObserveOn(_uiSynchronizationContext)
+                .Subscribe(UpdateAvailableDigimon),
 
             // Memory sync
             _memorySyncDisposable
         );
+
+        UpdateAvailableDigimon(UserConfigurationManager.EvolutionCalculatorConfig);
 
         SetEvolutionResult = new CommandHandler(CalculateEvolutionResult);
 

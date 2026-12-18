@@ -90,13 +90,55 @@ public sealed class EvolutionCalculatorViewModelTests : ConnectedEmulatorTestBas
         // Arrange
         UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual);
         UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Vice);
+        UiThread.ProcessQueue();
         _sut.PlayerDigimonType = DigimonName.Gigadramon;
 
         // Act
         UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Original);
+        UiThread.ProcessQueue();
 
         // Assert
         _sut.AvailableDigimonTypes.ShouldNotContain(DigimonName.Gigadramon);
         _sut.AvailableDigimonTypes.ShouldContain(_sut.PlayerDigimonType);
+    }
+
+    [Test]
+    public void AvailableDigimon_ShouldChangeOnUiThread_WhenVersionIsDetectedInTheBackground()
+    {
+        // Arrange
+        UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual);
+        List<int> threads = [];
+        _sut.PropertyChanged += (_, _) => threads.Add(Environment.CurrentManagedThreadId);
+
+        // Act
+        Task.Run(() => UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Vice)).Wait();
+        UiThread.WaitUntil(() => _sut.AvailableDigimonTypes.Contains(DigimonName.Gigadramon), "the Digimon are updated");
+
+        // Assert
+        threads.ShouldNotBeEmpty();
+        threads.ShouldAllBe(thread => thread == Environment.CurrentManagedThreadId);
+    }
+
+    [Test]
+    public void Constructor_ShouldRecognizeDigimonOfTheVersion_WhenOpenedWhileConnected()
+    {
+        // Arrange - ID 62 does not exist in the original game
+        UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Vice | GameVariant.MyotismonPatch);
+        Emulator.WriteByte(FakeEmulatorProcess.DIGIMON_TYPE, 62);
+        UiThread.WaitUntil(() => Reader.ProfileStats.DigimonType == 62, "the Digimon is read");
+
+        try
+        {
+            // Act
+            using EvolutionCalculatorViewModel sut = new();
+
+            // Assert
+            sut.PlayerDigimonType.ShouldBe(DigimonName.Myotismon);
+        }
+        finally
+        {
+            Emulator.WriteByte(FakeEmulatorProcess.DIGIMON_TYPE, 3);
+            UiThread.WaitUntil(() => Reader.ProfileStats.DigimonType == 3, "the Digimon is restored");
+        }
     }
 }
