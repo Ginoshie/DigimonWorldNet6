@@ -400,49 +400,49 @@ public sealed class TechniqueStats(ProcessMemory mem, PsxRam ram) : MemoryValueS
 
     private void SetFire(int bit, bool value)
     {
-        FireFlags = WithBit(FireFlags, bit, value);
+        FireFlags = WithBit(mem.ReadByte(ram.A(FIRE_ADDR)), bit, value);
         mem.WriteByte(ram.A(FIRE_ADDR), FireFlags);
     }
 
     private void SetBattle(int bit, bool value)
     {
-        BattleFlags = WithBit(BattleFlags, bit, value);
+        BattleFlags = WithBit(mem.ReadByte(ram.A(BATTLE_ADDR)), bit, value);
         mem.WriteByte(ram.A(BATTLE_ADDR), BattleFlags);
     }
 
     private void SetAir(int bit, bool value)
     {
-        AirFlags = WithBit(AirFlags, bit, value);
+        AirFlags = WithBit(mem.ReadByte(ram.A(AIR_ADDR)), bit, value);
         mem.WriteByte(ram.A(AIR_ADDR), AirFlags);
     }
 
     private void SetEarth(int bit, bool value)
     {
-        EarthFlags = WithBit(EarthFlags, bit, value);
+        EarthFlags = WithBit(mem.ReadByte(ram.A(EARTH_ADDR)), bit, value);
         mem.WriteByte(ram.A(EARTH_ADDR), EarthFlags);
     }
 
     private void SetIce(int bit, bool value)
     {
-        IceFlags = WithBit(IceFlags, bit, value);
+        IceFlags = WithBit(mem.ReadByte(ram.A(ICE_ADDR)), bit, value);
         mem.WriteByte(ram.A(ICE_ADDR), IceFlags);
     }
 
     private void SetMech(int bit, bool value)
     {
-        MechFlags = WithBit(MechFlags, bit, value);
+        MechFlags = WithBit(mem.ReadByte(ram.A(MECH_ADDR)), bit, value);
         mem.WriteByte(ram.A(MECH_ADDR), MechFlags);
     }
 
     private void SetFilth(int bit, bool value)
     {
-        FilthFlags = WithBit(FilthFlags, bit, value);
+        FilthFlags = WithBit(mem.ReadByte(ram.A(FILTH_ADDR)), bit, value);
         mem.WriteByte(ram.A(FILTH_ADDR), FilthFlags);
     }
 
     private void SetFilthUltimate(int bit, bool value)
     {
-        FilthUltimateFlags = WithBit(FilthUltimateFlags, bit, value);
+        FilthUltimateFlags = WithBit(mem.ReadByte(ram.A(FILTH_ULTIMATE_ADDR)), bit, value);
         mem.WriteByte(ram.A(FILTH_ULTIMATE_ADDR), FilthUltimateFlags);
     }
 

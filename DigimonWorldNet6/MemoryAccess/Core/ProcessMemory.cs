@@ -5,7 +5,7 @@ namespace MemoryAccess.Core;
 
 public class ProcessMemory
 {
-    private ProcessMemory()
+    protected ProcessMemory()
     {
     }
 

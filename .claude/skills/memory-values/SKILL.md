@@ -19,11 +19,12 @@ For a packed flag byte, cache the byte and expose `bool` properties via helpers:
 private bool HasBit(int bit) => (_flags & (1 << bit)) != 0;
 private void SetFlag(int bit, bool value)
 {
+    _flags = mem.ReadByte(ram.A(FLAGS_OFFSET));
     _flags = (byte)(value ? _flags | (1 << bit) : _flags & ~(1 << bit));
     mem.WriteByte(ram.A(FLAGS_OFFSET), _flags);
 }
 ```
-Read-modify-write preserves the other bits. (Cheat Engine `BitStart` N = bit index N, i.e. mask `1 << N`.)
+Re-read the byte from RAM right before modifying it: the cached copy is up to 1s old, and locked values write every 100ms, so writing from the cache erases bits the game just set. (Cheat Engine `BitStart` N = bit index N, i.e. mask `1 << N`.)
 
 ## Reference
 `DW1_NTSC.CT` (bundled Cheat Engine table) is the source of addresses/bit positions — grep it for a value before assuming one doesn't exist.

@@ -151,6 +151,7 @@ public class Technical(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBase
 
     private void SetFlag(int bit, bool value)
     {
+        _slotFlags = mem.ReadByte(ram.A(SLOT_FLAGS_OFFSET));
         _slotFlags = (byte)(value ? _slotFlags | (1 << bit) : _slotFlags & ~(1 << bit));
         mem.WriteByte(ram.A(SLOT_FLAGS_OFFSET), _slotFlags);
     }

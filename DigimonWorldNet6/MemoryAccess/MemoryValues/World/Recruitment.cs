@@ -328,6 +328,7 @@ public class Recruitment(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBase
 
     private void SetBit(int index, int bit, bool value)
     {
+        _data[index] = mem.ReadByte(ram.A(RECRUITMENT_BASE_OFFSET + index));
         _data[index] = (byte)(value ? _data[index] | (1 << bit) : _data[index] & ~(1 << bit));
         mem.WriteByte(ram.A(RECRUITMENT_BASE_OFFSET + index), _data[index]);
     }

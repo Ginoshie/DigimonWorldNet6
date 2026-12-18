@@ -134,6 +134,7 @@ public sealed class ConditionStats(ProcessMemory mem, PsxRam ram) : MemoryValueS
 
     private void SetFlag(int bit, bool value)
     {
+        _flags = mem.ReadByte(ram.A(FLAGS_OFFSET));
         _flags = (byte)(value ? _flags | (1 << bit) : _flags & ~(1 << bit));
         mem.WriteByte(ram.A(FLAGS_OFFSET), _flags);
     }
