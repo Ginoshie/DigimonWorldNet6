@@ -48,8 +48,8 @@ public class HistoricEvolutionsBottomPaneViewModelComponent : PaneBaseViewModel,
         this.WhenAnyValue(x => x.PaneIsOpen)
             .Select(paneIsOpen => paneIsOpen ? PANEL_OPENED_X_OFFSET : PANEL_CLOSED_X_OFFSET)
             .DistinctUntilChanged()
-            .SelectMany(targetOffset => AnimateOffset(PaneOffset, targetOffset))
-            .ObserveOn(_uiSynchronizationContext)
+            .Select(targetOffset => AnimateOffset(PaneOffset, targetOffset).ObserveOn(_uiSynchronizationContext))
+            .Switch()
             .Subscribe(v => PaneOffset = v)
             .DisposeWith(_disposable);
 
@@ -58,8 +58,8 @@ public class HistoricEvolutionsBottomPaneViewModelComponent : PaneBaseViewModel,
         this.WhenAnyValue(x => x.EmulatorSyncButtonSectionIsOpen)
             .Select(emulatorSyncButtonSectionIsOpen => emulatorSyncButtonSectionIsOpen ? EMULATOR_SYNC_BUTTON_SECTION_OPENED_X_OFFSET : EMULATOR_SYNC_BUTTON_SECTION_CLOSED_X_OFFSET)
             .DistinctUntilChanged()
-            .SelectMany(targetOffset => AnimateOffset(EmulatorButtonSectionOffset, targetOffset))
-            .ObserveOn(_uiSynchronizationContext)
+            .Select(targetOffset => AnimateOffset(EmulatorButtonSectionOffset, targetOffset).ObserveOn(_uiSynchronizationContext))
+            .Switch()
             .Subscribe(v => EmulatorButtonSectionOffset = v)
             .DisposeWith(_disposable);
 

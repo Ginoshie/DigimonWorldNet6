@@ -23,6 +23,8 @@ public class EmulatorLinkRightPaneViewModelComponent : PaneBaseViewModel, IDispo
 
     public EmulatorLinkRightPaneViewModelComponent()
     {
+        SynchronizationContext uiSynchronizationContext = SynchronizationContext.Current!;
+
         ToggleRightPaneCommand = new CommandHandler(ToggleRightPane);
 
         EmulatorLinkSyncModeIsManual = UserConfigurationManager.EmulatorLinkConfig.EmulatorLinkSyncMode == EmulatorLinkSyncMode.Manual;
@@ -38,8 +40,8 @@ public class EmulatorLinkRightPaneViewModelComponent : PaneBaseViewModel, IDispo
             .Merge(this.WhenAnyValue(x => x.PaneEnabled))
             .Select(_ => GetTargetOffset())
             .DistinctUntilChanged()
-            .SelectMany(targetOffset => AnimateOffset(PaneOffset, targetOffset))
-            .ObserveOn(SynchronizationContext.Current!)
+            .Select(targetOffset => AnimateOffset(PaneOffset, targetOffset).ObserveOn(uiSynchronizationContext))
+            .Switch()
             .Subscribe(v => PaneOffset = v)
             .DisposeWith(_disposable);
     }

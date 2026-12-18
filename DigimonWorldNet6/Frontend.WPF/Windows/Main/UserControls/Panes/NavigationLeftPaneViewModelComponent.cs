@@ -30,6 +30,8 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
     public NavigationLeftPaneViewModelComponent(Action<UserControl> setCurrentSelectedMainWindowContent)
     {
+        SynchronizationContext uiSynchronizationContext = SynchronizationContext.Current!;
+
         _setCurrentSelectedMainWindowContent = setCurrentSelectedMainWindowContent;
         ToggleLeftPaneCommand = new CommandHandler(ToggleLeftPane);
 
@@ -49,8 +51,8 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
             this.WhenAnyValue(x => x.PaneIsOpen)
                 .Select(paneIsOpen => paneIsOpen ? PANEL_OPENED_X_OFFSET : PANEL_CLOSED_X_OFFSET)
                 .DistinctUntilChanged()
-                .SelectMany(targetOffset => AnimateOffset(PaneOffset, targetOffset))
-                .ObserveOn(SynchronizationContext.Current!)
+                .Select(targetOffset => AnimateOffset(PaneOffset, targetOffset).ObserveOn(uiSynchronizationContext))
+                .Switch()
                 .Subscribe(v => PaneOffset = v));
     }
 
