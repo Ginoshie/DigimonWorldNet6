@@ -7,18 +7,24 @@ using MemoryAccess.MemoryValues.Evolution;
 using MemoryAccess.MemoryValues.Tamer;
 using MemoryAccess.MemoryValues.Technical;
 using MemoryAccess.MemoryValues.World;
+using Shared.Services;
 using Shared.Services.Events;
 
 namespace MemoryAccess;
 
 public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
 {
+    // Agumon's name in the Digimon table of the US game program. Unlike the stats, it is there before a save is loaded.
+    private const int AGUMON_NAME_OFFSET = 0x0012CF50;
+    // The program takes a few seconds to load from disc, so one missing name does not mean a wrong ROM yet.
+    private const int FAILED_ROM_CHECKS_BEFORE_REPORT = 5;
+
     private static readonly Lazy<LiveMemoryReader> _instance = new(() => new LiveMemoryReader());
 
     private readonly CompositeDisposable _disposables;
 
     private CancellationTokenSource? _cts;
-    private string _emulatorProcessName = "duckstation-qt-x64-ReleaseLTCG";
+    private string _emulatorProcessName = UserConfigurationManager.EmulatorLinkConfig.SelectedProcessName;
 
     private readonly SerialDisposable _parameterStats = new();
     private readonly SerialDisposable _conditionStats = new();
@@ -172,6 +178,10 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
     private async Task MonitorEmulatorAsync(CancellationToken token)
     {
         Process? attachedProcess = null;
+        bool isUsRom = false;
+        int failedRomChecks = 0;
+
+        Connected = false;
 
         while (!token.IsCancellationRequested)
         {
@@ -189,6 +199,8 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
                         attachedProcess = null;
                     }
 
+                    failedRomChecks = 0;
+
                     await Task.Delay(1000, token);
                     continue;
                 }
@@ -197,24 +209,29 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
                     attachedProcess.HasExited ||
                     attachedProcess.Id != proc.Id)
                 {
-                    Attach(proc);
-
-                    if (!AreParameterStatsWithinExpectedRanges())
-                    {
-                        ResetMemorySyncs();
-                        EmulatorLinkEventHub.SignalEmulatorInvalidRomDetected();
-                        break;
-                    }
-
-                    Connected = true;
+                    isUsRom = Attach(proc);
                     attachedProcess = proc;
                 }
 
-                if (!AreParameterStatsWithinExpectedRanges())
+                if (AreParameterStatsWithinExpectedRanges())
                 {
-                    Start();
+                    Connected = true;
+                    failedRomChecks = 0;
+                } else
+                {
+                    // Keep trying: the stats are 0 until a save is loaded.
+                    Connected = false;
+                    ResetMemorySyncs();
+                    attachedProcess = null;
+
+                    failedRomChecks = isUsRom ? 0 : failedRomChecks + 1;
+
+                    if (failedRomChecks == FAILED_ROM_CHECKS_BEFORE_REPORT)
+                    {
+                        EmulatorLinkEventHub.SignalEmulatorInvalidRomDetected();
+                    }
                 }
-                
+
                 await Task.Delay(1000, token);
             }
             catch (TaskCanceledException)
@@ -227,11 +244,10 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
                 await Task.Delay(1000, token);
             }
         }
-
-        Connected = false;
     }
 
-    private void Attach(Process proc)
+    /// <returns>Whether the US version of the game is loaded.</returns>
+    private bool Attach(Process proc)
     {
         ProcessMemory mem = new(proc);
         PsxRam ram = new(mem);
@@ -268,6 +284,8 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         {
             WorldTime = WorldTime.Empty;
         }
+
+        return mem.ReadBytes(ram.A(AGUMON_NAME_OFFSET), 7).AsSpan().SequenceEqual("Agumon\0"u8);
     }
 
     private void OnPropertyChanged(string name) =>
@@ -301,6 +319,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         TechniqueStats = TechniqueStats.Empty;
         HistoricEvolutions = HistoricEvolutions.Empty;
         WorldTime = WorldTime.Empty;
+        Recruitment = Recruitment.Empty;
         Tamer = Tamer.Empty;
         Technical = Technical.Empty;
     }
