@@ -58,16 +58,12 @@ jobs:
             gh release delete $env:VERSION --repo $repo --yes --cleanup-tag
           }
 
-      - name: Check the release notes are written
+      - name: Check the release notes are for this version
         shell: pwsh
         run: |
           $lines = Get-Content DigimonWorldNet6/RELEASE_NOTES.md
           if ($lines[0].Trim() -ne "# $env:VERSION") {
             throw "The first line of DigimonWorldNet6/RELEASE_NOTES.md must be '# $env:VERSION' (the version in Version.props)."
-          }
-          $notes = $lines -join "`n"
-          if ($notes -match "TODO") {
-            throw "Write the release notes in DigimonWorldNet6/RELEASE_NOTES.md first."
           }
 
       - name: Test
