@@ -2,7 +2,7 @@
 
 ## Automatic (GitHub Actions)
 
-Write the notes for the release in `RELEASE_NOTES.md` (replace the TODO; the "Comments and suggestions" footer is added automatically), set `AppVersion` in `Version.props` and push. Then start the workflow by hand: GitHub, Actions tab, "Release", "Run workflow" on main (or `gh workflow run release.yml`). It never starts by itself, and the release creates the tag. If the version is already released, or lower than the latest release, the run stops (so a forgotten version bump is caught); tick "Overwrite" to skip that check, delete an existing release of that version and its tag first, and release anyway (its old discussion stays, a new one is made).
+Write the notes for the release in `RELEASE_NOTES.md` (first line `# <version>`, replace the TODO; the "Comments and suggestions" footer is added automatically), set `AppVersion` in `Version.props` and push. Then start the workflow by hand: GitHub, Actions tab, "Release", "Run workflow" on main (or `gh workflow run release.yml`). It never starts by itself, and the release creates the tag. If the version is already released, or lower than the latest release, the run stops (so a forgotten version bump is caught); tick "Overwrite" to skip that check, delete an existing release of that version and its tag first, and release anyway (its old discussion stays, a new one is made).
 
 `.github/workflows/release.yml` takes the version from `Version.props`, runs the tests, publishes, downloads the previous release (for delta packages), packs with Velopack and publishes the GitHub release, sets its notes from `RELEASE_NOTES.md` and creates its discussion (category General). It uses the built-in `GITHUB_TOKEN`, so no token is needed. The manual steps below do the same by hand.
 

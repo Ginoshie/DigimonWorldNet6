@@ -61,7 +61,11 @@ jobs:
       - name: Check the release notes are written
         shell: pwsh
         run: |
-          $notes = Get-Content DigimonWorldNet6/RELEASE_NOTES.md -Raw
+          $lines = Get-Content DigimonWorldNet6/RELEASE_NOTES.md
+          if ($lines[0].Trim() -ne "# $env:VERSION") {
+            throw "The first line of DigimonWorldNet6/RELEASE_NOTES.md must be '# $env:VERSION' (the version in Version.props)."
+          }
+          $notes = $lines -join "`n"
           if ($notes -match "TODO") {
             throw "Write the release notes in DigimonWorldNet6/RELEASE_NOTES.md first."
           }
@@ -120,6 +124,8 @@ jobs:
 
           If you have any suggestions or idea's please post them on this [ideas discussion](https://github.com/Ginoshie/DigimonWorldNet6/discussions/4)
           '@
-          $notes = (Get-Content DigimonWorldNet6/RELEASE_NOTES.md -Raw).TrimEnd() + "`n" + $footer
+          # The first line is the version heading; the release title already shows it.
+          $body = (Get-Content DigimonWorldNet6/RELEASE_NOTES.md | Select-Object -Skip 1) -join "`n"
+          $notes = $body.Trim() + "`n" + $footer
           Set-Content notes.md $notes -Encoding utf8
           gh release edit ${{ env.VERSION }} --repo ${{ github.repository }} --notes-file notes.md --discussion-category General
