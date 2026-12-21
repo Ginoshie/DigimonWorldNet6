@@ -20,6 +20,8 @@
             <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
             <Style x:Key="PresetButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Width" Value="96" />
+                <Setter Property="Height" Value="26" />
                 <Setter Property="Padding" Value="6,4" />
                 <Setter Property="Margin" Value="1" />
                 <Setter Property="FocusVisualStyle" Value="{StaticResource DefaultFocusStyle}" />
@@ -41,7 +43,7 @@
     </UserControl.Resources>
 
     <Grid>
-        <StackPanel Width="170" Visibility="{Binding IsRecruitmentSelected, Converter={StaticResource BoolToVis}}">
+        <StackPanel Width="200" Visibility="{Binding IsRecruitmentSelected, Converter={StaticResource BoolToVis}}">
                 <TextBlock Text="Recruits" Style="{StaticResource PresetHeaderStyle}" />
                 <UniformGrid Columns="2">
                     <Button Content="All" Command="{Binding RecruitAllCommand}" Tag="Recruits every Digimon." Style="{StaticResource PresetButtonStyle}" />
@@ -49,12 +51,22 @@
                 </UniformGrid>
         </StackPanel>
 
-        <StackPanel Width="170" Visibility="{Binding IsTechniquesSelected, Converter={StaticResource BoolToVis}}">
+        <StackPanel Width="200" Visibility="{Binding IsTechniquesSelected, Converter={StaticResource BoolToVis}}">
                 <TextBlock Text="Techniques" Style="{StaticResource PresetHeaderStyle}" />
                 <UniformGrid Columns="2">
                     <Button Content="All" Command="{Binding LearnAllTechniquesCommand}" Tag="Learns every technique." Style="{StaticResource PresetButtonStyle}" />
                     <Button Content="None" Command="{Binding ForgetAllTechniquesCommand}" Tag="Forgets every technique." Style="{StaticResource PresetButtonStyle}" />
                 </UniformGrid>
+                <ItemsControl ItemsSource="{Binding TechniqueGroups}" Margin="0,8,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <UniformGrid Columns="2">
+                                <Button Content="{Binding Name}" ContentStringFormat="All {0}" Command="{Binding DataContext.LearnTechniqueTypeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" Tag="{Binding LearnTooltip}" Style="{StaticResource PresetButtonStyle}" />
+                                <Button Content="{Binding Name}" ContentStringFormat="No {0}" Command="{Binding DataContext.ForgetTechniqueTypeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" Tag="{Binding ForgetTooltip}" Style="{StaticResource PresetButtonStyle}" />
+                            </UniformGrid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
         </StackPanel>
 
         <StackPanel Width="200" Visibility="{Binding IsDigimonSelected, Converter={StaticResource BoolToVis}}">

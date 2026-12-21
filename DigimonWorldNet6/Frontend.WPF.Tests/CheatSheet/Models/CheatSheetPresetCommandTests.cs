@@ -162,6 +162,26 @@ public sealed class CheatSheetPresetCommandTests
     }
 
     [Test]
+    public void TechniqueTypeCommands_ShouldNotThrow_WhenNoGameIsConnected()
+    {
+        // Arrange
+        using CheatSheetViewModel sut = new();
+
+        // Act
+        Action act = () =>
+        {
+            foreach (TechniqueCategoryViewModel group in sut.TechniqueGroups)
+            {
+                sut.LearnTechniqueTypeCommand.Execute(group);
+                sut.ForgetTechniqueTypeCommand.Execute(group);
+            }
+        };
+
+        // Assert
+        act.ShouldNotThrow();
+    }
+
+    [Test]
     public void TechniqueAndRecruitmentCommands_ShouldNotThrow_WhenNoGameIsConnected()
     {
         // Arrange

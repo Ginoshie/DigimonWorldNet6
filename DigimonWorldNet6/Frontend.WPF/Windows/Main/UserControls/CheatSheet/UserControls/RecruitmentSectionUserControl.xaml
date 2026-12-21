@@ -14,11 +14,11 @@
                 <ResourceDictionary Source="../DataTemplates/ZoneRowTemplate.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <system:Double x:Key="ColumnWidth">310</system:Double>
+            <system:Double x:Key="ColumnWidth">240</system:Double>
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid>
+    <Grid HorizontalAlignment="Left" Margin="12,0,0,0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -34,7 +34,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <ItemsControl Grid.Column="0" Width="{StaticResource ColumnWidth}" Margin="0,0,15,0"
+            <ItemsControl Grid.Column="0" Width="{StaticResource ColumnWidth}" Margin="0,0,10,0"
                           ItemsSource="{Binding RecruitmentZonesLeft}"
                           ItemTemplate="{StaticResource ZoneRowTemplate}" />
 

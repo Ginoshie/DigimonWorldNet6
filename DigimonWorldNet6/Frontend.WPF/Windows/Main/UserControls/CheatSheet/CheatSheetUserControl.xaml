@@ -145,7 +145,7 @@
                     </Border>
                 </Grid>
 
-                <Grid Grid.Column="1" Margin="10,0,0,0">
+                <Grid Grid.Column="1" Margin="10,0,0,0" IsEnabled="{Binding IsConnected}">
                     <userControls:RecruitmentSectionUserControl Grid.Column="0"
                         Visibility="{Binding IsRecruitmentSelected, Converter={StaticResource BoolToVis}}" />
 
@@ -163,6 +163,8 @@
 
                     <userControls:CombatSectionUserControl Grid.Column="0"
                         Visibility="{Binding IsCombatSelected, Converter={StaticResource BoolToVis}}" />
+
+                    <userControls:PresetButtonsUserControl Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
                 </Grid>
 
             </Grid>

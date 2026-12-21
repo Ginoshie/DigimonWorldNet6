@@ -47,6 +47,8 @@ public static class CheatSheetInputInfo
     public const long STARVATION_TIMER_MAX = 32767;
     public const long LIFESPAN_MIN = 0;
     public const long LIFESPAN_MAX = 32767;
+    public const int LIFESPAN_DEATH_NEXT_HOUR = 1;
+    public const int LIFESPAN_99_DAYS = 99 * 24;
 
     // Profile
     public const long WEIGHT_MIN = 0;

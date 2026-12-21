@@ -12,6 +12,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="../DataTemplates/MemoryValueRowTemplate.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <system:Double x:Key="IconDimension">28</system:Double>
@@ -28,7 +29,7 @@
                Source="/Images/Icons/Labels/techniques-label.png"
                Margin="0,0,0,10" />
 
-        <ItemsControl Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Top" ItemsSource="{Binding TechniqueGroups}">
+        <ItemsControl Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" ItemsSource="{Binding TechniqueGroups}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <UniformGrid Columns="4" />
@@ -36,7 +37,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <StackPanel Margin="0,0,10,8">
+                    <StackPanel Margin="0,0,1,8">
                         <Grid Margin="0,0,0,5">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -51,11 +52,25 @@
                                 </Border>
                             </Border>
 
-                            <TextBlock Grid.Column="1" Text="{Binding Name}"
-                                       Foreground="#D4D604"
-                                       FontSize="15"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Command="{Binding ToggleCommand}" Cursor="Hand" Focusable="False"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <ContentPresenter />
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter Property="Opacity" Value="0.5" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <Button.ToolTip>
+                                    <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="{Binding ToggleTooltip}" />
+                                </Button.ToolTip>
+                                <TextBlock Text="{Binding Name}"
+                                           Foreground="#D4D604"
+                                           FontSize="15" />
+                            </Button>
 
                             <Border Grid.Column="2" Width="{StaticResource IconDimension}" Height="{StaticResource IconDimension}" BorderBrush="#B0B0B0"
                                     BorderThickness="3,3,0,0" Background="#575C60">

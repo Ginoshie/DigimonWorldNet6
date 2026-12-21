@@ -6,10 +6,14 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading;
 using System.Windows.Input;
+using DigimonWorld.Evolution.Calculator.Core.DataObjects.EvolutionCriteria;
+using DigimonWorld.Evolution.Calculator.Core.Interfaces.EvolutionCriteria;
 using DigimonWorld.Frontend.WPF.Constants;
 using DigimonWorld.Frontend.WPF.Enums;
 using DigimonWorld.Frontend.WPF.Services;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper;
+using Domain;
 using MemoryAccess;
 using MemoryAccess.MemoryValues.Digimon;
 using MemoryAccess.MemoryValues.Tamer;
@@ -32,6 +36,7 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
     private readonly List<ILockableValue> _lockables;
     private readonly CompositeDisposable _subscriptions;
     private int _visibleInventorySlotCount = -1;
+    private DigimonName _evolutionTargetsFor = DigimonName.None;
 
     public CheatSheetViewModel()
     {
@@ -132,7 +137,7 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
                 new MemoryValueViewModel("Frigimon", () => recruitment().Frigimon, v => recruitment().Frigimon = v),
                 new MemoryValueViewModel("Garurumon", () => recruitment().Garurumon, v => recruitment().Garurumon = v)
             ]),
-            new("Moving Recruitments",
+            new("Moving Encounters",
             [
                 new MemoryValueViewModel("Nanimon", () => recruitment().Nanimon, v => recruitment().Nanimon = v),
                 new MemoryValueViewModel("Ogremon", () => recruitment().Ogremon, v => recruitment().Ogremon = v)
@@ -429,6 +434,46 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
 
         _speakingSimulator = new SpeakingSimulator();
         InstantDisplayCommand = new CommandHandler(InstantDisplay);
+        MinLifespanCommand = new CommandHandler(() => CareLifespan.Value = CheatSheetInputInfo.LIFESPAN_DEATH_NEXT_HOUR);
+        MaxLifespanCommand = new CommandHandler(() => CareLifespan.Value = CheatSheetInputInfo.LIFESPAN_99_DAYS);
+        ResetEvolutionTimerCommand = new CommandHandler(() => TechnicalEvolutionAgeInHours.Value = 0);
+        ReadyEvolutionTimerCommand = new CommandHandler(SetEvolutionTimerToThreshold);
+        FeedCommand = new CommandHandler(() =>
+        {
+            CareHungryTimer.Value = (int)CheatSheetInputInfo.HUNGRY_TIMER_MAX;
+            CareStarvationTimer.Value = (int)CheatSheetInputInfo.STARVATION_TIMER_MAX;
+        });
+        FullEnergyCommand = new CommandHandler(() => CareEnergyLevel.Value = (int)CheatSheetInputInfo.ENERGY_LEVEL_MAX);
+        ClearVirusCommand = new CommandHandler(() => CareVirusBar.Value = (int)CheatSheetInputInfo.VIRUS_BAR_MIN);
+        CleanSlateCommand = new CommandHandler(() => ConditionCareMistakes.Value = (int)CheatSheetInputInfo.CARE_MISTAKES_MIN);
+        MaxStatsCommand = new CommandHandler(() =>
+        {
+            StatHp.Value = (int)CheatSheetInputInfo.HP_MAX;
+            StatMp.Value = (int)CheatSheetInputInfo.MP_MAX;
+            StatOffense.Value = (int)CheatSheetInputInfo.OFFENSE_MAX;
+            StatDefense.Value = (int)CheatSheetInputInfo.DEFENSE_MAX;
+            StatSpeed.Value = (int)CheatSheetInputInfo.SPEED_MAX;
+            StatBrains.Value = (int)CheatSheetInputInfo.BRAINS_MAX;
+        });
+        HealCommand = new CommandHandler(() =>
+        {
+            StatCurrentHp.Value = StatHp.Value;
+            StatCurrentMp.Value = StatMp.Value;
+        });
+        MaxHappinessCommand = new CommandHandler(() => ConditionHappiness.Value = (int)CheatSheetInputInfo.HAPPINESS_MAX);
+        MaxDisciplineCommand = new CommandHandler(() => ConditionDiscipline.Value = (int)CheatSheetInputInfo.DISCIPLINE_MAX);
+        MaxLivesCommand = new CommandHandler(() => ProfileLives.Value = (int)CheatSheetInputInfo.LIVES_MAX);
+        NewbornCommand = new CommandHandler(() => TechnicalAgeInDays.Value = (int)CheatSheetInputInfo.AGE_IN_DAYS_MIN);
+        LearnAllTechniquesCommand = new CommandHandler(() => SetAllTechniques(true));
+        ForgetAllTechniquesCommand = new CommandHandler(() => SetAllTechniques(false));
+        LearnTechniqueTypeCommand = new RelayCommand<TechniqueCategoryViewModel>(group => SetTechniques(group, true));
+        ForgetTechniqueTypeCommand = new RelayCommand<TechniqueCategoryViewModel>(group => SetTechniques(group, false));
+        RecruitAllCommand = new CommandHandler(() => SetAllRecruitments(true));
+        ClearRecruitmentsCommand = new CommandHandler(() => SetAllRecruitments(false));
+        MaxBitsCommand = new CommandHandler(() => TamerBits.Value = (int)CheatSheetInputInfo.BITS_MAX);
+        MaxTamerLevelCommand = new CommandHandler(() => TamerLevel.Value = (int)CheatSheetInputInfo.TAMER_LEVEL_MAX);
+        IdealWeightCommand = new CommandHandler(SetIdealWeight);
+        ReadyToEvolveCommand = new CommandHandler(ReadyToEvolve);
 
         SpeechDelay initialDelay = UserConfigurationManager.SpeakingSimulatorConfig.NarratorMode == NarratorMode.Instant
             ? SpeechDelay.None
@@ -473,11 +518,21 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
                     EmulatorLinkEventHub.InventorySynchronizedObservable)
                 .ObserveOn(SynchronizationContext.Current!)
                 .Subscribe(_ => RefreshValues()),
+            EmulatorLinkEventHub.EmulatorConnectedObservable
+                .ObserveOn(SynchronizationContext.Current!)
+                .Subscribe(isConnected => IsConnected = isConnected),
             Observable.Interval(TimeSpan.FromMilliseconds(FREEZE_INTERVAL_MS))
                 .ObserveOn(SynchronizationContext.Current!)
                 .Subscribe(_ => PushLockedValuesToMemory()));
 
         UpdateVisibleInventorySlots();
+        UpdateEvolutionTargets();
+    }
+
+    public bool IsConnected
+    {
+        get;
+        private set => SetField(ref field, value);
     }
 
     public IReadOnlyList<RecruitmentZoneViewModel> RecruitmentZonesLeft { get; }
@@ -571,6 +626,62 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
 
     public ICommand InstantDisplayCommand { get; }
 
+    public ICommand MinLifespanCommand { get; }
+
+    public ICommand MaxLifespanCommand { get; }
+
+    public ICommand ResetEvolutionTimerCommand { get; }
+
+    public ICommand ReadyEvolutionTimerCommand { get; }
+
+    public ICommand FeedCommand { get; }
+
+    public ICommand FullEnergyCommand { get; }
+
+    public ICommand ClearVirusCommand { get; }
+
+    public ICommand CleanSlateCommand { get; }
+
+    public ICommand MaxStatsCommand { get; }
+
+    public ICommand HealCommand { get; }
+
+    public ICommand MaxHappinessCommand { get; }
+
+    public ICommand MaxDisciplineCommand { get; }
+
+    public ICommand MaxLivesCommand { get; }
+
+    public ICommand NewbornCommand { get; }
+
+    public ICommand LearnAllTechniquesCommand { get; }
+
+    public ICommand ForgetAllTechniquesCommand { get; }
+
+    public ICommand LearnTechniqueTypeCommand { get; }
+
+    public ICommand ForgetTechniqueTypeCommand { get; }
+
+    public ICommand RecruitAllCommand { get; }
+
+    public ICommand ClearRecruitmentsCommand { get; }
+
+    public ICommand MaxBitsCommand { get; }
+
+    public ICommand MaxTamerLevelCommand { get; }
+
+    public ICommand IdealWeightCommand { get; }
+
+    public ICommand ReadyToEvolveCommand { get; }
+
+    public ObservableCollection<EvolutionTargetOption> EvolutionTargetOptions { get; } = [];
+
+    public EvolutionTargetOption? SelectedEvolutionTarget
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public ICommand SelectSectionCommand { get; }
 
     public string SelectedSection
@@ -655,6 +766,130 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
 
     public IReadOnlyList<TechniqueCategoryViewModel> TechniqueGroups { get; }
 
+    private void SetEvolutionTimerToThreshold()
+    {
+        int? threshold = UserDigimon.Instance.EvolutionStage switch
+        {
+            EvolutionStage.Fresh => 6,
+            EvolutionStage.InTraining => 24,
+            EvolutionStage.Rookie => 72,
+            EvolutionStage.Champion => 144,
+            _ => null
+        };
+
+        if (threshold is not null)
+        {
+            TechnicalEvolutionAgeInHours.Value = threshold.Value;
+        }
+    }
+
+    private void SetAllTechniques(bool learned)
+    {
+        foreach (TechniqueCategoryViewModel group in TechniqueGroups)
+        {
+            SetTechniques(group, learned);
+        }
+    }
+
+    private static void SetTechniques(TechniqueCategoryViewModel group, bool learned)
+    {
+        foreach (MemoryValueViewModel technique in group.Techniques)
+        {
+            technique.Value = learned;
+        }
+    }
+
+    private void SetAllRecruitments(bool recruited)
+    {
+        foreach (MemoryValueViewModel recruitment in RecruitmentZonesLeft.Concat(RecruitmentZonesRight).SelectMany(zone => zone.Recruitments))
+        {
+            recruitment.Value = recruited;
+        }
+    }
+
+    private void UpdateEvolutionTargets()
+    {
+        DigimonName digimon = UserDigimon.Instance.DigimonName;
+        if (digimon == _evolutionTargetsFor)
+        {
+            return;
+        }
+
+        _evolutionTargetsFor = digimon;
+        EvolutionTargetOptions.Clear();
+
+        foreach (IEvolutionCriteria criteria in EvolutionPathProvider.GetEvolutionCriteria(digimon))
+        {
+            EvolutionTargetOptions.Add(new EvolutionTargetOption(criteria));
+        }
+
+        SelectedEvolutionTarget = EvolutionTargetOptions.FirstOrDefault();
+    }
+
+    private void SetIdealWeight()
+    {
+        if (SelectedEvolutionTarget is not null)
+        {
+            ProfileWeight.Value = SelectedEvolutionTarget.Criteria.Weight.WeightTarget;
+        }
+    }
+
+    private void ReadyToEvolve()
+    {
+        if (SelectedEvolutionTarget is null)
+        {
+            return;
+        }
+
+        IEvolutionCriteria criteria = SelectedEvolutionTarget.Criteria;
+        MainCriteriaStats stats = criteria.Stats;
+        BonusCriteria bonus = criteria.BonusCriteria;
+
+        RaiseTo(StatHp, stats.Hp);
+        RaiseTo(StatMp, stats.Mp);
+        RaiseTo(StatOffense, stats.Off);
+        RaiseTo(StatDefense, stats.Def);
+        RaiseTo(StatSpeed, stats.Speed);
+        RaiseTo(StatBrains, stats.Brains);
+        SetIdealWeight();
+        MeetLimit(ConditionCareMistakes, criteria.CareMistakes.CareMistakes, criteria.CareMistakes.IsCareMistakesCriteriaAMaximum);
+        RaiseTo(ConditionHappiness, bonus.Happiness);
+        RaiseTo(ConditionDiscipline, bonus.Discipline);
+        MeetLimit(ConditionBattles, bonus.Battles, bonus.IsBattlesCriteriaAMaximum);
+
+        if (bonus.TechniqueCount > LiveMemoryReader.Instance.TechniqueStats.LearnedTechniqueCount())
+        {
+            SetAllTechniques(true);
+        }
+
+        SetEvolutionTimerToThreshold();
+    }
+
+    private static void RaiseTo(NumericMemoryValueViewModel value, int required)
+    {
+        if (required > 0 && value.Value < required)
+        {
+            value.Value = required;
+        }
+    }
+
+    private static void MeetLimit(NumericMemoryValueViewModel value, int limit, bool limitIsMaximum)
+    {
+        if (limit < 0)
+        {
+            return;
+        }
+
+        if (limitIsMaximum && value.Value > limit)
+        {
+            value.Value = limit;
+        }
+        else if (!limitIsMaximum && value.Value < limit)
+        {
+            value.Value = limit;
+        }
+    }
+
     private void InstantDisplay() => _speakingSimulator.RequestInstantDisplay();
 
     private void RefreshValues()
@@ -665,6 +900,7 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
         }
 
         UpdateVisibleInventorySlots();
+        UpdateEvolutionTargets();
     }
 
     private void PushLockedValuesToMemory()

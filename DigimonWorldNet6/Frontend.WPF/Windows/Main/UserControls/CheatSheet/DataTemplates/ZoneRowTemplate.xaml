@@ -4,21 +4,37 @@
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="RecruitmentRowTemplate.xaml" />
+        <ResourceDictionary Source="/ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <DataTemplate x:Key="ZoneRowTemplate" DataType="{x:Type models:RecruitmentZoneViewModel}">
         <Grid Margin="0,2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="160" />
+                <ColumnDefinition Width="110" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <TextBlock Grid.Column="0" Text="{Binding Name}"
-                       Foreground="#D4D604"
-                       FontSize="13"
-                       TextAlignment="Right"
-                       VerticalAlignment="Center"
-                       Margin="0,0,8,0" />
+            <Button Grid.Column="0" Command="{Binding ToggleCommand}" Cursor="Hand" Focusable="False"
+                    HorizontalContentAlignment="Stretch" VerticalAlignment="Center" Margin="0,0,8,0">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter HorizontalAlignment="Stretch" />
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+                <Button.ToolTip>
+                    <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="{Binding ToggleTooltip}" />
+                </Button.ToolTip>
+                <TextBlock Text="{Binding Name}"
+                           TextWrapping="Wrap"
+                           Foreground="#D4D604"
+                           FontSize="12"
+                           TextAlignment="Right" />
+            </Button>
 
             <ItemsControl Grid.Column="1" ItemTemplate="{StaticResource RecruitmentRowTemplate}"
                           ItemsSource="{Binding Recruitments}">
