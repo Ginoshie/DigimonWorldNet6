@@ -1,10 +1,8 @@
 name: Release
 
-# Push a tag that equals the version in DigimonWorldNet6/Version.props (for example 1.8.0) to build and publish a release.
+# Start it by hand from the Actions tab. It releases the version in DigimonWorldNet6/Version.props, and the release creates the tag.
 on:
-  push:
-    tags:
-      - '[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -22,13 +20,11 @@ jobs:
         with:
           global-json-file: DigimonWorldNet6/global.json
 
-      - name: Check the tag matches Version.props
+      - name: Read the version from Version.props
         shell: pwsh
         run: |
           $version = ([xml](Get-Content DigimonWorldNet6/Version.props)).Project.PropertyGroup.AppVersion
-          if ($version -ne $env:GITHUB_REF_NAME) {
-            throw "Tag $env:GITHUB_REF_NAME does not match AppVersion $version in Version.props."
-          }
+          "VERSION=$version" >> $env:GITHUB_ENV
 
       - name: Check the release notes are written
         shell: pwsh
@@ -62,7 +58,7 @@ jobs:
           vpk pack
           --packId ${{ env.PACK_ID }}
           --packTitle "DW 1 Tool"
-          --packVersion ${{ github.ref_name }}
+          --packVersion ${{ env.VERSION }}
           --packDir publish
           --mainExe Frontend.WPF.exe
           --icon DigimonWorldNet6/Frontend.WPF/Images/Misc/app-icon.ico
@@ -73,8 +69,8 @@ jobs:
         run: >
           vpk upload github
           --repoUrl ${{ env.REPO_URL }}
-          --tag ${{ github.ref_name }}
-          --releaseName ${{ github.ref_name }}
+          --tag ${{ env.VERSION }}
+          --releaseName ${{ env.VERSION }}
           --token ${{ secrets.GITHUB_TOKEN }}
           --outputDir releases
           --publish
@@ -94,4 +90,4 @@ jobs:
           '@
           $notes = (Get-Content DigimonWorldNet6/RELEASE_NOTES.md -Raw).TrimEnd() + "`n" + $footer
           Set-Content notes.md $notes -Encoding utf8
-          gh release edit ${{ github.ref_name }} --repo ${{ github.repository }} --notes-file notes.md --discussion-category General
+          gh release edit ${{ env.VERSION }} --repo ${{ github.repository }} --notes-file notes.md --discussion-category General
