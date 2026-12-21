@@ -31,21 +31,32 @@ jobs:
           $version = ([xml](Get-Content DigimonWorldNet6/Version.props)).Project.PropertyGroup.AppVersion
           "VERSION=$version" >> $env:GITHUB_ENV
 
-      - name: Check the version is not released yet
+      - name: Check the version is new
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view $env:VERSION --repo ${{ github.repository }} *> $null
+          $repo = "${{ github.repository }}"
+          $overwrite = "${{ inputs.overwrite }}" -eq "true"
+          $exists = $false
+          gh release view $env:VERSION --repo $repo *> $null
           if ($LASTEXITCODE -eq 0) {
-            if ('${{ inputs.overwrite }}' -eq 'true') {
-              # Also remove the tag, so the new release tags the current commit. The previous release is then the one before it, for the delta packages.
-              gh release delete $env:VERSION --repo ${{ github.repository }} --yes --cleanup-tag
-            } else {
-              throw "Release $env:VERSION already exists. Tick Overwrite to replace it."
-            }
+            $exists = $true
           }
+          $latest = gh release list --repo $repo --exclude-drafts --limit 1 --json tagName --jq ".[0].tagName"
           $global:LASTEXITCODE = 0
+
+          if (-not $overwrite) {
+            if ($exists) {
+              throw "Release $env:VERSION already exists. Raise AppVersion in Version.props, or tick Overwrite to replace it."
+            }
+            if ($latest -and [version]$env:VERSION -lt [version]$latest) {
+              throw "Version $env:VERSION is lower than the latest release $latest. Raise AppVersion in Version.props, or tick Overwrite."
+            }
+          } elseif ($exists) {
+            # Also remove the tag, so the new release tags the current commit. The previous release is then the one before it, for the delta packages.
+            gh release delete $env:VERSION --repo $repo --yes --cleanup-tag
+          }
 
       - name: Check the release notes are written
         shell: pwsh
