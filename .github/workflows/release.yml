@@ -30,6 +30,14 @@ jobs:
             throw "Tag $env:GITHUB_REF_NAME does not match AppVersion $version in Version.props."
           }
 
+      - name: Check the release notes are written
+        shell: pwsh
+        run: |
+          $notes = Get-Content DigimonWorldNet6/RELEASE_NOTES.md -Raw
+          if ($notes -match "TODO") {
+            throw "Write the release notes in DigimonWorldNet6/RELEASE_NOTES.md first."
+          }
+
       - name: Test
         run: dotnet test DigimonWorldNet6/DigimonWorld.sln --filter "TestCategory!=Emulator"
 
@@ -70,3 +78,20 @@ jobs:
           --token ${{ secrets.GITHUB_TOKEN }}
           --outputDir releases
           --publish
+
+      # Creating the discussion works on an existing release: GitHub adds it when a category is given.
+      - name: Set the release notes and create the discussion
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $footer = @'
+
+          ## Comments and suggestions
+          Feel free to post comments about this release in the discussion of this release.
+
+          If you have any suggestions or idea's please post them on this [ideas discussion](https://github.com/Ginoshie/DigimonWorldNet6/discussions/4)
+          '@
+          $notes = (Get-Content DigimonWorldNet6/RELEASE_NOTES.md -Raw).TrimEnd() + "`n" + $footer
+          Set-Content notes.md $notes -Encoding utf8
+          gh release edit ${{ github.ref_name }} --repo ${{ github.repository }} --notes-file notes.md --discussion-category General

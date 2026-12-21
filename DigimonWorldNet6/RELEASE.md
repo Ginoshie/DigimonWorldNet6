@@ -2,14 +2,14 @@
 
 ## Automatic (GitHub Actions)
 
-Set `AppVersion` in `Version.props`, commit and push, then push a tag with the same number:
+Write the notes for the release in `RELEASE_NOTES.md` (replace the TODO; the "Comments and suggestions" footer is added automatically), set `AppVersion` in `Version.props`, commit and push, then push a tag with the same number:
 
 ```powershell
 git tag 1.8.0
 git push origin 1.8.0
 ```
 
-`.github/workflows/release.yml` checks the tag against `Version.props`, runs the tests, publishes, downloads the previous release (for delta packages), packs with Velopack and publishes the GitHub release. It uses the built-in `GITHUB_TOKEN`, so no token is needed. The manual steps below do the same by hand.
+`.github/workflows/release.yml` checks the tag against `Version.props`, runs the tests, publishes, downloads the previous release (for delta packages), packs with Velopack and publishes the GitHub release, sets its notes from `RELEASE_NOTES.md` and creates its discussion (category General). It uses the built-in `GITHUB_TOKEN`, so no token is needed. The manual steps below do the same by hand.
 
 ## Manual
 
