@@ -25,7 +25,7 @@ public sealed class LockOnRightClickBehavior : Behavior<FrameworkElement>
 
     private void OnRightButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (FindInputControl(e.OriginalSource) is not { } control || ResolveLockable(control) is not { } lockable)
+        if (FindInputControl(e.OriginalSource) is not { IsEnabled: true } control || ResolveLockable(control) is not { } lockable)
         {
             return;
         }

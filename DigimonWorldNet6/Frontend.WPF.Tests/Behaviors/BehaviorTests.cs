@@ -67,6 +67,21 @@ public sealed class BehaviorTests
     }
 
     [Test]
+    public void LockOnRightClick_ShouldDoNothing_WhenTextBoxIsDisabled()
+    {
+        // Arrange
+        Interaction.GetBehaviors(_root).Add(new LockOnRightClickBehavior());
+        _textBox.IsEnabled = false;
+
+        // Act
+        RightClick(_textBox);
+
+        // Assert
+        _stat.IsLocked.ShouldBeFalse();
+        LockState.GetIsLocked(_textBox).ShouldBeFalse();
+    }
+
+    [Test]
     public void LockOnRightClick_ShouldDoNothing_WhenBackgroundIsRightClicked()
     {
         // Arrange

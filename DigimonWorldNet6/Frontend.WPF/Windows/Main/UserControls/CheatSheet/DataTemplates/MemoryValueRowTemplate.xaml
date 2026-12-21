@@ -31,6 +31,9 @@
                         <ContentPresenter VerticalAlignment="Center" Margin="8,0,0,0" />
                     </StackPanel>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Fill" Property="Visibility" Value="Visible" />
                         </Trigger>

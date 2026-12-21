@@ -1,0 +1,104 @@
+<UserControl
+    x:Class="DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.UserControls.PresetButtonsUserControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.Models"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance models:CheatSheetViewModel}">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/Buttons/DefaultButtonStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultFocusStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultComboboxStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+            <Style x:Key="PresetButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Padding" Value="6,4" />
+                <Setter Property="Margin" Value="1" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource DefaultFocusStyle}" />
+                <Setter Property="ToolTip">
+                    <Setter.Value>
+                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}"
+                                 Content="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="PresetHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                <Setter Property="Foreground" Value="#D4D604" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="0,6,0,0" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <StackPanel Width="170" Visibility="{Binding IsRecruitmentSelected, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Recruits" Style="{StaticResource PresetHeaderStyle}" />
+                <UniformGrid Columns="2">
+                    <Button Content="All" Command="{Binding RecruitAllCommand}" Tag="Recruits every Digimon." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="None" Command="{Binding ClearRecruitmentsCommand}" Tag="Clears every recruitment." Style="{StaticResource PresetButtonStyle}" />
+                </UniformGrid>
+        </StackPanel>
+
+        <StackPanel Width="170" Visibility="{Binding IsTechniquesSelected, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Techniques" Style="{StaticResource PresetHeaderStyle}" />
+                <UniformGrid Columns="2">
+                    <Button Content="All" Command="{Binding LearnAllTechniquesCommand}" Tag="Learns every technique." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="None" Command="{Binding ForgetAllTechniquesCommand}" Tag="Forgets every technique." Style="{StaticResource PresetButtonStyle}" />
+                </UniformGrid>
+        </StackPanel>
+
+        <StackPanel Width="200" Visibility="{Binding IsDigimonSelected, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Lifespan" Style="{StaticResource PresetHeaderStyle}" />
+                <UniformGrid Columns="2">
+                    <Button Content="Min" Command="{Binding MinLifespanCommand}" Tag="Your Digimon dies when the next hour passes." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Max" Command="{Binding MaxLifespanCommand}" Tag="Sets the lifespan to 99 days." Style="{StaticResource PresetButtonStyle}" />
+                </UniformGrid>
+                <TextBlock Text="Evolution" Style="{StaticResource PresetHeaderStyle}" />
+                <UniformGrid Columns="2">
+                    <Button Content="Reset" Command="{Binding ResetEvolutionTimerCommand}" Tag="Sets the evolution timer to 0." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Evolve" Command="{Binding ReadyEvolutionTimerCommand}" Tag="Your Digimon evolves when the next hour passes." Style="{StaticResource PresetButtonStyle}" />
+                </UniformGrid>
+                <ComboBox Margin="2,1" ItemsSource="{Binding EvolutionTargetOptions}" SelectedItem="{Binding SelectedEvolutionTarget, Mode=TwoWay}"
+                          Style="{StaticResource DefaultComboboxStyle}" ToolTip="The evolution the Weight and Ready buttons aim for." />
+                <UniformGrid Columns="2">
+                    <Button Content="Weight" Command="{Binding IdealWeightCommand}" Tag="Sets the weight the chosen evolution needs." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Ready" Command="{Binding ReadyToEvolveCommand}" Tag="Meets every requirement of the chosen evolution." Style="{StaticResource PresetButtonStyle}" />
+                </UniformGrid>
+                <TextBlock Text="Care" Style="{StaticResource PresetHeaderStyle}" />
+                <UniformGrid Columns="2">
+                    <Button Content="Feed" Command="{Binding FeedCommand}" Tag="Your Digimon will not get hungry for a long time." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Energy" Command="{Binding FullEnergyCommand}" Tag="Fills the energy level." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Virus" Command="{Binding ClearVirusCommand}" Tag="Empties the virus bar." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Mistakes" Command="{Binding CleanSlateCommand}" Tag="Removes all care mistakes." Style="{StaticResource PresetButtonStyle}" />
+                </UniformGrid>
+                <TextBlock Text="Digimon" Style="{StaticResource PresetHeaderStyle}" />
+                <UniformGrid Columns="2">
+                    <Button Content="Max Stats" Command="{Binding MaxStatsCommand}" Tag="Maxes HP, MP, Offense, Defense, Speed and Brains." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Heal" Command="{Binding HealCommand}" Tag="Fills current HP and MP." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Max Happ" Command="{Binding MaxHappinessCommand}" Tag="Maxes happiness." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Max Disc" Command="{Binding MaxDisciplineCommand}" Tag="Maxes discipline." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Max Lives" Command="{Binding MaxLivesCommand}" Tag="Sets the lives to the maximum." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Age 0" Command="{Binding NewbornCommand}" Tag="Sets the age to 0 days." Style="{StaticResource PresetButtonStyle}" />
+                </UniformGrid>
+        </StackPanel>
+
+        <StackPanel Width="200" Visibility="{Binding IsTamerSelected, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Tamer" Style="{StaticResource PresetHeaderStyle}" />
+                <UniformGrid Columns="2">
+                    <Button Content="Bits" Command="{Binding MaxBitsCommand}" Tag="Sets the bits to the maximum." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Level" Command="{Binding MaxTamerLevelCommand}" Tag="Sets the tamer level to the maximum." Style="{StaticResource PresetButtonStyle}" />
+                </UniformGrid>
+        </StackPanel>
+    </Grid>
+
+</UserControl>
