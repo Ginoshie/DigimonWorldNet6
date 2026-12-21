@@ -3,6 +3,11 @@ name: Release
 # Start it by hand from the Actions tab. It releases the version in DigimonWorldNet6/Version.props, and the release creates the tag.
 on:
   workflow_dispatch:
+    inputs:
+      overwrite:
+        description: Replace the release if this version is already released
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,6 +30,22 @@ jobs:
         run: |
           $version = ([xml](Get-Content DigimonWorldNet6/Version.props)).Project.PropertyGroup.AppVersion
           "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Check the version is not released yet
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view $env:VERSION --repo ${{ github.repository }} *> $null
+          if ($LASTEXITCODE -eq 0) {
+            if ('${{ inputs.overwrite }}' -eq 'true') {
+              # Also remove the tag, so the new release tags the current commit. The previous release is then the one before it, for the delta packages.
+              gh release delete $env:VERSION --repo ${{ github.repository }} --yes --cleanup-tag
+            } else {
+              throw "Release $env:VERSION already exists. Tick Overwrite to replace it."
+            }
+          }
+          $global:LASTEXITCODE = 0
 
       - name: Check the release notes are written
         shell: pwsh
