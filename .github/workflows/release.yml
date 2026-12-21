@@ -1,0 +1,72 @@
+name: Release
+
+# Push a tag that equals the version in DigimonWorldNet6/Version.props (for example 1.8.0) to build and publish a release.
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      PACK_ID: DW1Tool
+      REPO_URL: https://github.com/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: DigimonWorldNet6/global.json
+
+      - name: Check the tag matches Version.props
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content DigimonWorldNet6/Version.props)).Project.PropertyGroup.AppVersion
+          if ($version -ne $env:GITHUB_REF_NAME) {
+            throw "Tag $env:GITHUB_REF_NAME does not match AppVersion $version in Version.props."
+          }
+
+      - name: Test
+        run: dotnet test DigimonWorldNet6/DigimonWorld.sln --filter "TestCategory!=Emulator"
+
+      - name: Publish
+        run: dotnet publish DigimonWorldNet6/Frontend.WPF/Frontend.WPF.csproj -c Release --self-contained false -o publish
+
+      - name: Install the Velopack CLI
+        shell: pwsh
+        run: |
+          # The CLI should match the Velopack library the app uses.
+          $version = ([xml](Get-Content DigimonWorldNet6/Frontend.WPF/Frontend.WPF.csproj)).SelectSingleNode("//PackageReference[@Include='Velopack']").Version
+          dotnet tool install -g vpk --version $version
+
+      - name: Download the previous release (for delta packages)
+        # The first release has nothing to download.
+        continue-on-error: true
+        run: vpk download github --repoUrl ${{ env.REPO_URL }} --token ${{ secrets.GITHUB_TOKEN }} --outputDir releases
+
+      # The releases folder must stay outside the pack dir, or every package gets bundled into the next one.
+      - name: Pack
+        run: >
+          vpk pack
+          --packId ${{ env.PACK_ID }}
+          --packTitle "DW 1 Tool"
+          --packVersion ${{ github.ref_name }}
+          --packDir publish
+          --mainExe Frontend.WPF.exe
+          --icon DigimonWorldNet6/Frontend.WPF/Images/Misc/app-icon.ico
+          --framework net10.0-x64-desktop
+          --outputDir releases
+
+      - name: Upload the release
+        run: >
+          vpk upload github
+          --repoUrl ${{ env.REPO_URL }}
+          --tag ${{ github.ref_name }}
+          --releaseName ${{ github.ref_name }}
+          --token ${{ secrets.GITHUB_TOKEN }}
+          --outputDir releases
+          --publish
