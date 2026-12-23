@@ -477,7 +477,7 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
         MinTamerLevelCommand = new CommandHandler(() => TamerLevel.Value = (int)CheatSheetInputInfo.TAMER_LEVEL_MIN);
         MaxTamerLevelCommand = new CommandHandler(() => TamerLevel.Value = (int)CheatSheetInputInfo.TAMER_LEVEL_MAX);
         IdealWeightCommand = new CommandHandler(SetIdealWeight);
-        ReadyToEvolveCommand = new CommandHandler(ReadyToEvolve);
+        IdealCareMistakesCommand = new CommandHandler(SetIdealCareMistakes);
 
         SpeechDelay initialDelay = UserConfigurationManager.SpeakingSimulatorConfig.NarratorMode == NarratorMode.Instant
             ? SpeechDelay.None
@@ -680,7 +680,7 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
 
     public ICommand IdealWeightCommand { get; }
 
-    public ICommand ReadyToEvolveCommand { get; }
+    public ICommand IdealCareMistakesCommand { get; }
 
     public ObservableCollection<EvolutionTargetOption> EvolutionTargetOptions { get; } = [];
 
@@ -842,59 +842,21 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
         }
     }
 
-    private void ReadyToEvolve()
+    private void SetIdealCareMistakes()
     {
         if (SelectedEvolutionTarget is null)
         {
             return;
         }
 
-        IEvolutionCriteria criteria = SelectedEvolutionTarget.Criteria;
-        MainCriteriaStats stats = criteria.Stats;
-        BonusCriteria bonus = criteria.BonusCriteria;
+        MainCriteriaCareMistakes criteria = SelectedEvolutionTarget.Criteria.CareMistakes;
+        bool isMet = criteria.IsCareMistakesCriteriaAMaximum
+            ? ConditionCareMistakes.Value <= criteria.CareMistakes
+            : ConditionCareMistakes.Value >= criteria.CareMistakes;
 
-        RaiseTo(StatHp, stats.Hp);
-        RaiseTo(StatMp, stats.Mp);
-        RaiseTo(StatOffense, stats.Off);
-        RaiseTo(StatDefense, stats.Def);
-        RaiseTo(StatSpeed, stats.Speed);
-        RaiseTo(StatBrains, stats.Brains);
-        SetIdealWeight();
-        MeetLimit(ConditionCareMistakes, criteria.CareMistakes.CareMistakes, criteria.CareMistakes.IsCareMistakesCriteriaAMaximum);
-        RaiseTo(ConditionHappiness, bonus.Happiness);
-        RaiseTo(ConditionDiscipline, bonus.Discipline);
-        MeetLimit(ConditionBattles, bonus.Battles, bonus.IsBattlesCriteriaAMaximum);
-
-        if (bonus.TechniqueCount > LiveMemoryReader.Instance.TechniqueStats.LearnedTechniqueCount())
+        if (criteria.CareMistakes >= 0 && !isMet)
         {
-            SetAllTechniques(true);
-        }
-
-        SetEvolutionTimerToThreshold();
-    }
-
-    private static void RaiseTo(NumericMemoryValueViewModel value, int required)
-    {
-        if (required > 0 && value.Value < required)
-        {
-            value.Value = required;
-        }
-    }
-
-    private static void MeetLimit(NumericMemoryValueViewModel value, int limit, bool limitIsMaximum)
-    {
-        if (limit < 0)
-        {
-            return;
-        }
-
-        if (limitIsMaximum && value.Value > limit)
-        {
-            value.Value = limit;
-        }
-        else if (!limitIsMaximum && value.Value < limit)
-        {
-            value.Value = limit;
+            ConditionCareMistakes.Value = criteria.CareMistakes;
         }
     }
 

@@ -286,31 +286,22 @@ public sealed class CheatSheetPresetCommandTests
         sut.ProfileWeight.Value.ShouldBe(sut.SelectedEvolutionTarget.Criteria.Weight.WeightTarget);
     }
 
-    [Test]
-    public void ReadyToEvolveCommand_ShouldMeetTheRequirementsOfTheChosenEvolution_WhenExecuted()
+    [TestCase("Greymon", 9, 1, TestName = "IdealCareMistakesCommand_ShouldLowerTheMistakes_WhenAboveTheMaximum")]
+    [TestCase("Greymon", 0, 0, TestName = "IdealCareMistakesCommand_ShouldKeepTheMistakes_WhenBelowTheMaximum")]
+    [TestCase("Meramon", 0, 5, TestName = "IdealCareMistakesCommand_ShouldRaiseTheMistakes_WhenBelowTheMinimum")]
+    [TestCase("Meramon", 9, 9, TestName = "IdealCareMistakesCommand_ShouldKeepTheMistakes_WhenAboveTheMinimum")]
+    public void IdealCareMistakesCommand(string target, int current, int expected)
     {
         // Arrange
         UserDigimon.Instance.Set(DigimonName.Agumon, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         using CheatSheetViewModel sut = new();
-        sut.SelectedEvolutionTarget = sut.EvolutionTargetOptions.Single(option => option.Name == "Greymon");
-        sut.ConditionCareMistakes.Value = 9;
-        sut.ConditionDiscipline.Value = 10;
-        sut.StatOffense.Value = 150;
-        sut.StatDefense.Value = 0;
-        sut.StatSpeed.Value = 0;
-        sut.StatBrains.Value = 0;
+        sut.SelectedEvolutionTarget = sut.EvolutionTargetOptions.Single(option => option.Name == target);
+        sut.ConditionCareMistakes.Value = current;
 
         // Act
-        sut.ReadyToEvolveCommand.Execute(null);
+        sut.IdealCareMistakesCommand.Execute(null);
 
         // Assert
-        sut.StatOffense.Value.ShouldBe(150);
-        sut.StatDefense.Value.ShouldBe(100);
-        sut.StatSpeed.Value.ShouldBe(100);
-        sut.StatBrains.Value.ShouldBe(100);
-        sut.ConditionCareMistakes.Value.ShouldBe(1);
-        sut.ConditionDiscipline.Value.ShouldBe(90);
-        sut.ProfileWeight.Value.ShouldBe(30);
-        sut.TechnicalEvolutionAgeInHours.Value.ShouldBe(72);
+        sut.ConditionCareMistakes.Value.ShouldBe(expected);
     }
 }

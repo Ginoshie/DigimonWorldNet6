@@ -84,12 +84,12 @@
                 <ComboBox Margin="2,1" ItemsSource="{Binding EvolutionTargetOptions}" SelectedItem="{Binding SelectedEvolutionTarget, Mode=TwoWay}"
                           Style="{StaticResource DefaultComboboxStyle}">
                     <ComboBox.ToolTip>
-                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="The evolution the Weight and Ready buttons aim for." />
+                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="The evolution the Weight and Mistakes buttons aim for." />
                     </ComboBox.ToolTip>
                 </ComboBox>
                 <UniformGrid Columns="2">
                     <Button Content="Weight" Command="{Binding IdealWeightCommand}" Tag="Sets the weight the chosen evolution needs." Style="{StaticResource PresetButtonStyle}" />
-                    <Button Content="Ready" Command="{Binding ReadyToEvolveCommand}" Tag="Meets every requirement of the chosen evolution." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Mistakes" Command="{Binding IdealCareMistakesCommand}" Tag="Sets the care mistakes the chosen evolution needs." Style="{StaticResource PresetButtonStyle}" />
                 </UniformGrid>
                 <TextBlock Text="Care" Style="{StaticResource PresetHeaderStyle}" />
                 <UniformGrid Columns="2">
