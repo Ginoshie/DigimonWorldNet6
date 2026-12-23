@@ -25,14 +25,14 @@ public sealed class PresetButtonsLayoutTests
     [TearDown]
     public void TearDown() => SynchronizationContext.SetSynchronizationContext(null);
 
-    [TestCase("Recruitment")]
-    [TestCase("Techniques")]
-    [TestCase("Digimon")]
-    [TestCase("Tamer")]
-    public void PresetPanel_ShouldSitAtTheBottomRightWithoutCoveringInputs_WhenSectionIsSelected(string section)
+    [Test]
+    public void PresetPanel_ShouldSitAtTheBottomRightWithoutCoveringInputs_WhenSectionIsSelected(
+        [Values("Recruitment", "Techniques", "Digimon", "Tamer")] string section,
+        [Values(1, 1.25, 1.5, 1.75, 2)] double displayScale)
     {
         // Arrange
         FrameworkElement root = CreateRootWithSection(section, out CheatSheetUserControl sheet);
+        VisualTreeHelper.SetRootDpi(root, new DpiScale(displayScale, displayScale));
 
         // Act
         Layout(root);

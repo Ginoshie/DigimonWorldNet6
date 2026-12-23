@@ -29,7 +29,7 @@
                Source="/Images/Icons/Labels/techniques-label.png"
                Margin="0,0,0,10" />
 
-        <ItemsControl Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" ItemsSource="{Binding TechniqueGroups}">
+        <ItemsControl Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-6,0,0,0" ItemsSource="{Binding TechniqueGroups}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <UniformGrid Columns="4" />
