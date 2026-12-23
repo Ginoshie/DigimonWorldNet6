@@ -352,7 +352,7 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
         [
             .. evolveTargets
                 .OrderBy(target => target.Value == NO_EVOLUTION_VALUE ? 0 : 1)
-                .ThenBy(target => target.Name)
+                .ThenBy(target => target.Name, StringComparer.Ordinal)
         ];
 
         SelectedEvolveTarget = EvolveTargets.FirstOrDefault(target => target.Value == technical().EvolveTrigger) ?? EvolveTargets[0];

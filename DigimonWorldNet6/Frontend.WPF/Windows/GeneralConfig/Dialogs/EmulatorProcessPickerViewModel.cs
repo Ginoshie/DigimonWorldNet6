@@ -51,7 +51,7 @@ public class EmulatorProcessPickerViewModel : BaseViewModel, IDisposable
         List<Process> currentProcesses = Process
             .GetProcesses()
             .Where(p => p.MainWindowHandle != IntPtr.Zero && p.MainWindowTitle != "Digimon World Tool")
-            .OrderBy(p => p.ProcessName)
+            .OrderBy(p => p.ProcessName, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         for (int i = Processes.Count - 1; i >= 0; i--)

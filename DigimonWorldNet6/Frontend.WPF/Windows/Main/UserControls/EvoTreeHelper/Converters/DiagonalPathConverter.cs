@@ -29,15 +29,15 @@ public class DiagonalPathConverter : IMultiValueConverter
             }
         }
 
-        double sourceX = System.Convert.ToDouble(values[0]);
-        double sourceY = System.Convert.ToDouble(values[1]);
-        double targetX = System.Convert.ToDouble(values[2]);
-        double targetY = System.Convert.ToDouble(values[3]);
+        double sourceX = System.Convert.ToDouble(values[0], CultureInfo.InvariantCulture);
+        double sourceY = System.Convert.ToDouble(values[1], CultureInfo.InvariantCulture);
+        double targetX = System.Convert.ToDouble(values[2], CultureInfo.InvariantCulture);
+        double targetY = System.Convert.ToDouble(values[3], CultureInfo.InvariantCulture);
 
         double nodeSize = parameter is string s ? double.Parse(s, CultureInfo.InvariantCulture) : 48.0;
         double halfNode = nodeSize / 2.0;
         double sourceYOffset = values.Length > 4 && values[4] != DependencyProperty.UnsetValue
-            ? System.Convert.ToDouble(values[4])
+            ? System.Convert.ToDouble(values[4], CultureInfo.InvariantCulture)
             : 0.0;
 
         int stubTier = values.Length > 5 && values[5] != DependencyProperty.UnsetValue

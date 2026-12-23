@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Reactive.Concurrency;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
@@ -84,7 +85,7 @@ public class MainWindowViewModel : BaseWindowViewModel, IDisposable
     {
         get
         {
-            if (TimeSpan.TryParse(ClockTime, out TimeSpan time))
+            if (TimeSpan.TryParse(ClockTime, CultureInfo.InvariantCulture, out TimeSpan time))
             {
                 return -(time.Hours / 24.0 * 360.0);
             }
@@ -112,17 +113,17 @@ public class MainWindowViewModel : BaseWindowViewModel, IDisposable
 
     private void AnimateClockOffset(double target)
     {
-        const int fps = 60;
-        const int durationMs = 600;
-        const int steps = durationMs * fps / 1000;
+        const int FPS = 60;
+        const int DURATION_MS = 600;
+        const int STEPS = DURATION_MS * FPS / 1000;
         double start = ClockOffset;
 
         _clockAnimationSubscription.Disposable = Observable
-            .Interval(TimeSpan.FromMilliseconds(1000.0 / fps))
-            .Take(steps + 1)
+            .Interval(TimeSpan.FromMilliseconds(1000.0 / FPS))
+            .Take(STEPS + 1)
             .Select(i =>
             {
-                double t = (double)i / steps;
+                double t = (double)i / STEPS;
                 t = 1 - Math.Pow(1 - t, 2);
                 return start + (target - start) * t;
             })

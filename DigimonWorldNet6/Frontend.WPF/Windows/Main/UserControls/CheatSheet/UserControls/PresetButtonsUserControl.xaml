@@ -27,6 +27,7 @@
                 <Setter Property="FocusVisualStyle" Value="{StaticResource DefaultFocusStyle}" />
                 <Setter Property="ToolTip">
                     <Setter.Value>
+                        <!-- ReSharper disable once Xaml.BindingWithContextNotResolved -->
                         <ToolTip Style="{StaticResource DefaultToolTipRightStyle}"
                                  Content="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}" />
                     </Setter.Value>
