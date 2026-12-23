@@ -82,7 +82,11 @@
                     <Button Content="Evolve" Command="{Binding ReadyEvolutionTimerCommand}" Tag="Your Digimon evolves when the next hour passes." Style="{StaticResource PresetButtonStyle}" />
                 </UniformGrid>
                 <ComboBox Margin="2,1" ItemsSource="{Binding EvolutionTargetOptions}" SelectedItem="{Binding SelectedEvolutionTarget, Mode=TwoWay}"
-                          Style="{StaticResource DefaultComboboxStyle}" ToolTip="The evolution the Weight and Ready buttons aim for." />
+                          Style="{StaticResource DefaultComboboxStyle}">
+                    <ComboBox.ToolTip>
+                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="The evolution the Weight and Ready buttons aim for." />
+                    </ComboBox.ToolTip>
+                </ComboBox>
                 <UniformGrid Columns="2">
                     <Button Content="Weight" Command="{Binding IdealWeightCommand}" Tag="Sets the weight the chosen evolution needs." Style="{StaticResource PresetButtonStyle}" />
                     <Button Content="Ready" Command="{Binding ReadyToEvolveCommand}" Tag="Meets every requirement of the chosen evolution." Style="{StaticResource PresetButtonStyle}" />
