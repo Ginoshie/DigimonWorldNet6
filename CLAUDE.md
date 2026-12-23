@@ -12,7 +12,7 @@ Guidance for working in this repo. Keep it terse; move task-specific procedure i
 **Digimon World 1 (PS1)** companion desktop app — **.NET 10 / WPF, Windows-only**. Calculates evolution outcomes, reads live game state from the **DuckStation** emulator via process-memory (Win32 P/Invoke), bundles tools (Digi-Wiki, Tamer Vision overlay, cheat sheet, music player). Ships via **Velopack** auto-updater. Version in [`Version.props`](DigimonWorldNet6/Version.props).
 
 - **Solution:** `DigimonWorldNet6/DigimonWorld.sln` (nested one level under repo root)
-- **SDK:** .NET 10 pinned in [`global.json`](DigimonWorldNet6/global.json); C# 14, nullable enabled everywhere
+- **SDK:** .NET 10 pinned in `DigimonWorldNet6/global.json` (git-ignored, so local only; `release.yml` sets its own `dotnet-version`); C# 14, nullable enabled everywhere
 - No lint step — compiler/analyzer warnings are the linter.
 
 ## Build, run, test
