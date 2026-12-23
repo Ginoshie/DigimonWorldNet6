@@ -3,11 +3,14 @@
 # Changes
 
 ## Cheat Sheet
-Every page now has a panel with preset buttons in the bottom right corner. They set a lot of values in one click:
-- Digimon: lifespan (minimum or maximum), evolution timer (reset or ready), max stats, heal, feed, full energy, clear virus, clean slate (mistakes), max happiness, max discipline, max lives and age 0.
-- You can pick the Digimon you want to evolve into and set the weight or the care mistakes it needs.
-- Currency and Tamer: minimum or maximum bits, and minimum or maximum level.
-- Techniques: learn or forget all techniques, or all techniques of one type (for example "All Fire" or "No Fire"). Clicking the name of a technique type learns all of its techniques, or forgets them when they are all learned already.
-- Recruitment: recruit or clear everyone. Clicking the name of a zone recruits everyone in it, or clears them when they are all recruited already. "Moving Recruitments" is now called "Moving Encounters".
+The Recruitment, Techniques, Digimon and Tamer pages now have preset buttons in the bottom right corner, which set values with one click:
+- Recruitment: recruit everyone or no one.
+- Techniques: learn or forget all techniques, or all techniques of one type (for example "All Fire" or "No Fire").
+- Digimon:
+  - Lifespan: set it to the minimum (your Digimon dies when the next hour passes) or to 99 days.
+  - Evolution: reset the evolution timer, or let your Digimon evolve when the next hour passes. You can also pick the Digimon you want to evolve into and set the weight or the care mistakes it needs.
+  - Care: feed your Digimon (this also removes the hungry condition), fill its energy, empty the virus bar or remove all care mistakes.
+  - Digimon: max stats, heal, max happiness, max discipline, max lives and age 0.
+- Tamer: set your bits or your tamer level to the minimum or maximum.
 
-The cheat sheet is now only usable while the emulator is linked. Without a link the buttons, checkboxes and input fields are faded and disabled, and right-clicking a field no longer locks it.
+The cheat sheet can now only be used while the emulator is linked. Without a link everything on it is faded and disabled, and right-clicking a field no longer locks it.
