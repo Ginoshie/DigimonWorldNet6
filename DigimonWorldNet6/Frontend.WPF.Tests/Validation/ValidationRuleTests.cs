@@ -62,5 +62,8 @@ public sealed class ValidationRuleTests
         return rule.Validate(textBox.GetBindingExpression(TextBox.TextProperty), CultureInfo.InvariantCulture).IsValid;
     }
 
-    private sealed record Source(string Value);
+    private sealed class Source(string value)
+    {
+        public string Value { get; } = value;
+    }
 }

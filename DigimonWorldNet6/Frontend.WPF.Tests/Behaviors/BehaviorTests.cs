@@ -25,8 +25,8 @@ public sealed class BehaviorTests
         _ram = 5;
         _stat = new NumericMemoryValueViewModel("Stat", () => _ram, value => _ram = value);
         _textBox = new TextBox();
-        _root = new Grid { DataContext = new Section(_stat), Children = { _textBox } };
-        _textBox.SetBinding(TextBox.TextProperty, new Binding("Stat.Value") { UpdateSourceTrigger = UpdateSourceTrigger.LostFocus });
+        _root = new Grid { DataContext = _stat, Children = { _textBox } };
+        _textBox.SetBinding(TextBox.TextProperty, new Binding(nameof(NumericMemoryValueViewModel.Value)) { UpdateSourceTrigger = UpdateSourceTrigger.LostFocus });
         UiThread.ProcessQueue();
         _textBox.Text.ShouldBe("5");
     }
@@ -144,6 +144,4 @@ public sealed class BehaviorTests
     private static void Blur(UIElement element) => element.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent, element));
 
     private static void RightClick(UIElement element) => element.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Right) { RoutedEvent = Mouse.MouseUpEvent });
-
-    private sealed record Section(NumericMemoryValueViewModel Stat);
 }

@@ -167,18 +167,12 @@ public sealed class CheatSheetPresetCommandTests
         // Arrange
         using CheatSheetViewModel sut = new();
 
-        // Act
-        Action act = () =>
+        // Act & Assert: an exception fails the test
+        foreach (TechniqueCategoryViewModel group in sut.TechniqueGroups)
         {
-            foreach (TechniqueCategoryViewModel group in sut.TechniqueGroups)
-            {
-                sut.LearnTechniqueTypeCommand.Execute(group);
-                sut.ForgetTechniqueTypeCommand.Execute(group);
-            }
-        };
-
-        // Assert
-        act.ShouldNotThrow();
+            sut.LearnTechniqueTypeCommand.Execute(group);
+            sut.ForgetTechniqueTypeCommand.Execute(group);
+        }
     }
 
     [Test]
@@ -187,18 +181,13 @@ public sealed class CheatSheetPresetCommandTests
         // Arrange
         using CheatSheetViewModel sut = new();
 
-        // Act
-        Action act = () =>
-        {
-            sut.LearnAllTechniquesCommand.Execute(null);
-            sut.ForgetAllTechniquesCommand.Execute(null);
-            sut.RecruitAllCommand.Execute(null);
-            sut.ClearRecruitmentsCommand.Execute(null);
-        };
-
-        // Assert
-        act.ShouldNotThrow();
+        // Act & Assert: an exception fails the test
+        sut.LearnAllTechniquesCommand.Execute(null);
+        sut.ForgetAllTechniquesCommand.Execute(null);
+        sut.RecruitAllCommand.Execute(null);
+        sut.ClearRecruitmentsCommand.Execute(null);
     }
+
     [Test]
     public void MaxBitsCommand_ShouldMaxTheBits_WhenExecuted()
     {

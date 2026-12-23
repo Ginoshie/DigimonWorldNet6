@@ -21,7 +21,7 @@ public sealed class ViewTests
 
     private static IEnumerable<Type> Views => typeof(App).Assembly.GetTypes()
         .Where(type => !type.IsAbstract && (type.IsSubclassOf(typeof(UserControl)) || type.IsSubclassOf(typeof(Window))))
-        .OrderBy(type => type.FullName);
+        .OrderBy(type => type.FullName, StringComparer.Ordinal);
 
     [SetUp]
     public void SetUp() => UiThread.Initialize();

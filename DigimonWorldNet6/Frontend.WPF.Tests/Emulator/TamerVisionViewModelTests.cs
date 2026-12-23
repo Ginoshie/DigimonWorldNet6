@@ -1,3 +1,4 @@
+using System.Globalization;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.TamerVision;
 using NUnit.Framework;
 using Shared.Enums;
@@ -76,14 +77,14 @@ public sealed class TamerVisionViewModelTests : ConnectedEmulatorTestBase
         // Act & Assert
         _sut.SetShowEvoCommand.Execute(null);
         _sut.SetEvoResultMaskDigiGuessCommand.Execute(null);
-        _sut.EvoResultImage.ToString().ShouldEndWith("-silhouette.png");
+        _sut.EvoResultImage.ToString(CultureInfo.InvariantCulture).ShouldEndWith("-silhouette.png");
         _sut.EvoResultDigiGuessIsShown.ShouldBeTrue();
 
         _sut.SetEvoResultMaskAnonymousCommand.Execute(null);
-        _sut.EvoResultImage.ToString().ShouldEndWith("-anon.png");
+        _sut.EvoResultImage.ToString(CultureInfo.InvariantCulture).ShouldEndWith("-anon.png");
 
         _sut.SetHideEvoCommand.Execute(null);
-        _sut.EvoResultImage.ToString().ShouldEndWith("hidden-background.jpg");
+        _sut.EvoResultImage.ToString(CultureInfo.InvariantCulture).ShouldEndWith("hidden-background.jpg");
         UserConfigurationManager.TamerVisionConfig.ShowEvo.ShouldBeFalse();
     }
 

@@ -12,6 +12,8 @@ namespace Frontend.WPF.Tests.HistoricEvolutionPicker;
 [Apartment(ApartmentState.STA)]
 public sealed class HistoricEvolutionPickerViewModelTests
 {
+    private readonly List<IDisposable> _disposables = [];
+
     [SetUp]
     public void SetUp()
     {
@@ -22,6 +24,8 @@ public sealed class HistoricEvolutionPickerViewModelTests
     [TearDown]
     public void TearDown()
     {
+        _disposables.ForEach(disposable => disposable.Dispose());
+        _disposables.Clear();
         Session.HistoricEvolutions.Clear();
         UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Original);
         SynchronizationContext.SetSynchronizationContext(null);
@@ -64,7 +68,8 @@ public sealed class HistoricEvolutionPickerViewModelTests
     public void Icons_ShouldChangeOnUiThread_WhenVersionIsDetectedInTheBackground()
     {
         // Arrange
-        using HistoricEvolutionPickerViewModel sut = new();
+        HistoricEvolutionPickerViewModel sut = new();
+        _disposables.Add(sut);
         List<int> threads = [];
         sut.PropertyChanged += (_, _) => threads.Add(Environment.CurrentManagedThreadId);
 

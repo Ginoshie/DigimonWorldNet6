@@ -15,7 +15,7 @@ public sealed class HistoricEvolutionsTests
         DigimonTypes.AllDigimonTypes
             .Where(digimon => digimon.DigimonName != DigimonName.None)
             .DistinctBy(digimon => (digimon.DigimonName, digimon.ByteValue))
-            .Select(digimon => new TestCaseData(digimon.DigimonName, (int)digimon.ByteValue).SetArgDisplayNames(digimon.DigimonName.ToString(), digimon.ByteValue.ToString()));
+            .Select(digimon => new TestCaseData(digimon.DigimonName, digimon.ByteValue).SetArgDisplayNames(digimon.DigimonName.ToString(), digimon.ByteValue.ToString()));
 
     [TestCaseSource(nameof(DigimonIds))]
     public void IsHistoricEvolution_ShouldUseBitMatchingDigimonId_ForEveryDigimon(DigimonName digimon, int id)

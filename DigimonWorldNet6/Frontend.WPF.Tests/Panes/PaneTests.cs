@@ -15,36 +15,51 @@ namespace Frontend.WPF.Tests.Panes;
 [Apartment(ApartmentState.STA)]
 public sealed class PaneTests
 {
+    private readonly List<IDisposable> _disposables = [];
+    private UserControl? _shown;
+    private int _syncCount;
+
     [SetUp]
     public void SetUp() => UiThread.Initialize();
 
     [TearDown]
     public void TearDown()
     {
+        _disposables.ForEach(disposable => disposable.Dispose());
+        _disposables.Clear();
         UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Auto);
         SynchronizationContext.SetSynchronizationContext(null);
+    }
+
+    private static bool IsAt(double offset, double target) => Math.Abs(offset - target) < 0.001;
+
+    private T Track<T>(T disposable) where T : IDisposable
+    {
+        _disposables.Add(disposable);
+
+        return disposable;
     }
 
     [Test]
     public void LeftPane_ShouldSlideOpenAndClosed_WhenToggled()
     {
         // Arrange
-        using NavigationLeftPaneViewModelComponent sut = new(_ => { });
+        NavigationLeftPaneViewModelComponent sut = Track(new NavigationLeftPaneViewModelComponent(_ => { }));
         sut.PaneOffset.ShouldBe(120);
 
         // Act & Assert
         sut.ToggleLeftPaneCommand.Execute(null);
-        UiThread.WaitUntil(() => sut.PaneOffset == 12, "the pane is open");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 12), "the pane is open");
 
         sut.ToggleLeftPaneCommand.Execute(null);
-        UiThread.WaitUntil(() => sut.PaneOffset == 120, "the pane is closed");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 120), "the pane is closed");
     }
 
     [Test]
     public void LeftPane_ShouldMoveSmoothlyBack_WhenClosedWhileStillOpening()
     {
         // Arrange
-        using NavigationLeftPaneViewModelComponent sut = new(_ => { });
+        NavigationLeftPaneViewModelComponent sut = Track(new NavigationLeftPaneViewModelComponent(_ => { }));
         sut.ToggleLeftPaneCommand.Execute(null);
         UiThread.WaitUntil(() => sut.PaneOffset < 90, "the pane is opening");
         List<double> offsets = [];
@@ -58,7 +73,7 @@ public sealed class PaneTests
 
         // Act
         sut.ToggleLeftPaneCommand.Execute(null);
-        UiThread.WaitUntil(() => sut.PaneOffset == 120, "the pane is closed");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 120), "the pane is closed");
 
         // Assert
         offsets.ShouldBeInOrder();
@@ -68,8 +83,7 @@ public sealed class PaneTests
     public void LeftPane_ShouldShowItsViewAndReuseIt_WhenNavigating()
     {
         // Arrange
-        UserControl? shown = null;
-        using NavigationLeftPaneViewModelComponent sut = new(view => shown = view);
+        NavigationLeftPaneViewModelComponent sut = Track(new NavigationLeftPaneViewModelComponent(view => _shown = view));
         (ICommand Command, string View)[] navigation =
         [
             (sut.ShowDigiWikiCommand, "DigiWikiUserControl"),
@@ -83,20 +97,20 @@ public sealed class PaneTests
         {
             // Act
             command.Execute(null);
-            UserControl? first = shown;
+            UserControl? first = _shown;
             command.Execute(null);
 
             // Assert
-            shown!.GetType().Name.ShouldBe(view);
-            shown.ShouldBeSameAs(first);
+            _shown!.GetType().Name.ShouldBe(view);
+            _shown.ShouldBeSameAs(first);
         }
 
-        shown.ShouldBeSameAs(sut.InitialContent);
+        _shown.ShouldBeSameAs(sut.InitialContent);
 
         foreach (ICommand command in navigation.Select(item => item.Command))
         {
             command.Execute(null);
-            (shown!.DataContext as IDisposable)?.Dispose();
+            (_shown!.DataContext as IDisposable)?.Dispose();
         }
     }
 
@@ -104,7 +118,7 @@ public sealed class PaneTests
     public void RightPane_ShouldOnlyBeAvailable_WhenConnectedInManualMode()
     {
         // Arrange
-        using EmulatorLinkRightPaneViewModelComponent sut = new();
+        EmulatorLinkRightPaneViewModelComponent sut = Track(new EmulatorLinkRightPaneViewModelComponent());
 
         // Act & Assert
         sut.PaneEnabled.ShouldBeFalse();
@@ -120,10 +134,10 @@ public sealed class PaneTests
         sut.PaneEnabled.ShouldBeTrue();
         sut.CurrentEmulatorLinkModeText.ShouldBe("Emulator mode: Manual");
         sut.CurrentEmulatorLinkModeBrush.ShouldBe(Brushes.Yellow);
-        UiThread.WaitUntil(() => sut.PaneOffset == -420, "the closed pane is shown");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, -420), "the closed pane is shown");
 
         sut.ToggleRightPaneCommand.Execute(null);
-        UiThread.WaitUntil(() => sut.PaneOffset == -12, "the pane is open");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, -12), "the pane is open");
     }
 
     [Test]
@@ -131,20 +145,20 @@ public sealed class PaneTests
     {
         // Arrange
         UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual);
-        using EmulatorLinkRightPaneViewModelComponent sut = new();
+        EmulatorLinkRightPaneViewModelComponent sut = Track(new EmulatorLinkRightPaneViewModelComponent());
 
         // Act
         Task.Run(() => sut.EmulatorConnected = true).GetAwaiter().GetResult();
 
         // Assert
-        UiThread.WaitUntil(() => sut.PaneOffset == -420, "the closed pane is shown");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, -420), "the closed pane is shown");
     }
 
     [Test]
     public void BottomPane_ShouldOnlyShowSyncButtons_WhenOpenAndConnectedInManualMode()
     {
         // Arrange
-        using HistoricEvolutionsBottomPaneViewModelComponent sut = new();
+        HistoricEvolutionsBottomPaneViewModelComponent sut = Track(new HistoricEvolutionsBottomPaneViewModelComponent());
 
         // Act & Assert
         sut.ToggleBottomPaneCommand.Execute(null);
@@ -155,35 +169,35 @@ public sealed class PaneTests
 
         UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual);
         sut.EmulatorSyncButtonSectionIsOpen.ShouldBeTrue();
-        UiThread.WaitUntil(() => sut.PaneOffset == -12 && sut.EmulatorButtonSectionOffset == -12, "the pane and the buttons are shown");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, -12) && IsAt(sut.EmulatorButtonSectionOffset, -12), "the pane and the buttons are shown");
 
         sut.ToggleBottomPaneCommand.Execute(null);
         sut.EmulatorSyncButtonSectionIsOpen.ShouldBeFalse();
-        UiThread.WaitUntil(() => sut.PaneOffset == -475, "the pane is closed");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, -475), "the pane is closed");
     }
 
     [Test]
     public void BottomPane_ShouldOnlySyncAutomatically_WhenConnectedInAutoMode()
     {
         // Arrange
-        using HistoricEvolutionsBottomPaneViewModelComponent sut = new() { EmulatorConnected = true };
-        int syncs = 0;
-        using IDisposable subscription = HistoricEvolutionEventHub.SyncAllStagesHistoricEvolutionsObservable.Subscribe(_ => syncs++);
+        HistoricEvolutionsBottomPaneViewModelComponent sut = Track(new HistoricEvolutionsBottomPaneViewModelComponent());
+        sut.EmulatorConnected = true;
+        using IDisposable subscription = HistoricEvolutionEventHub.SyncAllStagesHistoricEvolutionsObservable.Subscribe(_ => _syncCount++);
 
         // Act & Assert
         UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Auto);
-        UiThread.TryWaitUntil(() => syncs > 0, timeoutSeconds: 4).ShouldBeTrue();
+        UiThread.TryWaitUntil(() => _syncCount > 0, timeoutSeconds: 4).ShouldBeTrue();
 
         UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual);
-        syncs = 0;
-        UiThread.TryWaitUntil(() => syncs > 0, timeoutSeconds: 3).ShouldBeFalse();
+        _syncCount = 0;
+        UiThread.TryWaitUntil(() => _syncCount > 0, timeoutSeconds: 3).ShouldBeFalse();
     }
 
     [Test]
     public void BottomPaneSyncButtons_ShouldOnlySyncTheirOwnStage_WhenPressed()
     {
         // Arrange
-        using HistoricEvolutionsBottomPaneViewModelComponent sut = new();
+        HistoricEvolutionsBottomPaneViewModelComponent sut = Track(new HistoricEvolutionsBottomPaneViewModelComponent());
         List<string> syncs = [];
         (ICommand Command, IObservable<Unit> Signal, string Stage)[] buttons =
         [

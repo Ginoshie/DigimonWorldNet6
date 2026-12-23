@@ -7,50 +7,52 @@ namespace Frontend.WPF.Tests.CheatSheet.Models;
 [TestFixture]
 public sealed class MemoryValueViewModelTests
 {
+    private bool _ram;
+
     [Test]
     public void ReassertLock_ShouldWriteHeldValue_WhenLocked()
     {
         // Arrange
-        bool ram = false;
-        MemoryValueViewModel sut = new("Flag", () => ram, v => ram = v) { Value = true };
-        ram = false;
+        _ram = false;
+        MemoryValueViewModel sut = new("Flag", () => _ram, v => _ram = v) { Value = true };
+        _ram = false;
         sut.IsLocked = true;
 
         // Act
         sut.PushLockedValueToMemory();
 
         // Assert
-        ram.ShouldBeTrue();
+        _ram.ShouldBeTrue();
     }
 
     [Test]
     public void ReassertLock_ShouldNotWrite_WhenUnlocked()
     {
         // Arrange
-        bool ram = false;
-        MemoryValueViewModel sut = new("Flag", () => ram, v => ram = v) { Value = true };
-        ram = false;
+        _ram = false;
+        MemoryValueViewModel sut = new("Flag", () => _ram, v => _ram = v) { Value = true };
+        _ram = false;
 
         // Act
         sut.PushLockedValueToMemory();
 
         // Assert
-        ram.ShouldBeFalse();
+        _ram.ShouldBeFalse();
     }
 
     [Test]
     public void Refresh_ShouldNotAdoptGameValueAsHeld_WhenLocked()
     {
         // Arrange
-        bool ram = true;
-        MemoryValueViewModel sut = new("Flag", () => ram, v => ram = v) { Value = true, IsLocked = true };
+        _ram = true;
+        MemoryValueViewModel sut = new("Flag", () => _ram, v => _ram = v) { Value = true, IsLocked = true };
 
         // Act
-        ram = false;
+        _ram = false;
         sut.Refresh();
         sut.PushLockedValueToMemory();
 
         // Assert
-        ram.ShouldBeTrue();
+        _ram.ShouldBeTrue();
     }
 }

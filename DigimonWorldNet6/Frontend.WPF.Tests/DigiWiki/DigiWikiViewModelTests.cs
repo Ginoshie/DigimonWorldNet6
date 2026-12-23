@@ -103,7 +103,7 @@ public sealed class DigiWikiViewModelTests
             string url = (string)field.GetValue(null)!;
             string fullUrl = url.StartsWith("www.") ? $"https://{url}" : url;
             Uri.TryCreate(fullUrl, UriKind.Absolute, out Uri? uri).ShouldBeTrue(field.Name);
-            uri!.Scheme.ShouldBe(Uri.UriSchemeHttps, field.Name);
+            uri.Scheme.ShouldBe(Uri.UriSchemeHttps, field.Name);
         }
     }
 

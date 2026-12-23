@@ -17,6 +17,7 @@ public sealed class GameVariantDetectionTests
     private const GameVariant BOTH_PATCHES = GameVariant.Vice | GameVariant.MyotismonPatch | GameVariant.PanjyamonPatch;
 
     private FakeEmulatorProcess _emulator = null!;
+    private readonly List<IDisposable> _disposables = [];
 
     [SetUp]
     public void SetUp()
@@ -32,6 +33,8 @@ public sealed class GameVariantDetectionTests
     [TearDown]
     public void TearDown()
     {
+        _disposables.ForEach(disposable => disposable.Dispose());
+        _disposables.Clear();
         _emulator.Dispose();
         UiThread.WaitUntil(() => !LiveMemoryReader.Instance.Connected, "the emulator is disconnected");
         UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Original);
@@ -44,7 +47,8 @@ public sealed class GameVariantDetectionTests
     public void Connection_ShouldShowDigimonOfTheLoadedVersion_WhenConnected()
     {
         // Arrange
-        using EvolutionCalculatorViewModel viewModel = new();
+        EvolutionCalculatorViewModel viewModel = new();
+        _disposables.Add(viewModel);
         WriteNames("Myotismon", "Panjyamon");
         _emulator.WriteByte(FakeEmulatorProcess.DIGIMON_TYPE, 63);
 

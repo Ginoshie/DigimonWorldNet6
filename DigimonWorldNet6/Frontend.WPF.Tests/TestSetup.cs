@@ -51,7 +51,7 @@ public sealed class TestSetup
     /// </summary>
     private static void StartApp()
     {
-        using ManualResetEventSlim ready = new();
+        ManualResetEventSlim ready = new();
 
         Thread appThread = new(() =>
         {
