@@ -7,7 +7,6 @@ using MemoryAccess.MemoryValues.Evolution;
 using MemoryAccess.MemoryValues.Tamer;
 using MemoryAccess.MemoryValues.Technical;
 using MemoryAccess.MemoryValues.World;
-using Shared.Enums;
 using Shared.Services;
 using Shared.Services.Events;
 
