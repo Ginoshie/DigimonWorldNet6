@@ -54,7 +54,7 @@ public static class CheatSheetInputInfo
     public const long WEIGHT_MIN = 0;
     public const long WEIGHT_MAX = 99;
     public const long LIVES_MIN = 0;
-    public const long LIVES_MAX = 255;
+    public const long LIVES_MAX = 3;
 
     // Combat
     public const long COMBAT_TIMER_MIN = 0;
@@ -156,5 +156,5 @@ public static class CheatSheetInputInfo
     public static readonly string InventorySizeTooltip = $"Number of inventory slots in use.\n\n- No upgrade: 10\n\n-First upgrade: 20\n\n- Second Upgrade: 30\n\nValues lower than 10 causes the name of the items to become glitched.\n\nAllowed range {INVENTORY_SIZE_MIN}–{INVENTORY_SIZE_MAX}.";
 
     public static readonly string WeightTooltip = $"Weight of your Digimon.\n\nAllowed range {WEIGHT_MIN}–{WEIGHT_MAX}.";
-    public static readonly string LivesTooltip = $"Number of lives your Digimon has had.\n\nAllowed range {LIVES_MIN}–{LIVES_MAX}.";
+    public static readonly string LivesTooltip = $"Lives your Digimon has left.\n\nAllowed range {LIVES_MIN}–{LIVES_MAX}.";
 }
