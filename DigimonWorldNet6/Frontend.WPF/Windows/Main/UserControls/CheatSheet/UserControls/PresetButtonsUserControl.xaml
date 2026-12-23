@@ -110,10 +110,15 @@
         </StackPanel>
 
         <StackPanel Width="200" Visibility="{Binding IsTamerSelected, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Currency" Style="{StaticResource PresetHeaderStyle}" />
+                <UniformGrid Columns="2">
+                    <Button Content="Min" Command="{Binding MinBitsCommand}" Tag="Sets the bits to the minimum." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Max" Command="{Binding MaxBitsCommand}" Tag="Sets the bits to the maximum." Style="{StaticResource PresetButtonStyle}" />
+                </UniformGrid>
                 <TextBlock Text="Tamer" Style="{StaticResource PresetHeaderStyle}" />
                 <UniformGrid Columns="2">
-                    <Button Content="Bits" Command="{Binding MaxBitsCommand}" Tag="Sets the bits to the maximum." Style="{StaticResource PresetButtonStyle}" />
-                    <Button Content="Level" Command="{Binding MaxTamerLevelCommand}" Tag="Sets the tamer level to the maximum." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Min" Command="{Binding MinTamerLevelCommand}" Tag="Sets the tamer level to the minimum." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Max" Command="{Binding MaxTamerLevelCommand}" Tag="Sets the tamer level to the maximum." Style="{StaticResource PresetButtonStyle}" />
                 </UniformGrid>
         </StackPanel>
     </Grid>

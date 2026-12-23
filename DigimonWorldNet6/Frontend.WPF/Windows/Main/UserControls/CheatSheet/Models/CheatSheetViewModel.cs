@@ -470,7 +470,9 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
         ForgetTechniqueTypeCommand = new RelayCommand<TechniqueCategoryViewModel>(group => SetTechniques(group, false));
         RecruitAllCommand = new CommandHandler(() => SetAllRecruitments(true));
         ClearRecruitmentsCommand = new CommandHandler(() => SetAllRecruitments(false));
+        MinBitsCommand = new CommandHandler(() => TamerBits.Value = (int)CheatSheetInputInfo.BITS_MIN);
         MaxBitsCommand = new CommandHandler(() => TamerBits.Value = (int)CheatSheetInputInfo.BITS_MAX);
+        MinTamerLevelCommand = new CommandHandler(() => TamerLevel.Value = (int)CheatSheetInputInfo.TAMER_LEVEL_MIN);
         MaxTamerLevelCommand = new CommandHandler(() => TamerLevel.Value = (int)CheatSheetInputInfo.TAMER_LEVEL_MAX);
         IdealWeightCommand = new CommandHandler(SetIdealWeight);
         ReadyToEvolveCommand = new CommandHandler(ReadyToEvolve);
@@ -666,7 +668,11 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
 
     public ICommand ClearRecruitmentsCommand { get; }
 
+    public ICommand MinBitsCommand { get; }
+
     public ICommand MaxBitsCommand { get; }
+
+    public ICommand MinTamerLevelCommand { get; }
 
     public ICommand MaxTamerLevelCommand { get; }
 

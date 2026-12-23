@@ -189,6 +189,20 @@ public sealed class CheatSheetPresetCommandTests
     }
 
     [Test]
+    public void MinBitsCommand_ShouldMinTheBits_WhenExecuted()
+    {
+        // Arrange
+        using CheatSheetViewModel sut = new();
+        sut.TamerBits.Value = 500;
+
+        // Act
+        sut.MinBitsCommand.Execute(null);
+
+        // Assert
+        sut.TamerBits.Value.ShouldBe((int)CheatSheetInputInfo.BITS_MIN);
+    }
+
+    [Test]
     public void MaxBitsCommand_ShouldMaxTheBits_WhenExecuted()
     {
         // Arrange
@@ -212,6 +226,20 @@ public sealed class CheatSheetPresetCommandTests
 
         // Assert
         sut.TamerLevel.Value.ShouldBe((int)CheatSheetInputInfo.TAMER_LEVEL_MAX);
+    }
+
+    [Test]
+    public void MinTamerLevelCommand_ShouldMinTheLevel_WhenExecuted()
+    {
+        // Arrange
+        using CheatSheetViewModel sut = new();
+        sut.TamerLevel.Value = 5;
+
+        // Act
+        sut.MinTamerLevelCommand.Execute(null);
+
+        // Assert
+        sut.TamerLevel.Value.ShouldBe((int)CheatSheetInputInfo.TAMER_LEVEL_MIN);
     }
 
     [Test]
