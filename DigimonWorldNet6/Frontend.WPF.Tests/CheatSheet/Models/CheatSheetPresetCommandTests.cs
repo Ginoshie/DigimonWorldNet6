@@ -45,6 +45,21 @@ public sealed class CheatSheetPresetCommandTests
     }
 
     [Test]
+    public void FeedCommand_ShouldClearTheHungryState_WhenExecuted()
+    {
+        // Arrange
+        using CheatSheetViewModel sut = new();
+        MemoryValueViewModel hungry = sut.ConditionFlags.Single(flag => flag.Label == "Hungry");
+        hungry.Value = true;
+
+        // Act
+        sut.FeedCommand.Execute(null);
+
+        // Assert
+        hungry.Value.ShouldBeFalse();
+    }
+
+    [Test]
     public void ClearVirusCommand_ShouldEmptyTheVirusBar_WhenExecuted()
     {
         // Arrange

@@ -93,7 +93,7 @@
                 </UniformGrid>
                 <TextBlock Text="Care" Style="{StaticResource PresetHeaderStyle}" />
                 <UniformGrid Columns="2">
-                    <Button Content="Feed" Command="{Binding FeedCommand}" Tag="Your Digimon will not get hungry for a long time." Style="{StaticResource PresetButtonStyle}" />
+                    <Button Content="Feed" Command="{Binding FeedCommand}" Tag="Your Digimon is no longer hungry and will not get hungry for a long time." Style="{StaticResource PresetButtonStyle}" />
                     <Button Content="Energy" Command="{Binding FullEnergyCommand}" Tag="Fills the energy level." Style="{StaticResource PresetButtonStyle}" />
                     <Button Content="Virus" Command="{Binding ClearVirusCommand}" Tag="Empties the virus bar." Style="{StaticResource PresetButtonStyle}" />
                     <Button Content="Mistakes" Command="{Binding CleanSlateCommand}" Tag="Removes all care mistakes." Style="{StaticResource PresetButtonStyle}" />

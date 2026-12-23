@@ -421,11 +421,12 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
         ConditionCareMistakes = new NumericMemoryValueViewModel("Care Mistakes", () => condition().CareMistakes, v => condition().CareMistakes = (short)v);
         ConditionBattles = new NumericMemoryValueViewModel("Battles", () => condition().Battles, v => condition().Battles = (short)v);
 
+        MemoryValueViewModel hungry = new("Hungry", () => condition().Hungry, v => condition().Hungry = v);
         ConditionFlags =
         [
             new MemoryValueViewModel("Sleepy", () => condition().Sleepy, v => condition().Sleepy = v),
             new MemoryValueViewModel("Tired", () => condition().Tired, v => condition().Tired = v),
-            new MemoryValueViewModel("Hungry", () => condition().Hungry, v => condition().Hungry = v),
+            hungry,
             new MemoryValueViewModel("Poopy", () => condition().Poop, v => condition().Poop = v),
             new MemoryValueViewModel("Unhappy", () => condition().Unhappy, v => condition().Unhappy = v),
             new MemoryValueViewModel("Injured", () => condition().Injured, v => condition().Injured = v),
@@ -442,6 +443,7 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
         {
             CareHungryTimer.Value = (int)CheatSheetInputInfo.HUNGRY_TIMER_MAX;
             CareStarvationTimer.Value = (int)CheatSheetInputInfo.STARVATION_TIMER_MAX;
+            hungry.Value = false;
         });
         FullEnergyCommand = new CommandHandler(() => CareEnergyLevel.Value = (int)CheatSheetInputInfo.ENERGY_LEVEL_MAX);
         ClearVirusCommand = new CommandHandler(() => CareVirusBar.Value = (int)CheatSheetInputInfo.VIRUS_BAR_MIN);
