@@ -36,6 +36,7 @@ public sealed class WikiTests : WebTestBase
         sut.Find("h1").TextContent.ShouldBe(topic.Title);
         sut.Find("article .speech p").TextContent.ShouldBe(topic.WikiText);
         sut.FindAll(".pictures img:not(.second-frame)").Select(image => image.GetAttribute("src")).ShouldBe(topic.Images.Select(image => image.Path), ignoreOrder: true);
+        sut.FindAll(".pictures .wide img:not(.second-frame)").Select(image => image.GetAttribute("src")).ShouldBe(topic.Images.Where(image => image.IsWide).Select(image => image.Path), ignoreOrder: true);
         sut.FindAll(".links a").Select(link => link.GetAttribute("href")).ShouldBe(topic.Links.Select(link => link.Url));
     }
 

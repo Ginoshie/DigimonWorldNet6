@@ -68,7 +68,7 @@ public static class WikiCatalog
             [new("Guide: Tiredness", Url.GUIDE_TIREDNESS_CHAPTER), new("Guide: Tired", Url.GUIDE_TIRED_CHAPTER)]),
 
         new("sleep", "Sleep", "Images/Icons/Menu/sleep-menu1.png", WikiChapter.TamerMechanics, Text.SleepWiki.WIKI_TEXT, Text.SleepWiki.SHELL_FACTS,
-            [new(Media("SleepTopic", "profile-section.jpg"), "The profile section of the status screen", Text.SleepWiki.SLEEPING_SCHEDULE)],
+            [new(Media("SleepTopic", "profile-section.jpg"), "The profile section of the status screen", Text.SleepWiki.SLEEPING_SCHEDULE, IsWide: true)],
             [new("Guide: Sleeping", Url.GUIDE_SLEEPING_CHAPTER)]),
 
         new("area-preference", "Area Preference", "Images/Icons/Emotions/Area Preference/prefered.png", WikiChapter.TamerMechanics, Text.AreaPreferenceWiki.WIKI_TEXT, Text.AreaPreferenceWiki.SHELL_FACTS,
@@ -130,7 +130,7 @@ public static class WikiCatalog
             [new("Guide: Sick", Url.GUIDE_SICK_CHAPTER)]),
 
         new("normal-attack", "Normal Attack", "Images/Icons/Combat/attack-icon2.png", WikiChapter.Combat, Text.NormalAttackWiki.WIKI_TEXT, Text.NormalAttackWiki.SHELL_FACTS,
-            [new(Media("NormalAttackTopic", "normal-attack-formula.jpg"), "The normal attack formula", Text.NormalAttackWiki.FORMULA_IMAGE)],
+            [new(Media("NormalAttackTopic", "normal-attack-formula.jpg"), "The normal attack formula", Text.NormalAttackWiki.FORMULA_IMAGE, IsWide: true)],
             [new("Guide: Normal Attack", Url.GUIDE_NORMAL_ATTACK_CHAPTER)]),
 
         new("finisher", "Finisher", "Images/Icons/Combat/finish-text.png", WikiChapter.Combat, Text.FinisherWiki.WIKI_TEXT, Text.FinisherWiki.SHELL_FACTS,
@@ -141,16 +141,16 @@ public static class WikiCatalog
             [new("Guide: Finisher", Url.GUIDE_FINISHER_CHAPTER)]),
 
         new("finisher-formula", "Finisher (formula)", "Images/Icons/Combat/finisher-bar.png", WikiChapter.Combat, Text.FinisherFormulaWiki.WIKI_TEXT, Text.FinisherFormulaWiki.SHELL_FACTS,
-            [new(Media("FinisherFormulaTopic", "finisher-formula.png"), "The finisher formula", Text.FinisherFormulaWiki.FORMULA_IMAGE)],
+            [new(Media("FinisherFormulaTopic", "finisher-formula.png"), "The finisher formula", Text.FinisherFormulaWiki.FORMULA_IMAGE, IsWide: true)],
             [new("Guide: Finisher (formula)", Url.GUIDE_FINISHER_FORMULA_CHAPTER)]),
 
         new("specialty", "Specialty", "Images/Icons/Labels/special-label.png", WikiChapter.Combat, Text.SpecialtyFactorWiki.WIKI_TEXT, Text.SpecialtyFactorWiki.SHELL_FACTS,
-            [new(Media("SpecialtyFactorTopic", "specialty-factor-table.jpg"), "The specialty chart", Text.SpecialtyFactorWiki.SPECIALTY_CHART_IMAGE)],
+            [new(Media("SpecialtyFactorTopic", "specialty-factor-table.jpg"), "The specialty chart", Text.SpecialtyFactorWiki.SPECIALTY_CHART_IMAGE, IsWide: true)],
             [new("Guide: Specialty", Url.GUIDE_SPECIALTY_FACTOR_CHAPTER)])
     ];
 
     private static string Media(string folder, string file) => $"Images/Wiki/{folder}/{file}";
 
     private static WikiImage HappinessBar(string name, string alt) =>
-        new(Media("AreaPreferenceTopic", $"happiness-bar-{name}-1.jpg"), alt, Text.AreaPreferenceWiki.HAPPINESS_BAR, Media("AreaPreferenceTopic", $"happiness-bar-{name}-2.jpg"));
+        new(Media("AreaPreferenceTopic", $"happiness-bar-{name}-1.jpg"), alt, Text.AreaPreferenceWiki.HAPPINESS_BAR, Media("AreaPreferenceTopic", $"happiness-bar-{name}-2.jpg"), true);
 }

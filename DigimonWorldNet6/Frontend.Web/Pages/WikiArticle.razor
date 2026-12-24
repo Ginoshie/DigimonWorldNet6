@@ -54,7 +54,7 @@
         <div class="pictures">
             @foreach (IGrouping<string, WikiImage> images in _topic.Images.Where(image => !IsItem(image)).GroupBy(image => image.Text))
             {
-                <button type="button" class="secret frames" @onclick="() => TellAsync(images.Key)" @key="images.Key">
+                <button type="button" class="secret frames @(images.First().IsWide ? "wide" : null)" @onclick="() => TellAsync(images.Key)" @key="images.Key">
                     @foreach (WikiImage image in images)
                     {
                         <span>

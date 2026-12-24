@@ -11,7 +11,8 @@ public sealed record WikiChapterInfo(WikiChapter Chapter, string Title, string I
 
 /// <param name="Text">What Shellmon says when the image is clicked.</param>
 /// <param name="SecondFrame">Alternates with <paramref name="Path"/> while the animation plays.</param>
-public sealed record WikiImage(string Path, string Alt, string Text, string? SecondFrame = null);
+/// <param name="IsWide">A formula, a table or a bar: too wide to read at the width of a photo.</param>
+public sealed record WikiImage(string Path, string Alt, string Text, string? SecondFrame = null, bool IsWide = false);
 
 public sealed record WikiLink(string Label, string Url);
 
