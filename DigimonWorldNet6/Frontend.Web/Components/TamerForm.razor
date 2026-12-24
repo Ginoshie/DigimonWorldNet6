@@ -1,0 +1,23 @@
+@* The Digimon and its stats, for every page that calculates with them. *@
+<section>
+    <h2><img class="title-label" src="Images/Icons/Labels/your-digimon-label.png" alt="Your Digimon" /></h2>
+    <div class="fields">
+        <DigimonSelect GameVariant="GameVariant" />
+        @foreach (StatField field in StatField.All)
+        {
+            <label class="field" data-tip="@field.Hint">
+                <span>@field.Label</span>
+                <NumberField Field="field" />
+            </label>
+        }
+    </div>
+    @ChildContent
+</section>
+
+@code {
+    // A parameter, so a new version redraws the list: Blazor skips a child whose parameters did not change.
+    [Parameter, EditorRequired] public GameVariant GameVariant { get; set; }
+
+    /// <summary>Below the stats.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

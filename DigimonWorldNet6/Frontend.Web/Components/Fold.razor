@@ -1,0 +1,16 @@
+@* On a tablet or phone a button that opens and shuts its content. On a monitor there is room for everything: no button, always open (app.css). *@
+<button type="button" class="button fold" aria-expanded="@(_isOpen ? "true" : "false")" @onclick="() => _isOpen = !_isOpen">@Title <span>@Count</span></button>
+<div class="fold-content">
+    @ChildContent
+</div>
+
+@code {
+    private bool _isOpen;
+
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    /// <summary>What is in it, so that shows while it is shut.</summary>
+    [Parameter, EditorRequired] public string Count { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+}

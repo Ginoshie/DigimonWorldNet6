@@ -1,0 +1,23 @@
+@* All topics below the header of their chapter, like the technique list of the desktop app. *@
+@using DigimonWorld.Frontend.Common.DigiWiki
+
+<nav class="pane topics" aria-label="Wiki topics">
+    @foreach (WikiChapterInfo chapter in WikiCatalog.Chapters)
+    {
+        <section>
+            <h3>
+                <span class="icon-button"><img src="@chapter.Icon" alt="" /></span>
+                @chapter.Title
+                <span class="icon-button"><img src="@chapter.Icon" alt="" /></span>
+            </h3>
+            <ul>
+                @foreach (WikiTopic topic in WikiCatalog.Topics.Where(topic => topic.Chapter == chapter.Chapter))
+                {
+                    <li>
+                        <NavLink href="@($"wiki/{topic.Slug}")"><img src="@topic.Icon" alt="" /><span>@topic.Title</span><img src="@topic.Icon" alt="" /></NavLink>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</nav>

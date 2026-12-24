@@ -1,0 +1,52 @@
+@* A Digimon with its text box. *@
+<section class="narrator">
+    @if (OnImageClick.HasDelegate)
+    {
+        <button type="button" class="secret" aria-label="@Name" @onclick="OnImageClick"><img src="@Image" alt="" /></button>
+    } else
+    {
+        <img class="@(IsFlipped ? "flipped" : null)" src="@Image" alt="" />
+    }
+    <div class="speech">
+        <div>
+            @if (OnRepeat.HasDelegate)
+            {
+                <button type="button" class="icon-button repeat" data-tip="Tell about the topic again" @onclick="OnRepeat"><img src="Images/Icons/Items/Training/Tr.manual1.png" alt="Tell about the topic again" /></button>
+            }
+            <strong>@Name</strong>
+            <p>@Text</p>
+        </div>
+        @if (ReservedTexts.Count > 0)
+        {
+            <div class="reserved" aria-hidden="true">
+                <strong>@Name</strong>
+                <div>
+                    @foreach (string text in ReservedTexts)
+                    {
+                        <p>@text</p>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public string Image { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public string Text { get; set; } = string.Empty;
+
+    /// <summary>What a click on the Digimon does. Without it, nothing shows that it could be clicked.</summary>
+    [Parameter] public EventCallback OnImageClick { get; set; }
+
+    /// <summary>Goes back to the first text. Without it there is no button for it.</summary>
+    [Parameter] public EventCallback OnRepeat { get; set; }
+
+    /// <summary>The text box is always as high as the longest of these needs, at any width. They are there, but invisible.</summary>
+    [Parameter] public IReadOnlyList<string> ReservedTexts { get; set; } = [];
+
+    /// <summary>Looks the other way.</summary>
+    [Parameter] public bool IsFlipped { get; set; }
+}

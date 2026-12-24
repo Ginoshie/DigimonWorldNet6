@@ -1,0 +1,22 @@
+@page "/wiki"
+
+<PageTitle>Digi-Wiki - DW1 Tool</PageTitle>
+
+<h1 class="visually-hidden">Digi-Wiki</h1>
+
+<WikiTopics />
+
+<div class="pane topic">
+    <Narrator Name="Shellmon" Image="Images/Digimon/Shellmon-right.png" Text="@INTRO_TEXT" />
+</div>
+
+@code {
+    // Not the text of the desktop app: that one explains the buttons of its window.
+    private const string INTRO_TEXT = "Hey! Hello! I am Shellmon, the Digimon famous for being a know-it-all!\n" +
+                                      "\n" +
+                                      "This is the Digi-Wiki, a place where I get to share my knowledge with you. Pick a topic from the list. Every page also has links to online guides with even more information.\n" +
+                                      "\n" +
+                                      "Or try your luck clicking on me or on a picture while I explain a topic, who knows what I'll tell you.\n" +
+                                      "\n" +
+                                      "Happy browsing!";
+}

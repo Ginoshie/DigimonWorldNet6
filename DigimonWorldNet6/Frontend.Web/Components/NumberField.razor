@@ -1,0 +1,26 @@
+@inject IJSRuntime Js
+
+@* The input of one stat. Empty or unreadable text becomes 0, out of range moves to the nearest limit. *@
+<input type="number" inputmode="numeric" aria-label="@Field.Label" aria-description="@Field.Hint" min="@Field.Minimum" max="@Field.Maximum" step="1" value="@Field.Get(TamerStorage.Current)" @onchange="OnChangeAsync" @key="_revision" />
+
+@code {
+    // Rebuilds the input when its text differs from the stored number. Blazor would not touch it when the number itself stays the same.
+    // Do not raise it on every change: a rebuilt input loses the focus.
+    private int _revision;
+
+    [Parameter, EditorRequired] public StatField Field { get; set; } = null!;
+
+    private async Task OnChangeAsync(ChangeEventArgs e)
+    {
+        string text = e.Value?.ToString() ?? string.Empty;
+        int number = Math.Clamp(int.TryParse(text, out int parsed) ? parsed : 0, Field.Minimum, Field.Maximum);
+
+        if (text != number.ToString())
+        {
+            _revision++;
+        }
+
+        Field.Set(TamerStorage.Current, number);
+        await TamerStorage.SaveAsync(Js);
+    }
+}

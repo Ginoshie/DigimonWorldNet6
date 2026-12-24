@@ -1,0 +1,77 @@
+@page "/"
+@using DigimonWorld.Evolution.Calculator.Core
+@using DigimonWorld.Frontend.Common.Constants
+@using Shared.Extensions
+@implements IDisposable
+
+<PageTitle>Evolution Calculator - DW1 Tool</PageTitle>
+
+<div class="calculator-page">
+    <h1 class="visually-hidden">Evolution Calculator</h1>
+
+    <div class="calculator">
+        <TamerForm GameVariant="TamerStorage.Current.GameVariant">
+            <button type="button" class="button calculate" @onclick="CalculateAsync"><span class="evo-icon"></span>@UiText.CALCULATE_BUTTON_TEXT</button>
+        </TamerForm>
+
+        <section class="outcome" aria-label="Result" tabindex="-1" @ref="_outcome">
+            <div aria-live="polite">
+                <Narrator Name="Jijimon" Image="Images/Digimon/jijimon-narrator-left.png" Text="@_text" IsFlipped="_result != EvolutionResult.Unknown" />
+            </div>
+            <div class="result">
+                <div class="bevel"><img src="@ImagePath.DigimonArt(TamerStorage.Current.Digimon.ToString())" alt="@TamerStorage.Current.Digimon" /></div>
+                <svg viewBox="0 0 34 94" aria-hidden="true">
+                    <path d="M 2 2 L 2 92 L 32 47 Z" fill="#575c60" />
+                    <path d="M 2 92 L 2 2 L 32 47" fill="none" stroke="#b0b0b0" stroke-width="2" />
+                    <path d="M 32 47 L 2 92" stroke="#060100" stroke-width="3" />
+                </svg>
+                <div class="bevel">
+                    @if (_result >= EvolutionResult.Agumon)
+                    {
+                        <img src="@ImagePath.DigimonArt(_result.ToDigimonType().ToString())" alt="@_result.ToDigimonType()" />
+                    }
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <HistoricEvolutionPicker GameVariant="TamerStorage.Current.GameVariant" />
+</div>
+
+@code {
+    // Not the text of the desktop app: that one explains the layout of its window.
+    private const string INTRO_TEXT = "Well hello there!\n" +
+                                      "\n" +
+                                      "Choose your Digimon and fill out its stats. Then select each evolution you've achieved in this save under Historic Evolutions.\n" +
+                                      "\n" +
+                                      $"When done, press the \"{UiText.CALCULATE_BUTTON_TEXT}\" button to see the result.";
+
+    private ElementReference _outcome;
+    private EvolutionResult _result = EvolutionResult.Unknown;
+    private string _text = INTRO_TEXT;
+
+    protected override void OnInitialized() => TamerStorage.Changed += Reset;
+
+    public void Dispose() => TamerStorage.Changed -= Reset;
+
+    /// <summary>The shown result no longer belongs to the filled in data.</summary>
+    private void Reset()
+    {
+        _result = EvolutionResult.Unknown;
+        _text = INTRO_TEXT;
+
+        StateHasChanged();
+    }
+
+    private async Task CalculateAsync()
+    {
+        _result = ServiceRelay.CalculateEvolutionResult(TamerStorage.Current.ToInput());
+
+        // The keyword only times the typing animation of the desktop app.
+        _text = JijimonEvolutionCalculatorNarratorText.EvolutionResultCalculated(_result)
+            .Replace(JijimonEvolutionCalculatorNarratorText.ShowEvolutionResultKeyWord, string.Empty);
+
+        // Brings the result into view on a small screen.
+        await _outcome.FocusAsync();
+    }
+}

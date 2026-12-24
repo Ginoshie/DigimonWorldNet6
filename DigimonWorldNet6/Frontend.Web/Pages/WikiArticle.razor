@@ -1,0 +1,116 @@
+@page "/wiki/{Slug}"
+@using DigimonWorld.Frontend.Common.DigiWiki
+
+@if (_topic is null)
+{
+    <PageTitle>Not found - DW1 Tool</PageTitle>
+    <WikiTopics />
+    <div class="pane topic">
+        <h1 class="visually-hidden">Digi-Wiki</h1>
+        <Narrator Name="Shellmon" Image="Images/Digimon/Shellmon-right.png" Text="I don't know that topic." />
+        <p class="none"><a class="button" href="wiki">All topics</a></p>
+    </div>
+    return;
+}
+
+<PageTitle>@_topic.Title - DW1 Tool</PageTitle>
+
+<WikiTopics />
+
+<article class="pane topic">
+    <h1 class="visually-hidden">@_topic.Title</h1>
+
+    <nav class="pager" aria-label="Other topics">
+        @if (_previous is not null)
+        {
+            <a class="button" href="@($"wiki/{_previous.Slug}")">&lt; @_previous.Title</a>
+        }
+        <a class="button back" href="wiki">Back to topics</a>
+        @if (_next is not null)
+        {
+            <a class="button next" href="@($"wiki/{_next.Slug}")">@_next.Title &gt;</a>
+        }
+    </nav>
+
+    @* As in the desktop app, nothing on the page tells that Shellmon knows more when the Digimon or a picture is clicked: finding out is the fun. *@
+    <div class="told" aria-live="polite" tabindex="-1" @ref="_narrator">
+        <Narrator Name="Shellmon" Image="Images/Digimon/Shellmon-right.png" Text="@(_told ?? _topic.WikiText)" ReservedTexts="_wikiTexts"
+                  OnImageClick="@(_topic.ShellFacts.Length > 0 ? EventCallback.Factory.Create(this, () => TellAsync(_topic.ShellFacts)) : default)"
+                  OnRepeat="@(_told is null ? default : EventCallback.Factory.Create(this, () => TellAsync(null)))" />
+    </div>
+
+    <div class="details">
+        <section class="more">
+            <h2><img class="title-label" src="Images/Icons/Labels/more-info-label.png" alt="More info" /></h2>
+            <div class="links">
+                @foreach (WikiLink link in _topic.Links)
+                {
+                    <a class="button" href="@link.Url" target="_blank" rel="noopener">@link.Label</a>
+                }
+            </div>
+        </section>
+
+        @* Images with the same text share a button. *@
+        <div class="pictures">
+            @foreach (IGrouping<string, WikiImage> images in _topic.Images.Where(image => !IsItem(image)).GroupBy(image => image.Text))
+            {
+                <button type="button" class="secret frames" @onclick="() => TellAsync(images.Key)" @key="images.Key">
+                    @foreach (WikiImage image in images)
+                    {
+                        <span>
+                            <img src="@image.Path" alt="@image.Alt" />
+                            @if (image.SecondFrame is not null)
+                            {
+                                <img class="second-frame" src="@image.SecondFrame" alt="" />
+                            }
+                        </span>
+                    }
+                </button>
+            }
+            @if (_topic.Images.Any(IsItem))
+            {
+                <div class="frames items">
+                    @foreach (WikiImage item in _topic.Images.Where(IsItem))
+                    {
+                        <button type="button" aria-pressed="@(item.Text == _told ? "true" : "false")" data-tip="@item.Alt" @onclick="() => TellAsync(item.Text)" @key="item"><img src="@item.Path" alt="@item.Alt" /></button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</article>
+
+@code {
+    private static readonly List<string> _wikiTexts = WikiCatalog.Topics.Select(topic => topic.WikiText).ToList();
+
+    private WikiTopic? _topic;
+    private WikiTopic? _previous;
+    private WikiTopic? _next;
+    private string? _told;
+    private ElementReference _narrator;
+
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    // Runs again when the user goes to another topic: Blazor keeps the same page instance.
+    protected override void OnParametersSet()
+    {
+        List<WikiTopic> topics = WikiCatalog.Topics.ToList();
+        int index = topics.FindIndex(topic => topic.Slug == Slug);
+
+        _topic = topics.ElementAtOrDefault(index);
+        _previous = topics.ElementAtOrDefault(index - 1);
+        _next = topics.ElementAtOrDefault(index + 1);
+        _told = null;
+    }
+
+    /// <param name="text">Null, or the text that is already shown, brings back the text of the topic.</param>
+    private async Task TellAsync(string? text)
+    {
+        _told = text == _told ? null : text;
+
+        // Brings the text into view on a small screen.
+        await _narrator.FocusAsync();
+    }
+
+    private static bool IsItem(WikiImage image) => image.Path.StartsWith("Images/Icons/Items/");
+}

@@ -1,0 +1,218 @@
+@page "/evolutions"
+@using DigimonWorld.Evolution.Calculator.Core
+@using DigimonWorld.Evolution.Calculator.Core.EvolutionPaths
+@using DigimonWorld.Frontend.Common.Constants
+@using DigimonWorld.Frontend.Common.EvolutionTree
+@using Shared.Extensions
+@implements IDisposable
+
+<PageTitle>Evolution Tree - DW1 Tool</PageTitle>
+
+<h1 class="visually-hidden">Evolution Tree</h1>
+
+<div class="pane evolutions">
+    <section class="tree" aria-label="Evolution tree of @TamerStorage.Current.Digimon">
+        <Narrator Name="Gabumon" Image="Images/Icons/Narrators/Gabumon.png" Text="@GabumonEvoTreeHelperNarratorText.EMULATOR_CONNECTED_TEXT" IsFlipped="true" />
+        <div>
+            <DigimonSelect GameVariant="TamerStorage.Current.GameVariant" />
+            @* Without the empty space around the icons, but with space for the names on the right. *@
+            <svg class="graph" viewBox="91 18 373 @(EvolutionTreeLayout.HEIGHT - 36)" fill="none">
+                @foreach (EvolutionTreeConnection connection in _layout.Connections)
+                {
+                    <path d="@connection.PathData" stroke="@connection.DarkColor" stroke-width="6" />
+                    <path d="@connection.PathData" stroke="@connection.Color" stroke-width="2" />
+                }
+                @foreach (EvolutionTreeNode node in _layout.Nodes)
+                {
+                    <foreignObject x="@node.X" y="@node.Y" width="@EvolutionTreeLayout.NODE_SIZE" height="@EvolutionTreeLayout.NODE_SIZE">
+                        <img class="icon-button" src="@ImagePath.DigimonIcon(node.Digimon.ToString())" alt="@node.Digimon" />
+                    </foreignObject>
+                }
+                @foreach (EvolutionTreeNode node in _layout.Nodes.Skip(1))
+                {
+                    <foreignObject x="@(node.X + EvolutionTreeLayout.NODE_SIZE + 7)" y="@node.Y" width="210" height="@EvolutionTreeLayout.NODE_SIZE">
+                        <span class="node-name" aria-hidden="true">@node.Digimon</span>
+                    </foreignObject>
+                }
+                @* On top of everything else, because what is drawn later in an SVG covers what is drawn earlier: so the tooltip is never behind an icon or name.
+                   Larger than the icon, because the tooltip is cut off at the edge. *@
+                @foreach (EvolutionTreeNode node in _layout.Nodes)
+                {
+                    <foreignObject class="tip" x="@node.X" y="@node.Y" width="@(EvolutionTreeLayout.NODE_SIZE * 5)" height="@(EvolutionTreeLayout.NODE_SIZE * 2)">
+                        <span data-tip="@node.Digimon"></span>
+                    </foreignObject>
+                }
+            </svg>
+        </div>
+    </section>
+
+    <section class="requirements">
+        <h2 class="visually-hidden">Evolutions</h2>
+
+        @if (_columns.Count == 0)
+        {
+            <p class="none">@TamerStorage.Current.Digimon is an Ultimate and does not evolve any further.</p>
+        } else
+        {
+            <table class="criteria">
+                <thead>
+                    <tr>
+                        <td></td>
+                        <th scope="col">
+                            <span class="icon-button" data-tip="Your @TamerStorage.Current.Digimon"><img src="@ImagePath.DigimonIcon(TamerStorage.Current.Digimon.ToString())" alt="Your @TamerStorage.Current.Digimon" /></span>
+                        </th>
+                        @foreach (CriteriaColumnViewModel column in _columns)
+                        {
+                            <th scope="col" class="@(column.IsWinningEvolution ? "met" : null)" @key="column.Name">
+                                <span class="icon-button" data-tip="@column.Name"><img src="@ImagePath.DigimonIcon(column.Name)" alt="@column.Name" /></span>
+                                @if (column.IsWinningEvolution)
+                                {
+                                    <span class="visually-hidden">You get this one</span>
+                                }
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                @foreach (Row[] rows in _rowGroups)
+                {
+                    <tbody @key="rows">
+                        @foreach (Row row in rows)
+                        {
+                            <tr @key="row.Label">
+                                <th scope="row"><span data-tip="@row.Field?.Hint">@row.Label</span></th>
+                                <td>
+                                    @if (row.Field is not null)
+                                    {
+                                        <NumberField Field="row.Field" />
+                                    }
+                                </td>
+                                @foreach (CriteriaColumnViewModel column in _columns)
+                                {
+                                    string? text = row.Text(column);
+                                    bool isMet = !string.IsNullOrEmpty(text) && row.IsMet(column) == true;
+
+                                    <td class="@(isMet ? "met" : null)" @key="column.Name">@text@if (isMet)
+                                        {
+                                            <span class="visually-hidden"> met</span>
+                                        }</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                }
+                <tbody>
+                    <tr>
+                        <th scope="row">Digimon</th>
+                        <td></td>
+                        @foreach (CriteriaColumnViewModel column in _columns)
+                        {
+                            <td class="@(column.IsPrecursorMet == true ? "met" : null)" @key="column.Name">
+                                @if (column.Criteria.BonusCriteria.PrecursorDigimon is not (null or DigimonName.None))
+                                {
+                                    <span data-tip="@column.Precursor"><img src="@ImagePath.DigimonIcon(column.Precursor!)" alt="@column.Precursor" /></span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                </tbody>
+            </table>
+        }
+    </section>
+</div>
+
+<section class="pane specials">
+    <h2>Special evolutions</h2>
+
+    @if (_specials.Count == 0)
+    {
+        <p class="none">@TamerStorage.Current.Digimon has no special evolutions.</p>
+    } else
+    {
+        <Fold Title="Special evolutions" Count="@_specials.Count.ToString()">
+            <ul>
+                @foreach (SpecialEvolutionInfo special in _specials)
+                {
+                    <li>
+                        <span class="icon-button"><img src="@ImagePath.DigimonIcon(special.Target.ToString())" alt="" /></span>
+                        <h3>@special.Name</h3>
+                        <p>@special.Description</p>
+                    </li>
+                }
+            </ul>
+        </Fold>
+    }
+</section>
+
+@code {
+    private sealed record Row(string Label, StatField? Field, Func<CriteriaColumnViewModel, string?> Text, Func<CriteriaColumnViewModel, bool?> IsMet);
+
+    private static readonly Row[] _results =
+    [
+        new("Possible", null, column => column.IsEnabled ? "Yes" : "No", column => column.IsEnabled),
+        new("Score", null, column => column.EvolutionScore.ToString(), column => column.IsWinningEvolution)
+    ];
+
+    private static readonly Row[] _requirements =
+    [
+        new("HP", StatField.Hp, column => column.Hp, column => column.IsHpMet),
+        new("MP", StatField.Mp, column => column.Mp, column => column.IsMpMet),
+        new("Off", StatField.Off, column => column.Off, column => column.IsOffMet),
+        new("Def", StatField.Def, column => column.Def, column => column.IsDefMet),
+        new("Speed", StatField.Speed, column => column.Speed, column => column.IsSpeedMet),
+        new("Brains", StatField.Brains, column => column.Brains, column => column.IsBrainsMet),
+        new("Weight", StatField.Weight, column => column.Weight.Replace(" - ", "-"), column => column.IsWeightMet),
+        new("Care Mistakes", StatField.CareMistakes, column => column.CareMistakes, column => column.IsCareMistakesMet),
+        new("Happiness", StatField.Happiness, column => column.Happiness, column => column.IsHappinessMet),
+        new("Discipline", StatField.Discipline, column => column.Discipline, column => column.IsDisciplineMet),
+        new("Battles", StatField.Battles, column => column.Battles, column => column.IsBattlesMet),
+        new("Techniques", StatField.Techniques, column => column.TechniqueCount, column => column.IsTechniqueCountMet)
+    ];
+
+    private static readonly Row[][] _rowGroups = [_results, _requirements];
+
+    private EvolutionTreeLayout _layout = null!;
+    private List<CriteriaColumnViewModel> _columns = [];
+    private List<SpecialEvolutionInfo> _specials = [];
+
+    protected override void OnInitialized()
+    {
+        TamerStorage.Changed += OnChanged;
+        Refresh();
+    }
+
+    public void Dispose() => TamerStorage.Changed -= OnChanged;
+
+    private void OnChanged()
+    {
+        Refresh();
+        StateHasChanged();
+    }
+
+    private void Refresh()
+    {
+        TamerData data = TamerStorage.Current;
+
+        _columns = EvolutionPathProvider.GetEvolutionCriteria(data.Digimon)
+            .Select(criteria => new CriteriaColumnViewModel(
+                data.Digimon, criteria.EvolutionResult.ToDigimonType().ToString(), string.Empty, criteria,
+                data.Hp, data.Mp, data.Off, data.Def, data.Speed, data.Brains, data.Weight, data.CareMistakes,
+                data.Happiness, data.Discipline, data.Battles, data.Techniques))
+            .ToList();
+
+        _layout = EvolutionTreeLayout.Create(data.Digimon, _columns.Select(column => column.Criteria.EvolutionResult.ToDigimonType()).ToList());
+        _specials = SpecialEvolutionProvider.GetAvailableSpecialEvolutions(data.Digimon);
+
+        // An Ultimate has no evolutions, so there is no winner to mark.
+        if (_columns.Count == 0)
+        {
+            return;
+        }
+
+        EvolutionResult winner = ServiceRelay.CalculateEvolutionResult(data.ToInput());
+
+        foreach (CriteriaColumnViewModel column in _columns)
+        {
+            column.IsWinningEvolution = column.Criteria.EvolutionResult == winner;
+        }
+    }
+}

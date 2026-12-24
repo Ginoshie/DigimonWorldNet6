@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <LangVersion>default</LangVersion>
+        <RootNamespace>DigimonWorld.Frontend.Web</RootNamespace>
+        <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+        <InvariantGlobalization>true</InvariantGlobalization>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Frontend.Web.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../Frontend.Common/Frontend.Common.csproj" />
+    </ItemGroup>
+
+    <!-- The site keeps the names the files have in Frontend.Common, which is what ImagePath and WikiCatalog return. -->
+    <ItemGroup>
+        <SharedAsset Include="../Frontend.Common/Images/Icons/**/*.png;../Frontend.Common/Images/Icons/**/*.jpg" Folder="Images/Icons/" />
+        <SharedAsset Include="../Frontend.Common/Images/Wiki/**/*" Folder="Images/Wiki/" />
+        <SharedAsset Include="../Frontend.Common/Images/Digimon/*.png" Exclude="../Frontend.Common/Images/Digimon/*-anon.png;../Frontend.Common/Images/Digimon/*-silhouette.png" Folder="Images/Digimon/" />
+        <SharedAsset Include="../Frontend.Common/Images/Misc/app-icon.jpg" Folder="Images/Misc/" />
+        <SharedAsset Include="../Frontend.Common/Fonts/DW1_US_Regular.ttf" Folder="Fonts/" />
+
+        <!-- Copies of an earlier build. The target below adds the current ones. -->
+        <Content Remove="wwwroot/Images/**;wwwroot/Fonts/**" />
+    </ItemGroup>
+
+    <!-- Copies them into wwwroot (git-ignored), because the development server only serves files that really are there: a linked file comes back empty. -->
+    <Target Name="CopySharedAssets" BeforeTargets="AssignTargetPaths;ResolveProjectStaticWebAssets">
+        <Copy SourceFiles="@(SharedAsset)" DestinationFiles="@(SharedAsset->'wwwroot/%(Folder)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+        <ItemGroup>
+            <Content Include="@(SharedAsset->'wwwroot/%(Folder)%(RecursiveDir)%(Filename)%(Extension)')" />
+        </ItemGroup>
+    </Target>
+
+</Project>

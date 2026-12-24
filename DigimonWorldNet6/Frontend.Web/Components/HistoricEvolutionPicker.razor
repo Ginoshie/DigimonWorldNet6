@@ -1,0 +1,91 @@
+@using DigimonWorld.Frontend.Common.Constants
+@inject IJSRuntime Js
+
+@* The Digimon the user already had in this save. The engine prefers new ones over these. *@
+<section class="historic">
+    <h2>Historic Evolutions</h2>
+    <p>Select each evolution you've achieved in this save.</p>
+    <div class="stages">
+        @foreach (EvolutionStage stage in Enum.GetValues<EvolutionStage>())
+        {
+            <div class="stage @stage.ToString().ToLowerInvariant()" @key="stage">
+                <h3>@GetTitle(stage).ToUpperInvariant()</h3>
+                <Fold Title="@GetTitle(stage).ToUpperInvariant()" Count="@($"{GetDigimon(stage).Count(Chosen.Contains)} of {GetDigimon(stage).Count()}")">
+                    <div class="icons">
+                        @foreach (DigimonName digimon in GetDigimon(stage))
+                        {
+                            <button type="button" class="icon-button" data-tip="@digimon" aria-pressed="@(Chosen.Contains(digimon) ? "true" : "false")" @key="digimon" @onclick="() => ToggleAsync(digimon)">
+                                <img src="@ImagePath.DigimonIcon(digimon.ToString())" alt="@digimon" />
+                            </button>
+                        }
+                    </div>
+                    @* On a tablet or phone, instead of the ones below all stages. *@
+                    <div class="stage-picks">
+                        <button type="button" class="button" @onclick="() => SelectStageAsync(stage)">All</button>
+                        <button type="button" class="button" @onclick="() => ClearStageAsync(stage)">None</button>
+                    </div>
+                </Fold>
+            </div>
+        }
+    </div>
+    <div class="picks">
+        @foreach (EvolutionStage stage in Enum.GetValues<EvolutionStage>())
+        {
+            <button type="button" class="button stage-all" @onclick="() => SelectStageAsync(stage)">All @GetTitle(stage)</button>
+            <button type="button" class="button stage-none" @onclick="() => ClearStageAsync(stage)">No @GetTitle(stage)</button>
+        }
+        <button type="button" class="button every-stage" @onclick="SelectAllAsync">Select all</button>
+        <button type="button" class="button every-stage" @onclick="ClearAsync">Select none</button>
+    </div>
+</section>
+
+@code {
+    // A parameter, so a new version redraws the list: Blazor skips a child whose parameters did not change.
+    [Parameter, EditorRequired] public GameVariant GameVariant { get; set; }
+
+    private static List<DigimonName> Chosen => TamerStorage.Current.HistoricEvolutions;
+
+    private static string GetTitle(EvolutionStage stage) => stage == EvolutionStage.InTraining ? "In-Training" : stage.ToString();
+
+    private IEnumerable<DigimonName> GetDigimon(EvolutionStage stage) => DigimonDisplayOrder.Get(GameVariant, stage);
+
+    private static void Select(IEnumerable<DigimonName> digimon) => Chosen.AddRange(digimon.Except(Chosen).ToList());
+
+    private async Task ToggleAsync(DigimonName digimon)
+    {
+        if (!Chosen.Remove(digimon))
+        {
+            Chosen.Add(digimon);
+        }
+
+        await TamerStorage.SaveAsync(Js);
+    }
+
+    private async Task SelectStageAsync(EvolutionStage stage)
+    {
+        Select(GetDigimon(stage));
+
+        await TamerStorage.SaveAsync(Js);
+    }
+
+    private async Task ClearStageAsync(EvolutionStage stage)
+    {
+        Chosen.RemoveAll(GetDigimon(stage).Contains);
+
+        await TamerStorage.SaveAsync(Js);
+    }
+
+    private async Task SelectAllAsync()
+    {
+        Select(Enum.GetValues<EvolutionStage>().SelectMany(GetDigimon));
+
+        await TamerStorage.SaveAsync(Js);
+    }
+
+    private async Task ClearAsync()
+    {
+        Chosen.Clear();
+
+        await TamerStorage.SaveAsync(Js);
+    }
+}

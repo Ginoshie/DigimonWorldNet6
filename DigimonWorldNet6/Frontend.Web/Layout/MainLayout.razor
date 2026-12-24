@@ -1,0 +1,19 @@
+@inherits LayoutComponentBase
+
+<header class="site-header">
+    <div class="content">
+        <a class="site-title" href=""><img src="Images/Misc/app-icon.jpg" alt="" />DW1 Tool</a>
+        <nav aria-label="Main">
+            <NavLink href="" Match="NavLinkMatch.All"><img src="Images/Icons/Menu/gauge-menu1.png" alt="" />Evolution Calculator</NavLink>
+            <NavLink href="evolutions"><img src="Images/Icons/Menu/evo-tree-helper-menu.png" alt="" />Evolution Tree</NavLink>
+            <NavLink href="wiki"><img src="Images/Icons/Items/Training/Tr.manual1.png" alt="" />Digi-Wiki</NavLink>
+        </nav>
+        <GameVersionPicker />
+    </div>
+</header>
+
+<div class="frame">
+    <main>
+        @Body
+    </main>
+</div>

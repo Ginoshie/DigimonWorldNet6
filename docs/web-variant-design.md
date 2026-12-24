@@ -1,0 +1,123 @@
+# Website variant of DW1 Tool
+
+`Frontend.Web` is a website with the parts of the desktop app that do not need an emulator, made to be hosted for free in the owner's own Azure subscription.
+
+| Address | Content |
+| --- | --- |
+| `/` | Evolution calculator, arranged like the desktop app: the stats and the button on the left, Jijimon and the two images on the right. Jijimon and its text box are as wide as the two images (`--outcome`). The historic evolutions are below it, in a column per stage, with one group of equally wide buttons under them: a row that selects all of a stage, a row that clears a stage, and below them all and none. Both are centered |
+| `/evolutions` | Evolution tree: on top the list to pick your Digimon with the tree with names under it, and to the right of them Gabumon, with its text box on its left. The tree follows the columns of the table: your Digimon is right above its own icon, and with six evolutions the others are right above the first. Below that, as wide as the tree and Gabumon together, a table with a row per stat: the input of the user, and next to it what every evolution needs. Only the inputs look like a field, green is met, and a cell without a requirement is empty. The names in the table are in tooltips. The special evolutions are a list with their text below it, in their own part at the bottom of the page. That part is as high for every Digimon, also for one without special evolutions. The historic evolutions are not on this page, as in the desktop app: they only decide which evolution wins. Below 991 pixels the tree goes under Gabumon, in the middle and in the same place for every Digimon |
+| `/wiki` | Digi-Wiki: on the left the list of all 20 topics (`WikiTopics.razor`), below a header per chapter that looks like the headers of the technique list in the desktop app. Shellmon is on the right. The topics are buttons, and the one of the topic you are on stays pressed in. On a narrow screen they are below Shellmon. The blue line separates the two |
+| `/wiki/{slug}` | One topic, with the same list on the left, and on the right Shellmon, who tells the text of the topic. Below Shellmon is a box with the links, and to the right of it one or two images: the arrangement of the desktop app. Every topic has the same layout, so nothing moves when you go to another one: on a monitor the list and the topic are each in the middle of the screen, the text box is as high as the longest text needs, and so is the row below it. There is no visible title: the list shows the topic. As in the desktop app, the rest is hidden: Shellmon tells about an image or food item after a click on it, and the shell facts after a click on Shellmon. Only the start page hints at that. A book button in the text box brings back the text of the topic. A narrow screen has no list here: it has a button back to all topics above Shellmon, between the ones to the previous and next topic. On a phone everything is below each other, with the box with the links always at the bottom |
+
+The calculator and the tree share the same input: game version (Original or Vice, with the Myotismon and Panjyamon patches), Digimon, stats and historic evolutions. The input is saved in the visitor's browser.
+
+**Not in scope. Do not build these:**
+
+- Emulator link, Tamer Vision and cheat sheet: a browser cannot read the memory of another program.
+- Music player: 199 MB of copyrighted music, close to the 250 MB limit of the free plan.
+- A backend, API, database, login, analytics or cookies.
+- The typing animation and the sounds of the desktop app.
+- Changes to how the desktop app looks or works.
+
+## Decisions
+
+| Decision | Why |
+| --- | --- |
+| **Blazor WebAssembly, standalone, .NET 10** | Runs the existing C# engine in the browser, so there is one set of evolution rules. A rewrite in JavaScript would be a second one. |
+| **Not Blazor Server or an API** | The engine keeps static state (`Session.HistoricEvolutions`, `UserConfigurationManager`). On a server all visitors would share it. In WebAssembly every tab has its own copy. |
+| **Azure Static Web Apps, Free plan** | Only static files are needed. 100 GB traffic a month, 250 MB per app, HTTPS and custom domains included. Traffic above the limit is not available on this plan, so it cannot cause a bill. No SLA. |
+| **Reference `Frontend.Common`, never `Frontend.WPF`** | Every frontend uses the same backend and the same shared texts and lists. A frontend project holds only its own screens. |
+| **Copy images and the font from `Frontend.Common` at build time** | One copy in the repo. The published site is just under 100 MB; a visitor only downloads the images on the screen. |
+| **Style of the desktop app, layout of a website** | Same images, colors, borders, font and labels, but no copy of the app window. |
+| **Static `TamerStorage`, no services or DI** | The convention of this repo. |
+| **Own GitHub Actions workflows** | The website and the desktop app are released apart from each other. |
+
+The first visit downloads about 2.7 MB of framework when compressed, plus about 3 MB of images for the calculator. 100 GB is then good for well over ten thousand first visits a month.
+
+## Rules
+
+- Take only the style and the content from the desktop app, not the layout. The exception is the calculator, which has a similar arrangement. Style: colors, borders and the font from `Frontend.WPF/ResourceDictionaries`, and the same labels and icons. The header has the dark color of the text boxes in the app; the blue border runs around the content, and its corners are T joints (`.frame`). The layout is that of a website and has to work from 360 px wide to a large monitor without scrolling sideways. Let grids wrap by themselves where possible, instead of adding a breakpoint.
+- Every page has the same content width, `--content` in `app.css`: 1188 px, the six evolutions of the Evolution Tree next to each other. The border sits right around it. On a smaller screen the content shrinks, with the border 20 px from the sides. On a phone the border is against the edge of the screen.
+- No page scrolls, in either direction, in a maximized window on a screen of 2560 x 1440 (or 3840 x 2160 at 150%): about 1260 px high, without the bars of the browser and Windows. Check the longest ones after a change: the tree of Agumon and the topic Lifespan. There is no footer for that reason. A smaller screen may scroll down.
+- The content of a page is in the middle of the border, in both directions. What the visitor uses to switch stays in place: on the tree page every Digimon takes the same height, and the list of topics in the wiki does not move with the length of the topic.
+- Content in two parts (tree and special evolutions, topics and topic) is two elements with the class `pane` directly in `main`. Each has its own black edge, and the blue line between them is the background of the frame. On a phone, Shellmon and the topics are one part, without that line. Do not draw a line inside a pane: with a scaled screen its corners do not fit.
+- Titles use an image from `Images/Icons/Labels` when there is one.
+- A narrator (a Digimon with its text box, `Narrator.razor`) has the same size on every page: as wide as the two images of the calculator (`--outcome`), a text box of the same minimum height, and the Digimon as high as the text box. On a phone every Digimon is above its text box, and all of them are equally high and start at the same height, except on the page of a topic, which has its buttons above Shellmon. On the page for an unknown address it is Nanimon, who also tells the errors in the desktop app.
+- A pressed button, also the one of the current page or topic, only differs in its borders: the background and the text keep their color.
+- Every tooltip is a `data-tip` on the element itself, not on the cell around it: then it has the blue style and hangs right below the element. Never `title`, that gives the tooltip of the browser.
+- The buttons of one group (menu, topics, links, buttons under the historic evolutions) always have exactly the same width and height, also when a name needs two lines.
+- Inside the border around the content, only the text box of a narrator (`.speech`) and the links of a wiki topic (`.more`) have the blue border, as in the desktop app. Nothing else gets a border or background to group it: no sections or cards. Space does that. The table of the evolution tree has colored cells: green for a requirement that is met, and for the name and score of the winning evolution. Tables and lists have a darker band on every other row.
+- A page that the menu links to has no visible title, because the menu already shows it. Keep the `h1` with the class `visually-hidden`, for screen readers. The menu links look like the buttons of the app, and the one of the current page is pressed in.
+- The yellow outline only shows the focus of the keyboard (`:focus-visible`). A selected historic evolution only gets its full color, like in the desktop app.
+- Below 991 px wide (tablet and phone) everything you can press is at least 44 px high, and the text in an input is 16 px, because an iPhone zooms in on smaller text. The stats of the calculator are in two columns. The stages of the historic evolutions, each with its own buttons for all and none, and the special evolutions fold open and shut (`Fold.razor`). They start shut, and the button shows how many there are.
+- Nothing may depend on hovering or on guessing that an image can be clicked: a phone has no mouse. Show the text instead.
+- Where a text of the desktop app explains its window ("to the left of me"), the page has its own text.
+- No inline styles or scripts and nothing from another site: the security policy blocks them. See Security.
+- Evolution data, rules and texts come from `Frontend.Common` and the engine. If the website needs something that is only in `Frontend.WPF`, move it to `Frontend.Common` instead of copying it.
+- Do not use `Session.UserDigimon` or view models that need `SynchronizationContext.Current`, which is null in the browser.
+- After every change to `TamerStorage.Current`, call `TamerStorage.SaveAsync`. It also passes the data on to the engine and raises `Changed`, on which the pages redraw.
+- Use relative addresses without a leading slash (`Images/…`, `wiki/…`), in the exact case.
+- A build proves little: missing images, trimmed code and types the browser does not support only show in a published build in a browser.
+
+## Security
+
+There is no server code, database, login or cookie, so there is little to attack. What the visitor fills in never leaves the browser.
+
+**In the code**
+
+- `staticwebapp.config.json` sends security headers with every page. The Content-Security-Policy only allows files of the site itself. Other sites cannot show the site in a frame or embed its images, which would use up the traffic limit.
+- Blazor writes one inline script in `index.html` (the import map), which differs per build. `set-script-hash.sh` puts its hash in the policy after publishing. The CI workflow does this; a manual deploy without it gives a site that does not start.
+- `dotnet run` does not send these headers. After a change that could be blocked, test a published build on a server that does.
+- `TamerStorage` repairs saved data that is out of range or damaged.
+- The workflows only have read access to the repo. The deployment token is a repository secret.
+
+**DDoS**
+
+This cannot be solved in the code, because the traffic arrives at Azure and not at the app.
+
+- The Free plan stops serving the site when the 100 GB of the month is used up ([quotas](https://learn.microsoft.com/en-us/azure/static-web-apps/quotas)). So an attack, or just somebody downloading a lot, can take the site offline until the next month. It cannot cause a bill.
+- Microsoft offers DDoS protection for this service as [enterprise-grade edge](https://learn.microsoft.com/en-us/azure/static-web-apps/enterprise-edge), at extra cost and only on the paid Standard plan. On Standard, traffic above the limit costs money, so an attack can cause a bill. Do not switch for this reason alone.
+- An option for the owner without changing the plan is a custom domain behind a CDN with DDoS protection, such as Cloudflare. The `azurestaticapps.net` address then still works and stays unprotected. Not set up or tested.
+
+## Pipelines
+
+| Workflow | Starts | Does |
+| --- | --- | --- |
+| `web-ci.yml` "Website CI" | Push to `main` or a pull request that touches the website or anything it uses | Tests the shared code and the website, publishes it, fills in the security policy, checks the files, and keeps the result for 7 days |
+| `web-release.yml` "Release website" | By hand, from the Actions tab | Runs the CI workflow and puts that exact result online |
+
+`release.yml` releases the desktop app only.
+
+## First release: steps for the owner
+
+Only needed once.
+
+1. In the [Azure portal](https://portal.azure.com), choose **Create a resource**, **Static Web App**. Choose the subscription, a new resource group (for example `dw1tool`), a name, plan type **Free**, and deployment source **Other**. "Other" matters: with "GitHub", Azure adds a second workflow of its own to the repo.
+2. On the Overview page of the new app, choose **Manage deployment token** and copy the token.
+3. On GitHub: repo **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Name: `AZURE_STATIC_WEB_APPS_API_TOKEN`. Value: the token. Never put the token in a file.
+4. Push the change, open the **Actions** tab, choose **Release website** and run it on `main`.
+5. Open the address on the Overview page (`https://….azurestaticapps.net`).
+
+Optional: a custom domain under **Custom domains** in the portal. Up to two are free and get a certificate automatically.
+
+Check after the first deploy, with the network tab of the browser:
+
+- Opening `/wiki/hungry` directly works, also after a reload.
+- `_framework/*.wasm` files have `content-encoding: br` or `gzip`, and `cache-control` with `immutable`.
+- `index.html` has `cache-control: no-cache` and a `content-security-policy` with a real hash, not `IMPORTMAP`. The console shows no blocked files.
+
+Be aware that the site shows Digimon art and guide links to everyone. The desktop app already ships the same art, but a public site is more visible to the rights holder. The site itself does not say that it is an unofficial fan site.
+
+## Known traps
+
+| Symptom | Cause |
+| --- | --- |
+| Images or font missing with `dotnet run`, fine when published | The development server returns an empty file for linked content. That is why `CopySharedAssets` in the `.csproj` makes real copies in `wwwroot`, which git ignores. |
+| The local site stays on "Loading 0%", `dotnet.<hash>.js` gives a 404 | The solution was built or tested while `dotnet run` was running, which replaced its files. Restart `dotnet run`. |
+| With `dotnet watch`, changed elements lose their style, or clicking them does nothing | Hot reload applied the change to a `.razor` file wrongly (seen with buttons in a `@foreach`, which lost all their attributes). Press Ctrl+R in the `dotnet watch` window and reload the page. |
+| The site stays on "Loading", the console mentions Content Security Policy | The hash of the import map is missing or wrong. Run `set-script-hash.sh` on the published `wwwroot`. |
+| Old files in the published folder | `dotnet publish` does not empty the output folder. Use a new one. |
+| A list does not change with the game version | Blazor skips a child component whose parameters did not change. That is why the version is a parameter of `TamerForm`, `DigimonSelect` and `HistoricEvolutionPicker`. |
+| Works in debug, fails when published | Trimming. Use the generated `TamerDataJsonContext` for JSON, no reflection. |
+| Image works locally, 404 on Azure | Upper and lower case differ. |
+| Note about the `wasm-tools` workload when publishing | A recommendation, not an error. The workload is not needed. |

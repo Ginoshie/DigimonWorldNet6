@@ -1,0 +1,1617 @@
+/* The style of the desktop app (colors, borders and font from Frontend.WPF/ResourceDictionaries) in the layout of a website. */
+@font-face {
+    font-family: "DW1 US";
+    src: url("../Fonts/DW1_US_Regular.ttf") format("truetype");
+    font-display: swap;
+}
+
+:root {
+    --pane: #2e3841;
+    /* The background of the text boxes and the header. */
+    --speech: #191e23;
+    --blue: #4a9fc5;
+    --light-blue: #90d9fa;
+    --title: #d4d604;
+    --text: #d6d6d8;
+    --speech-text: #b3b5b1;
+    --input: #354a5b;
+    --button: #575c60;
+    --bevel-light: #b0b0b0;
+    --bevel-dark: #060100;
+    --bevel-blue: #6789a5;
+    /* The same on every page, so nothing moves when switching. The widest content sets it: six evolutions next to each other. */
+    --content: 1188px;
+    /* The two images of the calculator. A Digimon and its text box are as wide, on every page. */
+    --outcome: 657px;
+    /* Between the side of the screen and the border, at least. */
+    --gutter: 20px;
+    /* Between the border and the content. */
+    --space: 22px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* A page without a scrollbar must not be wider than one with it. */
+html {
+    scrollbar-gutter: stable;
+    /* Without the flash that a phone shows over a button */
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    background: var(--speech);
+    color: var(--text);
+    font: bold 14.4px/1.3 "DW1 US", "Segoe UI", system-ui, sans-serif;
+}
+
+button,
+input,
+select {
+    color: inherit;
+    font: inherit;
+}
+
+button,
+select {
+    cursor: pointer;
+}
+
+img {
+    max-width: 100%;
+}
+
+p {
+    margin: 0;
+}
+
+:focus-visible {
+    outline: 2px solid var(--title);
+    outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    color: var(--title);
+    font-size: 23.4px;
+    line-height: 1.2;
+}
+
+h2 {
+    font-size: 17.1px;
+}
+
+h3 {
+    font-size: 14.4px;
+}
+
+dl,
+dd {
+    margin: 0;
+}
+
+h1:focus,
+.outcome:focus,
+.told:focus {
+    outline: none;
+}
+
+/* The title of a page that the menu already shows: only for screen readers. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Layout */
+body,
+#app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.content {
+    width: min(var(--content), 100% - 2 * var(--gutter) - 2 * var(--space) - 24px);
+    margin: 0 auto;
+}
+
+/* The border around the content. The lines above and below run on to the sides of the screen, so every corner is a T.
+   The background is the light blue line, on which the content and the gutters lie as cells with a black edge. */
+.frame {
+    display: grid;
+    flex: 1;
+    /* 18px: the lines between the sides and the content. */
+    --side: max(var(--gutter) + 3px, (100% - var(--content) - 2 * var(--space) - 18px) / 2);
+    grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+    column-gap: 6px;
+    padding: 3px 0;
+    border: solid var(--blue);
+    border-width: 3px 0;
+    background: var(--light-blue);
+}
+
+.frame::before,
+.frame::after {
+    border: 3px solid #000;
+    background: var(--speech);
+    content: "";
+}
+
+.frame::before {
+    border-left: 0;
+    border-radius: 0 5px 5px 0;
+    box-shadow: 3px 0 0 var(--blue);
+}
+
+.frame::after {
+    border-right: 0;
+    border-radius: 5px 0 0 5px;
+    box-shadow: -3px 0 0 var(--blue);
+}
+
+main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+main:not(:has(> .pane)),
+.pane {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-content: center;
+    padding: 20px var(--space);
+    border: 3px solid #000;
+    border-radius: 5px;
+    background: var(--pane);
+}
+
+main {
+    font-size: 13.5px;
+}
+
+/* Content in two parts: each has its own black edge, and the line between them is the background of the frame. */
+main:has(> .pane) {
+    gap: 6px;
+}
+
+/* The darker half of the line, as on the outside. */
+.evolutions {
+    box-shadow: 0 3px 0 var(--blue);
+}
+
+.title-label {
+    display: block;
+    height: 31px;
+    margin: 0 auto;
+}
+
+/* Header */
+.site-header {
+    border-bottom: 3px solid #000;
+    background: var(--speech);
+}
+
+.site-header .content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 29px;
+    align-items: center;
+    padding-top: 9px;
+    padding-bottom: 9px;
+}
+
+.site-title {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    color: var(--title);
+    font-size: 19.8px;
+    text-decoration: none;
+}
+
+.site-title img {
+    width: 36px;
+    height: 36px;
+}
+
+/* All as wide as the widest, and as high as the highest */
+.site-header nav {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 7px;
+    margin-right: auto;
+}
+
+.site-header nav a {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 9px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.site-header nav img {
+    width: 29px;
+    height: 29px;
+    object-fit: contain;
+}
+
+.game-version {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+}
+
+.game-version select {
+    width: 171px;
+    height: 29px;
+}
+
+/* Buttons and inputs */
+.button,
+.icon-button,
+.site-header nav a {
+    border: 3px solid;
+    border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+    background: var(--button);
+}
+
+.button {
+    display: inline-block;
+    padding: 5px 13px;
+    color: var(--text);
+    text-align: center;
+    text-decoration: none;
+}
+
+.icon-button {
+    display: inline-block;
+    width: 32px;
+    aspect-ratio: 1;
+    padding: 0;
+}
+
+.icon-button img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* A click only changes the borders. The menu button of the page you are on stays pressed in. */
+.button:active,
+button.icon-button:active,
+.site-header nav a:active,
+.site-header nav a.active {
+    border-color: var(--bevel-dark) var(--bevel-blue) var(--bevel-blue) var(--bevel-dark);
+}
+
+input[type="number"],
+select {
+    display: block;
+    width: 100%;
+    height: 29px;
+    margin: 0;
+    padding: 0 5px;
+    border: solid;
+    border-width: 3px 2px 2px 3px;
+    border-color: var(--bevel-dark) var(--bevel-blue) var(--bevel-blue) var(--bevel-dark);
+    border-radius: 0;
+    background-color: var(--input);
+    appearance: none;
+}
+
+input[type="number"] {
+    appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button {
+    display: none;
+}
+
+input[type="number"]:hover,
+select:hover {
+    border-color: var(--bevel-dark) #456a7d #456a7d var(--bevel-dark);
+    background-color: #567d91;
+}
+
+select {
+    padding-right: 27px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M0 0L6 6L12 0Z' fill='%23d6d6d8'/%3E%3C/svg%3E");
+    background-position: right 9px center;
+    background-repeat: no-repeat;
+}
+
+option,
+optgroup {
+    background: var(--input);
+}
+
+.bevel {
+    border: 3px solid;
+    border-color: var(--bevel-dark) var(--bevel-blue) var(--bevel-blue) var(--bevel-dark);
+    background: var(--input);
+}
+
+/* Tooltips. Only with a mouse: a touch would leave them open. */
+@media (hover: hover) {
+    [data-tip] {
+        position: relative;
+    }
+
+    [data-tip]:hover::after {
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 0;
+        z-index: 20;
+        width: max-content;
+        max-width: 198px;
+        padding: 5px;
+        border: 1px solid var(--blue);
+        background: var(--input);
+        color: var(--text);
+        font-size: 11px;
+        text-align: left;
+        white-space: pre-line;
+        pointer-events: none;
+        visibility: hidden;
+        animation: show 0s 0.75s forwards;
+        content: attr(data-tip);
+    }
+
+    /* At the right edge of the text box */
+    .repeat[data-tip]:hover::after {
+        right: 0;
+        left: auto;
+    }
+
+    /* Below the icon with a margin (as high as the square icon is wide) and not a position: that does not work inside an SVG in every browser. */
+    .graph [data-tip],
+    .graph [data-tip]:hover::after {
+        position: static;
+    }
+
+    .graph [data-tip]:hover::after {
+        flex: none;
+        margin-top: calc(100% + 5px);
+    }
+
+    /* On top of the table */
+    .graph:hover {
+        position: relative;
+        z-index: 20;
+    }
+}
+
+@keyframes show {
+    to {
+        visibility: visible;
+    }
+}
+
+/* Narrator: the same size on every page. */
+.narrator {
+    --image: 172px;
+    display: grid;
+    grid-template-columns: var(--image) minmax(0, 1fr);
+    gap: 14px;
+    width: min(100%, var(--outcome));
+    margin: 0 auto;
+}
+
+/* As high as the text box: the image does not count for the height, and then fills it. */
+.narrator img {
+    display: block;
+    width: 100%;
+    height: 0;
+    min-height: 100%;
+    object-fit: contain;
+    transition: transform 0.5s;
+}
+
+.narrator img.flipped {
+    transform: scaleX(-1);
+}
+
+/* Can be clicked, but does not look like it. */
+.secret {
+    position: relative;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.narrator .secret img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+}
+
+/* In the corner of the text box, as in the desktop app. */
+.repeat {
+    float: right;
+    margin: 0 -6px 0 9px;
+}
+
+/* The border of the text boxes in the desktop app */
+.speech,
+.more {
+    margin: 6px;
+    border: 3px solid var(--light-blue);
+    border-radius: 5px;
+    box-shadow: 0 0 0 3px var(--blue), 0 0 0 6px #000;
+}
+
+/* The text box of the desktop app: a component of its own, with its own background.
+   As high as the longest text of the calculator, so its images stay in place when the text changes. */
+.speech {
+    min-height: 205px;
+    padding: 7px 13px;
+    background: var(--speech);
+    color: var(--speech-text);
+}
+
+/* Its text, and behind that all the texts it reserves room for, on top of each other */
+.speech,
+.reserved > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+}
+
+.speech > div,
+.reserved p {
+    grid-area: 1 / 1;
+}
+
+.reserved {
+    visibility: hidden;
+}
+
+.speech strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--title);
+}
+
+.speech p {
+    /* Longer lines are hard to read. */
+    max-width: 100ch;
+    white-space: pre-line;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    margin-top: 11px;
+}
+
+.field span {
+    display: block;
+    margin-bottom: 3px;
+}
+
+/* As in the desktop app: the stats below each other with the button under them, and next to it Jijimon above the images */
+.calculator-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+}
+
+.calculator {
+    display: grid;
+    grid-template-columns: 297px minmax(0, var(--outcome));
+    gap: 22px;
+    justify-content: center;
+}
+
+.calculator .field {
+    display: grid;
+    grid-template-columns: 106px minmax(0, 1fr);
+    gap: 7px;
+    align-items: center;
+}
+
+.calculator .field span {
+    margin: 0;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.outcome {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 14px;
+}
+
+.calculate {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 14px 0 0;
+    padding: 7px 13px;
+}
+
+.evo-icon {
+    width: 18px;
+    height: 18px;
+    background: url("../Images/Icons/Emotions/Evolution/evo1.png") center / contain no-repeat;
+}
+
+.calculate:hover .evo-icon {
+    animation: evolve 2s step-end infinite;
+}
+
+@keyframes evolve {
+    20% {
+        background-image: url("../Images/Icons/Emotions/Evolution/evo2.png");
+    }
+
+    40% {
+        background-image: url("../Images/Icons/Emotions/Evolution/evo3.png");
+    }
+
+    60% {
+        background-image: url("../Images/Icons/Emotions/Evolution/evo4.png");
+    }
+}
+
+.result {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 31px minmax(0, 1fr);
+    gap: clamp(7px, 4%, 43px);
+    align-items: center;
+}
+
+.result .bevel {
+    aspect-ratio: 1;
+}
+
+.result img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Historic evolutions. As in the desktop app: a column per stage, as wide as its icons and filled from top to bottom.
+   Five high, because that fills the columns best in every game version. */
+.historic {
+    justify-self: center;
+    text-align: center;
+}
+
+.historic p {
+    margin: 5px 0 11px;
+}
+
+.stages {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 13px;
+}
+
+.stage {
+    padding: 7px 6px 13px;
+    border: 3px solid;
+}
+
+.stage h3 {
+    margin-bottom: 9px;
+    color: #000;
+    font-size: 12.6px;
+    text-align: center;
+}
+
+.stage .icons {
+    --icon: 41px;
+    display: grid;
+    grid-template-rows: repeat(5, auto);
+    grid-auto-columns: var(--icon);
+    grid-auto-flow: column;
+    gap: 7px;
+    justify-content: center;
+}
+
+/* Always four wide: the number of Ultimates differs per game version, and the page must not shift. */
+.stage.ultimate .icons {
+    grid-template-columns: repeat(4, var(--icon));
+}
+
+.stage .icon-button {
+    width: var(--icon);
+}
+
+.stage .icon-button[aria-pressed="false"] img {
+    opacity: 0.5;
+}
+
+/* A row with all of each stage, a row with none of it, and a row for every stage together. Every button takes two of the equal columns,
+   so the widest text sets the width of all of them, and a row that is not full can be centered. */
+.picks {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 9px;
+    justify-content: center;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.picks .button {
+    grid-column-end: span 2;
+    padding-right: 4px;
+    padding-left: 4px;
+    white-space: nowrap;
+}
+
+.picks .stage-all {
+    grid-row: 1;
+}
+
+.picks .stage-none {
+    grid-row: 2;
+}
+
+.picks .every-stage {
+    grid-row: 3;
+}
+
+.picks .stage-none + .every-stage {
+    grid-column-start: 4;
+}
+
+.picks .every-stage + .every-stage {
+    grid-column-start: 6;
+}
+
+/* Only on a tablet or phone, see below */
+.fold,
+.stage-picks {
+    display: none;
+}
+
+.stage.fresh {
+    border-color: #c7a2aa #8b3d59 #8b3d59 #c7a2aa;
+    background: #a45a73;
+}
+
+.stage.intraining {
+    border-color: #a27b9a #491247 #491247 #a27b9a;
+    background: #6f2d5b;
+}
+
+.stage.rookie {
+    border-color: #5483c2 #09365b #09365b #5483c2;
+    background: #0e5082;
+}
+
+.stage.champion {
+    border-color: #59b06e #015b29 #015b29 #59b06e;
+    background: #008742;
+}
+
+.stage.ultimate {
+    border-color: #d19667 #714321 #714321 #d19667;
+    background: #af642d;
+}
+
+/* Evolution tree */
+
+.none {
+    margin-top: 11px;
+    text-align: center;
+}
+
+/* The list with the graph, and next to it Gabumon.
+   The graph follows the columns of the table below it (115px, 81px, then the evolutions): the current Digimon is right above
+   its own icon, and with six evolutions the others are right above the first. The first column is the space before the graph. */
+.tree {
+    --evolutions: calc(100% - 196px);
+    display: grid;
+    grid-template-columns: calc(149.7px - var(--evolutions) * 0.012) calc(94.4px + var(--evolutions) * 0.1943) minmax(0, 1fr);
+    row-gap: 20px;
+    align-items: center;
+}
+
+.tree > div {
+    grid-area: 1 / 2;
+}
+
+/* On the right of its text. */
+.tree .narrator {
+    grid-template-columns: minmax(0, 1fr) var(--image);
+}
+
+.tree .narrator img {
+    order: 1;
+}
+
+.tree .digimon {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    margin-bottom: 9px;
+}
+
+.tree .digimon span {
+    margin: 0;
+    color: var(--title);
+}
+
+/* As wide as the longest name. */
+.tree .digimon select {
+    width: auto;
+}
+
+.graph {
+    display: block;
+    width: 100%;
+    overflow: visible;
+}
+
+.graph .icon-button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* The part of the icon in the space for the icon and its tooltip */
+.graph .tip {
+    pointer-events: none;
+}
+
+.tip span {
+    display: flex;
+    align-items: start;
+    width: 20%;
+    height: 50%;
+    pointer-events: auto;
+}
+
+.node-name {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    color: var(--title);
+}
+
+/* Every column of evolutions is as wide, and the first two stay in place when the number of evolutions changes.
+   Only the inputs look like a field. */
+.criteria {
+    width: 100%;
+    border-spacing: 0;
+    table-layout: fixed;
+}
+
+.criteria tr > :first-child {
+    width: 115px;
+    padding: 0 9px 0 0;
+    text-align: right;
+}
+
+.criteria tr > :nth-child(2) {
+    width: 81px;
+}
+
+.criteria th {
+    padding: 0;
+    font-weight: inherit;
+}
+
+.criteria thead th {
+    padding: 2px 0;
+}
+
+.criteria .icon-button {
+    width: 36px;
+}
+
+.criteria td {
+    height: 26px;
+    padding: 0;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Bands, to follow a row to the right */
+.criteria tbody tr:nth-child(odd) {
+    background: rgb(0 0 0 / 20%);
+}
+
+/* Some space between the results, the stats and the Digimon */
+.criteria tbody + tbody::before {
+    display: block;
+    height: 7px;
+    content: "";
+}
+
+.criteria [data-tip] {
+    display: inline-block;
+}
+
+.criteria td img {
+    display: block;
+    height: 24px;
+    margin: 0 auto;
+}
+
+.criteria input {
+    height: 26px;
+    text-align: center;
+}
+
+.criteria .met {
+    border: 1px solid var(--pane);
+    background: #2f5c2f;
+    color: #fff;
+}
+
+/* The special evolutions are at the bottom of the page: the table above them takes the space that is left. */
+main:has(> .specials) {
+    grid-template-rows: 1fr auto;
+}
+
+.specials {
+    gap: 0;
+    align-content: start;
+}
+
+.specials h2 {
+    text-align: center;
+}
+
+.specials ul {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.specials li {
+    display: grid;
+    grid-template-columns: 36px 151px minmax(0, 1fr);
+    gap: 2px 13px;
+    align-items: center;
+    padding: 5px 9px;
+}
+
+.specials li:nth-child(odd) {
+    background: rgb(0 0 0 / 20%);
+}
+
+.specials .icon-button {
+    width: 36px;
+}
+
+/* Wiki: the list of topics on the left, and the topic on the right */
+main:has(> .topics) {
+    grid-template-columns: 270px minmax(0, 1fr);
+}
+
+.topics {
+    gap: 29px;
+    box-shadow: 3px 0 0 var(--blue);
+}
+
+/* The name between two icons */
+.topics h3 {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 11px;
+    color: var(--title);
+    font-size: 13px;
+    text-align: center;
+}
+
+.topics .icon-button {
+    flex: none;
+    width: 28px;
+    padding: 1px;
+}
+
+/* Every button has the same size, also with a long name. */
+.topics ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 38px;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.topics a {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    padding: 3px 10px;
+    border: 3px solid;
+    border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+    background: var(--button);
+    color: var(--text);
+    text-align: center;
+    text-decoration: none;
+}
+
+/* The button of the topic you are on stays pressed in, as in the menu. */
+.topics a:active,
+.topics a.active {
+    border-color: var(--bevel-dark) var(--bevel-blue) var(--bevel-blue) var(--bevel-dark);
+}
+
+.topics a img {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+/* Every topic has the same layout, so nothing moves when you go to another one: the text box
+   fits the longest text, and the row below it has a fixed height. */
+.topics,
+.topic {
+    align-content: start;
+}
+
+.topic .speech {
+    min-height: 306px;
+}
+
+/* As wide as the rest of the topic. */
+.topic .narrator {
+    --image: 190px;
+    width: 100%;
+}
+
+/* Below Shellmon the links, and below the text box the pictures */
+.details {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 14px;
+    min-height: 251px;
+}
+
+.pictures {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    justify-content: center;
+}
+
+.frames {
+    display: grid;
+    min-width: 0;
+    border: 3px solid;
+    border-color: var(--bevel-dark) var(--bevel-blue) var(--bevel-blue) var(--bevel-dark);
+}
+
+.frames span {
+    position: relative;
+}
+
+.frames img {
+    display: block;
+    max-width: 100%;
+    max-height: 206px;
+}
+
+/* Pictures below each other in one frame */
+.frames span:not(:only-child) img {
+    max-height: 58px;
+}
+
+/* A picture with buttons in it: Shellmon tells about the pressed one. */
+.items {
+    flex: none;
+    grid-template-columns: repeat(3, 66px);
+    grid-auto-rows: 66px;
+}
+
+.items button {
+    padding: 4px;
+    border: 3px solid transparent;
+    background: none;
+}
+
+.items img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Only with a mouse: after a touch it would stay. */
+@media (hover: hover) {
+    .items button:hover {
+        background: var(--input);
+    }
+}
+
+.items button[aria-pressed="true"] {
+    border-color: var(--bevel-dark) var(--bevel-blue) var(--bevel-blue) var(--bevel-dark);
+}
+
+.second-frame {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    animation: second-frame 1s step-end infinite;
+}
+
+@keyframes second-frame {
+    50% {
+        visibility: visible;
+    }
+}
+
+.more {
+    display: grid;
+    gap: 13px;
+    align-content: start;
+    padding: 11px 9px;
+    text-align: center;
+}
+
+.links {
+    display: grid;
+    grid-auto-rows: 51px;
+    gap: 7px;
+}
+
+.links .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Three equal columns, so the middle button stays in the middle when the first or last topic has no neighbor. */
+.pager {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.pager .button {
+    padding: 5px;
+}
+
+.pager .back {
+    grid-column: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .second-frame {
+        animation: none;
+    }
+
+    .narrator img {
+        transition: none;
+    }
+}
+
+/* Every page fits on a maximized window of 2560 x 1440 without scrolling. */
+@media (min-width: 991px) {
+    /* Both in the middle of the screen, each with its own height. Not with align-content: on a low screen Shellmon would be too far
+       down, next to the middle of the long list. */
+    .topics {
+        padding-top: max(20px, calc(50vh - 550px));
+    }
+
+    .topic {
+        padding-top: max(20px, calc(50vh - 336px));
+    }
+
+    /* As wide as the graph and Gabumon with its text need, so the table ends where Gabumon does. */
+    .evolutions > section {
+        width: min(100%, 1140px);
+        margin: 0 auto;
+    }
+
+    .tree .narrator {
+        grid-area: 1 / 3;
+        width: min(100% - 50px, var(--outcome));
+        margin-right: 0;
+    }
+
+    /* In the column with the labels of the table. */
+    .tree .digimon {
+        position: relative;
+    }
+
+    .tree .digimon span {
+        position: absolute;
+        right: calc(100% + 32px);
+    }
+
+    /* The graph is smaller here, its names and tooltips are not. */
+    .node-name {
+        font-size: 17px;
+    }
+
+    .graph [data-tip]::after {
+        zoom: 1.34;
+    }
+
+    /* As high as the table, so nothing moves for an Ultimate, which has none. */
+    .requirements {
+        display: grid;
+        align-items: center;
+        min-height: 475px;
+    }
+
+    /* As high as five rows, the most there are, so the line above it is at the same height for every Digimon. */
+    .specials {
+        min-height: 263px;
+    }
+
+    .specials li {
+        grid-template-columns: 32px 151px minmax(0, 1fr);
+        padding: 3px 9px;
+    }
+
+    .specials .icon-button {
+        display: block;
+        width: 32px;
+    }
+
+    /* The list of topics is on the left, so this is not needed. */
+    .pager {
+        display: none;
+    }
+}
+
+/* Before and outside Blazor */
+.loading {
+    padding: 30vh 14px;
+    text-align: center;
+}
+
+.loading::after {
+    content: " " var(--blazor-load-percentage-text, "0%");
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    width: 100%;
+    padding: 11px 14px;
+    background: #fff3c4;
+    color: #000;
+}
+
+#blazor-error-ui a {
+    color: #00f;
+}
+
+@media (max-width: 1180px) {
+    :root {
+        --space: 14px;
+    }
+
+    /* The longest text takes more lines here. */
+    .topic .speech {
+        min-height: 376px;
+    }
+
+    /* Three equally wide buttons need more room, and the header has to stay one row. */
+    .site-header .content {
+        column-gap: 7px;
+    }
+
+    .site-header nav a {
+        gap: 5px;
+        padding-right: 4px;
+        padding-left: 4px;
+        font-size: 12px;
+    }
+
+    .site-header nav img {
+        width: 26px;
+    }
+
+    .game-version select {
+        width: 167px;
+    }
+
+    /* Still read out by a screen reader. */
+    .game-version span {
+        position: absolute;
+        clip-path: inset(50%);
+    }
+}
+
+/* Tablet and phone */
+@media (max-width: 990px) {
+    /* Large enough for a finger. With smaller text in an input, an iPhone zooms in on it. */
+    .button,
+    .topics a {
+        min-height: 44px;
+    }
+
+    .button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    button.icon-button {
+        width: 44px;
+    }
+
+    input[type="number"],
+    select,
+    .game-version select,
+    .criteria input {
+        height: 44px;
+        font-size: 16px;
+    }
+
+    .game-version select {
+        width: auto;
+    }
+
+    /* The name on the left, what is in it on the right, and an arrow that points down while it is open */
+    .fold {
+        gap: 9px;
+        width: 100%;
+    }
+
+    .fold span {
+        margin-left: auto;
+    }
+
+    .fold::after {
+        border: 6px solid transparent;
+        border-right-width: 0;
+        border-left: 9px solid;
+        content: "";
+    }
+
+    .fold[aria-expanded="true"]::after {
+        transform: rotate(90deg);
+    }
+
+    .fold[aria-expanded="false"] + .fold-content {
+        display: none;
+    }
+
+    /* The button shows the name. */
+    .stage h3,
+    .specials:has(.fold) h2 {
+        display: none;
+    }
+
+    .stage .fold {
+        border-color: transparent;
+        background: none;
+        color: #000;
+    }
+
+    .stage .fold-content {
+        padding: 5px 9px 13px;
+    }
+
+    .stage-picks {
+        display: flex;
+        gap: 9px;
+        justify-content: center;
+        margin-top: 13px;
+    }
+
+    .stage-picks .button {
+        width: 110px;
+    }
+
+    .tree {
+        grid-template-columns: minmax(0, var(--outcome));
+        justify-content: center;
+    }
+
+    .tree > div {
+        --graph: min(360px, 100vw - 60px);
+        grid-area: auto;
+        overflow-x: clip;
+    }
+
+    .tree .digimon {
+        justify-content: center;
+    }
+
+    /* In the middle, and in the same place for every Digimon. The drawing is 373 wide and has empty space on the right: the icons
+       and a rather long name take 340 of it, and those are centered. With less, the longest name does not fit on a phone. */
+    .graph {
+        width: var(--graph);
+        margin-left: calc(50% - var(--graph) * 170 / 373);
+    }
+
+    /* As high as the table, and as a shut list, so nothing moves for a Digimon without one of them. */
+    .requirements {
+        min-height: 682px;
+    }
+
+    .specials {
+        min-height: 95px;
+    }
+
+    main:has(> .topics) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The space that is left goes below the topics, not below Shellmon. */
+    main:has(> .topics):not(:has(> article)) {
+        grid-template-rows: auto 1fr;
+    }
+
+    /* Below Shellmon, on the page without a topic. */
+    .topics {
+        order: 1;
+        box-shadow: 0 -3px 0 var(--blue);
+    }
+
+    .topics h3 {
+        justify-content: center;
+    }
+
+    .topics ul {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-auto-rows: 56px;
+        gap: 7px;
+    }
+
+    .calculator {
+        grid-template-columns: minmax(0, var(--outcome));
+    }
+
+    /* The stats in two columns */
+    .fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .fields .digimon {
+        grid-column: 1 / -1;
+    }
+
+    .site-header .content {
+        justify-content: space-between;
+    }
+
+    .site-header nav {
+        order: 3;
+        width: 100%;
+        margin: 0;
+    }
+
+    /* The stages below each other, as wide as the calculator above them */
+    .historic {
+        width: min(100%, var(--outcome));
+    }
+
+    .stages {
+        flex-direction: column;
+    }
+
+    .stage {
+        padding: 0;
+    }
+
+    .stage .icons {
+        --icon: 44px;
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .picks {
+        display: flex;
+        width: auto;
+    }
+
+    .picks .button {
+        width: 137px;
+    }
+
+    .picks .stage-all,
+    .picks .stage-none {
+        display: none;
+    }
+
+    /* The topic page has a link to all topics, and to the previous and next one. */
+    main:has(> article) > .topics {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    :root {
+        --space: 5px;
+    }
+
+    /* No space beside the border: it is against the edge of the screen, with the same dark and light line as above the content. */
+    .frame {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 3px;
+        border-width: 3px;
+    }
+
+    .frame::before,
+    .frame::after {
+        display: none;
+    }
+
+    .content {
+        width: calc(100% - 2 * var(--space) - 18px);
+    }
+
+    .criteria {
+        font-size: 11px;
+        border-spacing: 1px;
+    }
+
+    .criteria tr > :first-child {
+        width: 67px;
+        padding-right: 3px;
+    }
+
+    .criteria tr > :nth-child(2) {
+        width: 43px;
+    }
+
+    .criteria input {
+        padding: 0;
+    }
+
+    .criteria .icon-button {
+        width: 32px;
+    }
+
+    /* The description below the name */
+    .specials li {
+        grid-template-columns: 36px minmax(0, 1fr);
+    }
+
+    .specials li p {
+        grid-column: 2;
+    }
+
+    /* The name above its input */
+    .calculator .field {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3px;
+    }
+
+    .calculator .field span {
+        text-align: left;
+    }
+
+    .topics ul {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .topic {
+        gap: 14px;
+    }
+
+    /* Every page starts at the same height, so the Digimon and its text box do too. */
+    main:not(:has(> .pane)),
+    .pane {
+        align-content: start;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    /* Shellmon and the topics below it are one part here, without the line between them. */
+    main:has(> .topics):not(:has(> article)) {
+        gap: 0;
+    }
+
+    main:not(:has(> article)) > .topic {
+        border-bottom: 0;
+        border-radius: 5px 5px 0 0;
+    }
+
+    .topics {
+        border-top: 0;
+        border-radius: 0 0 5px 5px;
+        box-shadow: none;
+    }
+
+    .topic .speech {
+        min-height: 205px;
+    }
+
+    /* Everything below each other. The links are always at the bottom of the page, also when a topic is shorter than the screen. */
+    article.topic {
+        grid-template-rows: repeat(3, auto) 1fr;
+        align-content: stretch;
+    }
+
+    .details {
+        display: contents;
+    }
+
+    /* The same height for every name, so nothing below it moves */
+    .pager .button {
+        height: 51px;
+        padding: 2px;
+        font-size: 11.7px;
+    }
+
+    .more {
+        order: 1;
+        align-self: end;
+    }
+
+    .pictures {
+        flex-direction: column;
+    }
+
+    /* The Digimon above its text box, so the text gets the whole width. All as high, so the box is in the same place on every page. */
+    .narrator,
+    .tree .narrator {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+        justify-items: center;
+    }
+
+    .narrator img,
+    .narrator .secret img,
+    .tree .narrator img {
+        position: static;
+        order: 0;
+        width: auto;
+        height: 140px;
+        min-height: 0;
+    }
+
+    .speech {
+        justify-self: stretch;
+    }
+
+    /* Jijimon always looks the same way: the images are below it here, not beside it. */
+    .outcome .narrator img {
+        transform: scaleX(-1);
+    }
+
+    .result {
+        grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
+    }
+
+    /* The title and the game version together are as wide as the buttons below them. */
+    .game-version {
+        flex: 1;
+    }
+
+    .game-version select {
+        width: 100%;
+    }
+
+    .site-header nav a {
+        flex-direction: column;
+        gap: 4px;
+        padding: 4px 2px;
+        font-size: 11.7px;
+        text-align: center;
+    }
+}

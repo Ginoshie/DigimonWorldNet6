@@ -1,0 +1,29 @@
+@using DigimonWorld.Frontend.Common.Constants
+@inject IJSRuntime Js
+
+<label class="field digimon" data-tip="@CalculatorTooltip.DIGIMON">
+    <span>Digimon</span>
+    <select value="@TamerStorage.Current.Digimon" @onchange="OnChangeAsync">
+        @foreach (EvolutionStage stage in Enum.GetValues<EvolutionStage>())
+        {
+            <optgroup label="@stage" @key="stage">
+                @foreach (DigimonName digimon in DigimonDisplayOrder.Get(GameVariant, stage))
+                {
+                    <option value="@digimon" @key="digimon">@digimon</option>
+                }
+            </optgroup>
+        }
+    </select>
+</label>
+
+@code {
+    // A parameter, so a new version redraws the list: Blazor skips a child whose parameters did not change.
+    [Parameter, EditorRequired] public GameVariant GameVariant { get; set; }
+
+    private async Task OnChangeAsync(ChangeEventArgs e)
+    {
+        TamerStorage.Current.Digimon = Enum.Parse<DigimonName>(e.Value!.ToString()!);
+
+        await TamerStorage.SaveAsync(Js);
+    }
+}
