@@ -3,7 +3,7 @@
     <Import Project="..\Version.props" />
 
     <PropertyGroup>
-        <TargetFramework>net10.0-windows</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <LangVersion>default</LangVersion>
@@ -21,6 +21,7 @@
 
     <ItemGroup>
       <InternalsVisibleTo Include="Shared.Tests" />
+      <InternalsVisibleTo Include="Frontend.Common.Tests" />
       <InternalsVisibleTo Include="Frontend.WPF.Tests" />
     </ItemGroup>
 

@@ -20,7 +20,8 @@ public class ProcessMemory
     }
 
     /// <summary>Closes itself once no reader uses it anymore.</summary>
-    public SafeProcessHandle Handle { get; } = new();
+    /// <remarks>Null without a process: a browser, where a web frontend runs, cannot create a <see cref="SafeProcessHandle"/>.</remarks>
+    public SafeProcessHandle Handle { get; } = null!;
 
     public static ProcessMemory Empty { get; } = new EmptyProcessMemory();
 
