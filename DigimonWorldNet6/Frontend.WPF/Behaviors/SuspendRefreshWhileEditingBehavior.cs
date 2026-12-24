@@ -1,6 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
-using DigimonWorld.Frontend.WPF.ViewModelComponents;
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 using Microsoft.Xaml.Behaviors;
 
 namespace DigimonWorld.Frontend.WPF.Behaviors;

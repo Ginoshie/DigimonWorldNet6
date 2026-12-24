@@ -1,7 +1,8 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
-using DigimonWorld.Frontend.WPF.Constants;
+using DigimonWorld.Frontend.Common.Constants;
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
 using Shared;
 

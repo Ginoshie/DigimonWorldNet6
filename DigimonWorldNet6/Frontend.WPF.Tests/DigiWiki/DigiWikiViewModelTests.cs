@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Windows.Input;
+using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.WPF;
-using DigimonWorld.Frontend.WPF.Constants;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki.UserControls;
 using NUnit.Framework;

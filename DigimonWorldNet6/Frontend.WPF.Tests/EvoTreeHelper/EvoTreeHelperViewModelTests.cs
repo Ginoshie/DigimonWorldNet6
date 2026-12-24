@@ -1,7 +1,7 @@
 using System.Windows.Threading;
 using DigimonWorld.Evolution.Calculator.Core;
+using DigimonWorld.Frontend.Common.EvolutionTree;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper.UserControls;
 using Domain;
 using NUnit.Framework;
 using Shared;

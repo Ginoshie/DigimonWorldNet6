@@ -1,7 +1,6 @@
 using System.Globalization;
 using DigimonWorld.Frontend.WPF.Conversion;
 using DigimonWorld.Frontend.WPF.Services;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.Models;
 using NUnit.Framework;
 using Shared.Constants;
 using Shared.Enums;
@@ -39,15 +38,5 @@ public sealed class IconTests
     {
         // Act & Assert
         AppResources.Contains(TypeIconFactory.Create(type).IconPath).ShouldBeTrue();
-    }
-
-    [Test]
-    public void InventoryItems_ShouldHaveUniqueIdsAndNames_AndStartWithNone()
-    {
-        // Act & Assert
-        InventoryItemCatalog.Items.Select(item => item.Id).ShouldBeUnique();
-        InventoryItemCatalog.Items.Select(item => item.Name).ShouldBeUnique();
-        InventoryItemCatalog.Items.ShouldAllBe(item => item.Id >= 0 && item.Id <= 255 && item.Name.Trim() == item.Name && item.Name != string.Empty);
-        InventoryItemCatalog.Items[0].Id.ShouldBe(255);
     }
 }

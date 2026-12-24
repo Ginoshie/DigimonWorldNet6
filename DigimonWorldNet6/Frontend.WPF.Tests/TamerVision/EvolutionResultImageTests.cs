@@ -27,7 +27,7 @@ public class EvolutionResultImageTests
         get
         {
             string testAssemblyDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!;
-            string frontendProjectDir = Path.GetFullPath(Path.Combine(testAssemblyDir, "..", "..", "..", "..", "Frontend.WPF"));
+            string frontendProjectDir = Path.GetFullPath(Path.Combine(testAssemblyDir, "..", "..", "..", "..", "Frontend.Common"));
             return Path.Combine(frontendProjectDir, "Images", "Digimon");
         }
     }

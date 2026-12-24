@@ -142,7 +142,7 @@
             <WrapPanel Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0, 15, 15, 15">
                 <Border BorderBrush="#060100" BorderThickness="3,3,0,0">
                     <Border BorderBrush="#6789A5" BorderThickness="0,0,3,3" Background="#354A5B">
-                        <Image Width="300" Height="202" Source="Media/profile-section-screen.jpg" Stretch="UniformToFill">
+                        <Image Width="300" Height="202" Source="/Images/Wiki/AgeTopic/profile-section-screen.jpg" Stretch="UniformToFill">
                             <b:Interaction.Triggers>
                                 <b:EventTrigger EventName="MouseLeftButtonDown">
                                     <b:InvokeCommandAction Command="{Binding SpeakAgeScreenCommand}" />
@@ -153,7 +153,7 @@
                 </Border>
                 <Border BorderBrush="#060100" BorderThickness="3,3,0,0" Margin="15, 0 ,0 ,0">
                     <Border BorderBrush="#6789A5" BorderThickness="0,0,3,3" Background="#354A5B">
-                        <Image Width="285" Height="202" Source="Media/happiness-threshold-age-reduction.jpg" Stretch="UniformToFill">
+                        <Image Width="285" Height="202" Source="/Images/Wiki/AgeTopic/happiness-threshold-age-reduction.jpg" Stretch="UniformToFill">
                             <b:Interaction.Triggers>
                                 <b:EventTrigger EventName="MouseLeftButtonDown">
                                     <b:InvokeCommandAction Command="{Binding SpeakHappinessThresholdsCommand}" />

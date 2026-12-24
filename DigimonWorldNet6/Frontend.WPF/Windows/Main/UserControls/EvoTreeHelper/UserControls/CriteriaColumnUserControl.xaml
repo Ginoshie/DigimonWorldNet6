@@ -4,7 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
-             xmlns:userControls="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper.UserControls"
+             xmlns:userControls="clr-namespace:DigimonWorld.Frontend.Common.EvolutionTree;assembly=Frontend.Common"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=userControls:CriteriaColumnViewModel, IsDesignTimeCreatable=False}">
 

@@ -4,7 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:evoTreeHelper="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper"
-             xmlns:converters="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper.Converters"
+             xmlns:conversion="clr-namespace:DigimonWorld.Frontend.WPF.Conversion"
              xmlns:uc="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper.UserControls"
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:system="clr-namespace:System;assembly=System.Runtime"
@@ -25,7 +25,7 @@
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/Labels/DefaultLabelStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
             
-            <converters:DiagonalPathConverter x:Key="DiagonalPathConverter" />
+            <conversion:DigimonNameToIconPathConverter x:Key="DigimonNameToIconPath" />
             
             <sys:Double x:Key="NodeSize">46</sys:Double>
             <sys:Double x:Key="HeaderIconSize">40</sys:Double>
@@ -103,38 +103,12 @@
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type evoTreeHelper:ResolvedConnection}">
+                                <DataTemplate>
                                     <Canvas>
                                         <!-- Dark outer stroke -->
-                                        <Path Stroke="{Binding DarkStroke}"
-                                              StrokeThickness="6"
-                                              Fill="Transparent">
-                                            <Path.Data>
-                                                <MultiBinding Converter="{StaticResource DiagonalPathConverter}" ConverterParameter="46">
-                                                    <Binding Path="Source.X" />
-                                                    <Binding Path="Source.Y" />
-                                                    <Binding Path="Target.X" />
-                                                    <Binding Path="Target.Y" />
-                                                    <Binding Path="SourceYOffset" />
-                                                    <Binding Path="StubTier" />
-                                                </MultiBinding>
-                                            </Path.Data>
-                                        </Path>
+                                        <Path Data="{Binding PathData}" Stroke="{Binding DarkColor}" StrokeThickness="6" Fill="Transparent" />
                                         <!-- Light inner stroke -->
-                                        <Path Stroke="{Binding Stroke}"
-                                              StrokeThickness="2"
-                                              Fill="Transparent">
-                                            <Path.Data>
-                                                <MultiBinding Converter="{StaticResource DiagonalPathConverter}" ConverterParameter="46">
-                                                    <Binding Path="Source.X" />
-                                                    <Binding Path="Source.Y" />
-                                                    <Binding Path="Target.X" />
-                                                    <Binding Path="Target.Y" />
-                                                    <Binding Path="SourceYOffset" />
-                                                    <Binding Path="StubTier" />
-                                                </MultiBinding>
-                                            </Path.Data>
-                                        </Path>
+                                        <Path Data="{Binding PathData}" Stroke="{Binding Color}" StrokeThickness="2" Fill="Transparent" />
                                     </Canvas>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -197,7 +171,7 @@
                                                 </StackPanel>
                                             </ToolTip>
                                         </Button.ToolTip>
-                                        <Image Source="{Binding IconPath}" Stretch="Fill" />
+                                        <Image Source="{Binding Target, Converter={StaticResource DigimonNameToIconPath}}" Stretch="Fill" />
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

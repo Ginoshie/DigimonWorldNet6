@@ -1,5 +1,6 @@
 using System;
 using System.Reactive.Linq;
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 
 namespace DigimonWorld.Frontend.WPF.ViewModelComponents;
 

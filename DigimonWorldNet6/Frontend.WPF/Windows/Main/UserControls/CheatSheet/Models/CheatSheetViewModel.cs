@@ -7,12 +7,14 @@ using System.Reactive.Linq;
 using System.Threading;
 using System.Windows.Input;
 using DigimonWorld.Evolution.Calculator.Core.DataObjects.EvolutionCriteria;
+using DigimonWorld.Evolution.Calculator.Core.EvolutionPaths;
 using DigimonWorld.Evolution.Calculator.Core.Interfaces.EvolutionCriteria;
-using DigimonWorld.Frontend.WPF.Constants;
-using DigimonWorld.Frontend.WPF.Enums;
-using DigimonWorld.Frontend.WPF.Services;
+using DigimonWorld.Frontend.Common.CheatSheet;
+using DigimonWorld.Frontend.Common.Constants;
+using DigimonWorld.Frontend.Common.Enums;
+using DigimonWorld.Frontend.Common.Services;
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper;
 using Domain;
 using MemoryAccess;
 using MemoryAccess.MemoryValues.Digimon;
@@ -20,6 +22,7 @@ using MemoryAccess.MemoryValues.Tamer;
 using MemoryAccess.MemoryValues.Technical;
 using MemoryAccess.MemoryValues.World;
 using Shared.Enums;
+using Shared.Extensions;
 using Shared.Services;
 using Shared.Services.Events;
 
@@ -27,7 +30,6 @@ namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.Models;
 
 public class CheatSheetViewModel : BaseViewModel, IDisposable
 {
-    private const int NO_EVOLUTION_VALUE = 65535;
     private const int UPGRADE_TRAINED_THRESHOLD = 10;
     private const int FREEZE_INTERVAL_MS = 100;
 
@@ -273,87 +275,7 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
         WorldHour = new NumericMemoryValueViewModel("Hour", () => worldTime().Hour, v => worldTime().Hour = v);
         WorldMinute = new NumericMemoryValueViewModel("Minute", () => worldTime().Minute, v => worldTime().Minute = v);
 
-        EvolveTargetOption[] evolveTargets =
-        [
-            new(NO_EVOLUTION_VALUE, "No Evolution"),
-            new(0, "Tamer"),
-            new(1, "Botamon"),
-            new(2, "Koromon"),
-            new(3, "Agumon"),
-            new(4, "Betamon"),
-            new(5, "Greymon"),
-            new(6, "Devimon"),
-            new(7, "Airdramon"),
-            new(8, "Tyrannomon"),
-            new(9, "Meramon"),
-            new(10, "Seadramon"),
-            new(11, "Numemon"),
-            new(12, "MetalGreymon"),
-            new(13, "Mamemon"),
-            new(14, "Monzaemon"),
-            new(15, "Punimon"),
-            new(16, "Tsunomon"),
-            new(17, "Gabumon"),
-            new(18, "Elecmon"),
-            new(19, "Kabuterimon"),
-            new(20, "Angemon"),
-            new(21, "Birdramon"),
-            new(22, "Garurumon"),
-            new(23, "Frigimon"),
-            new(24, "Whamon"),
-            new(25, "Vegiemon"),
-            new(26, "SkullGreymon"),
-            new(27, "MetalMamemon"),
-            new(28, "Vademon"),
-            new(29, "Poyomon"),
-            new(30, "Tokomon"),
-            new(31, "Patamon"),
-            new(32, "Kunemon"),
-            new(33, "Unimon"),
-            new(34, "Ogremon"),
-            new(35, "Shellmon"),
-            new(36, "Centarumon"),
-            new(37, "Bakemon"),
-            new(38, "Drimogemon"),
-            new(39, "Sukamon"),
-            new(40, "Andromon"),
-            new(41, "Giromon"),
-            new(42, "Etemon"),
-            new(43, "Yuramon"),
-            new(44, "Tanemon"),
-            new(45, "Biyomon"),
-            new(46, "Palmon"),
-            new(47, "Monochromon"),
-            new(48, "Leomon"),
-            new(49, "Coelamon"),
-            new(50, "Kokatorimon"),
-            new(51, "Kuwagamon"),
-            new(52, "Mojamon"),
-            new(53, "Nanimon"),
-            new(54, "Megadramon"),
-            new(55, "Piximon"),
-            new(56, "Digitamamon"),
-            new(57, "Penguinmon"),
-            new(58, "Ninjamon"),
-            new(59, "Phoenixmon"),
-            new(60, "HerculesKabuterimon"),
-            new(61, "MegaSeadramon"),
-            new(63, "Panjamon"),
-            new(64, "Gigadramon"),
-            new(65, "MetalEtemon"),
-            new(65288, "Brachiomon"),
-            new(65304, "Tekkamon"),
-            new(65391, "RedVegiemon"),
-            new(65396, "Gotsumon"),
-            new(65420, "IceDevimon")
-        ];
-
-        EvolveTargets =
-        [
-            .. evolveTargets
-                .OrderBy(target => target.Value == NO_EVOLUTION_VALUE ? 0 : 1)
-                .ThenBy(target => target.Name, StringComparer.Ordinal)
-        ];
+        EvolveTargets = EvolveTargetCatalog.Targets;
 
         SelectedEvolveTarget = EvolveTargets.FirstOrDefault(target => target.Value == technical().EvolveTrigger) ?? EvolveTargets[0];
 
@@ -776,18 +698,9 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
 
     private void SetEvolutionTimerToThreshold()
     {
-        int? threshold = UserDigimon.Instance.EvolutionStage switch
+        if (UserDigimon.Instance.EvolutionStage.HoursUntilEvolution() is { } hours)
         {
-            EvolutionStage.Fresh => 6,
-            EvolutionStage.InTraining => 24,
-            EvolutionStage.Rookie => 72,
-            EvolutionStage.Champion => 144,
-            _ => null
-        };
-
-        if (threshold is not null)
-        {
-            TechnicalEvolutionAgeInHours.Value = threshold.Value;
+            TechnicalEvolutionAgeInHours.Value = hours;
         }
     }
 

@@ -21,8 +21,8 @@ public sealed class ValidationRuleTests
     [TestCase(typeof(SpeedStringValidationRule), 0, 999)]
     [TestCase(typeof(BrainsStringValidationRule), 0, 999)]
     [TestCase(typeof(WeightValidationRule), 0, 99)]
-    [TestCase(typeof(HappinessValidationRule), 0, 100)]
-    [TestCase(typeof(DisciplineValidationRule), -100, 100)]
+    [TestCase(typeof(HappinessValidationRule), -100, 100)]
+    [TestCase(typeof(DisciplineValidationRule), 0, 100)]
     [TestCase(typeof(TechniquesValidationRule), 0, 56)]
     [TestCase(typeof(ZeroToHundredStringValidationRule), 0, 100)]
     public void Validate_ShouldOnlyAcceptWholeNumbersInRange_ForEveryStat(Type ruleType, int minimum, int maximum)
@@ -37,6 +37,39 @@ public sealed class ValidationRuleTests
         IsValid(rule, (maximum + 1).ToString()).ShouldBeFalse();
         IsValid(rule, "abc").ShouldBeFalse();
         IsValid(rule, "1.5").ShouldBeFalse();
+    }
+
+    [TestCase(typeof(BattlesValidationRule))]
+    [TestCase(typeof(CareMistakesValidationRule))]
+    public void Validate_ShouldAcceptEveryWholePositiveNumber_WhenTheStatHasNoMaximum(Type ruleType)
+    {
+        // Arrange
+        ValidationRule rule = (ValidationRule)Activator.CreateInstance(ruleType)!;
+
+        // Act & Assert
+        IsValid(rule, "0").ShouldBeTrue();
+        IsValid(rule, "12345").ShouldBeTrue();
+        IsValid(rule, "-1").ShouldBeFalse();
+        IsValid(rule, "abc").ShouldBeFalse();
+        IsValid(rule, "1.5").ShouldBeFalse();
+    }
+
+    [TestCase(typeof(HpStringValidationRule), true)]
+    [TestCase(typeof(OffenseStringValidationRule), true)]
+    [TestCase(typeof(WeightValidationRule), true)]
+    [TestCase(typeof(HappinessValidationRule), true)]
+    [TestCase(typeof(DisciplineValidationRule), true)]
+    [TestCase(typeof(TechniquesValidationRule), true)]
+    [TestCase(typeof(BattlesValidationRule), true)]
+    [TestCase(typeof(CareMistakesValidationRule), true)]
+    [TestCase(typeof(ZeroToHundredStringValidationRule), false)]
+    public void Validate_ShouldOnlyAcceptAnEmptyField_WhenTheStatMayBeEmpty(Type ruleType, bool expected)
+    {
+        // Arrange
+        ValidationRule rule = (ValidationRule)Activator.CreateInstance(ruleType)!;
+
+        // Act & Assert
+        IsValid(rule, string.Empty).ShouldBe(expected);
     }
 
     [TestCase("", true)]

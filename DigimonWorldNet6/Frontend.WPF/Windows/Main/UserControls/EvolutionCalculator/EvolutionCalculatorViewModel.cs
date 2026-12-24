@@ -7,9 +7,10 @@ using System.Reactive.Linq;
 using System.Threading;
 using System.Windows.Input;
 using DigimonWorld.Evolution.Calculator.Core;
-using DigimonWorld.Frontend.WPF.Constants;
-using DigimonWorld.Frontend.WPF.Enums;
-using DigimonWorld.Frontend.WPF.Services;
+using DigimonWorld.Frontend.Common.Constants;
+using DigimonWorld.Frontend.Common.Enums;
+using DigimonWorld.Frontend.Common.Services;
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
 using Shared.Configuration;
 using Shared.Constants;
@@ -281,9 +282,7 @@ public sealed class EvolutionCalculatorViewModel : BaseViewModel, IDisposable
             int.Parse(Discipline),
             int.Parse(Battles), int.Parse(Techniques));
 
-        EvolutionResult = input.EvolutionStage == EvolutionStage.Ultimate
-            ? EvolutionResult.NotApplicable
-            : ServiceRelay.CalculateEvolutionResult(input);
+        EvolutionResult = ServiceRelay.CalculateEvolutionResult(input);
 
         FlipToRight = true;
     }

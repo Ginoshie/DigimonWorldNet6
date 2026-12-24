@@ -1,5 +1,5 @@
+using DigimonWorld.Evolution.Calculator.Core.EvolutionPaths;
 using DigimonWorld.Evolution.Calculator.Core;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper;
 using Domain;
 using Frontend.WPF.Tests.MemoryValues;
 using MemoryAccess;

@@ -10,7 +10,7 @@
         <RootNamespace>DigimonWorld.Frontend.WPF</RootNamespace>
         <LangVersion>default</LangVersion>
         <AssemblyName>Frontend.WPF</AssemblyName>
-        <ApplicationIcon>Images\Misc\app-icon.ico</ApplicationIcon>
+        <ApplicationIcon>..\Frontend.Common\Images\Misc\app-icon.ico</ApplicationIcon>
     </PropertyGroup>
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
@@ -24,6 +24,7 @@
     <ItemGroup>
         <ProjectReference Include="..\Domain\Domain.csproj" />
         <ProjectReference Include="..\Evolution.Calculator.Core\Evolution.Calculator.Core.csproj" />
+        <ProjectReference Include="..\Frontend.Common\Frontend.Common.csproj" />
     </ItemGroup>
 
     <ItemGroup>
@@ -36,23 +37,21 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Resource Include="Images\**\*" />
-        <Resource Include="Fonts\DW1_US_Regular.ttf" />
-        <Resource Include="Windows\Main\UserControls\DigiWiki\UserControls\**\*.jpg" />
-        <Resource Include="Windows\Main\UserControls\DigiWiki\UserControls\**\*.png" />
+        <Resource Include="..\Frontend.Common\Images\**\*" LinkBase="Images" />
+        <Resource Include="..\Frontend.Common\Fonts\DW1_US_Regular.ttf" LinkBase="Fonts" />
     </ItemGroup>
 
     <ItemGroup>
-        <None Include="Music\**\*.mp3">
+        <None Include="..\Frontend.Common\Music\**\*.mp3" LinkBase="Music">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
-        <None Include="Music\**\*.wav">
+        <None Include="..\Frontend.Common\Music\**\*.wav" LinkBase="Music">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
-        <Content Include="SFX\**\*.wav">
+        <Content Include="..\Frontend.Common\SFX\**\*.wav" LinkBase="SFX">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
-        <Content Include="SFX\**\*.mp3">
+        <Content Include="..\Frontend.Common\SFX\**\*.mp3" LinkBase="SFX">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
     </ItemGroup>

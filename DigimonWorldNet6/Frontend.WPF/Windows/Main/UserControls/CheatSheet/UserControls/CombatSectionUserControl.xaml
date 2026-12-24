@@ -6,7 +6,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.Models"
     xmlns:validation="clr-namespace:DigimonWorld.Frontend.WPF.Validation"
-    xmlns:c="clr-namespace:DigimonWorld.Frontend.WPF.Constants"
+    xmlns:c="clr-namespace:DigimonWorld.Frontend.Common.Constants;assembly=Frontend.Common"
     mc:Ignorable="d"
     d:DataContext="{d:DesignInstance models:CheatSheetViewModel}">
 

@@ -93,7 +93,7 @@ jobs:
           --packVersion ${{ env.VERSION }}
           --packDir publish
           --mainExe Frontend.WPF.exe
-          --icon DigimonWorldNet6/Frontend.WPF/Images/Misc/app-icon.ico
+          --icon DigimonWorldNet6/Frontend.Common/Images/Misc/app-icon.ico
           --framework net10.0-x64-desktop
           --outputDir releases
 

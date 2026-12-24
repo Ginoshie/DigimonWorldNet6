@@ -6,7 +6,7 @@ description: How cheat-sheet input fields work in the Frontend.WPF project of th
 # Cheat-sheet values, behaviors & locking
 
 ## Value view-models
-Cheat-sheet fields bind to small VMs under `…/CheatSheet/Models/`:
+Cheat-sheet fields bind to small VMs in `Frontend.Common/CheatSheet/`, shared by every frontend:
 - `MemoryValueViewModel` (bool), `NumericMemoryValueViewModel` (int), `LongMemoryValueViewModel` (long).
 - All implement `IRefreshable` (the 1s poll calls `Refresh()`); the numeric/long ones also implement `IEditableValue` (`IsEditing`); all implement `ILockableValue { bool IsLocked; void PushLockedValueToMemory(); }`.
 - `CheatSheetViewModel` aggregates them into `_refreshables` (and `_lockables = _refreshables.OfType<ILockableValue>()`), and drives them from merged EventHub observables on `SynchronizationContext.Current`.

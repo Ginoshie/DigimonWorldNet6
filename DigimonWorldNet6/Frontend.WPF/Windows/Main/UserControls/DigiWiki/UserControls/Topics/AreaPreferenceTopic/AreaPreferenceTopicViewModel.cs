@@ -5,21 +5,21 @@ using System.Threading;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using DigimonWorld.Frontend.WPF.Constants;
+using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki.UserControls.Topics.AreaPreferenceTopic;
 
 public class AreaPreferenceTopicViewModel : TopicViewModelBase
 {
-    private const string NEGATIVE_DISLIKED_IMAGE_1_PATH = "Media/happiness-bar-negative-disliked-1.jpg";
-    private const string NEGATIVE_DISLIKED_IMAGE_2_PATH = "Media/happiness-bar-negative-disliked-2.jpg";
-    private const string NEGATIVE_LIKED_IMAGE_1_PATH = "Media/happiness-bar-negative-liked-1.jpg";
-    private const string NEGATIVE_LIKED_IMAGE_2_PATH = "Media/happiness-bar-negative-liked-2.jpg";
-    private const string POSITIVE_DISLIKED_IMAGE_1_PATH = "Media/happiness-bar-positive-disliked-1.jpg";
-    private const string POSITIVE_DISLIKED_IMAGE_2_PATH = "Media/happiness-bar-positive-disliked-2.jpg";
-    private const string POSITIVE_LIKED_IMAGE_1_PATH = "Media/happiness-bar-positive-liked-1.jpg";
-    private const string POSITIVE_LIKED_IMAGE_2_PATH = "Media/happiness-bar-positive-liked-2.jpg";
+    private const string NEGATIVE_DISLIKED_IMAGE_1_PATH = "/Images/Wiki/AreaPreferenceTopic/happiness-bar-negative-disliked-1.jpg";
+    private const string NEGATIVE_DISLIKED_IMAGE_2_PATH = "/Images/Wiki/AreaPreferenceTopic/happiness-bar-negative-disliked-2.jpg";
+    private const string NEGATIVE_LIKED_IMAGE_1_PATH = "/Images/Wiki/AreaPreferenceTopic/happiness-bar-negative-liked-1.jpg";
+    private const string NEGATIVE_LIKED_IMAGE_2_PATH = "/Images/Wiki/AreaPreferenceTopic/happiness-bar-negative-liked-2.jpg";
+    private const string POSITIVE_DISLIKED_IMAGE_1_PATH = "/Images/Wiki/AreaPreferenceTopic/happiness-bar-positive-disliked-1.jpg";
+    private const string POSITIVE_DISLIKED_IMAGE_2_PATH = "/Images/Wiki/AreaPreferenceTopic/happiness-bar-positive-disliked-2.jpg";
+    private const string POSITIVE_LIKED_IMAGE_1_PATH = "/Images/Wiki/AreaPreferenceTopic/happiness-bar-positive-liked-1.jpg";
+    private const string POSITIVE_LIKED_IMAGE_2_PATH = "/Images/Wiki/AreaPreferenceTopic/happiness-bar-positive-liked-2.jpg";
 
     private IDisposable? _swapImagesSubscription;
 

@@ -10,8 +10,10 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using DigimonWorld.Evolution.Calculator.Core;
-using DigimonWorld.Frontend.WPF.Constants;
-using DigimonWorld.Frontend.WPF.Enums;
+using DigimonWorld.Frontend.Common.Constants;
+using DigimonWorld.Frontend.Common.Enums;
+using DigimonWorld.Frontend.Common.Services;
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.Models;
 using DigimonWorld.Frontend.WPF.Services;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
@@ -420,13 +422,7 @@ public class TamerVisionViewModel : BaseViewModel, IDisposable
 
     private void CalculateEvolutionResult()
     {
-        UserDigimon currentUserDigimon = Session.UserDigimon;
-
-        EvolutionResult evolutionResult = currentUserDigimon.DigimonName.EvolutionStage() == EvolutionStage.Ultimate
-            ? EvolutionResult.NotApplicable
-            : ServiceRelay.CalculateEvolutionResult(new EvolutionCalculationInput(currentUserDigimon));
-
-        EvolutionResult = evolutionResult;
+        EvolutionResult = ServiceRelay.CalculateEvolutionResult(new EvolutionCalculationInput(Session.UserDigimon));
     }
 
     private void OnDigimonTypeChanged()
@@ -444,15 +440,7 @@ public class TamerVisionViewModel : BaseViewModel, IDisposable
 
         Type = TypeIconFactory.Create(profileStats.Type.ToDigimonType());
 
-        EvoReadyAge = EvolutionStageMapper.Get(DigimonType) switch
-        {
-            EvolutionStage.Fresh => 6,
-            EvolutionStage.InTraining => 24,
-            EvolutionStage.Rookie => 72,
-            EvolutionStage.Champion => 144,
-            EvolutionStage.Ultimate => null,
-            _ => throw new ArgumentOutOfRangeException()
-        };
+        EvoReadyAge = EvolutionStageMapper.Get(DigimonType).HoursUntilEvolution();
     }
 
     // Profile

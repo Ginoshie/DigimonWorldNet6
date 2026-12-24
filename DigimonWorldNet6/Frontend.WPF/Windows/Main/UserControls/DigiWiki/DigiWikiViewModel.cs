@@ -1,8 +1,9 @@
 using System;
 using System.Windows.Controls;
 using System.Windows.Input;
-using DigimonWorld.Frontend.WPF.Enums;
-using DigimonWorld.Frontend.WPF.Services;
+using DigimonWorld.Frontend.Common.Enums;
+using DigimonWorld.Frontend.Common.Services;
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki.UserControls.Home;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki.UserControls.Navigation.Chapters.CombatChapter;

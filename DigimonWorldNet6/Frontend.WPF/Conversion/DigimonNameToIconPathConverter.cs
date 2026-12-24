@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Windows.Data;
+using DigimonWorld.Frontend.Common.Services;
 
 namespace DigimonWorld.Frontend.WPF.Conversion;
 
@@ -14,7 +15,7 @@ public sealed class DigimonNameToIconPathConverter : IValueConverter
 
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-        return $"/Images/Icons/Digimon/{name.ToLowerInvariant()}-icon.png";
+        return "/" + ImagePath.DigimonIcon(name);
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.CheatSheet;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.Models;
 using NUnit.Framework;
 using Shouldly;

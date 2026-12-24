@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Linq;
+using DigimonWorld.Frontend.Common.Services;
 using DigimonWorld.Frontend.WPF.Models;
 using Shared.Enums;
 
@@ -7,7 +8,7 @@ namespace DigimonWorld.Frontend.WPF.Services;
 
 public static class DigimonIconFactory
 {
-    private const string BASE_PATH = "/Frontend.WPF;component/Images/Icons/Digimon/";
+    private const string BASE_PATH = "/Frontend.WPF;component/";
 
     public static ObservableCollection<DigimonIcon> Create(params DigimonName[] digimon) =>
         new(
@@ -19,5 +20,5 @@ public static class DigimonIconFactory
         new(digimon, IconPath(digimon));
 
     private static string IconPath(DigimonName name) =>
-        $"{BASE_PATH}{name.ToString().ToLowerInvariant()}-icon.png";
+        BASE_PATH + ImagePath.DigimonIcon(name.ToString());
 }

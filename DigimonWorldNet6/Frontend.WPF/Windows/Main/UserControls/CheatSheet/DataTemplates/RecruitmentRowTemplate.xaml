@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:behaviors="clr-namespace:DigimonWorld.Frontend.WPF.Behaviors"
                     xmlns:conversion="clr-namespace:DigimonWorld.Frontend.WPF.Conversion"
-                    xmlns:models="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.Models"
+                    xmlns:models="clr-namespace:DigimonWorld.Frontend.Common.CheatSheet;assembly=Frontend.Common"
                     xmlns:system="clr-namespace:System;assembly=System.Runtime">
 
     <ResourceDictionary.MergedDictionaries>

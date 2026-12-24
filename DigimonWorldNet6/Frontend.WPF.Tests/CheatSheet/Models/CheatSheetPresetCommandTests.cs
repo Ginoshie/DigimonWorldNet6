@@ -1,4 +1,5 @@
-using DigimonWorld.Frontend.WPF.Constants;
+using DigimonWorld.Frontend.Common.CheatSheet;
+using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.Models;
 using Domain;
 using Shared.Enums;

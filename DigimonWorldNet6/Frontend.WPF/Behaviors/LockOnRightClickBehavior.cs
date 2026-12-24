@@ -4,7 +4,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
-using DigimonWorld.Frontend.WPF.ViewModelComponents;
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 using Microsoft.Xaml.Behaviors;
 
 namespace DigimonWorld.Frontend.WPF.Behaviors;

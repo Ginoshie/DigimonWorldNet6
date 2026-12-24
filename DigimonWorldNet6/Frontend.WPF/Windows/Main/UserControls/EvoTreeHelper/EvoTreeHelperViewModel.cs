@@ -8,15 +8,17 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
+using DigimonWorld.Evolution.Calculator.Core.EvolutionPaths;
 using DigimonWorld.Evolution.Calculator.Core;
 using DigimonWorld.Evolution.Calculator.Core.Interfaces.EvolutionCriteria;
-using DigimonWorld.Frontend.WPF.Constants;
-using DigimonWorld.Frontend.WPF.Enums;
+using DigimonWorld.Frontend.Common.Constants;
+using DigimonWorld.Frontend.Common.Enums;
+using DigimonWorld.Frontend.Common.EvolutionTree;
+using DigimonWorld.Frontend.Common.Services;
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.Services;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper.Models;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper.UserControls;
 using Domain;
 using Shared.Enums;
 using Shared.Extensions;
@@ -27,29 +29,10 @@ namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper;
 
 public class EvoTreeHelperViewModel : BaseViewModel, IDisposable
 {
-    private const double NODE_SIZE = 58;
-    private const double CANVAS_WIDTH = 400;
-    private const double CANVAS_HEIGHT = 340;
-    private const double DATA_ROWS_CENTER = CANVAS_HEIGHT / 2.0 + 6;
-    private const double ROW_SPACING = -7;
-    private const double CONNECTION_LINE_SPACING = 6.0;
-    private const double EVOLUTION_NODES_X_POSITION = 251;
-    private const double CURRENT_DIGIMON_NODE_X_POSITION = 91;
-    private const double CURRENT_DIGIMON_NODE_Y_POSITION = 147;
-
-
-    private readonly Brush _lightBlue = new SolidColorBrush(Color.FromRgb(0x5E, 0xD6, 0xD6));
-    private readonly Brush _yellow = new SolidColorBrush(Color.FromRgb(0xE8, 0xA8, 0x35));
-    private readonly Brush _green = new SolidColorBrush(Color.FromRgb(0x6D, 0xC5, 0x6D));
-    private readonly Brush _blue = new SolidColorBrush(Color.FromRgb(0x4A, 0x9F, 0xC5));
-    private readonly Brush _pink = new SolidColorBrush(Color.FromRgb(0xBB, 0x7A, 0xD6));
-    private readonly Brush _red = new SolidColorBrush(Color.FromRgb(0xC5, 0x4A, 0x4A));
-
     private readonly CompositeDisposable _disposables;
     private readonly SpeakingSimulator _speakingSimulator;
 
     private SpeechDelay _speechDelay;
-    private List<DigimonName> _evolutions = [];
 
     public EvoTreeHelperViewModel()
     {
@@ -100,18 +83,18 @@ public class EvoTreeHelperViewModel : BaseViewModel, IDisposable
         CurrentTechniqueCount = "0";
     }
 
-    public double CanvasWidth => CANVAS_WIDTH;
-    public double CanvasHeight => CANVAS_HEIGHT;
+    public double CanvasWidth => EvolutionTreeLayout.WIDTH;
+    public double CanvasHeight => EvolutionTreeLayout.HEIGHT;
 
     public ICommand InstantDisplayCommand { get; }
 
-    public ObservableCollection<EvoTreeNode> Nodes
+    public IReadOnlyList<EvoTreeNode> Nodes
     {
         get;
         private set => SetField(ref field, value);
     } = [];
 
-    public ObservableCollection<ResolvedConnection> Connections
+    public IReadOnlyList<EvolutionTreeConnection> Connections
     {
         get;
         private set => SetField(ref field, value);
@@ -128,16 +111,6 @@ public class EvoTreeHelperViewModel : BaseViewModel, IDisposable
         get;
         set => SetField(ref field, value);
     } = string.Empty;
-
-    private Brush[] GetConnectionColors(int count) => count switch
-    {
-        1 => [_lightBlue],
-        2 => [_lightBlue, _blue],
-        3 => [_green, _lightBlue, _blue],
-        4 => [_yellow, _green, _lightBlue, _blue],
-        5 => [_yellow, _green, _lightBlue, _blue, _pink],
-        _ => [_yellow, _green, _lightBlue, _blue, _pink, _red]
-    };
 
     public DigimonName CurrentDigimon
     {
@@ -402,117 +375,18 @@ public class EvoTreeHelperViewModel : BaseViewModel, IDisposable
     {
         DigimonName currentDigimon = CurrentDigimon;
 
-        ObservableCollection<EvoTreeNode> newNodes = [];
-
         CurrentIconPath = DigimonIconFactory.Create(currentDigimon).IconPath;
         CurrentDigimonName = currentDigimon.ToString();
 
-        _evolutions = EvolutionPathProvider.GetEvolutionCriteria(currentDigimon).Select(criteria => criteria.EvolutionResult.ToDigimonType()).ToList();
-
-        Dictionary<DigimonName, EvoTreeNode> nodeMap = new();
-
-        EvoTreeNode centerNode = CreateNode(currentDigimon, CURRENT_DIGIMON_NODE_X_POSITION, CURRENT_DIGIMON_NODE_Y_POSITION);
-        newNodes.Add(centerNode);
-        nodeMap[currentDigimon] = centerNode;
-
-        PlaceColumn(_evolutions, newNodes, nodeMap);
+        EvolutionTreeLayout layout = EvolutionTreeLayout.Create(
+            currentDigimon,
+            EvolutionPathProvider.GetEvolutionCriteria(currentDigimon).Select(criteria => criteria.EvolutionResult.ToDigimonType()).ToList());
 
         RefreshCriteria();
 
-        AddConnections(_evolutions, nodeMap);
-
-        Nodes = newNodes;
+        Connections = layout.Connections;
+        Nodes = layout.Nodes.Select(node => new EvoTreeNode(node.X, node.Y, DigimonIconFactory.Create(node.Digimon).IconPath, node.Digimon)).ToList();
         SpecialEvolutions = new ObservableCollection<SpecialEvolutionInfo>(SpecialEvolutionProvider.GetAvailableSpecialEvolutions(currentDigimon));
-    }
-
-    private void PlaceColumn(
-        List<DigimonName> column,
-        ObservableCollection<EvoTreeNode> nodes,
-        Dictionary<DigimonName, EvoTreeNode> nodeMap)
-    {
-        double totalHeight = (column.Count - 1) * (NODE_SIZE + ROW_SPACING) + NODE_SIZE;
-        double startY = DATA_ROWS_CENTER - totalHeight / 2.0;
-
-        for (int i = 0; i < column.Count; i++)
-        {
-            double y = startY + i * (NODE_SIZE + ROW_SPACING);
-            EvoTreeNode node = CreateNode(column[i], EVOLUTION_NODES_X_POSITION, y);
-            nodes.Add(node);
-            nodeMap[column[i]] = node;
-        }
-    }
-
-    private void AddConnections(
-        List<DigimonName> evolutions,
-        Dictionary<DigimonName, EvoTreeNode> nodeMap)
-    {
-        ObservableCollection<ResolvedConnection> newConnections = [];
-
-        Brush[] colors = GetConnectionColors(evolutions.Count);
-
-        double startOffset = -((_evolutions.Count - 1) * CONNECTION_LINE_SPACING) / 2.0;
-
-        for (int index = 0; index < _evolutions.Count; index++)
-        {
-            Brush color = colors[index];
-
-            newConnections.Add(
-                new ResolvedConnection(
-                    nodeMap[CurrentDigimon],
-                    nodeMap[_evolutions[index]],
-                    color,
-                    startOffset + index * CONNECTION_LINE_SPACING,
-                    GetStubTier(color, evolutions.Count)));
-        }
-
-        Connections = newConnections;
-    }
-
-    private int GetStubTier(Brush color, int evolutionCount) =>
-        color switch
-        {
-            _ when color == _lightBlue && evolutionCount == 1 => 1,
-
-            _ when color == _lightBlue && evolutionCount == 2 => 1,
-            _ when color == _blue && evolutionCount == 2 => 1,
-
-            _ when color == _green && evolutionCount == 3 => 2,
-            _ when color == _lightBlue && evolutionCount == 3 => 1,
-            _ when color == _blue && evolutionCount == 3 => 2,
-
-            _ when color == _yellow && evolutionCount == 4 => 2,
-            _ when color == _green && evolutionCount == 4 => 1,
-            _ when color == _lightBlue && evolutionCount == 4 => 1,
-            _ when color == _blue && evolutionCount == 4 => 2,
-
-            _ when color == _yellow && evolutionCount == 5 => 3,
-            _ when color == _green && evolutionCount == 5 => 1,
-            _ when color == _lightBlue && evolutionCount == 5 => 1,
-            _ when color == _blue && evolutionCount == 5 => 1,
-            _ when color == _pink && evolutionCount == 5 => 3,
-
-            _ when color == _yellow && evolutionCount == 6 => 3,
-            _ when color == _green && evolutionCount == 6 => 2,
-            _ when color == _lightBlue && evolutionCount == 6 => 1,
-            _ when color == _blue && evolutionCount == 6 => 1,
-            _ when color == _pink && evolutionCount == 6 => 2,
-            _ when color == _red && evolutionCount == 6 => 3,
-
-            _ when color != _yellow && color != _green && color != _lightBlue && color != _blue && color != _pink && color != _red => throw new ArgumentOutOfRangeException(nameof(color), color, "Color is not supported as a subtier"),
-            _ when evolutionCount is > 6 or < 1 => throw new ArgumentOutOfRangeException(nameof(evolutionCount), evolutionCount, "Evolution count must be between 1 and 6"),
-            _ => throw new ArgumentOutOfRangeException(nameof(color), color, "Unexpected error while determining stub tier")
-        };
-    // 1 => [_lightBlue],
-    // 2 => [_lightBlue, _blue],
-    // 3 => [_green, _lightBlue, _blue],
-    // 4 => [_yellow, _green, _lightBlue, _blue],
-    // 5 => [_yellow, _green, _lightBlue, _blue, _pink],
-    // _ => [_yellow, _green, _lightBlue, _blue, _pink, _red],
-
-    private EvoTreeNode CreateNode(DigimonName digimon, double x, double y)
-    {
-        string iconPath = DigimonIconFactory.Create(digimon).IconPath;
-        return new EvoTreeNode(x, y, iconPath, digimon);
     }
 
     public void Dispose() => _disposables.Dispose();

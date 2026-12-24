@@ -1,8 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:models="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.Models"
+                    xmlns:models="clr-namespace:DigimonWorld.Frontend.Common.CheatSheet;assembly=Frontend.Common"
                     xmlns:validation="clr-namespace:DigimonWorld.Frontend.WPF.Validation"
-                    xmlns:c="clr-namespace:DigimonWorld.Frontend.WPF.Constants">
+                    xmlns:c="clr-namespace:DigimonWorld.Frontend.Common.Constants;assembly=Frontend.Common">
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultTextboxStyle.xaml" />
