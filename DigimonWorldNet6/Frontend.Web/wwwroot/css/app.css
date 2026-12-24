@@ -33,9 +33,7 @@
     box-sizing: border-box;
 }
 
-/* A page without a scrollbar must not be wider than one with it. */
 html {
-    scrollbar-gutter: stable;
     /* Without the flash that a phone shows over a button */
     -webkit-tap-highlight-color: transparent;
 }
