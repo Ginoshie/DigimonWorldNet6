@@ -374,6 +374,11 @@ optgroup {
         content: attr(data-tip);
     }
 
+    /* Not over an open list, and not right after a choice */
+    [data-tip]:has(select:focus)::after {
+        display: none;
+    }
+
     /* At the right edge of the text box */
     .repeat[data-tip]:hover::after {
         right: 0;
