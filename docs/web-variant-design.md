@@ -84,7 +84,7 @@ This cannot be solved in the code, because the traffic arrives at Azure and not 
 | Workflow | Starts | Does |
 | --- | --- | --- |
 | `web-ci.yml` "Website CI" | Push to `main` or a pull request that touches the website or anything it uses | Tests the shared code and the website, publishes it, fills in the security policy, checks the files, and keeps the result for 7 days |
-| `web-release.yml` "Release website" | By hand, from the Actions tab | Runs the CI workflow and puts that exact result online |
+| `web-release.yml` "Website CD" | By hand, from the Actions tab | Runs the CI workflow and puts that exact result online |
 
 `release.yml` releases the desktop app only.
 
@@ -95,7 +95,7 @@ Only needed once.
 1. In the [Azure portal](https://portal.azure.com), choose **Create a resource**, **Static Web App**. Choose the subscription, a new resource group (for example `dw1tool`), a name, plan type **Free**, and deployment source **Other**. "Other" matters: with "GitHub", Azure adds a second workflow of its own to the repo.
 2. On the Overview page of the new app, choose **Manage deployment token** and copy the token.
 3. On GitHub: repo **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Name: `AZURE_STATIC_WEB_APPS_API_TOKEN`. Value: the token. Never put the token in a file.
-4. Push the change, open the **Actions** tab, choose **Release website** and run it on `main`.
+4. Push the change, open the **Actions** tab, choose **Website CD** and run it on `main`.
 5. Open the address on the Overview page (`https://….azurestaticapps.net`).
 
 Optional: a custom domain under **Custom domains** in the portal. Up to two are free and get a certificate automatically.

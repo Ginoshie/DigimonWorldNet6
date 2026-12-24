@@ -1,6 +1,6 @@
 name: Website CI
 
-# Tests and builds the website on every change that can affect it. "Release website" runs it too, and puts the result online.
+# Tests and builds the website on every change that can affect it. "Website CD" runs it too, and puts the result online.
 on:
   push:
     branches: [main]

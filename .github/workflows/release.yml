@@ -1,4 +1,4 @@
-name: Release
+name: WPF CD
 
 # Start it by hand from the Actions tab. It releases the version in DigimonWorldNet6/Version.props, and the release creates the tag.
 on:

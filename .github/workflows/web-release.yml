@@ -1,4 +1,4 @@
-name: Release website
+name: Website CD
 
 # Start it by hand from the Actions tab. It puts the current state of the chosen branch online. The desktop app has its own release workflow.
 on:
