@@ -171,7 +171,11 @@ public sealed class EvolutionEngineBehaviorTests
                 EvolutionResult result = sut.CalculateEvolutionResult(input);
 
                 // Assert
-                if (result != EvolutionResult.None)
+                if (stage == EvolutionStage.Ultimate)
+                {
+                    result.ShouldBe(EvolutionResult.NotApplicable);
+                }
+                else if (result != EvolutionResult.None)
                 {
                     EvolutionStageMapper.Get(result.ToDigimonType()).ShouldBe(stage + 1, $"{digimon} became {result}");
                 }

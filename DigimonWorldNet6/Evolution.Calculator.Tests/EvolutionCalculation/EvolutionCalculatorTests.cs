@@ -73,7 +73,7 @@ public sealed class EvolutionCalculatorTests
     [Test]
     [TestCase(DigimonName.MetalGreymon)]
     [TestCase(DigimonName.Andromon)]
-    public void CalculateEvolutionResult_ShouldReturnNone_ForUltimateDigimon(DigimonName digimonName)
+    public void CalculateEvolutionResult_ShouldReturnNotApplicable_ForUltimateDigimon(DigimonName digimonName)
     {
         // Arrange
         EvolutionCalculationInput input = new DigimonBuilder()
@@ -96,7 +96,7 @@ public sealed class EvolutionCalculatorTests
         EvolutionResult result = EvolutionCalculator.Instance.CalculateEvolutionResult(input);
 
         // Assert
-        result.ShouldBe(EvolutionResult.None);
+        result.ShouldBe(EvolutionResult.NotApplicable);
     }
 
     [Test]

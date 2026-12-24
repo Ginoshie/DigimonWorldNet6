@@ -44,7 +44,7 @@ public sealed class FromUltimateEvolutionCalculatorTests
         EvolutionResult result = sut.DetermineEvolutionResult(userDigimon);
 
         // Assert
-        result.ShouldBe(EvolutionResult.None);
+        result.ShouldBe(EvolutionResult.NotApplicable);
     }
     
     [Test]

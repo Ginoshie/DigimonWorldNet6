@@ -13,6 +13,6 @@ public sealed class FromUltimateEvolutionCalculator : IEvolutionCalculator
             throw new ArgumentException($"{evolutionCalculationInput.DigimonName} is not an {nameof(EvolutionStage.Ultimate)} stage digimon.");
         }
 
-        return EvolutionResult.None;
+        return EvolutionResult.NotApplicable;
     }
 }
