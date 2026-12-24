@@ -994,10 +994,10 @@ main:has(> .topics) {
     display: grid;
     grid-template-columns: 190px minmax(0, 1fr);
     gap: 14px;
-    min-height: 266px;
+    min-height: 251px;
 }
 
-/* Every photo is as wide as the others, and so is every wide picture. The photos differ in height. */
+/* All pictures are in boxes of the same size, and are never cut off: the dark background fills what is left. A wide picture has the space of two. */
 .pictures {
     --gap: 20px;
     display: flex;
@@ -1012,6 +1012,7 @@ main:has(> .topics) {
     width: min(286px, (100% - var(--gap)) / 2);
     border: 3px solid;
     border-color: var(--bevel-dark) var(--bevel-blue) var(--bevel-blue) var(--bevel-dark);
+    background: var(--speech);
 }
 
 .frames span {
@@ -1019,7 +1020,9 @@ main:has(> .topics) {
 }
 
 .frames.wide {
+    align-content: center;
     width: 100%;
+    aspect-ratio: 709 / 211;
 }
 
 /* The four happiness bars */
@@ -1030,13 +1033,24 @@ main:has(> .topics) {
 .frames img {
     display: block;
     width: 100%;
+    aspect-ratio: 280 / 205;
+    object-fit: contain;
+}
+
+.wide span:only-child img {
+    aspect-ratio: 703 / 205;
+}
+
+.wide span:not(:only-child) img {
+    aspect-ratio: auto;
 }
 
 /* A picture with buttons in it: Shellmon tells about the pressed one. */
 .items {
-    width: auto;
-    grid-template-columns: repeat(3, 66px);
-    grid-auto-rows: 66px;
+    grid-template-columns: repeat(3, 23.5%);
+    align-content: center;
+    justify-content: center;
+    aspect-ratio: 286 / 211;
 }
 
 .items button {
@@ -1046,9 +1060,7 @@ main:has(> .topics) {
 }
 
 .items img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+    aspect-ratio: 1;
 }
 
 /* Only with a mouse: after a touch it would stay. */
@@ -1581,12 +1593,13 @@ main:has(> .topics) {
     }
 
     /* Below each other, all as wide as the page */
-    .frames:not(.items) {
+    .frames {
         width: 100%;
     }
 
     .frames:has(> span + span) {
         grid-template-columns: minmax(0, 1fr);
+        aspect-ratio: auto;
     }
 
     /* The Digimon above its text box, so the text gets the whole width. All as high, so the box is in the same place on every page. */
