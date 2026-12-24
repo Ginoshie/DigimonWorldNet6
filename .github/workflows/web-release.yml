@@ -1,0 +1,45 @@
+name: Release website
+
+# Start it by hand from the Actions tab. It puts the current state of the chosen branch online. The desktop app has its own release workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: web-release
+
+jobs:
+  build:
+    uses: ./.github/workflows/web-ci.yml
+
+  deploy:
+    needs: build
+    # The deploy action runs in Docker, so it needs Linux.
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+    steps:
+      - name: Check the deployment token is there
+        run: |
+          if [ -z "$DEPLOY_TOKEN" ]; then
+            echo "::error::Add the repository secret AZURE_STATIC_WEB_APPS_API_TOKEN. See "First release" in docs/web-variant-design.md."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: website
+          path: website
+
+      - name: Deploy
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ env.DEPLOY_TOKEN }}
+          action: upload
+          app_location: website
+          output_location: ''
+          skip_app_build: true
+          skip_api_build: true

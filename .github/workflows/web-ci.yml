@@ -1,0 +1,77 @@
+name: Website CI
+
+# Tests and builds the website on every change that can affect it. "Release website" runs it too, and puts the result online.
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/web-*.yml
+      - DigimonWorldNet6/Frontend.Web/**
+      - DigimonWorldNet6/Frontend.Web.Tests/**
+      - DigimonWorldNet6/Frontend.Common/**
+      - DigimonWorldNet6/Frontend.Common.Tests/**
+      - DigimonWorldNet6/Evolution.Calculator.Core/**
+      - DigimonWorldNet6/Evolution.Calculator.Tests/**
+      - DigimonWorldNet6/Domain/**
+      - DigimonWorldNet6/MemoryAccess/**
+      - DigimonWorldNet6/Shared/**
+      - DigimonWorldNet6/Shared.Tests/**
+  pull_request:
+    paths:
+      - .github/workflows/web-*.yml
+      - DigimonWorldNet6/Frontend.Web/**
+      - DigimonWorldNet6/Frontend.Web.Tests/**
+      - DigimonWorldNet6/Frontend.Common/**
+      - DigimonWorldNet6/Frontend.Common.Tests/**
+      - DigimonWorldNet6/Evolution.Calculator.Core/**
+      - DigimonWorldNet6/Evolution.Calculator.Tests/**
+      - DigimonWorldNet6/Domain/**
+      - DigimonWorldNet6/MemoryAccess/**
+      - DigimonWorldNet6/Shared/**
+      - DigimonWorldNet6/Shared.Tests/**
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Linux, like the web server: it notices a wrong upper or lower case in a file name.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        working-directory: DigimonWorldNet6
+        run: |
+          for project in Shared.Tests Evolution.Calculator.Tests Frontend.Common.Tests Frontend.Web.Tests; do
+            dotnet test "$project/$project.csproj"
+          done
+
+      - name: Publish
+        run: dotnet publish DigimonWorldNet6/Frontend.Web/Frontend.Web.csproj -c Release -o publish
+
+      # The security policy only allows the one inline script Blazor writes in index.html, by its hash. Without it the site does not start.
+      - name: Put the script hash in the security policy
+        run: bash DigimonWorldNet6/Frontend.Web/set-script-hash.sh publish/wwwroot
+
+      # One file of every group that is copied from Frontend.Common. A wrong path gives no build error.
+      - name: Check the published files
+        working-directory: publish/wwwroot
+        run: |
+          for file in index.html staticwebapp.config.json css/app.css Fonts/DW1_US_Regular.ttf Images/Misc/app-icon.jpg \
+            Images/Icons/Digimon/agumon-icon.png Images/Icons/Items/Food/steak.png Images/Digimon/MetalEtemon.png Images/Icons/Labels/your-digimon-label.png \
+            Images/Icons/Menu/menu.jpg Images/Wiki/AgeTopic/profile-section-screen.jpg Images/Wiki/PoopTopic/port.potty-shop.png; do
+            test -f "$file" || { echo "::error::Missing $file"; exit 1; }
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website
+          path: publish/wwwroot
+          if-no-files-found: error
+          retention-days: 7
