@@ -442,6 +442,7 @@ optgroup {
 .repeat {
     float: right;
     margin: 0 -6px 0 9px;
+    padding: 3px;
 }
 
 /* The border of the text boxes in the desktop app */
