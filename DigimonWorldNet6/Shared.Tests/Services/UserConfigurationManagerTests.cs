@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Shared.Configuration;
 using Shared.Enums;
 using Shared.Services;
+using Shared.Services.Events;
 using Shouldly;
 
 namespace Shared.Tests.Services;
@@ -94,6 +95,71 @@ public sealed class UserConfigurationManagerTests
         {
             File.Delete(UserConfigurationManager.ConfigFilePath);
             UserConfigurationManager.ConfigFilePath = originalPath;
+        }
+    }
+
+    [Test]
+    public void GetConfiguration_ShouldReturnDefaults_WhenThereIsNoFile()
+    {
+        // Arrange
+        string originalPath = UserConfigurationManager.ConfigFilePath;
+        UserConfigurationManager.ConfigFilePath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+
+        try
+        {
+            // Act
+            UserConfiguration result = UserConfigurationManager.GetConfiguration();
+
+            // Assert
+            JsonSerializer.Serialize(result).ShouldBe(JsonSerializer.Serialize(new UserConfiguration()));
+        } finally
+        {
+            UserConfigurationManager.ConfigFilePath = originalPath;
+        }
+    }
+
+    [Test]
+    public void SaveConfiguration_ShouldNotThrow_WhenTheFileCannotBeWritten()
+    {
+        // Arrange - a folder has the name of the file
+        string originalPath = UserConfigurationManager.ConfigFilePath;
+        string directory = Directory.CreateTempSubdirectory().FullName;
+        UserConfigurationManager.ConfigFilePath = directory;
+
+        try
+        {
+            // Act
+            Action act = UserConfigurationManager.SaveConfiguration;
+
+            // Assert
+            act.ShouldNotThrow();
+        } finally
+        {
+            UserConfigurationManager.ConfigFilePath = originalPath;
+            Directory.Delete(directory);
+        }
+    }
+
+    [Test]
+    public void SetEmulatorProcessName_ShouldOnlySignal_WhenTheNameChanges()
+    {
+        // Arrange
+        string originalName = UserConfigurationManager.EmulatorLinkConfig.SelectedProcessName;
+        List<string> signals = [];
+        using IDisposable subscription = EmulatorLinkEventHub.EmulatorProcessNameChangedObservable.Subscribe(signals.Add);
+
+        try
+        {
+            // Act
+            UserConfigurationManager.SetEmulatorProcessName("my-duckstation");
+            UserConfigurationManager.SetEmulatorProcessName("my-duckstation");
+
+            // Assert
+            signals.ShouldBe(["my-duckstation"]);
+            UserConfigurationManager.EmulatorLinkConfig.SelectedProcessName.ShouldBe("my-duckstation");
+        } finally
+        {
+            UserConfigurationManager.SetEmulatorProcessName(originalName);
         }
     }
 }
