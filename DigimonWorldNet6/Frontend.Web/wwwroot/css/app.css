@@ -570,8 +570,9 @@ optgroup {
 }
 
 .result {
+    --arrow: 31px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 31px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) var(--arrow) minmax(0, 1fr);
     gap: clamp(7px, 4%, 43px);
     align-items: center;
 }
@@ -585,6 +586,13 @@ optgroup {
     width: 100%;
     height: 100%;
     object-fit: contain;
+}
+
+/* The arrow. Without a width in pixels, an iPhone makes it as wide as everything together. */
+.result svg {
+    display: block;
+    width: var(--arrow);
+    height: auto;
 }
 
 /* Historic evolutions. As in the desktop app: a column per stage, as wide as its icons and filled from top to bottom.
@@ -1593,7 +1601,7 @@ main:has(> .topics) {
     }
 
     .result {
-        grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
+        --arrow: 18px;
     }
 
     /* The title and the game version together are as wide as the buttons below them. */
