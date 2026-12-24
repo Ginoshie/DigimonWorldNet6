@@ -408,6 +408,7 @@
 
                         <Button Grid.Column="0" Grid.Row="2" FocusVisualStyle="{StaticResource DefaultFocusStyle}" Style="{StaticResource CalculateEvolutionButtonStyle}"
                                 Height="{StaticResource DefaultButtonHeight}"
+                                Margin="10,0,13,0"
                                 Content="{Binding CalculateButtonText}"
                                 Command="{Binding SetEvolutionResult}">
                             <Button.ToolTip>

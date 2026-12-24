@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using DigimonWorld.Frontend.WPF;
 using DigimonWorld.Frontend.WPF.Windows.Dialogs;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki.UserControls.Navigation.NavigationButtons;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator;
 using NUnit.Framework;
 using Shouldly;
 
@@ -70,6 +71,30 @@ public sealed class ViewTests
         // Assert
         tooltips.ShouldNotBeEmpty();
         tooltips.ShouldBeUnique();
+    }
+
+    [Test]
+    public void CalculateButton_ShouldBeAsWideAsTheLabelsAndFieldsTogether()
+    {
+        // Arrange
+        ContentControl view = Create(typeof(EvolutionCalculatorUserControl));
+        TextBox field = (TextBox)view.FindName("Hp");
+        Grid fields = (Grid)field.Parent;
+        Button button = ((Grid)((GroupBox)fields.Parent).Parent).Children.OfType<Button>().Single();
+
+        // Act
+        view.Measure(_viewSize);
+        view.Arrange(new Rect(_viewSize));
+        view.UpdateLayout();
+
+        // Assert
+        double labelLeft = fields.Children.OfType<Label>().Min(label => label.TranslatePoint(new Point(0, 0), view).X);
+        double fieldRight = field.TranslatePoint(new Point(field.ActualWidth, 0), view).X;
+        double buttonLeft = button.TranslatePoint(new Point(0, 0), view).X;
+        double buttonRight = button.TranslatePoint(new Point(button.ActualWidth, 0), view).X;
+        (view.DataContext as IDisposable)?.Dispose();
+        buttonLeft.ShouldBe(labelLeft, 1);
+        buttonRight.ShouldBe(fieldRight, 1);
     }
 
     [Test]
