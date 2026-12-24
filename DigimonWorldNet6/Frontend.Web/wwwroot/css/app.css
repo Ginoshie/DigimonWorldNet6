@@ -70,6 +70,11 @@ p {
     outline-offset: 2px;
 }
 
+/* A browser also sees a clicked text box as focused by the keyboard. */
+input:not(.tabbed):focus-visible {
+    outline: none;
+}
+
 h1,
 h2,
 h3 {
