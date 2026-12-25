@@ -217,6 +217,7 @@ main:has(> .pane) {
 }
 
 /* The darker half of the line, as on the outside. */
+.calculator-page,
 .evolutions {
     box-shadow: 0 3px 0 var(--blue);
 }
@@ -550,12 +551,6 @@ optgroup {
 }
 
 /* As in the desktop app: the stats below each other with the button under them, and next to it Jijimon above the images */
-.calculator-page {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-}
-
 .calculator {
     display: grid;
     grid-template-columns: 297px minmax(0, var(--outcome));
@@ -618,6 +613,8 @@ optgroup {
 
 .result {
     --arrow: 31px;
+    /* Its bottom in line with the button next to it */
+    align-self: end;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--arrow) minmax(0, 1fr);
     gap: clamp(7px, 4%, 43px);
