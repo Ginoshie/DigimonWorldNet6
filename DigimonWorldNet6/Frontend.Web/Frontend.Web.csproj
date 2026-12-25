@@ -27,8 +27,8 @@
     <ItemGroup>
         <SharedAsset Include="../Frontend.Common/Images/Icons/**/*.png;../Frontend.Common/Images/Icons/**/*.jpg" Folder="Images/Icons/" />
         <SharedAsset Include="../Frontend.Common/Images/Wiki/**/*" Folder="Images/Wiki/" />
-        <SharedAsset Include="../Frontend.Common/Images/Digimon/*.png" Exclude="../Frontend.Common/Images/Digimon/*-anon.png;../Frontend.Common/Images/Digimon/*-silhouette.png" Folder="Images/Digimon/" />
         <SharedAsset Include="../Frontend.Common/Images/Misc/app-icon.jpg" Folder="Images/Misc/" />
+        <SharedAsset Include="../Frontend.Common/Images/Web/**/*" Folder="Images/Web/" />
         <SharedAsset Include="../Frontend.Common/Fonts/DW1_US_Regular.ttf" Folder="Fonts/" />
 
         <!-- Copies of an earlier build. The target below adds the current ones. -->

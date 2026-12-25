@@ -37,7 +37,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Resource Include="..\Frontend.Common\Images\**\*" LinkBase="Images" />
+        <Resource Include="..\Frontend.Common\Images\**\*" Exclude="..\Frontend.Common\Images\Web\**" LinkBase="Images" />
         <Resource Include="..\Frontend.Common\Fonts\DW1_US_Regular.ttf" LinkBase="Fonts" />
     </ItemGroup>
 

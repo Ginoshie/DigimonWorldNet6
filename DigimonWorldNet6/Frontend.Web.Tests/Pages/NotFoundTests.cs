@@ -16,7 +16,7 @@ public sealed class NotFoundTests : WebTestBase
 
         // Assert
         sut.Find("h1").ClassList.ShouldContain("visually-hidden");
-        sut.Find(".narrator img").GetAttribute("src").ShouldBe("Images/Digimon/Nanimon-poop.png");
+        sut.Find(".narrator img").GetAttribute("src").ShouldBe("Images/Web/Digimon/Nanimon-poop.webp");
         sut.Find(".speech strong").TextContent.ShouldBe("Nanimon");
         sut.Find(".speech p").TextContent.ShouldContain("This page doesn't exist!");
     }

@@ -34,7 +34,7 @@ public sealed class CalculatorTests : WebTestBase
 
         // Assert
         sut.FindAll(".result img").Select(image => image.GetAttribute("alt")).ShouldBe(["Botamon", "Koromon"]);
-        sut.Find(".result .bevel:last-child img").GetAttribute("src").ShouldBe("Images/Digimon/Koromon.png");
+        sut.Find(".result .bevel:last-child img").GetAttribute("src").ShouldBe("Images/Web/Digimon/Koromon.webp");
         sut.FindAll(".narrator img.flipped").Count.ShouldBe(1);
         sut.Find(".speech").TextContent.ShouldContain("Koromon");
         sut.Find(".speech").TextContent.ShouldNotContain(JijimonEvolutionCalculatorNarratorText.ShowEvolutionResultKeyWord);

@@ -7,7 +7,7 @@
     <WikiTopics />
     <div class="pane topic">
         <h1 class="visually-hidden">Digi-Wiki</h1>
-        <Narrator Name="Shellmon" Image="Images/Digimon/Shellmon-right.png" Text="I don't know that topic." />
+        <Narrator Name="Shellmon" Image="Images/Web/Digimon/Shellmon-right.webp" Text="I don't know that topic." />
         <p class="none"><a class="button" href="wiki">All topics</a></p>
     </div>
     return;
@@ -34,7 +34,7 @@
 
     @* As in the desktop app, nothing on the page tells that Shellmon knows more when the Digimon or a picture is clicked: finding out is the fun. *@
     <div class="told" aria-live="polite" tabindex="-1" @ref="_narrator">
-        <Narrator Name="Shellmon" Image="Images/Digimon/Shellmon-right.png" Text="@(_told ?? _topic.WikiText)" ReservedTexts="_wikiTexts"
+        <Narrator Name="Shellmon" Image="Images/Web/Digimon/Shellmon-right.webp" Text="@(_told ?? _topic.WikiText)" ReservedTexts="_wikiTexts"
                   OnImageClick="@(_topic.ShellFacts.Length > 0 ? EventCallback.Factory.Create(this, () => TellAsync(_topic.ShellFacts)) : default)"
                   OnRepeat="@(_told is null ? default : EventCallback.Factory.Create(this, () => TellAsync(null)))" />
     </div>

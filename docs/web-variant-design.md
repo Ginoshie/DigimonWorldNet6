@@ -27,7 +27,7 @@ The calculator and the tree share the same input: game version (Original or Vice
 | **Not Blazor Server or an API** | The engine keeps static state (`Session.HistoricEvolutions`, `UserConfigurationManager`). On a server all visitors would share it. In WebAssembly every tab has its own copy. |
 | **Cloudflare Pages, Free plan** | Only static files are needed, and the owner picks the name in the address (`dw1tool.pages.dev`). HTTPS is included. Up to 20,000 files of at most 25 MB each ([limits](https://developers.cloudflare.com/pages/platform/limits/)); the site has about 500 files, the largest about 5 MB. It was on Azure Static Web Apps before, where the address is random. |
 | **Reference `Frontend.Common`, never `Frontend.WPF`** | Every frontend uses the same backend and the same shared texts and lists. A frontend project holds only its own screens. |
-| **Copy images and the font from `Frontend.Common` at build time** | One copy in the repo. The published site is just under 100 MB; a visitor only downloads the images on the screen. |
+| **Copy images and the font from `Frontend.Common` at build time** | One copy in the repo. The published site is about 60 MB; a visitor only downloads the images on the screen. |
 | **Style of the desktop app, layout of a website** | Same images, colors, borders, font and labels, but no copy of the app window. |
 | **Static `TamerStorage`, no services or DI** | The convention of this repo. |
 | **Own GitHub Actions workflows** | The website and the desktop app are released apart from each other. |
@@ -59,6 +59,10 @@ The first visit downloads about 2.7 MB of framework when compressed, plus about 
 - After every change to `TamerStorage.Current`, call `TamerStorage.SaveAsync`. It also passes the data on to the engine and raises `Changed`, on which the pages redraw.
 - Use relative addresses without a leading slash (`Images/…`, `wiki/…`), in the exact case.
 - A build proves little: missing images, trimmed code and types the browser does not support only show in a published build in a browser.
+
+## Digimon pictures
+
+The website shows the copies in `Frontend.Common/Images/Web/Digimon`: WebP, quality 90, at most 800 pixels on the longest side. All of them together are 5 MB, the originals in `Images/Digimon` are 30 MB. A new or changed Digimon picture needs such a copy, with the same name in the same case; any image editor that saves WebP can make it. A test fails when the copy of a Digimon is missing, but not when it is outdated.
 
 ## Security
 

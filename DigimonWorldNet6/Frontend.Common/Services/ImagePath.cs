@@ -7,5 +7,6 @@ public static class ImagePath
 {
     public static string DigimonIcon(string digimonName) => $"Images/Icons/Digimon/{digimonName.ToLowerInvariant()}-icon.png";
 
-    public static string DigimonArt(string digimonName) => $"Images/Digimon/{digimonName}.png";
+    /// <summary>The smaller copy for the website. The desktop app uses the original in Images/Digimon.</summary>
+    public static string DigimonArt(string digimonName) => $"Images/Web/Digimon/{digimonName}.webp";
 }
