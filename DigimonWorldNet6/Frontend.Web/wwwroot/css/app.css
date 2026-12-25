@@ -45,6 +45,36 @@ body {
     font: bold 14.4px/1.3 "DW1 US", "Segoe UI", system-ui, sans-serif;
 }
 
+/* The same scrollbar as in the desktop app, also in the list of a dropdown. Only with a mouse: a phone has a thin one that takes no space. */
+@media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar {
+        width: 17px;
+        height: 17px;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+        background: var(--pane);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        border: solid var(--pane);
+        border-width: 0 3px;
+        background: var(--bevel-blue);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #8faac0;
+    }
+}
+
+/* Firefox only knows the colors. */
+@supports not selector(::-webkit-scrollbar) {
+    html {
+        scrollbar-color: var(--bevel-blue) var(--pane);
+    }
+}
+
 button,
 input,
 select {

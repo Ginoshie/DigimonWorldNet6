@@ -8,6 +8,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="pack://application:,,,/Frontend.WPF;component/Windows/GeneralConfig/ResourceDictionary/ConfigurationSectionDimensions.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Frontend.WPF;component/ResourceDictionaries/Styles/DefaultScrollBarStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <FontFamily x:Key="Dw1Font">pack://application:,,,/Frontend.WPF;component/Fonts/DW1_US_Regular.ttf#DW1 US</FontFamily>
@@ -46,6 +47,8 @@
             <Style TargetType="Control">
                 <Setter Property="FontFamily" Value="{StaticResource Dw1Font}" />
             </Style>
+
+            <Style TargetType="ScrollBar" BasedOn="{StaticResource DefaultScrollBarStyle}" />
 
             <Style TargetType="Grid">
                 <Setter Property="Background" Value="{StaticResource DefaultBackGroundColor}" />

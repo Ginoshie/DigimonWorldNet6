@@ -101,6 +101,9 @@
                                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                                               MaxHeight="503"
                                               HorizontalScrollBarVisibility="Auto">
+                                    <ScrollViewer.Resources>
+                                        <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#2E3841" />
+                                    </ScrollViewer.Resources>
                                     <ItemsPresenter />
                                 </ScrollViewer>
                             </Border>

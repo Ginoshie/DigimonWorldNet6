@@ -14,6 +14,8 @@ description: Conventions for adding or editing WPF Styles, DataTemplates, and Re
 ## App.xaml implicit-style gotcha
 `App.xaml` defines *implicit* (keyless) styles for `TextBlock` (DW1 font, bold), `Control` (DW1 font), and **`Grid` (background `#2E3841`)** — so **every `Grid` paints that dark background**. When laying content over a different surface, use a `StackPanel`/`Border` or set `Background="Transparent"`, or the `Grid` shows a dark box.
 
+Every `ScrollBar` also gets its style there (`DefaultScrollBarStyle`), so a `ScrollViewer` needs nothing. The website has the same scrollbar in `app.css`: change both together.
+
 ## Shared dimensions
 When a size is reused (especially square button/icon/label dimensions) or likely to be tweaked, declare it once as a resource and reference it:
 ```xml
