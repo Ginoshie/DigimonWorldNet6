@@ -1242,6 +1242,23 @@ main:has(> .topics) {
     color: #00f;
 }
 
+/* A new version of the site is ready. */
+#update-notice:not([hidden]) {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    z-index: 25;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 7px 14px;
+    width: 100%;
+    padding: 11px 14px;
+    border-top: 3px solid var(--blue);
+    background: var(--speech);
+}
+
 @media (max-width: 1180px) {
     :root {
         --space: 14px;

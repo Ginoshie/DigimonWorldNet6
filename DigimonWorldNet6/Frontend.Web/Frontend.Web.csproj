@@ -8,6 +8,7 @@
         <RootNamespace>DigimonWorld.Frontend.Web</RootNamespace>
         <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
         <InvariantGlobalization>true</InvariantGlobalization>
+        <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
     </PropertyGroup>
 
     <ItemGroup>
@@ -21,6 +22,10 @@
 
     <ItemGroup>
         <ProjectReference Include="../Frontend.Common/Frontend.Common.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
     </ItemGroup>
 
     <!-- The site keeps the names the files have in Frontend.Common, which is what ImagePath and WikiCatalog return. -->

@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "DW1 Tool",
+  "short_name": "DW1 Tool",
+  "description": "Evolution calculator, evolution tree and wiki for Digimon World 1 (PS1).",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#191e23",
+  "background_color": "#191e23",
+  "icons": [
+    { "src": "Images/Web/AppIcons/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "Images/Web/AppIcons/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "Images/Web/AppIcons/icon-512-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}

@@ -64,6 +64,36 @@ The first visit downloads about 2.7 MB of framework when compressed, plus about 
 
 The website shows the copies in `Frontend.Common/Images/Web/Digimon`: WebP, quality 90, at most 800 pixels on the longest side. All of them together are 5 MB, the originals in `Images/Digimon` are 30 MB. A new or changed Digimon picture needs such a copy, with the same name in the same case; any image editor that saves WebP can make it. A test fails when the copy of a Digimon is missing, but not when it is outdated.
 
+## Installing and offline use
+
+A visitor can install the site from the browser: "Install app" on Android, **Share**, **Add to Home Screen** on an iPhone. It then opens without the bars of the browser, and also works without a connection.
+
+| File in `wwwroot` | Does |
+| --- | --- |
+| `manifest.webmanifest` | Name, colors and icons of the installed app. The icons are `Frontend.Common/Images/Web/AppIcons`, cut square from `app-icon.jpg` |
+| `service-worker.published.js` | Becomes `service-worker.js` in a published site. Stores the files and answers from them |
+| `service-worker.js` | The one for `dotnet run`. Does nothing, so a change is always visible |
+| `js/offline.js` | Starts the worker and shows the message about a new version (`#update-notice` in `index.html`) |
+
+- At install it downloads the program, style, font, all Digimon pictures and the small Digimon icons: about 200 files, 14 MB, about 8 MB compressed. All other images are only stored after the visitor has seen them, because together they are about 40 MB. Offline, one that was never on the screen is missing.
+- The build writes the list of files with their hashes in `service-worker-assets.js`. Every file is stored under its hash, so a release only downloads what changed.
+- A new version is downloaded in the background, and waits until the visitor presses **Reload** or closes all tabs of the site. Until then the old version stays, so after a release a normal reload still shows the old site.
+- `index.html` is stored with its security headers, and stored again for every version. That is why a change in `_headers` alone also arrives.
+- The browser pane of the Claude app cannot start a service worker, not even an empty one. Test in a normal browser, with a published build on localhost.
+
+**Removing a broken service worker.** Taking the file away is not enough: Cloudflare then answers with the index page, and the old worker stays on the devices. Release this as `service-worker.published.js`, and keep it online until everybody has visited the site again:
+
+```js
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', event => event.waitUntil((async () => {
+    await caches.delete('files');
+    await self.registration.unregister();
+    (await self.clients.matchAll({ type: 'window' })).forEach(client => client.navigate(client.url));
+})()));
+```
+
+Take the script `js/offline.js` out of `index.html` in the same release, or the worker is registered again. The numbers the visitor filled in stay, they are in another storage. On one device: remove the data of the site in the settings of the browser.
+
 ## Security
 
 There is no server code, database, login or cookie, so there is little to attack. What the visitor fills in never leaves the browser.
@@ -104,6 +134,7 @@ Check after the first deploy, with the network tab of the browser:
 - Opening `/wiki/hungry` directly works, also after a reload.
 - `_framework/*.wasm` files have `content-encoding: br` or `gzip`, and `cache-control` with `immutable`.
 - `/` has `cache-control` with `max-age=0` and a `content-security-policy` with a real hash, not `IMPORTMAP`. The console shows no blocked files.
+- After a second visit the site opens without a connection, and a phone offers to install it.
 - `/robots.txt` shows the text file. It lets search engines index the whole site.
 
 Be aware that the site shows Digimon art and guide links to everyone. The desktop app already ships the same art, but a public site is more visible to the rights holder. The site itself does not say that it is an unofficial fan site.
@@ -116,6 +147,8 @@ Be aware that the site shows Digimon art and guide links to everyone. The deskto
 | The local site stays on "Loading 0%", `dotnet.<hash>.js` gives a 404 | The solution was built or tested while `dotnet run` was running, which replaced its files. Restart `dotnet run`. |
 | With `dotnet watch`, changed elements lose their style, or clicking them does nothing | Hot reload applied the change to a `.razor` file wrongly (seen with buttons in a `@foreach`, which lost all their attributes). Press Ctrl+R in the `dotnet watch` window and reload the page. |
 | The site stays on "Loading", the console mentions Content Security Policy | The hash of the import map is missing or wrong. Run `set-script-hash.sh` on the published `wwwroot`. |
+| After a release the site is still the old one | The service worker shows the stored version until **Reload** in the message is pressed. See Installing and offline use. |
+| The published site never works offline | `service-worker.js` is the one for development. The path in the `ServiceWorker` item of the `.csproj` must have a backslash, or the build silently skips it. `Website CI` checks this. |
 | Old files in the published folder | `dotnet publish` does not empty the output folder. Use a new one. |
 | A list does not change with the game version | Blazor skips a child component whose parameters did not change. That is why the version is a parameter of `TamerForm`, `DigimonSelect` and `HistoricEvolutionPicker`. |
 | Works in debug, fails when published | Trimming. Use the generated `TamerDataJsonContext` for JSON, no reflection. |
