@@ -44,26 +44,6 @@ public sealed class TamerFormTests : WebTestBase
         sut.Find(selector).GetAttribute("value").ShouldBe(field.Minimum.ToString());
     }
 
-    [Test]
-    public void NumberField_ShouldShowTheFocus_OnlyAfterTheTabKey()
-    {
-        // Arrange
-        IRenderedComponent<TamerForm> sut = RenderForm();
-
-        // Act
-        sut.Find("input[aria-label=HP]").KeyUp("5");
-        bool afterTyping = sut.Find("input[aria-label=HP]").ClassList.Contains("tabbed");
-        sut.Find("input[aria-label=HP]").KeyUp("Tab");
-        bool afterTab = sut.Find("input[aria-label=HP]").ClassList.Contains("tabbed");
-        sut.Find("input[aria-label=HP]").Blur();
-        bool afterLeaving = sut.Find("input[aria-label=HP]").ClassList.Contains("tabbed");
-
-        // Assert
-        afterTyping.ShouldBeFalse();
-        afterTab.ShouldBeTrue();
-        afterLeaving.ShouldBeFalse();
-    }
-
     [TestCase("")]
     [TestCase("abc")]
     [TestCase("1.5")]

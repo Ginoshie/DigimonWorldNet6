@@ -1,19 +1,14 @@
 @inject IJSRuntime Js
 
 @* The input of one stat. Empty or unreadable text becomes 0, out of range moves to the nearest limit. *@
-<input type="number" class="@(_isTabbed ? "tabbed" : null)" inputmode="numeric" aria-label="@Field.Label" aria-description="@Field.Hint" min="@Field.Minimum" max="@Field.Maximum" step="1" value="@Field.Get(TamerStorage.Current)" @onchange="OnChangeAsync" @onkeyup="OnKeyUp" @onblur="() => _isTabbed = false" @key="_revision" />
+<input type="number" inputmode="numeric" aria-label="@Field.Label" aria-description="@Field.Hint" min="@Field.Minimum" max="@Field.Maximum" step="1" value="@Field.Get(TamerStorage.Current)" @onchange="OnChangeAsync" @key="_revision" />
 
 @code {
     // Rebuilds the input when its text differs from the stored number. Blazor would not touch it when the number itself stays the same.
     // Do not raise it on every change: a rebuilt input loses the focus.
     private int _revision;
 
-    // The Tab key goes down in the previous field and comes up in this one. The style cannot tell this from a click.
-    private bool _isTabbed;
-
     [Parameter, EditorRequired] public StatField Field { get; set; } = null!;
-
-    private void OnKeyUp(KeyboardEventArgs e) => _isTabbed |= e.Key == "Tab";
 
     private async Task OnChangeAsync(ChangeEventArgs e)
     {
@@ -23,7 +18,6 @@
         if (text != number.ToString())
         {
             _revision++;
-            _isTabbed = false;
         }
 
         Field.Set(TamerStorage.Current, number);

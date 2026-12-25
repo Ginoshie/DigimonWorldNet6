@@ -70,8 +70,8 @@ p {
     outline-offset: 2px;
 }
 
-/* A browser also sees a clicked text box as focused by the keyboard. */
-input:not(.tabbed):focus-visible {
+/* A browser also sees a clicked input or dropdown as focused by the keyboard. js/focus.js knows better. */
+:root:not(.tabbing) :focus-visible {
     outline: none;
 }
 
