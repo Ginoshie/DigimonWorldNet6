@@ -123,11 +123,11 @@ This cannot be solved in the code, because the traffic arrives at Cloudflare and
 
 Only needed once.
 
-1. Make a free account on [dash.cloudflare.com](https://dash.cloudflare.com) and create a **Pages** project with **Direct Upload**, named `dw1tool`. Do not connect GitHub, because `Website CD` sends the files. The address has to be `dw1tool.pages.dev`: when the name is taken, Cloudflare adds characters to it. With another project name, change `--project-name` in `web-release.yml`.
-2. Create an API token in the dashboard (**Create Token**, **Custom Token**) with only this permission: **Account**, **Cloudflare Pages**, **Edit**. Copy the account ID too.
+1. Make a free account on [dash.cloudflare.com](https://dash.cloudflare.com). Do not connect GitHub and do not make a project: `Website CD` makes the Pages project `dw1tool` in the first release.
+2. In the dashboard, open **Settings**, **Access management**, **Account API tokens** and create a token with only this permission: **Cloudflare Pages**, **Edit**. Copy the account ID too: search for `Copy account ID` in **Quick search**.
 3. On GitHub: repo **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Never put the token in a file.
 4. Push the change, open the **Actions** tab, choose **Website CD** and run it on `main`.
-5. Open `https://dw1tool.pages.dev`. If the release only gives an address with extra characters in front, the production branch of the project is not `main`.
+5. Open `https://dw1tool.pages.dev`. When somebody else has that name, Cloudflare adds characters to it: the dashboard shows the real address under **Compute**, **Workers & Pages**.
 
 Check after the first deploy, with the network tab of the browser:
 

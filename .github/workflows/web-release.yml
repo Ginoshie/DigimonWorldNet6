@@ -32,6 +32,13 @@ jobs:
           name: website
           path: website
 
+      # Only the first release makes it. The dashboard of Cloudflare hides how to make a Pages project without Git.
+      - name: Create the Cloudflare project when it is not there
+        run: |
+          if ! npx --yes wrangler@4 pages project list --json | grep -q '"dw1tool"'; then
+            npx --yes wrangler@4 pages project create dw1tool --production-branch=main
+          fi
+
       # "main" is the production branch of the Cloudflare project. Any other name gives a preview at another address.
       - name: Deploy
         run: npx --yes wrangler@4 pages deploy website --project-name=dw1tool --branch=main --commit-hash="$GITHUB_SHA"
