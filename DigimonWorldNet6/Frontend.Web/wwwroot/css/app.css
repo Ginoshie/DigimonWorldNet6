@@ -279,10 +279,12 @@ main:has(> .pane) {
     text-decoration: none;
 }
 
+/* The height is set too: an iPhone does not make a square of only a width inside a table. */
 .icon-button {
     display: inline-block;
-    width: 32px;
-    aspect-ratio: 1;
+    --size: 32px;
+    width: var(--size);
+    height: var(--size);
     padding: 0;
 }
 
@@ -652,7 +654,7 @@ optgroup {
 }
 
 .stage .icon-button {
-    width: var(--icon);
+    --size: var(--icon);
 }
 
 .stage .icon-button[aria-pressed="false"] img {
@@ -838,7 +840,7 @@ optgroup {
 }
 
 .criteria .icon-button {
-    width: 36px;
+    --size: 36px;
 }
 
 .criteria td {
@@ -914,7 +916,7 @@ main:has(> .specials) {
 }
 
 .specials .icon-button {
-    width: 36px;
+    --size: 36px;
 }
 
 /* Wiki: the list of topics on the left, and the topic on the right */
@@ -941,7 +943,7 @@ main:has(> .topics) {
 
 .topics .icon-button {
     flex: none;
-    width: 28px;
+    --size: 28px;
     padding: 1px;
 }
 
@@ -1207,7 +1209,7 @@ main:has(> .topics) {
 
     .specials .icon-button {
         display: block;
-        width: 32px;
+        --size: 32px;
     }
 
     /* The list of topics is on the left, so this is not needed. */
@@ -1311,7 +1313,7 @@ main:has(> .topics) {
     }
 
     button.icon-button {
-        width: 44px;
+        --size: 44px;
     }
 
     input[type="number"],
@@ -1537,7 +1539,7 @@ main:has(> .topics) {
     }
 
     .criteria .icon-button {
-        width: 32px;
+        --size: 32px;
     }
 
     /* The description below the name */

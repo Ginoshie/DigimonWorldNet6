@@ -152,5 +152,6 @@ Be aware that the site shows Digimon art and guide links to everyone. The deskto
 | Old files in the published folder | `dotnet publish` does not empty the output folder. Use a new one. |
 | A list does not change with the game version | Blazor skips a child component whose parameters did not change. That is why the version is a parameter of `TamerForm`, `DigimonSelect` and `HistoricEvolutionPicker`. |
 | Works in debug, fails when published | Trimming. Use the generated `TamerDataJsonContext` for JSON, no reflection. |
+| An icon is huge or a tall rectangle on an iPhone, fine everywhere else | Its size is only a width with an `aspect-ratio`, or a share of its container. Every browser on an iPhone works that out differently inside a grid or table. Give icons a width and a height in pixels, like `--size` of `.icon-button`. |
 | Image works locally, not on Cloudflare | Upper and lower case differ. Cloudflare answers with `index.html` and status 200 for a file that does not exist, so there is no 404. Do not add a `404.html`: that turns this off, and then opening `/wiki/hungry` directly fails. |
 | Note about the `wasm-tools` workload when publishing | A recommendation, not an error. The workload is not needed. |
