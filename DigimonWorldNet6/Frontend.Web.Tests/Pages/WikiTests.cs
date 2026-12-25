@@ -78,6 +78,19 @@ public sealed class WikiTests : WebTestBase
     }
 
     [Test]
+    public void Picture_ShouldScrollToShellmon_WhenClicked()
+    {
+        // Arrange
+        IRenderedComponent<WikiArticle> sut = RenderArticle("weight");
+
+        // Act
+        sut.Find(".pictures button").Click();
+
+        // Assert
+        Context.JSInterop.Invocations["glideTo"].Count.ShouldBe(1);
+    }
+
+    [Test]
     public void BookButton_ShouldBringBackTheTopic_AndOnlyBeThereWhenShellmonToldSomethingElse()
     {
         // Arrange

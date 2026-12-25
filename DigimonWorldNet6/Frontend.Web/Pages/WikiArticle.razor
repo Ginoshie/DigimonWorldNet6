@@ -1,5 +1,6 @@
 @page "/wiki/{Slug}"
 @using DigimonWorld.Frontend.Common.DigiWiki
+@inject IJSRuntime Js
 
 @if (_topic is null)
 {
@@ -108,8 +109,9 @@
     {
         _told = text == _told ? null : text;
 
-        // Brings the text into view on a small screen.
-        await _narrator.FocusAsync();
+        // Brings the text into view on a small screen. The focus alone would do that too, but in one jump.
+        await _narrator.FocusAsync(preventScroll: true);
+        await Js.InvokeVoidAsync("glideTo", _narrator);
     }
 
     private static bool IsItem(WikiImage image) => image.Path.StartsWith("Images/Icons/Items/");
