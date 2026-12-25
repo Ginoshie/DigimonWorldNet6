@@ -100,6 +100,7 @@ Check after the first deploy, with the network tab of the browser:
 - Opening `/wiki/hungry` directly works, also after a reload.
 - `_framework/*.wasm` files have `content-encoding: br` or `gzip`, and `cache-control` with `immutable`.
 - `/` has `cache-control` with `max-age=0` and a `content-security-policy` with a real hash, not `IMPORTMAP`. The console shows no blocked files.
+- `/robots.txt` shows the text file. It lets search engines index the whole site.
 
 Be aware that the site shows Digimon art and guide links to everyone. The desktop app already ships the same art, but a public site is more visible to the rights holder. The site itself does not say that it is an unofficial fan site.
 
