@@ -356,10 +356,13 @@ input[type="number"]::-webkit-inner-spin-button {
     display: none;
 }
 
-input[type="number"]:hover,
-select:hover {
-    border-color: var(--bevel-dark) #456a7d #456a7d var(--bevel-dark);
-    background-color: #567d91;
+/* Only with a mouse: after a touch it would stay. */
+@media (hover: hover) {
+    input[type="number"]:hover,
+    select:hover {
+        border-color: var(--bevel-dark) #456a7d #456a7d var(--bevel-dark);
+        background-color: #567d91;
+    }
 }
 
 select {
