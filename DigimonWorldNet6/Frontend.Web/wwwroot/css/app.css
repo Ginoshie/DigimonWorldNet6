@@ -93,6 +93,8 @@ img {
 
 p {
     margin: 0;
+    font-weight: normal;
+    font-size: calc(1em + 1pt);
 }
 
 :focus-visible {
@@ -288,8 +290,9 @@ main:has(> .pane) {
     align-items: center;
 }
 
+/* The longest name has to fit. */
 .game-version select {
-    width: 171px;
+    width: 187px;
     height: 29px;
 }
 
@@ -503,7 +506,7 @@ optgroup {
 /* The text box of the desktop app: a component of its own, with its own background.
    As high as the longest text of the calculator, so its images stay in place when the text changes. */
 .speech {
-    min-height: 205px;
+    min-height: 215px;
     padding: 7px 13px;
     background: var(--speech);
     color: var(--speech-text);
@@ -553,7 +556,7 @@ optgroup {
 /* As in the desktop app: the stats below each other with the button under them, and next to it Jijimon above the images */
 .calculator {
     display: grid;
-    grid-template-columns: 297px minmax(0, var(--outcome));
+    grid-template-columns: 311px minmax(0, var(--outcome));
     gap: 22px;
     justify-content: center;
 }
@@ -1032,7 +1035,7 @@ main:has(> .topics) {
 }
 
 .topic .speech {
-    min-height: 306px;
+    min-height: 331px;
 }
 
 /* As wide as the rest of the topic. */
@@ -1294,14 +1297,14 @@ main:has(> .topics) {
     background: var(--speech);
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1280px) {
     :root {
         --space: 14px;
     }
 
     /* The longest text takes more lines here. */
     .topic .speech {
-        min-height: 376px;
+        min-height: 408px;
     }
 
     /* Three equally wide buttons need more room, and the header has to stay one row. */
@@ -1318,10 +1321,6 @@ main:has(> .topics) {
 
     .site-header nav img {
         width: 26px;
-    }
-
-    .game-version select {
-        width: 167px;
     }
 
     /* Still read out by a screen reader. */
@@ -1627,7 +1626,7 @@ main:has(> .topics) {
     }
 
     .topic .speech {
-        min-height: 205px;
+        min-height: 215px;
     }
 
     /* Everything below each other. The links are always at the bottom of the page, also when a topic is shorter than the screen. */
@@ -1698,8 +1697,9 @@ main:has(> .topics) {
     }
 
     /* The title and the game version together are as wide as the buttons below them. */
+    /* On a row of its own when the longest name does not fit next to the title. */
     .game-version {
-        flex: 1;
+        flex: 1 0 203px;
     }
 
     .game-version select {
@@ -1712,5 +1712,13 @@ main:has(> .topics) {
         padding: 4px 2px;
         font-size: 11.7px;
         text-align: center;
+    }
+}
+
+/* The title and the game version still next to each other on a small phone */
+@media (max-width: 380px) {
+    .site-title {
+        gap: 5px;
+        font-size: 16px;
     }
 }
