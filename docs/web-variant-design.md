@@ -1,6 +1,6 @@
 # Website variant of DW1 Tool
 
-`Frontend.Web` is a website with the parts of the desktop app that do not need an emulator, made to be hosted for free in the owner's own Azure subscription.
+`Frontend.Web` is a website with the parts of the desktop app that do not need an emulator, hosted for free on Cloudflare Pages.
 
 | Address | Content |
 | --- | --- |
@@ -14,7 +14,7 @@ The calculator and the tree share the same input: game version (Original or Vice
 **Not in scope. Do not build these:**
 
 - Emulator link, Tamer Vision and cheat sheet: a browser cannot read the memory of another program.
-- Music player: 199 MB of copyrighted music, close to the 250 MB limit of the free plan.
+- Music player: 199 MB of copyrighted music.
 - A backend, API, database, login, analytics or cookies.
 - The typing animation and the sounds of the desktop app.
 - Changes to how the desktop app looks or works.
@@ -25,14 +25,14 @@ The calculator and the tree share the same input: game version (Original or Vice
 | --- | --- |
 | **Blazor WebAssembly, standalone, .NET 10** | Runs the existing C# engine in the browser, so there is one set of evolution rules. A rewrite in JavaScript would be a second one. |
 | **Not Blazor Server or an API** | The engine keeps static state (`Session.HistoricEvolutions`, `UserConfigurationManager`). On a server all visitors would share it. In WebAssembly every tab has its own copy. |
-| **Azure Static Web Apps, Free plan** | Only static files are needed. 100 GB traffic a month, 250 MB per app, HTTPS and custom domains included. Traffic above the limit is not available on this plan, so it cannot cause a bill. No SLA. |
+| **Cloudflare Pages, Free plan** | Only static files are needed, and the owner picks the name in the address (`dw1tool.pages.dev`). HTTPS is included. Up to 20,000 files of at most 25 MB each ([limits](https://developers.cloudflare.com/pages/platform/limits/)); the site has about 500 files, the largest about 5 MB. It was on Azure Static Web Apps before, where the address is random. |
 | **Reference `Frontend.Common`, never `Frontend.WPF`** | Every frontend uses the same backend and the same shared texts and lists. A frontend project holds only its own screens. |
 | **Copy images and the font from `Frontend.Common` at build time** | One copy in the repo. The published site is just under 100 MB; a visitor only downloads the images on the screen. |
 | **Style of the desktop app, layout of a website** | Same images, colors, borders, font and labels, but no copy of the app window. |
 | **Static `TamerStorage`, no services or DI** | The convention of this repo. |
 | **Own GitHub Actions workflows** | The website and the desktop app are released apart from each other. |
 
-The first visit downloads about 2.7 MB of framework when compressed, plus about 3 MB of images for the calculator. 100 GB is then good for well over ten thousand first visits a month.
+The first visit downloads about 2.7 MB of framework when compressed, plus about 3 MB of images for the calculator.
 
 ## Rules
 
@@ -66,19 +66,15 @@ There is no server code, database, login or cookie, so there is little to attack
 
 **In the code**
 
-- `staticwebapp.config.json` sends security headers with every page. The Content-Security-Policy only allows files of the site itself. Other sites cannot show the site in a frame or embed its images, which would use up the traffic limit.
+- `wwwroot/_headers` makes Cloudflare send security headers with every file ([syntax](https://developers.cloudflare.com/pages/configuration/headers/)). The Content-Security-Policy only allows files of the site itself. Other sites cannot show the site in a frame or embed its images.
 - Blazor writes one inline script in `index.html` (the import map), which differs per build. `set-script-hash.sh` puts its hash in the policy after publishing. The CI workflow does this; a manual deploy without it gives a site that does not start.
 - `dotnet run` does not send these headers. After a change that could be blocked, test a published build on a server that does.
 - `TamerStorage` repairs saved data that is out of range or damaged.
-- The workflows only have read access to the repo. The deployment token is a repository secret.
+- The workflows only have read access to the repo. The Cloudflare token is a repository secret and can only change Pages projects.
 
 **DDoS**
 
-This cannot be solved in the code, because the traffic arrives at Azure and not at the app.
-
-- The Free plan stops serving the site when the 100 GB of the month is used up ([quotas](https://learn.microsoft.com/en-us/azure/static-web-apps/quotas)). So an attack, or just somebody downloading a lot, can take the site offline until the next month. It cannot cause a bill.
-- Microsoft offers DDoS protection for this service as [enterprise-grade edge](https://learn.microsoft.com/en-us/azure/static-web-apps/enterprise-edge), at extra cost and only on the paid Standard plan. On Standard, traffic above the limit costs money, so an attack can cause a bill. Do not switch for this reason alone.
-- An option for the owner without changing the plan is a custom domain behind a CDN with DDoS protection, such as Cloudflare. The `azurestaticapps.net` address then still works and stays unprotected. Not set up or tested.
+This cannot be solved in the code, because the traffic arrives at Cloudflare and not at the app. The site has only static files and no Pages Functions, so there is nothing that is counted or billed per visit.
 
 ## Pipelines
 
@@ -93,19 +89,17 @@ This cannot be solved in the code, because the traffic arrives at Azure and not 
 
 Only needed once.
 
-1. In the [Azure portal](https://portal.azure.com), choose **Create a resource**, **Static Web App**. Choose the subscription, a new resource group (for example `dw1tool`), a name, plan type **Free**, and deployment source **Other**. "Other" matters: with "GitHub", Azure adds a second workflow of its own to the repo.
-2. On the Overview page of the new app, choose **Manage deployment token** and copy the token.
-3. On GitHub: repo **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Name: `AZURE_STATIC_WEB_APPS_API_TOKEN`. Value: the token. Never put the token in a file.
+1. Make a free account on [dash.cloudflare.com](https://dash.cloudflare.com) and create a **Pages** project with **Direct Upload**, named `dw1tool`. Do not connect GitHub, because `Website CD` sends the files. The address has to be `dw1tool.pages.dev`: when the name is taken, Cloudflare adds characters to it. With another project name, change `--project-name` in `web-release.yml`.
+2. Create an API token in the dashboard (**Create Token**, **Custom Token**) with only this permission: **Account**, **Cloudflare Pages**, **Edit**. Copy the account ID too.
+3. On GitHub: repo **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Never put the token in a file.
 4. Push the change, open the **Actions** tab, choose **Website CD** and run it on `main`.
-5. Open the address on the Overview page (`https://….azurestaticapps.net`).
-
-Optional: a custom domain under **Custom domains** in the portal. Up to two are free and get a certificate automatically.
+5. Open `https://dw1tool.pages.dev`. If the release only gives an address with extra characters in front, the production branch of the project is not `main`.
 
 Check after the first deploy, with the network tab of the browser:
 
 - Opening `/wiki/hungry` directly works, also after a reload.
 - `_framework/*.wasm` files have `content-encoding: br` or `gzip`, and `cache-control` with `immutable`.
-- `index.html` has `cache-control: no-cache` and a `content-security-policy` with a real hash, not `IMPORTMAP`. The console shows no blocked files.
+- `/` has `cache-control` with `max-age=0` and a `content-security-policy` with a real hash, not `IMPORTMAP`. The console shows no blocked files.
 
 Be aware that the site shows Digimon art and guide links to everyone. The desktop app already ships the same art, but a public site is more visible to the rights holder. The site itself does not say that it is an unofficial fan site.
 
@@ -120,5 +114,5 @@ Be aware that the site shows Digimon art and guide links to everyone. The deskto
 | Old files in the published folder | `dotnet publish` does not empty the output folder. Use a new one. |
 | A list does not change with the game version | Blazor skips a child component whose parameters did not change. That is why the version is a parameter of `TamerForm`, `DigimonSelect` and `HistoricEvolutionPicker`. |
 | Works in debug, fails when published | Trimming. Use the generated `TamerDataJsonContext` for JSON, no reflection. |
-| Image works locally, 404 on Azure | Upper and lower case differ. |
+| Image works locally, not on Cloudflare | Upper and lower case differ. Cloudflare answers with `index.html` and status 200 for a file that does not exist, so there is no 404. Do not add a `404.html`: that turns this off, and then opening `/wiki/hungry` directly fails. |
 | Note about the `wasm-tools` workload when publishing | A recommendation, not an error. The workload is not needed. |

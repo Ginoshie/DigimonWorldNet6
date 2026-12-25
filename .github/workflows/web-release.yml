@@ -15,31 +15,23 @@ jobs:
 
   deploy:
     needs: build
-    # The deploy action runs in Docker, so it needs Linux.
     runs-on: ubuntu-latest
     env:
-      DEPLOY_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - name: Check the deployment token is there
+      - name: Check the Cloudflare secrets are there
         run: |
-          if [ -z "$DEPLOY_TOKEN" ]; then
-            echo "::error::Add the repository secret AZURE_STATIC_WEB_APPS_API_TOKEN. See "First release" in docs/web-variant-design.md."
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. See 'First release' in docs/web-variant-design.md."
             exit 1
           fi
-
-      - uses: actions/checkout@v7
 
       - uses: actions/download-artifact@v8
         with:
           name: website
           path: website
 
+      # "main" is the production branch of the Cloudflare project. Any other name gives a preview at another address.
       - name: Deploy
-        uses: Azure/static-web-apps-deploy@v1
-        with:
-          azure_static_web_apps_api_token: ${{ env.DEPLOY_TOKEN }}
-          action: upload
-          app_location: website
-          output_location: ''
-          skip_app_build: true
-          skip_api_build: true
+        run: npx --yes wrangler@4 pages deploy website --project-name=dw1tool --branch=main --commit-hash="$GITHUB_SHA"
