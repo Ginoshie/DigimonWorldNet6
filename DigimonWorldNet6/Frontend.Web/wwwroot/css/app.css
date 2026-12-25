@@ -847,14 +847,22 @@ optgroup {
 
 /* Every column of evolutions is as wide, and the first two stay in place when the number of evolutions changes.
    Only the inputs look like a field. */
+/* The bands run on to the black edge, the text does not: the first column and an empty last one are that space. */
 .criteria {
-    width: 100%;
+    width: calc(100% + 2 * var(--space));
+    margin: 0 calc(-1 * var(--space));
     border-spacing: 0;
     table-layout: fixed;
 }
 
+.criteria tr::after {
+    display: table-cell;
+    width: var(--space);
+    content: "";
+}
+
 .criteria tr > :first-child {
-    width: 115px;
+    width: calc(115px + var(--space));
     padding: 0 9px 0 0;
     text-align: right;
 }
@@ -931,7 +939,7 @@ main:has(> .specials) {
 }
 
 .specials ul {
-    margin: 6px 0 0;
+    margin: 6px calc(-1 * var(--space)) 0;
     padding: 0;
     list-style: none;
 }
@@ -941,7 +949,7 @@ main:has(> .specials) {
     grid-template-columns: 36px 151px minmax(0, 1fr);
     gap: 2px 13px;
     align-items: center;
-    padding: 5px 9px;
+    padding: 8px calc(var(--space) + 9px);
 }
 
 .specials li:nth-child(odd) {
@@ -1192,12 +1200,6 @@ main:has(> .topics) {
         padding-top: max(20px, calc(50vh - 336px));
     }
 
-    /* As wide as the graph and Gabumon with its text need, so the table ends where Gabumon does. */
-    .evolutions > section {
-        width: min(100%, 1140px);
-        margin: 0 auto;
-    }
-
     .tree .narrator {
         grid-area: 1 / 3;
         width: min(100% - 50px, var(--outcome));
@@ -1232,12 +1234,13 @@ main:has(> .topics) {
 
     /* As high as five rows, the most there are, so the line above it is at the same height for every Digimon. */
     .specials {
-        min-height: 263px;
+        min-height: 293px;
     }
 
     .specials li {
         grid-template-columns: 32px 151px minmax(0, 1fr);
-        padding: 3px 9px;
+        padding-top: 6px;
+        padding-bottom: 6px;
     }
 
     .specials .icon-button {
@@ -1559,7 +1562,7 @@ main:has(> .topics) {
     }
 
     .criteria tr > :first-child {
-        width: 67px;
+        width: calc(67px + var(--space));
         padding-right: 3px;
     }
 
