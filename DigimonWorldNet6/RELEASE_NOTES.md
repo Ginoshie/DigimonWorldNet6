@@ -1,16 +1,22 @@
-# 1.7.1
+# 1.8.0
 
 # Changes
 
-## Cheat Sheet
-The Recruitment, Techniques, Digimon and Tamer pages now have preset buttons in the bottom right corner, which set values with one click:
-- Recruitment: recruit everyone or no one.
-- Techniques: learn or forget all techniques, or all techniques of one type (for example "All Fire" or "No Fire").
-- Digimon:
-  - Lifespan: set it to the minimum (your Digimon dies when the next hour passes) or to 99 days.
-  - Evolution: reset the evolution timer, or let your Digimon evolve when the next hour passes. You can also pick the Digimon you want to evolve into and set the weight or the care mistakes it needs.
-  - Care: feed your Digimon (this also removes the hungry condition), fill its energy, empty the virus bar or remove all care mistakes.
-  - Digimon: max stats, heal, max happiness, max discipline, max lives and age 0.
-- Tamer: set your bits or your tamer level to the minimum or maximum.
+## Item Spawns
+There is a new page in the menu: Item Spawns. It shows which items can appear on the screen you are on, with the chance of each item. The list changes by itself when you walk to another screen.
+- It needs the emulator link, and reads everything from your game, so it also works with the Vice mod.
+- Items that need story progress only show when your save has made that progress.
+- An item can be in the list more than once. The game then has several spots for it, each with its own chance.
 
-The cheat sheet can now only be used while the emulator is linked. Without a link everything on it is faded and disabled, and right-clicking a field no longer locks it.
+## Look
+- Titles are now yellow text, like in the game, instead of pictures.
+- All scrollbars have the style of the app.
+- The menu buttons are a bit smaller, to make space for the new page.
+
+## Number fields
+A number field is now empty when you click it, so you can type right away. If you leave it empty or type something that is not valid, the old value comes back.
+
+## Fixes
+- Jijimon now says that an Ultimate cannot evolve. Before, you were told to try other stats.
+- Six care values in Tamer Vision showed the tooltip of another value.
+- Several tooltips and typos in the Digi-Wiki are corrected.
