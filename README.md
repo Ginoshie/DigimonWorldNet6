@@ -32,13 +32,13 @@
 
 <a name="image-install-warning"><img src="docs/readme/install-warning.png" alt="The Windows warning: first click More info below the text, then the Run anyway button that appears" /></a>
 
-**3.** The app installs and starts by itself. Next time, use the **DW 1 Tool** shortcut on your desktop. Enjoy! 🥳
+**3.** The app installs and starts by itself. If your PC does not have .NET 10 yet, the setup installs that too. Next time, use the **DW 1 Tool** shortcut on your desktop. Enjoy! 🥳
 
 <a name="image-install-shortcut"><img src="docs/readme/install-shortcut.png" alt="The DW 1 Tool shortcut on the desktop" /></a>
 
 Older versions are on the [release page](https://github.com/Ginoshie/DigimonWorldNet6/releases). The app is installed in `%LocalAppData%\DW1Tool`.
 
-The app finds updates by itself. A button appears at the top when there is a new version.
+The app looks for updates when it starts. A button appears at the top when there is a new version.
 
 <br /><br /><a name="features"></a>
 
@@ -77,7 +77,7 @@ All evolutions of your current Digimon next to each other. Green requirements ar
 
 <h4 align="center"><a name="image-theme-title-tamer-vision"><img src="docs/readme/theme-title-tamer-vision.png" alt="Tamer Vision" /></a></h4>
 
-Everything the game keeps to itself: care mistakes, hunger and poop timers, the virus bar, active hours and the next evolution. Don't want spoilers? Hide the evolution, blur it, or turn it into a guessing game.
+See the exact numbers the game does not show you, live while you play: care mistakes, hunger and poop timers, tiredness, energy and the next evolution. Don't want spoilers? Hide the evolution, blur it, or turn it into a guessing game.
 
 <a name="image-tamer-vision"><img src="docs/readme/tamer-vision.png" alt="Tamer Vision shows the profile, stats and next evolution of Agumon" width="100%" /></a>
 
@@ -131,11 +131,12 @@ The app can read the game while you play it in the [DuckStation](https://github.
 
 While the emulator is linked, the clock at the top of the app shows the time in the game.
 
-| Version of the game | Supported |
-|---|:---:|
-| Original, US version | ✅ |
-| Vice mod, with or without the Myotismon and Panjyamon patches | ✅ |
-| Other regions | ❌ |
+| Region | Version of the game | Supported |
+|:---:|---|:---:|
+| <a name="image-region-original"><img src="docs/readme/theme-region-us.png" alt="US and Canada" /></a> | Original, US version | ✅ |
+| <a name="image-region-vice"><img src="docs/readme/theme-region-us.png" alt="US and Canada" /></a> | Vice mod, 2.1 or newer, with or without the Myotismon and Panjyamon patches | ✅ |
+| <a name="image-region-europe"><img src="docs/readme/theme-region-eu.png" alt="Europe" /></a> | Original, European version (PAL) | ❌ |
+| <a name="image-region-japan"><img src="docs/readme/theme-region-jp.png" alt="Japan" /></a> | Original, Japanese version | ❌ |
 
 The app recognizes the version by itself. You can also choose it by hand in the settings.
 
