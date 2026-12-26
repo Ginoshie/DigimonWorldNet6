@@ -108,7 +108,7 @@
                                         Content="{x:Static c:WikiLabel.GUIDE_FINISHER_FORMULA}"
                                         Command="{Binding OpenGuideFinisherFormulaChapterCommand}">
                                     <Button.ToolTip>
-                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the Finisher chapter of the guide" />
+                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the Finisher (formula) chapter of the guide" />
                                     </Button.ToolTip>
                                 </Button>
                             </StackPanel>

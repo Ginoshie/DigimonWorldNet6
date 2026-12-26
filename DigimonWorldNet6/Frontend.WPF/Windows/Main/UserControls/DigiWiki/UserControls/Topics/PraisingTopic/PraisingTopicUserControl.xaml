@@ -108,7 +108,7 @@
                                         Content="{x:Static c:WikiLabel.GUIDE_PRAISING}"
                                         Command="{Binding OpenGuidePraisingChapterCommand}">
                                     <Button.ToolTip>
-                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the Scolding chapter of the guide" />
+                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the Praising chapter of the guide" />
                                     </Button.ToolTip>
                                 </Button>
                             </StackPanel>

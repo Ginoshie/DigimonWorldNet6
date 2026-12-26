@@ -107,7 +107,7 @@
                                         Content="{x:Static c:WikiLabel.GUIDE_BUTTERFLY_FLOWER}"
                                         Command="{Binding OpenGuideButterflyFlowerChapterCommand}">
                                     <Button.ToolTip>
-                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the Buttefly / Flower chapter of the guide" />
+                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the Butterfly / Flower chapter of the guide" />
                                     </Button.ToolTip>
                                 </Button>
                             </StackPanel>

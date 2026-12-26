@@ -119,7 +119,7 @@
                                         Content="{x:Static c:WikiLabel.GUIDE_POOPY}"
                                         Command="{Binding OpenGuidePoopyChapterCommand}">
                                     <Button.ToolTip>
-                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the Pooping chapter of the guide" />
+                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the Poopy chapter of the guide" />
                                     </Button.ToolTip>
                                 </Button>
 
