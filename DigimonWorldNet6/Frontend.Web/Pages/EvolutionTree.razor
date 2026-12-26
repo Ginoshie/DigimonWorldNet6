@@ -1,7 +1,6 @@
 @page "/evolutions"
 @using DigimonWorld.Evolution.Calculator.Core
 @using DigimonWorld.Evolution.Calculator.Core.EvolutionPaths
-@using DigimonWorld.Frontend.Common.Constants
 @using DigimonWorld.Frontend.Common.EvolutionTree
 @using Shared.Extensions
 @implements IDisposable
@@ -47,7 +46,7 @@
     </section>
 
     <section class="requirements">
-        <h2 class="visually-hidden">Evolutions</h2>
+        <h2 class="visually-hidden">@UiText.EVOLUTIONS</h2>
 
         @if (_columns.Count == 0)
         {
@@ -102,7 +101,7 @@
                 }
                 <tbody>
                     <tr>
-                        <th scope="row">Digimon</th>
+                        <th scope="row">@StatLabel.DIGIMON</th>
                         <td></td>
                         @foreach (CriteriaColumnViewModel column in _columns)
                         {
@@ -149,23 +148,23 @@
     private static readonly Row[] _results =
     [
         new("Possible", null, column => column.IsEnabled ? "Yes" : "No", column => column.IsEnabled),
-        new("Score", null, column => column.EvolutionScore.ToString(), column => column.IsWinningEvolution)
+        new(UiText.SCORE, null, column => column.EvolutionScore.ToString(), column => column.IsWinningEvolution)
     ];
 
     private static readonly Row[] _requirements =
     [
-        new("HP", StatField.Hp, column => column.Hp, column => column.IsHpMet),
-        new("MP", StatField.Mp, column => column.Mp, column => column.IsMpMet),
-        new("Off", StatField.Off, column => column.Off, column => column.IsOffMet),
-        new("Def", StatField.Def, column => column.Def, column => column.IsDefMet),
-        new("Speed", StatField.Speed, column => column.Speed, column => column.IsSpeedMet),
-        new("Brains", StatField.Brains, column => column.Brains, column => column.IsBrainsMet),
-        new("Weight", StatField.Weight, column => column.Weight.Replace(" - ", "-"), column => column.IsWeightMet),
-        new("Care Mistakes", StatField.CareMistakes, column => column.CareMistakes, column => column.IsCareMistakesMet),
-        new("Happiness", StatField.Happiness, column => column.Happiness, column => column.IsHappinessMet),
-        new("Discipline", StatField.Discipline, column => column.Discipline, column => column.IsDisciplineMet),
-        new("Battles", StatField.Battles, column => column.Battles, column => column.IsBattlesMet),
-        new("Techniques", StatField.Techniques, column => column.TechniqueCount, column => column.IsTechniqueCountMet)
+        new(StatLabel.HP, StatField.Hp, column => column.Hp, column => column.IsHpMet),
+        new(StatLabel.MP, StatField.Mp, column => column.Mp, column => column.IsMpMet),
+        new(StatLabel.OFF, StatField.Off, column => column.Off, column => column.IsOffMet),
+        new(StatLabel.DEF, StatField.Def, column => column.Def, column => column.IsDefMet),
+        new(StatLabel.SPEED, StatField.Speed, column => column.Speed, column => column.IsSpeedMet),
+        new(StatLabel.BRAINS, StatField.Brains, column => column.Brains, column => column.IsBrainsMet),
+        new(StatLabel.WEIGHT, StatField.Weight, column => column.Weight.Replace(" - ", "-"), column => column.IsWeightMet),
+        new(StatLabel.CARE_MISTAKES, StatField.CareMistakes, column => column.CareMistakes, column => column.IsCareMistakesMet),
+        new(StatLabel.HAPPINESS, StatField.Happiness, column => column.Happiness, column => column.IsHappinessMet),
+        new(StatLabel.DISCIPLINE, StatField.Discipline, column => column.Discipline, column => column.IsDisciplineMet),
+        new(StatLabel.BATTLES, StatField.Battles, column => column.Battles, column => column.IsBattlesMet),
+        new(StatLabel.TECHNIQUES, StatField.Techniques, column => column.TechniqueCount, column => column.IsTechniqueCountMet)
     ];
 
     private static readonly Row[][] _rowGroups = [_results, _requirements];

@@ -1,8 +1,7 @@
-@using DigimonWorld.Frontend.Common.Constants
 @inject IJSRuntime Js
 
 <label class="field digimon" data-tip="@CalculatorTooltip.DIGIMON">
-    <span>Digimon</span>
+    <span>@StatLabel.DIGIMON</span>
     <select value="@TamerStorage.Current.Digimon" @onchange="OnChangeAsync">
         @foreach (EvolutionStage stage in Enum.GetValues<EvolutionStage>())
         {

@@ -43,7 +43,7 @@
                             <RowDefinition Height="*" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource DefaultTitleStyle}" Text="Your Digimon" Margin="10" />
+                        <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource DefaultTitleStyle}" Text="{x:Static c:UiText.YOUR_DIGIMON}" Margin="10" />
                         <GroupBox Grid.Column="0" Grid.Row="1" Header="Your Digimon">
                             <GroupBox.Template>
                                 <ControlTemplate TargetType="GroupBox">
@@ -75,7 +75,7 @@
                                 </Grid.RowDefinitions>
 
                                 <Label Grid.Column="0" Grid.Row="0" Style="{StaticResource DefaultLabelStyle}"
-                                       Content="Digimon:">
+                                       Content="{x:Static c:StatLabel.DIGIMON}" ContentStringFormat="{}{0}:">
                                     <Label.ToolTip>
                                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
                                             <TextBlock Text="{x:Static c:CalculatorTooltip.DIGIMON}" />
@@ -92,7 +92,7 @@
                                     </ComboBox.ToolTip>
                                 </ComboBox>
 
-                                <Label Grid.Column="0" Grid.Row="1" Content="HP:" Style="{StaticResource DefaultLabelStyle}">
+                                <Label Grid.Column="0" Grid.Row="1" Content="{x:Static c:StatLabel.HP}" ContentStringFormat="{}{0}:" Style="{StaticResource DefaultLabelStyle}">
                                     <Label.ToolTip>
                                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
                                             <TextBlock Text="{x:Static c:CalculatorTooltip.HP}" />
@@ -114,7 +114,7 @@
                                     </TextBox.Text>
                                 </TextBox>
 
-                                <Label Grid.Column="0" Grid.Row="2" Content="MP:" Style="{StaticResource DefaultLabelStyle}">
+                                <Label Grid.Column="0" Grid.Row="2" Content="{x:Static c:StatLabel.MP}" ContentStringFormat="{}{0}:" Style="{StaticResource DefaultLabelStyle}">
                                     <Label.ToolTip>
                                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
                                             <TextBlock Text="{x:Static c:CalculatorTooltip.MP}" />
@@ -136,7 +136,7 @@
                                     </TextBox.Text>
                                 </TextBox>
 
-                                <Label Grid.Column="0" Grid.Row="3" Content="Off:" Style="{StaticResource DefaultLabelStyle}">
+                                <Label Grid.Column="0" Grid.Row="3" Content="{x:Static c:StatLabel.OFF}" ContentStringFormat="{}{0}:" Style="{StaticResource DefaultLabelStyle}">
                                     <Label.ToolTip>
                                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
                                             <TextBlock Text="{x:Static c:CalculatorTooltip.OFFENSE}" />
@@ -158,7 +158,7 @@
                                     </TextBox.Text>
                                 </TextBox>
 
-                                <Label Grid.Column="0" Grid.Row="4" Content="Def:" Style="{StaticResource DefaultLabelStyle}">
+                                <Label Grid.Column="0" Grid.Row="4" Content="{x:Static c:StatLabel.DEF}" ContentStringFormat="{}{0}:" Style="{StaticResource DefaultLabelStyle}">
                                     <Label.ToolTip>
                                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
                                             <TextBlock Text="{x:Static c:CalculatorTooltip.DEFENSE}" />
@@ -180,7 +180,7 @@
                                     </TextBox.Text>
                                 </TextBox>
 
-                                <Label Grid.Column="0" Grid.Row="5" Content="Speed:" Style="{StaticResource DefaultLabelStyle}">
+                                <Label Grid.Column="0" Grid.Row="5" Content="{x:Static c:StatLabel.SPEED}" ContentStringFormat="{}{0}:" Style="{StaticResource DefaultLabelStyle}">
                                     <Label.ToolTip>
                                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
                                             <TextBlock Text="{x:Static c:CalculatorTooltip.SPEED}" />
@@ -202,7 +202,7 @@
                                     </TextBox.Text>
                                 </TextBox>
 
-                                <Label Grid.Column="0" Grid.Row="6" Content="Brains:" Style="{StaticResource DefaultLabelStyle}">
+                                <Label Grid.Column="0" Grid.Row="6" Content="{x:Static c:StatLabel.BRAINS}" ContentStringFormat="{}{0}:" Style="{StaticResource DefaultLabelStyle}">
                                     <Label.ToolTip>
                                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
                                             <TextBlock Text="{x:Static c:CalculatorTooltip.BRAINS}" />
@@ -224,7 +224,7 @@
                                     </TextBox.Text>
                                 </TextBox>
 
-                                <Label Grid.Column="0" Grid.Row="7" Content="Care Mistakes:" Style="{StaticResource DefaultLabelStyle}">
+                                <Label Grid.Column="0" Grid.Row="7" Content="{x:Static c:StatLabel.CARE_MISTAKES}" ContentStringFormat="{}{0}:" Style="{StaticResource DefaultLabelStyle}">
                                     <Label.ToolTip>
                                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
                                             <TextBlock
@@ -248,7 +248,7 @@
                                     </TextBox.Text>
                                 </TextBox>
 
-                                <Label Grid.Column="0" Grid.Row="8" Content="Weight:" Style="{StaticResource DefaultLabelStyle}">
+                                <Label Grid.Column="0" Grid.Row="8" Content="{x:Static c:StatLabel.WEIGHT}" ContentStringFormat="{}{0}:" Style="{StaticResource DefaultLabelStyle}">
                                     <Label.ToolTip>
                                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
                                             <TextBlock Text="{x:Static c:CalculatorTooltip.WEIGHT}" />
@@ -270,7 +270,7 @@
                                     </TextBox.Text>
                                 </TextBox>
 
-                                <Label Grid.Column="0" Grid.Row="9" Content="Happiness:" Style="{StaticResource DefaultLabelStyle}">
+                                <Label Grid.Column="0" Grid.Row="9" Content="{x:Static c:StatLabel.HAPPINESS}" ContentStringFormat="{}{0}:" Style="{StaticResource DefaultLabelStyle}">
                                     <Label.ToolTip>
                                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
                                             <TextBlock
@@ -294,7 +294,7 @@
                                     </TextBox.Text>
                                 </TextBox>
 
-                                <Label Grid.Column="0" Grid.Row="10" Content="Discipline:" Style="{StaticResource DefaultLabelStyle}">
+                                <Label Grid.Column="0" Grid.Row="10" Content="{x:Static c:StatLabel.DISCIPLINE}" ContentStringFormat="{}{0}:" Style="{StaticResource DefaultLabelStyle}">
                                     <Label.ToolTip>
                                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
                                             <TextBlock
@@ -318,7 +318,7 @@
                                     </TextBox.Text>
                                 </TextBox>
 
-                                <Label Grid.Column="0" Grid.Row="11" Content="Battles:" Style="{StaticResource DefaultLabelStyle}">
+                                <Label Grid.Column="0" Grid.Row="11" Content="{x:Static c:StatLabel.BATTLES}" ContentStringFormat="{}{0}:" Style="{StaticResource DefaultLabelStyle}">
                                     <Label.ToolTip>
                                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
                                             <TextBlock Text="{x:Static c:CalculatorTooltip.BATTLES}" />
@@ -340,7 +340,7 @@
                                     </TextBox.Text>
                                 </TextBox>
 
-                                <Label Grid.Column="0" Grid.Row="12" Content="Techniques:" Style="{StaticResource DefaultLabelStyle}">
+                                <Label Grid.Column="0" Grid.Row="12" Content="{x:Static c:StatLabel.TECHNIQUES}" ContentStringFormat="{}{0}:" Style="{StaticResource DefaultLabelStyle}">
                                     <Label.ToolTip>
                                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
                                             <TextBlock

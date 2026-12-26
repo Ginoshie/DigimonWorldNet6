@@ -1,6 +1,7 @@
 <UserControl x:Class="DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes.HistoricEvolutionsBottomPane"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:DigimonWorld.Frontend.Common.Constants;assembly=Frontend.Common"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:main="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main"
@@ -71,7 +72,7 @@
                 </b:Interaction.Triggers>
             </Image>
 
-            <TextBlock Text="Historic Evolutions"
+            <TextBlock Text="{x:Static c:UiText.HISTORIC_EVOLUTIONS}"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
                        FontWeight="Bold"

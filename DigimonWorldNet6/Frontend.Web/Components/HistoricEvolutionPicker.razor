@@ -1,9 +1,8 @@
-@using DigimonWorld.Frontend.Common.Constants
 @inject IJSRuntime Js
 
 @* The Digimon the user already had in this save. The engine prefers new ones over these. *@
 <section class="historic">
-    <h2>Historic Evolutions</h2>
+    <h2>@UiText.HISTORIC_EVOLUTIONS</h2>
     <p>Select each evolution you've achieved in this save.</p>
     <div class="stages">
         @foreach (EvolutionStage stage in Enum.GetValues<EvolutionStage>())

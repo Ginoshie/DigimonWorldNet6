@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:system="clr-namespace:System;assembly=System.Runtime"
+             xmlns:c="clr-namespace:DigimonWorld.Frontend.Common.Constants;assembly=Frontend.Common"
              xmlns:generalConfig="clr-namespace:DigimonWorld.Frontend.WPF.Windows.GeneralConfig"
              mc:Ignorable="d"
              Height="{StaticResource ConfigurationSectionHeight}"
@@ -75,7 +76,7 @@
                 <Button Style="{StaticResource DefaultOptionPickerButtonStyle}"
                         Height="{StaticResource OptionHeight}"
                         Width="{StaticResource OptionWidth}"
-                        Content="Original"
+                        Content="{x:Static c:UiText.ORIGINAL}"
                         Command="{Binding SetEvolutionCalculatorModeOriginalCommand}"
                         Tag="{Binding EvolutionCalculatorModeIsOriginal}"
                         IsEnabled="{Binding GameVariantIsManual}" />

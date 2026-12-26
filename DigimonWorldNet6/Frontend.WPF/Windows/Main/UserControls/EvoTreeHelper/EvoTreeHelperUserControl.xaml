@@ -1,6 +1,7 @@
 <UserControl x:Class="DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper.EvoTreeHelperUserControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:DigimonWorld.Frontend.Common.Constants;assembly=Frontend.Common"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:evoTreeHelper="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper"
@@ -186,7 +187,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Style="{StaticResource DefaultTitleStyle}" Text="Evolutions" Margin="60,0, 0, 10" />
+                    <TextBlock Grid.Row="0" Style="{StaticResource DefaultTitleStyle}" Text="{x:Static c:UiText.EVOLUTIONS}" Margin="60,0, 0, 10" />
 
                     <!-- Evolution criteria panel (right side) -->
                     <Grid x:Name="CriteriaGrid" Grid.Row="1" Grid.IsSharedSizeScope="True" VerticalAlignment="Bottom">
@@ -220,20 +221,20 @@
 
                         <!-- Row labels -->
                         <Label Grid.Row="0" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="" Padding="2" Margin="0,1" Height="40" />
-                        <Label Grid.Row="1" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Score:" Padding="2" Margin="0,1" />
-                        <Label Grid.Row="2" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="HP:" Padding="2" Margin="0,1" />
-                        <Label Grid.Row="3" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="MP:" Padding="2" Margin="0,1" />
-                        <Label Grid.Row="4" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Off:" Padding="2" Margin="0,1" />
-                        <Label Grid.Row="5" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Def:" Padding="2" Margin="0,1" />
-                        <Label Grid.Row="6" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Speed:" Padding="2" Margin="0,1" />
-                        <Label Grid.Row="7" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Brains:" Padding="2" Margin="0,1" />
-                        <Label Grid.Row="8" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Weight:" Padding="2" Margin="0,1" />
+                        <Label Grid.Row="1" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:UiText.SCORE}" ContentStringFormat="{}{0}:" Padding="2" Margin="0,1" />
+                        <Label Grid.Row="2" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:StatLabel.HP}" ContentStringFormat="{}{0}:" Padding="2" Margin="0,1" />
+                        <Label Grid.Row="3" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:StatLabel.MP}" ContentStringFormat="{}{0}:" Padding="2" Margin="0,1" />
+                        <Label Grid.Row="4" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:StatLabel.OFF}" ContentStringFormat="{}{0}:" Padding="2" Margin="0,1" />
+                        <Label Grid.Row="5" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:StatLabel.DEF}" ContentStringFormat="{}{0}:" Padding="2" Margin="0,1" />
+                        <Label Grid.Row="6" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:StatLabel.SPEED}" ContentStringFormat="{}{0}:" Padding="2" Margin="0,1" />
+                        <Label Grid.Row="7" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:StatLabel.BRAINS}" ContentStringFormat="{}{0}:" Padding="2" Margin="0,1" />
+                        <Label Grid.Row="8" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:StatLabel.WEIGHT}" ContentStringFormat="{}{0}:" Padding="2" Margin="0,1" />
                         <Label Grid.Row="9" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="CM:" Padding="2" Margin="0,1" />
                         <Label Grid.Row="10" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Happy:" Padding="2" Margin="0,1" />
                         <Label Grid.Row="11" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Disc:" Padding="2" Margin="0,1" />
-                        <Label Grid.Row="12" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Battles:" Padding="2" Margin="0,1" />
+                        <Label Grid.Row="12" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:StatLabel.BATTLES}" ContentStringFormat="{}{0}:" Padding="2" Margin="0,1" />
                         <Label Grid.Row="13" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Techs:" Padding="2" Margin="0,1" />
-                        <Label Grid.Row="14" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Digimon:" Padding="2" Margin="0,1" />
+                        <Label Grid.Row="14" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:StatLabel.DIGIMON}" ContentStringFormat="{}{0}:" Padding="2" Margin="0,1" />
 
                         <!-- Current stats column -->
                         <Button Grid.Row="0" Grid.Column="1" Width="{StaticResource HeaderIconSize}" Height="{StaticResource HeaderIconSize}" HorizontalAlignment="Center"

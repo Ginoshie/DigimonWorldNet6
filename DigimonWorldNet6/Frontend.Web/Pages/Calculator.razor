@@ -1,13 +1,12 @@
 @page "/"
 @using DigimonWorld.Evolution.Calculator.Core
-@using DigimonWorld.Frontend.Common.Constants
 @using Shared.Extensions
 @implements IDisposable
 
-<PageTitle>Evolution Calculator - DW1 Tool</PageTitle>
+<PageTitle>@UiText.EVOLUTION_CALCULATOR - DW1 Tool</PageTitle>
 
 <div class="pane calculator-page">
-    <h1 class="visually-hidden">Evolution Calculator</h1>
+    <h1 class="visually-hidden">@UiText.EVOLUTION_CALCULATOR</h1>
 
     <div class="calculator">
         <TamerForm GameVariant="TamerStorage.Current.GameVariant">
