@@ -26,6 +26,7 @@
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/ToolTips/DefaultTooltipLeftStyle.xaml" />
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/Buttons/DefaultButtonStyle.xaml" />
                 <ResourceDictionary Source="../../../../../ResourceDictionaries/Styles/Buttons/StretchContentButtonStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultTitleStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <system:Double x:Key="SpecialImageDimension">30</system:Double>
@@ -74,10 +75,7 @@
                                     <RowDefinition Height="Auto"></RowDefinition>
                                     <RowDefinition Height="Auto"></RowDefinition>
                                 </Grid.RowDefinitions>
-                                <Image Grid.Column="0" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" 
-                                       Source="/Images/Icons/Labels/profile-label.png"
-                                       Height="40"
-                                       Margin="10" />
+                                <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource DefaultTitleStyle}" Text="Profile" Margin="10" />
                                 <Grid Grid.Row="1" Margin="10" SnapsToDevicePixels="True">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"></RowDefinition>
@@ -214,16 +212,10 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Image Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Center" VerticalAlignment="Top"
-                               Source="/Images/Icons/Labels/stats-label.png"
-                               Height="40"
-                               Margin="10" />
+                        <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource DefaultTitleStyle}" Text="Stats" Margin="10" />
                         <userControls:CareStatsUserControl Grid.Row="1" Grid.Column="0" Margin="10, 0, 10,10"/>
                         <userControls:CombatStatsUserControl Grid.Row="1" Grid.Column="1" Margin="0, 0, 10,10"/>
-                        <Image Grid.Row="0" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Top"
-                               Source="/Images/Icons/Labels/evolution-label.png"
-                               Height="40"
-                               Margin="10" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Style="{StaticResource DefaultTitleStyle}" Text="Evolution" Margin="10" />
                         <userControls:EvolutionStatsUserControl Grid.Row="1" Grid.Column="2" />
                     </Grid>
                 </Border>

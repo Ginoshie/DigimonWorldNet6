@@ -12,6 +12,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/Labels/DefaultSheenLabelStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultTitleStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
@@ -21,9 +22,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <Image Grid.Row="0" Grid.Column="0" Height="40"
-               Source="/Images/Icons/Labels/chapters-label.png"
-               Margin="0,25, 0, 15" />
+        <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource DefaultTitleStyle}" Text="Chapters" Margin="0,25, 0, 15" />
         <WrapPanel Grid.Row="1" HorizontalAlignment="Center">
             <navigationButtons:TamerMechanicsChapterNavigationButton Command="{Binding OpenTamerMechanicChapterCommand}" />
             <navigationButtons:ConditionsChapterNavigationButton Command="{Binding OpenConditionsChapterCommand}" />

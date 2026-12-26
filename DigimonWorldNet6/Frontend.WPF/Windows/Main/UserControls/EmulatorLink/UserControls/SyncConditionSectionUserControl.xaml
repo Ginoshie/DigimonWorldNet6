@@ -17,6 +17,7 @@
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/Buttons/DefaultButtonStyle.xaml" />
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/Labels/DefaultSheenLabelStyle.xaml" />
                 <ResourceDictionary Source="../../../../../ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultTitleStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
         </ResourceDictionary>
@@ -30,11 +31,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Image Grid.Row="1"
-               Source="/Images/Icons/Labels/condition-label.png"
-               Height="40"
-               Stretch="Uniform"
-               Margin="0,0,0,5" />
+        <TextBlock Grid.Row="1" Style="{StaticResource DefaultTitleStyle}" Text="Condition" Height="32" Padding="0,6,0,0" Margin="0,0,0,5" />
 
         <Button Grid.Row="2"
                 Height="{Binding ButtonHeight}"
@@ -48,8 +45,7 @@
                     <TextBlock Text="{Binding ., Converter={StaticResource TooltipTextConverter}, ConverterParameter=all Condition Stats}" />
                 </ToolTip>
             </Button.ToolTip>
-            <Image Source="/Images/Icons/Labels/condition-label.png"
-                   Margin="2" />
+            <TextBlock Style="{StaticResource ButtonTitleStyle}" Text="Condition" />
         </Button>
         <WrapPanel Grid.Row="3" Width="103" Orientation="Horizontal">
             <Button ToolTipService.InitialShowDelay="{StaticResource DefaultTooltipDelay}" Style="{StaticResource StretchContentButtonStyle}"

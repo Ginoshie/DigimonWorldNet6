@@ -13,6 +13,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="../DataTemplates/MemoryValueRowTemplate.xaml" />
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultTitleStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <system:Double x:Key="IconDimension">28</system:Double>
@@ -25,9 +26,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Image Grid.Row="0" Height="40" HorizontalAlignment="Center"
-               Source="/Images/Icons/Labels/techniques-label.png"
-               Margin="0,0,0,10" />
+        <TextBlock Grid.Row="0" Style="{StaticResource DefaultTitleStyle}" Text="Techniques" Margin="0,0,0,10" />
 
         <ItemsControl Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-6,0,0,0" ItemsSource="{Binding TechniqueGroups}">
             <ItemsControl.ItemsPanel>

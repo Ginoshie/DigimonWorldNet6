@@ -12,6 +12,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="../DataTemplates/ZoneRowTemplate.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultTitleStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <system:Double x:Key="ColumnWidth">240</system:Double>
@@ -24,9 +25,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Image Grid.Row="0" Height="40" HorizontalAlignment="Center"
-               Source="/Images/Icons/Labels/recruitments-label.png"
-               Margin="0,0,0,10" />
+        <TextBlock Grid.Row="0" Style="{StaticResource DefaultTitleStyle}" Text="Recruitments" Margin="0,0,0,10" />
 
         <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Top">
             <Grid.ColumnDefinitions>

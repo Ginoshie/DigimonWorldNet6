@@ -18,6 +18,7 @@
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/Labels/DefaultLabelStyle.xaml" />
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
                 <ResourceDictionary Source="../DataTemplates/InventorySlotTemplate.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultTitleStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <Style x:Key="GroupHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
@@ -42,9 +43,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Image Grid.Row="0" Height="40" HorizontalAlignment="Center"
-               Source="/Images/Icons/Labels/tamer-label.png"
-               Margin="0,0,0,10" />
+        <TextBlock Grid.Row="0" Style="{StaticResource DefaultTitleStyle}" Text="Tamer" Margin="0,0,0,10" />
 
         <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Top">
             <Grid HorizontalAlignment="Center">

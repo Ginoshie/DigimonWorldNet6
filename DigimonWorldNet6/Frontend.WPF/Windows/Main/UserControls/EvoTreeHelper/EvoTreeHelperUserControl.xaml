@@ -23,6 +23,7 @@
                 <ResourceDictionary Source="../../../../ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
                 <ResourceDictionary Source="../../../../ResourceDictionaries/Styles/DefaultReadonlyTextboxStyle.xaml" />
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/Labels/DefaultLabelStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultTitleStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
             
             <conversion:DigimonNameToIconPathConverter x:Key="DigimonNameToIconPath" />
@@ -185,9 +186,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <Image Grid.Row="0" Height="40" HorizontalAlignment="Center"
-                           Source="/Images/Icons/Labels/evolutions-label.png"
-                           Margin="60,0, 0, 10" />
+                    <TextBlock Grid.Row="0" Style="{StaticResource DefaultTitleStyle}" Text="Evolutions" Margin="60,0, 0, 10" />
 
                     <!-- Evolution criteria panel (right side) -->
                     <Grid x:Name="CriteriaGrid" Grid.Row="1" Grid.IsSharedSizeScope="True" VerticalAlignment="Bottom">

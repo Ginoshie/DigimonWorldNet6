@@ -118,6 +118,7 @@ h3 {
 
 h2 {
     font-size: 17.1px;
+    text-align: center;
 }
 
 h3 {
@@ -225,10 +226,8 @@ main:has(> .pane) {
     box-shadow: 0 3px 0 var(--blue);
 }
 
-.title-label {
-    display: block;
-    height: 31px;
-    margin: 0 auto;
+.title {
+    line-height: 31px;
 }
 
 /* Header */
@@ -933,10 +932,6 @@ main:has(> .specials) {
 .specials {
     gap: 0;
     align-content: start;
-}
-
-.specials h2 {
-    text-align: center;
 }
 
 .specials ul {

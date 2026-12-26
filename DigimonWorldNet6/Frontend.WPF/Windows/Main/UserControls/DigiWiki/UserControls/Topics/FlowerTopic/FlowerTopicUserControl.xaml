@@ -16,6 +16,7 @@
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultFocusStyle.xaml" />
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/Buttons/DefaultButtonStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultTitleStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
@@ -97,9 +98,7 @@
                     <Border CornerRadius="5" BorderBrush="#90D9FA" BorderThickness="3" Padding="0" Background="#90D9FA">
                         <Border CornerRadius="5" BorderBrush="Black" BorderThickness="3" Padding="5,0" Background="{StaticResource DefaultBackGroundColor}">
                             <StackPanel >
-                                <Image Height="40"
-                                       Source="/Images/Icons/Labels/more-info-label.png"
-                                       Margin="10" />
+                                <TextBlock Style="{StaticResource DefaultTitleStyle}" Text="More info" Margin="10" />
                                 <Button FocusVisualStyle="{StaticResource DefaultFocusStyle}"
                                         Style="{StaticResource DefaultButtonStyle}"
                                         Margin="0,0, 0, 5"

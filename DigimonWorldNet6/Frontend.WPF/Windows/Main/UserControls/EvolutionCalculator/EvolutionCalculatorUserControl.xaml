@@ -21,6 +21,7 @@
                 <ResourceDictionary Source="../../../../ResourceDictionaries/Styles/Labels/DefaultLabelStyle.xaml" />
                 <ResourceDictionary Source="../../../../ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
                 <ResourceDictionary Source="../../../../ResourceDictionaries/Styles/ToolTips/DefaultTooltipLeftStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultTitleStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
@@ -42,9 +43,7 @@
                             <RowDefinition Height="*" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <Image Grid.Row="0" Grid.Column="0" Height="40"
-                               Source="/Images/Icons/Labels/your-digimon-label.png"
-                               Margin="10" />
+                        <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource DefaultTitleStyle}" Text="Your Digimon" Margin="10" />
                         <GroupBox Grid.Column="0" Grid.Row="1" Header="Your Digimon">
                             <GroupBox.Template>
                                 <ControlTemplate TargetType="GroupBox">

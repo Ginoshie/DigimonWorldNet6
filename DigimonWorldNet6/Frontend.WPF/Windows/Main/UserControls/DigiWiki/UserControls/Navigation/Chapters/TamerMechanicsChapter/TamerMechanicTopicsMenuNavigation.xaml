@@ -16,6 +16,7 @@
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultFocusStyle.xaml" />
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
                 <ResourceDictionary Source="/ResourceDictionaries/Styles/Buttons/DefaultButtonStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultTitleStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <conversion:StringEqualsToBoolConverter x:Key="StringEqualsToBoolConverter" />
         </ResourceDictionary>
@@ -27,9 +28,7 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <Image Grid.Row="0" Grid.Column="0" Height="40"
-               Source="/Images/Icons/Labels/topics-label.png"
-               Margin="0,25, 0, 15" />
+        <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource DefaultTitleStyle}" Text="Topics" Margin="0,25, 0, 15" />
         <WrapPanel Grid.Row="1" HorizontalAlignment="Center">
             <navigationButtons:PraisingTopicNavigationButton Command="{Binding OpenPraisingTopicCommand}"
                 IsActive="{Binding ActiveTopic, Converter={StaticResource StringEqualsToBoolConverter}, ConverterParameter=Praising}" />
