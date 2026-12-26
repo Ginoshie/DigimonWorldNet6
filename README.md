@@ -9,7 +9,7 @@
 <a name="image-theme-intro"><img src="docs/readme/theme-intro.png" alt="Jijimon: Know what your Digimon will evolve into, see the stats the game hides from you, and look up how it all works." /></a>
 
 [![Latest release](https://img.shields.io/github/v/release/Ginoshie/DigimonWorldNet6?label=version&style=flat-square&labelColor=2E3841&color=4A9FC5)](https://github.com/Ginoshie/DigimonWorldNet6/releases/latest)
-[![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FGinoshie%2FDigimonWorldNet6%2Fbadges%2Fdownloads.json&style=flat-square&labelColor=2E3841&color=4A9FC5)](https://github.com/Ginoshie/DigimonWorldNet6/releases)
+[![Setup downloads](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fimg.shields.io%2Fgithub%2Fdownloads%2FGinoshie%2FDigimonWorldNet6%2FDW1Tool-win-Setup.exe.json&search=%22value%22%3A%22%28%3F%3Cn%3E%5CS%2B%29&replace=%24%3Cn%3E&label=setup%20downloads&style=flat-square&labelColor=2E3841&color=4A9FC5)](https://github.com/Ginoshie/DigimonWorldNet6/releases)
 <a name="image-platform"><img src="https://img.shields.io/badge/platform-Windows-4A9FC5?style=flat-square&labelColor=2E3841" alt="Platform: Windows" /></a>
 
 <a href="https://github.com/Ginoshie/DigimonWorldNet6/releases/latest/download/DW1Tool-win-Setup.exe"><img src="docs/readme/theme-download.png" alt="Download the latest version" /></a>
