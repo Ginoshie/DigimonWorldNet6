@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:behaviors="clr-namespace:DigimonWorld.Frontend.WPF.Behaviors"
         xmlns:main="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main"
         xmlns:panes="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes"
         mc:Ignorable="d"
@@ -36,6 +37,9 @@
                 <b:InvokeCommandAction Command="{Binding DragCommand}" />
             </b:EventTrigger>
         </b:Interaction.Triggers>
+        <b:Interaction.Behaviors>
+            <behaviors:CommitOnBackgroundClickBehavior />
+        </b:Interaction.Behaviors>
         <Grid.RowDefinitions>
             <RowDefinition Height="53" />
             <RowDefinition Height="37" />

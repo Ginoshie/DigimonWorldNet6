@@ -2,8 +2,10 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using DigimonWorld.Frontend.WPF;
 using DigimonWorld.Frontend.WPF.Windows.Dialogs;
+using DigimonWorld.Frontend.WPF.Windows.Main;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki.UserControls.Navigation.NavigationButtons;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator;
 using NUnit.Framework;
@@ -95,6 +97,90 @@ public sealed class ViewTests
         (view.DataContext as IDisposable)?.Dispose();
         buttonLeft.ShouldBe(labelLeft, 1);
         buttonRight.ShouldBe(fieldRight, 1);
+    }
+
+    [TestCase("Hp", 0, 9999)]
+    [TestCase("Mp", 0, 9999)]
+    [TestCase("Off", 0, 999)]
+    [TestCase("Def", 0, 999)]
+    [TestCase("Speed", 0, 999)]
+    [TestCase("Brains", 0, 999)]
+    [TestCase("CareMistakes", 0, 9999)]
+    [TestCase("Weight", 0, 99)]
+    [TestCase("Happiness", -100, 100)]
+    [TestCase("Discipline", 0, 100)]
+    [TestCase("Battles", 0, 9999)]
+    [TestCase("Techniques", 0, 56)]
+    public void CalculatorField_ShouldOnlyPassOnAValueInRangeWhenLeft_WhenTextIsTyped(string name, int minimum, int maximum)
+    {
+        // Arrange
+        ContentControl view = Create(typeof(EvolutionCalculatorUserControl));
+        EvolutionCalculatorViewModel viewModel = (EvolutionCalculatorViewModel)view.DataContext;
+        TextBox field = (TextBox)view.FindName(name);
+        view.Measure(_viewSize);
+        UiThread.ProcessQueue();
+
+        // Act & Assert
+        Fill(minimum).ShouldBe(minimum.ToString());
+        Fill(maximum).ShouldBe(maximum.ToString());
+        Fill(minimum - 1).ShouldBe(maximum.ToString());
+        Fill(maximum + 1).ShouldBe(maximum.ToString());
+        viewModel.Dispose();
+
+        string? Fill(int number)
+        {
+            string? before = Stored();
+            field.RaiseEvent(new RoutedEventArgs(UIElement.GotFocusEvent, field));
+            field.Text.ShouldBeEmpty();
+            field.Text = number.ToString();
+            Stored().ShouldBe(before);
+            field.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent, field));
+            field.Text.ShouldBe(Stored());
+
+            return Stored();
+        }
+
+        string? Stored() => (string?)typeof(EvolutionCalculatorViewModel).GetProperty(name)!.GetValue(viewModel);
+    }
+
+    [Test]
+    public void CalculatorField_ShouldPassOnTheTypedValue_WhenAButtonOrTheBackgroundIsPressed()
+    {
+        // Arrange
+        MainWindow window = new();
+        FrameworkElement root = (FrameworkElement)window.Content;
+        object mainViewModel = window.DataContext;
+        window.Content = null;
+        root.DataContext = mainViewModel;
+        Window host = new() { Content = root, WindowStyle = WindowStyle.None, AllowsTransparency = true, Opacity = 0, ShowInTaskbar = false, ShowActivated = false };
+        host.Show();
+        UiThread.ProcessQueue();
+        ContentControl view = (ContentControl)((MainWindowViewModel)mainViewModel).CurrentSelectedMainWindowContent;
+        EvolutionCalculatorViewModel viewModel = (EvolutionCalculatorViewModel)view.DataContext;
+        TextBox field = (TextBox)view.FindName("Hp");
+        Button button = ((Grid)((GroupBox)((Grid)field.Parent).Parent).Parent).Children.OfType<Button>().Single();
+
+        // Act & Assert
+        Fill("500");
+        Press(button);
+        viewModel.Hp.ShouldBe("500");
+
+        Fill("600");
+        Press(field);
+        viewModel.Hp.ShouldBe("500");
+        Press(root);
+        viewModel.Hp.ShouldBe("600");
+        host.Close();
+
+        void Fill(string text)
+        {
+            field.Focus();
+            Keyboard.FocusedElement.ShouldBe(field);
+            field.Text.ShouldBeEmpty();
+            field.Text = text;
+        }
+
+        static void Press(UIElement element) => element.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.PreviewMouseDownEvent });
     }
 
     [Test]

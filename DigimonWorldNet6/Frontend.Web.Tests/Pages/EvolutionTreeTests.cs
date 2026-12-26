@@ -126,7 +126,9 @@ public sealed class EvolutionTreeTests : WebTestBase
         GetRow(sut, "Off").QuerySelectorAll(".met").ShouldBeEmpty();
 
         // Act
-        GetRow(sut, "Off").QuerySelector("input")!.Change("999");
+        GetRow(sut, "Off").QuerySelector("input")!.Focus();
+        GetRow(sut, "Off").QuerySelector("input")!.Input("999");
+        GetRow(sut, "Off").QuerySelector("input")!.Blur();
 
         // Assert
         Data.Off.ShouldBe(999);

@@ -1,3 +1,4 @@
+using AngleSharp.Dom;
 using Bunit;
 using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.Web.Components;
@@ -20,7 +21,7 @@ public sealed class TamerFormTests : WebTestBase
         IRenderedComponent<TamerForm> sut = RenderForm();
 
         // Act
-        sut.Find($"input[aria-label='{field.Label}']").Change("7");
+        Fill(sut, field, "7");
 
         // Assert
         StatField.All.Where(other => other.Get(Data) == 7).ShouldBe([field]);
@@ -28,38 +29,78 @@ public sealed class TamerFormTests : WebTestBase
     }
 
     [TestCaseSource(nameof(Fields))]
-    public void NumberField_ShouldMoveToTheNearestLimit_WhenTheNumberIsOutOfRange(StatField field)
+    public void NumberField_ShouldOnlyStoreANumberWithinTheLimits_ForEveryField(StatField field)
     {
         // Arrange
         IRenderedComponent<TamerForm> sut = RenderForm();
-        string selector = $"input[aria-label='{field.Label}']";
 
         // Act & Assert
-        sut.Find(selector).Change("99999");
-        field.Get(Data).ShouldBe(field.Maximum);
-        sut.Find(selector).GetAttribute("value").ShouldBe(field.Maximum.ToString());
-
-        sut.Find(selector).Change("-99999");
+        Fill(sut, field, field.Minimum.ToString());
         field.Get(Data).ShouldBe(field.Minimum);
-        sut.Find(selector).GetAttribute("value").ShouldBe(field.Minimum.ToString());
+
+        Fill(sut, field, field.Maximum.ToString());
+        field.Get(Data).ShouldBe(field.Maximum);
+
+        Fill(sut, field, (field.Maximum + 1).ToString());
+        field.Get(Data).ShouldBe(field.Maximum);
+
+        Fill(sut, field, (field.Minimum - 1).ToString());
+        field.Get(Data).ShouldBe(field.Maximum);
+        Input(sut, field).GetAttribute("value").ShouldBe(field.Maximum.ToString());
     }
 
     [TestCase("")]
     [TestCase("abc")]
     [TestCase("1.5")]
     [TestCase(null)]
-    public void NumberField_ShouldBecomeZero_WhenTheTextIsNotAWholeNumber(string? text)
+    public void NumberField_ShouldPutTheNumberBackAndStoreNothing_WhenTheTextIsNotAWholeNumber(string? text)
     {
         // Arrange
         Data.Hp = 100;
         IRenderedComponent<TamerForm> sut = RenderForm();
 
         // Act
-        sut.Find("input[aria-label=HP]").Change(text);
+        Fill(sut, StatField.Hp, text);
 
         // Assert
-        Data.Hp.ShouldBe(0);
-        sut.Find("input[aria-label=HP]").GetAttribute("value").ShouldBe("0");
+        Data.Hp.ShouldBe(100);
+        Input(sut, StatField.Hp).GetAttribute("value").ShouldBe("100");
+        Context.JSInterop.Invocations["localStorage.setItem"].ShouldBeEmpty();
+    }
+
+    [Test]
+    public void NumberField_ShouldBeEmptyAndStoreNothing_WhileItHasTheFocus()
+    {
+        // Arrange
+        Data.Hp = 100;
+        IRenderedComponent<TamerForm> sut = RenderForm();
+
+        // Act & Assert
+        Input(sut, StatField.Hp).Focus();
+        Input(sut, StatField.Hp).GetAttribute("value").ShouldBeNullOrEmpty();
+
+        Input(sut, StatField.Hp).Input("7");
+        Data.Hp.ShouldBe(100);
+
+        Input(sut, StatField.Hp).Blur();
+        Data.Hp.ShouldBe(7);
+        Input(sut, StatField.Hp).GetAttribute("value").ShouldBe("7");
+    }
+
+    [Test]
+    public void NumberField_ShouldKeepTheNumber_WhenItIsEnteredAgainAndLeftEmpty()
+    {
+        // Arrange
+        IRenderedComponent<TamerForm> sut = RenderForm();
+        Fill(sut, StatField.Hp, "7");
+
+        // Act
+        Input(sut, StatField.Hp).Focus();
+        Input(sut, StatField.Hp).Blur();
+
+        // Assert
+        Data.Hp.ShouldBe(7);
+        Input(sut, StatField.Hp).GetAttribute("value").ShouldBe("7");
     }
 
     [TestCase(GameVariant.Original)]
@@ -89,6 +130,15 @@ public sealed class TamerFormTests : WebTestBase
         // Assert
         Data.Digimon.ShouldBe(DigimonName.Greymon);
         GetSavedData().Digimon.ShouldBe(DigimonName.Greymon);
+    }
+
+    private static IElement Input(IRenderedComponent<TamerForm> sut, StatField field) => sut.Find($"input[aria-label='{field.Label}']");
+
+    private static void Fill(IRenderedComponent<TamerForm> sut, StatField field, string? text)
+    {
+        Input(sut, field).Focus();
+        Input(sut, field).Input(text);
+        Input(sut, field).Blur();
     }
 
     private IRenderedComponent<TamerForm> RenderForm(GameVariant variant = GameVariant.Original) =>

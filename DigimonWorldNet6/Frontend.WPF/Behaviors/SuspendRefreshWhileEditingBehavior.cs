@@ -31,22 +31,7 @@ public sealed class SuspendRefreshWhileEditingBehavior : Behavior<FrameworkEleme
 
     private void OnLostFocus(object sender, RoutedEventArgs e)
     {
-        if (e.OriginalSource is not TextBox textBox || ResolveEditable(textBox) is not { } editable)
-        {
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(textBox.Text))
-        {
-            editable.IsEditing = false;
-
-            if (textBox.GetBindingExpression(TextBox.TextProperty) is { } expression)
-            {
-                System.Windows.Controls.Validation.ClearInvalid(expression);
-                expression.UpdateTarget();
-            }
-        }
-        else if (!System.Windows.Controls.Validation.GetHasError(textBox))
+        if (e.OriginalSource is TextBox textBox && ResolveEditable(textBox) is { } editable)
         {
             editable.IsEditing = false;
         }

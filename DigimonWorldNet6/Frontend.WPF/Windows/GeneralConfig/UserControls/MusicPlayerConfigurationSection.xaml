@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:generalConfig="clr-namespace:DigimonWorld.Frontend.WPF.Windows.GeneralConfig"
              xmlns:system="clr-namespace:System;assembly=System.Runtime"
-             xmlns:configuration="clr-namespace:DigimonWorld.Frontend.WPF.Validation.Configuration"
+             xmlns:validation="clr-namespace:DigimonWorld.Frontend.WPF.Validation"
              mc:Ignorable="d"
              Height="{StaticResource ConfigurationSectionHeight}"
              Width="{StaticResource ConfigurationSectionWidth}"
@@ -57,9 +57,9 @@
                      Height="26"
                      Margin="0,0,5,0">
                 <TextBox.Text>
-                    <Binding Path="Volume" UpdateSourceTrigger="PropertyChanged" Mode="TwoWay">
+                    <Binding Path="Volume" UpdateSourceTrigger="LostFocus" Mode="TwoWay">
                         <Binding.ValidationRules>
-                            <configuration:ZeroToHundredStringValidationRule ValidationStep="CommittedValue" />
+                            <validation:NumericRangeValidationRule Minimum="0" Maximum="100" ValidationStep="RawProposedValue" />
                         </Binding.ValidationRules>
                     </Binding>
                 </TextBox.Text>

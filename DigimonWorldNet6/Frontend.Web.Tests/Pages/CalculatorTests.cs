@@ -64,7 +64,9 @@ public sealed class CalculatorTests : WebTestBase
         sut.Find(".calculate").Click();
 
         // Act
-        sut.Find("input[aria-label=HP]").Change("500");
+        sut.Find("input[aria-label=HP]").Focus();
+        sut.Find("input[aria-label=HP]").Input("500");
+        sut.Find("input[aria-label=HP]").Blur();
 
         // Assert
         sut.FindAll(".result img").Count.ShouldBe(1);

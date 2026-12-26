@@ -1,26 +1,32 @@
 @inject IJSRuntime Js
 
-@* The input of one stat. Empty or unreadable text becomes 0, out of range moves to the nearest limit. *@
-<input type="number" inputmode="numeric" aria-label="@Field.Label" aria-description="@Field.Hint" min="@Field.Minimum" max="@Field.Maximum" step="1" value="@Field.Get(TamerStorage.Current)" @onchange="OnChangeAsync" @key="_revision" />
+@* The input of one stat. Empties when the user enters it, and only passes a valid number on when the user leaves it. Otherwise the original number comes back. *@
+<input type="number" inputmode="numeric" aria-label="@Field.Label" aria-description="@Field.Hint" min="@Field.Minimum" max="@Field.Maximum" step="1" value="@(_isEditing ? string.Empty : Field.Get(TamerStorage.Current).ToString())" @onfocus="StartEditing" @oninput="OnInput" @onblur="StopEditingAsync" />
 
 @code {
-    // Rebuilds the input when its text differs from the stored number. Blazor would not touch it when the number itself stays the same.
-    // Do not raise it on every change: a rebuilt input loses the focus.
-    private int _revision;
+    private bool _isEditing;
+
+    // Not in the value of the input: writing half a number back, like "-", would erase what the user types.
+    private string? _typedText;
 
     [Parameter, EditorRequired] public StatField Field { get; set; } = null!;
 
-    private async Task OnChangeAsync(ChangeEventArgs e)
+    private void StartEditing()
     {
-        string text = e.Value?.ToString() ?? string.Empty;
-        int number = Math.Clamp(int.TryParse(text, out int parsed) ? parsed : 0, Field.Minimum, Field.Maximum);
+        _isEditing = true;
+        _typedText = null;
+    }
 
-        if (text != number.ToString())
+    private void OnInput(ChangeEventArgs e) => _typedText = e.Value?.ToString();
+
+    private async Task StopEditingAsync()
+    {
+        _isEditing = false;
+
+        if (int.TryParse(_typedText, out int number) && number >= Field.Minimum && number <= Field.Maximum)
         {
-            _revision++;
+            Field.Set(TamerStorage.Current, number);
+            await TamerStorage.SaveAsync(Js);
         }
-
-        Field.Set(TamerStorage.Current, number);
-        await TamerStorage.SaveAsync(Js);
     }
 }

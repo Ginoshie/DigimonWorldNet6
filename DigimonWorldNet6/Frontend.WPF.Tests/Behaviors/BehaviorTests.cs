@@ -4,6 +4,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using DigimonWorld.Frontend.Common.CheatSheet;
 using DigimonWorld.Frontend.WPF.Behaviors;
+using DigimonWorld.Frontend.WPF.Validation;
 using Microsoft.Xaml.Behaviors;
 using NUnit.Framework;
 using Shouldly;
@@ -31,23 +32,60 @@ public sealed class BehaviorTests
         _textBox.Text.ShouldBe("5");
     }
 
+    [TestCase("12", 12)]
+    [TestCase("0", 0)]
+    [TestCase("", 5)]
+    [TestCase("abc", 5)]
+    [TestCase("1.5", 5)]
+    [TestCase("100", 5)]
+    [TestCase("-1", 5)]
+    public void ClearOnFocus_ShouldOnlyPassOnAValidValueWhenLeft_WhenTextIsTyped(string text, int expected)
+    {
+        foreach (bool behaviorIsFirst in new[] { true, false })
+        {
+            // Arrange
+            int writes = 0;
+            NumericMemoryValueViewModel stat = new("Stat", () => _ram, value =>
+            {
+                _ram = value;
+                writes++;
+            });
+            _ram = 5;
+            TextBox textBox = new() { DataContext = stat };
+            ClearOnFocusBehavior.SetIsEnabled(textBox, behaviorIsFirst);
+            Binding binding = new(nameof(NumericMemoryValueViewModel.Value)) { UpdateSourceTrigger = UpdateSourceTrigger.LostFocus };
+            binding.ValidationRules.Add(new NumericRangeValidationRule { Minimum = 0, Maximum = 99 });
+            textBox.SetBinding(TextBox.TextProperty, binding);
+            ClearOnFocusBehavior.SetIsEnabled(textBox, true);
+            UiThread.ProcessQueue();
+
+            // Act & Assert
+            Focus(textBox);
+            textBox.Text.ShouldBeEmpty();
+
+            textBox.Text = text;
+            writes.ShouldBe(0);
+
+            Blur(textBox);
+            _ram.ShouldBe(expected);
+            writes.ShouldBe(text == expected.ToString() ? 1 : 0);
+            textBox.Text.ShouldBe(expected.ToString());
+            System.Windows.Controls.Validation.GetHasError(textBox).ShouldBeFalse();
+        }
+    }
+
     [Test]
-    public void DefaultValueZero_ShouldClearZeroOnFocusAndRestoreIt_WhenLeftEmpty()
+    public void ClearOnFocus_ShouldKeepTheText_WhenTextBoxIsReadOnly()
     {
         // Arrange
-        TextBox textBox = new() { Text = "0" };
-        Interaction.GetBehaviors(textBox).Add(new DefaultValueZeroTextBoxBehavior());
+        ClearOnFocusBehavior.SetIsEnabled(_textBox, true);
+        _textBox.IsReadOnly = true;
 
-        // Act & Assert
-        Focus(textBox);
-        textBox.Text.ShouldBeEmpty();
+        // Act
+        Focus(_textBox);
 
-        Blur(textBox);
-        textBox.Text.ShouldBe("0");
-
-        textBox.Text = "12";
-        Focus(textBox);
-        textBox.Text.ShouldBe("12");
+        // Assert
+        _textBox.Text.ShouldBe("5");
     }
 
     [Test]
@@ -109,23 +147,6 @@ public sealed class BehaviorTests
 
         Blur(_textBox);
         _stat.IsEditing.ShouldBeFalse();
-    }
-
-    [Test]
-    public void SuspendRefresh_ShouldRestoreGameValue_WhenLeftEmpty()
-    {
-        // Arrange
-        Interaction.GetBehaviors(_root).Add(new SuspendRefreshWhileEditingBehavior());
-
-        // Act
-        Focus(_textBox);
-        _textBox.Text = string.Empty;
-        Blur(_textBox);
-
-        // Assert
-        _textBox.Text.ShouldBe("5");
-        _stat.IsEditing.ShouldBeFalse();
-        _ram.ShouldBe(5);
     }
 
     [Test]

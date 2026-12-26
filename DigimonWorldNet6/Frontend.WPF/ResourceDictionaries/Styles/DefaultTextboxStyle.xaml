@@ -4,6 +4,7 @@
     <Style x:Key="DefaultTextBoxStyle" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
         <Style.Setters>
             <Setter Property="behaviors:ContextMenuBehavior.IsDisabled" Value="True" />
+            <Setter Property="behaviors:ClearOnFocusBehavior.IsEnabled" Value="True" />
             <Setter Property="FontFamily" Value="{StaticResource Dw1Font}" />
             <Setter Property="Background" Value="#354A5B" />
             <Setter Property="Foreground" Value="#D6D6D8" />
