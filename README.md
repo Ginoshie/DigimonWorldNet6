@@ -38,6 +38,8 @@
 
 Older versions are on the [release page](https://github.com/Ginoshie/DigimonWorldNet6/releases). The app is installed in `%LocalAppData%\DW1Tool`.
 
+The app finds updates by itself. A button appears at the top when there is a new version.
+
 <br /><br /><a name="features"></a>
 
 <h3 align="center"><a name="image-theme-head-features"><img src="docs/readme/theme-head-features.png" alt="Features" /></a></h3>
@@ -48,7 +50,7 @@ Older versions are on the [release page](https://github.com/Ginoshie/DigimonWorl
 <a href="#tamer-vision"><img src="docs/readme/theme-tile-tamer-vision.png" alt="Tamer Vision: see hidden stats and timers live. Needs the emulator." width="32%" /></a>
 <a href="#cheat-sheet"><img src="docs/readme/theme-tile-cheat-sheet.png" alt="Cheat Sheet: change and lock values in the running game. Needs the emulator." width="32%" /></a>
 <a href="#digi-wiki"><img src="docs/readme/theme-tile-digi-wiki.png" alt="Digi-Wiki: read how the game's mechanics work. No emulator needed." width="32%" /></a>
-<a href="#and-more"><img src="docs/readme/theme-tile-and-more.png" alt="Giromon's Jukebox: listen to the music of the game. No emulator needed." width="32%" /></a>
+<a href="#giromons-jukebox"><img src="docs/readme/theme-tile-giromons-jukebox.png" alt="Giromon's Jukebox: listen to the music of the game. No emulator needed." width="32%" /></a>
 </p>
 
 <br /><a name="evolution-calculator"></a>
@@ -107,18 +109,13 @@ Short explanations with pictures about combat, raising your Digimon and its cond
 
 <p align="center"><a href="#features"><img src="docs/readme/theme-back.png" alt="Back to features" /></a></p>
 
-<br /><a name="and-more"></a>
+<br /><a name="giromons-jukebox"></a>
 
-<h4 align="center"><a name="image-theme-title-and-more"><img src="docs/readme/theme-title-and-more.png" alt="And more" /></a></h4>
+<h4 align="center"><a name="image-theme-title-giromons-jukebox"><img src="docs/readme/theme-title-giromons-jukebox.png" alt="Giromon's Jukebox" /></a></h4>
 
-<a name="image-jukebox"><img src="docs/readme/jukebox.png" alt="Giromon's Jukebox, the music player" width="380" align="right" /></a>
+Listen to the music of the game, in order, shuffled or one song on repeat.
 
-- **Giromon's Jukebox** plays the music of the game.
-- **Historic Evolutions** keeps track of the Digimon you already had, because they count for your next evolution.
-- **A clock** shows the time in the game while the emulator is linked.
-- **Updates** are found by the app. A button appears at the top when there is a new version.
-
-<br clear="both" /><br />
+<p align="center"><a name="image-jukebox"><img src="docs/readme/jukebox.png" alt="Giromon's Jukebox, the music player" width="480" /></a></p>
 
 <p align="center"><a href="#features"><img src="docs/readme/theme-back.png" alt="Back to features" /></a></p>
 
@@ -131,6 +128,8 @@ The app can read the game while you play it in the [DuckStation](https://github.
 1. Start DuckStation and load your save in Digimon World.
 2. The light at the top of the app turns green when the link works, or yellow if you chose the manual sync mode.
 3. Does it stay red? Click the ⚙ button, go to **Emulator link** and select your emulator.
+
+While the emulator is linked, the clock at the top of the app shows the time in the game.
 
 | Version of the game | Supported |
 |---|:---:|
