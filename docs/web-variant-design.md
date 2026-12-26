@@ -135,7 +135,7 @@ Only needed once.
 Check after the first deploy, with the network tab of the browser:
 
 - Opening `/wiki/hungry` directly works, also after a reload.
-- `_framework/*.wasm` files have `content-encoding: br` or `gzip`, and `cache-control` with `immutable`.
+- `_framework/*.wasm` files have `content-encoding: br` or `gzip`, and `cache-control` with `max-age=0`: `js/start.js` and `_headers` let the browser check them on every visit.
 - `/` has `cache-control` with `max-age=0` and a `content-security-policy` with a real hash, not `IMPORTMAP`. The console shows no blocked files.
 - After a second visit the site opens without a connection, and a phone offers to install it.
 - `/robots.txt` shows the text file. It lets search engines index the whole site.
@@ -146,6 +146,7 @@ Be aware that the site shows Digimon art and guide links to everyone. The deskto
 
 | Symptom | Cause |
 | --- | --- |
+| The site stays on "Loading" for one visitor, the console mentions `integrity` | In the first seconds after a release Cloudflare can answer with the index page for a new file. The browser may never keep that without checking: no `immutable` for `_framework` in `_headers`, and `js/start.js` overrules the `force-cache` of Blazor (`BlazorCacheBootResources` does not, in .NET 10). Reloading the page then helps. |
 | A click on a link or button does nothing now and then, it only looks pressed | The mouse moved a little during the click, so the browser started to drag the link or its image and sent no click. `js/drag.js` stops that. |
 | Images or font missing with `dotnet run`, fine when published | The development server returns an empty file for linked content. That is why `CopySharedAssets` in the `.csproj` makes real copies in `wwwroot`, which git ignores. |
 | The local site stays on "Loading 0%", `dotnet.<hash>.js` gives a 404 | The solution was built or tested while `dotnet run` was running, which replaced its files. Restart `dotnet run`. |
