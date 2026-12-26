@@ -1,3 +1,5 @@
+<a name="readme-top"></a>
+
 <div align="center">
 
 <a name="image-banner"><img src="docs/readme/banner.png" alt="The Digimon World logo, with Agumon on the left and Greymon on the right" width="100%" /></a>
@@ -10,15 +12,34 @@
 
 [![Latest release](https://img.shields.io/github/v/release/Ginoshie/DigimonWorldNet6?label=version&style=flat-square&labelColor=2E3841&color=4A9FC5)](https://github.com/Ginoshie/DigimonWorldNet6/releases/latest)
 [![Setup downloads](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fimg.shields.io%2Fgithub%2Fdownloads%2FGinoshie%2FDigimonWorldNet6%2FDW1Tool-win-Setup.exe.json&search=%22value%22%3A%22%28%3F%3Cn%3E%5CS%2B%29&replace=%24%3Cn%3E&label=setup%20downloads&style=flat-square&labelColor=2E3841&color=4A9FC5)](https://github.com/Ginoshie/DigimonWorldNet6/releases)
-<a name="image-platform"><img src="https://img.shields.io/badge/platform-Windows-4A9FC5?style=flat-square&labelColor=2E3841" alt="Platform: Windows" /></a>
+<a name="image-platform"><img src="https://img.shields.io/badge/platform-Windows%20%2B%20web-4A9FC5?style=flat-square&labelColor=2E3841" alt="Platform: Windows and web" /></a>
 
-<a href="https://github.com/Ginoshie/DigimonWorldNet6/releases/latest/download/DW1Tool-win-Setup.exe"><img src="docs/readme/theme-download.png" alt="Download the latest version" /></a>
+<a href="https://github.com/Ginoshie/DigimonWorldNet6/releases/latest/download/DW1Tool-win-Setup.exe"><img src="docs/readme/theme-button-app.png" alt="Download the app" /></a>&nbsp;&nbsp;
+<a href="https://dw1tool.pages.dev"><img src="docs/readme/theme-button-website.png" alt="Open the website" /></a>
 
-<a href="#installation"><img src="docs/readme/theme-nav-installation.png" alt="Installation" /></a>
+What you get in the app and on the website:
+
+| Feature | App | Website |
+|---|:---:|:---:|
+| Evolution Calculator | ✅ | ✅ |
+| Evo Tree Helper | ✅ | ✅ |
+| Digi-Wiki | ✅ | ✅ |
+| Tamer Vision | ✅ | ❌ |
+| Item Spawns | ✅ | ❌ |
+| Cheat Sheet | ✅ | ❌ |
+| Giromon's Jukebox | ✅ | ❌ |
+| Emulator link | ✅ | ❌ |
+
+The app is for Windows. The website works on any device, and you can even install it on Windows, iOS and Android.
+
+<br />
+
+<a href="#installation"><img src="docs/readme/theme-nav-installation.png" alt="Installation" /></a>&nbsp;&nbsp;
+<a href="#uninstallation"><img src="docs/readme/theme-nav-uninstallation.png" alt="Uninstallation" /></a>&nbsp;&nbsp;
 <a href="#features"><img src="docs/readme/theme-nav-features.png" alt="Features" /></a>
-<a href="#emulator-link"><img src="docs/readme/theme-nav-emulator-link.png" alt="Emulator link" /></a>
-<a href="#uninstallation"><img src="docs/readme/theme-nav-uninstallation.png" alt="Uninstallation" /></a>
-<a href="#feedback"><img src="docs/readme/theme-nav-feedback.png" alt="Feedback" /></a>
+
+<a href="#feedback"><img src="docs/readme/theme-nav-feedback.png" alt="Feedback" /></a>&nbsp;&nbsp;
+<a href="#license"><img src="docs/readme/theme-nav-license.png" alt="License" /></a>
 
 </div>
 
@@ -40,6 +61,14 @@ Older versions are on the [release page](https://github.com/Ginoshie/DigimonWorl
 
 The app looks for updates when it starts. A button appears at the top when there is a new version.
 
+<br /><br /><a name="uninstallation"></a>
+
+<h3 align="center"><a name="image-theme-head-uninstallation"><img src="docs/readme/theme-head-uninstallation.png" alt="Uninstallation" /></a></h3>
+
+1. Open **Installed apps** in the Windows settings.
+2. Search for **DW 1 Tool**.
+3. Click the three dots next to it and choose **Uninstall**.
+
 <br /><br /><a name="features"></a>
 
 <h3 align="center"><a name="image-theme-head-features"><img src="docs/readme/theme-head-features.png" alt="Features" /></a></h3>
@@ -48,9 +77,11 @@ The app looks for updates when it starts. A button appears at the top when there
 <a href="#evolution-calculator"><img src="docs/readme/theme-tile-evolution-calculator.png" alt="Evolution Calculator: see which Digimon yours will evolve into. Emulator optional." width="32%" /></a>
 <a href="#evo-tree-helper"><img src="docs/readme/theme-tile-evo-tree-helper.png" alt="Evo Tree Helper: see every evolution and what it still needs. Needs the emulator." width="32%" /></a>
 <a href="#tamer-vision"><img src="docs/readme/theme-tile-tamer-vision.png" alt="Tamer Vision: see hidden stats and timers live. Needs the emulator." width="32%" /></a>
+<a href="#item-spawns"><img src="docs/readme/theme-tile-item-spawns.png" alt="Item Spawns: see which items can appear where you are. Needs the emulator." width="32%" /></a>
 <a href="#cheat-sheet"><img src="docs/readme/theme-tile-cheat-sheet.png" alt="Cheat Sheet: change and lock values in the running game. Needs the emulator." width="32%" /></a>
 <a href="#digi-wiki"><img src="docs/readme/theme-tile-digi-wiki.png" alt="Digi-Wiki: read how the game's mechanics work. No emulator needed." width="32%" /></a>
 <a href="#giromons-jukebox"><img src="docs/readme/theme-tile-giromons-jukebox.png" alt="Giromon's Jukebox: listen to the music of the game. No emulator needed." width="32%" /></a>
+<a href="#emulator-link"><img src="docs/readme/theme-tile-emulator-link.png" alt="Emulator link: let the app read your game while you play. Needs the emulator." width="32%" /></a>
 </p>
 
 <br /><a name="evolution-calculator"></a>
@@ -80,6 +111,16 @@ All evolutions of your current Digimon next to each other. Green requirements ar
 See the exact numbers the game does not show you, live while you play: care mistakes, hunger and poop timers, tiredness, energy and the next evolution. Don't want spoilers? Hide the evolution, blur it, or turn it into a guessing game.
 
 <a name="image-tamer-vision"><img src="docs/readme/tamer-vision.png" alt="Tamer Vision shows the profile, stats and next evolution of Agumon" width="100%" /></a>
+
+<p align="center"><a href="#features"><img src="docs/readme/theme-back.png" alt="Back to features" /></a></p>
+
+<br /><a name="item-spawns"></a>
+
+<h4 align="center"><a name="image-theme-title-item-spawns"><img src="docs/readme/theme-title-item-spawns.png" alt="Item Spawns" /></a></h4>
+
+The items that can appear on the screen you are on, with the chance of each item. Walk to another screen and the list changes with you.
+
+<a name="image-item-spawns"><img src="docs/readme/item-spawns.png" alt="Item Spawns shows that Native Forest can have two Digimushrm and a Happymushrm, with their chances" width="100%" /></a>
 
 <p align="center"><a href="#features"><img src="docs/readme/theme-back.png" alt="Back to features" /></a></p>
 
@@ -119,9 +160,9 @@ Listen to the music of the game, in order, shuffled or one song on repeat.
 
 <p align="center"><a href="#features"><img src="docs/readme/theme-back.png" alt="Back to features" /></a></p>
 
-<br /><br /><a name="emulator-link"></a>
+<br /><a name="emulator-link"></a>
 
-<h3 align="center"><a name="image-theme-head-emulator-link"><img src="docs/readme/theme-head-emulator-link.png" alt="Emulator link" /></a></h3>
+<h4 align="center"><a name="image-theme-title-emulator-link"><img src="docs/readme/theme-title-emulator-link.png" alt="Emulator link" /></a></h4>
 
 The app can read the game while you play it in the [DuckStation](https://github.com/stenzek/duckstation) emulator.
 
@@ -140,13 +181,7 @@ While the emulator is linked, the clock at the top of the app shows the time in 
 
 The app recognizes the version by itself. You can also choose it by hand in the settings.
 
-<br /><br /><a name="uninstallation"></a>
-
-<h3 align="center"><a name="image-theme-head-uninstallation"><img src="docs/readme/theme-head-uninstallation.png" alt="Uninstallation" /></a></h3>
-
-1. Open **Installed apps** in the Windows settings.
-2. Search for **DW 1 Tool**.
-3. Click the three dots next to it and choose **Uninstall**.
+<p align="center"><a href="#features"><img src="docs/readme/theme-back.png" alt="Back to features" /></a></p>
 
 <br /><br /><a name="feedback"></a>
 
@@ -166,3 +201,7 @@ This project is licensed for **non-commercial use only**. You may use the applic
 - Redistribute it
 
 See the [LICENSE](LICENSE) file for the full terms.
+
+<br />
+
+<p align="center"><a href="#readme-top"><img src="docs/readme/theme-back-to-top.png" alt="Back to top" /></a></p>
