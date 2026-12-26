@@ -36,7 +36,7 @@
                         <Image x:Name="AnimatedImage" Source="/Images/Icons/Items/Misc/AS Decoder.png" 
                                Width="{StaticResource ButtonWidth}" 
                                Height="{StaticResource ButtonWidth}"
-                               Margin="5" 
+                               Margin="2" 
                                Stretch="Uniform"
                                RenderOptions.BitmapScalingMode="Fant" >
                             <Image.RenderTransform>

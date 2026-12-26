@@ -19,7 +19,7 @@
             <system:Double x:Key="NavigationButtonWidth">50</system:Double>
             <system:Double x:Key="NavigationButtonTextWidth">80</system:Double>
 
-            <system:Double x:Key="ButtonWidth">50</system:Double>
+            <system:Double x:Key="ButtonWidth">40</system:Double>
             <system:Double x:Key="TextBlockWidth">80</system:Double>
             
             <Duration x:Key="PanelAnimationDuration">0:0:0.5</Duration>

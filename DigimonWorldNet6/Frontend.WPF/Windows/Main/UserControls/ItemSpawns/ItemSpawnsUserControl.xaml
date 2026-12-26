@@ -1,0 +1,34 @@
+<UserControl x:Class="DigimonWorld.Frontend.WPF.Windows.Main.UserControls.ItemSpawns.ItemSpawnsUserControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:itemSpawns="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.ItemSpawns"
+             Height="565"
+             Width="1093"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=itemSpawns:ItemSpawnsViewModel, IsDesignTimeCreatable=True}">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultTitleStyle.xaml" />
+                <ResourceDictionary Source="/Windows/Main/UserControls/ItemSpawns/DataTemplates/ItemSpawnTemplate.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border CornerRadius="8" BorderBrush="#90D9FA" BorderThickness="3" Background="#2E3841">
+        <Border CornerRadius="5" BorderBrush="Black" BorderThickness="3" Background="#2E3841" Padding="10">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource DefaultTitleStyle}" Text="{Binding Title}" Margin="10" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Message}" HorizontalAlignment="Center" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl Width="400" ItemsSource="{Binding Spawns}" ItemTemplate="{StaticResource ItemSpawnTemplate}" Focusable="False" />
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Border>
+</UserControl>

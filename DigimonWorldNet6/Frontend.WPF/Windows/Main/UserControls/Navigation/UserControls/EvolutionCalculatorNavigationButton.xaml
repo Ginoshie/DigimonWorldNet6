@@ -35,7 +35,7 @@
                     <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5">
                         <Image x:Name="AnimatedImage" Source="/Images/Icons/Menu/gauge-menu1.png" 
                                Width="{StaticResource ButtonWidth}" 
-                               Margin="5" 
+                               Margin="2" 
                                Stretch="Uniform"
                                RenderOptions.BitmapScalingMode="Fant" />
                         <TextBlock Width="{StaticResource TextBlockWidth}" TextAlignment="Center" TextWrapping="Wrap" Text="{x:Static c:UiText.EVOLUTION_CALCULATOR}" />

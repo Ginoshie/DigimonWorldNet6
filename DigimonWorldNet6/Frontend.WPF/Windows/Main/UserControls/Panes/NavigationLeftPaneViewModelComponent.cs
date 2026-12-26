@@ -9,6 +9,7 @@ using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.ItemSpawns;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.TamerVision;
 using ReactiveUI;
 
@@ -26,6 +27,7 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
     private readonly Lazy<DigiWikiUserControl> _digiWikiUserControl = new();
     private readonly Lazy<TamerVisionUserControl> _tamerVisionUserControl = new();
     private readonly Lazy<EvoTreeHelperUserControl> _evoTreeHelperUserControl = new();
+    private readonly Lazy<ItemSpawnsUserControl> _itemSpawnsUserControl = new();
     private readonly Lazy<CheatSheetUserControl> _cheatSheetUserControl = new();
 
     public NavigationLeftPaneViewModelComponent(Action<UserControl> setCurrentSelectedMainWindowContent)
@@ -43,6 +45,8 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
         ShowEvoTreeHelperCommand = new CommandHandler(ShowEvoTreeHelper);
         
+        ShowItemSpawnsCommand = new CommandHandler(ShowItemSpawns);
+
         ShowCheatSheetCommand = new CommandHandler(ShowCheatSheet);
 
         PaneOffset = PaneIsOpen ? PANEL_OPENED_X_OFFSET : PANEL_CLOSED_X_OFFSET;
@@ -66,6 +70,8 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
     public ICommand ShowEvoTreeHelperCommand { get; }
 
+    public ICommand ShowItemSpawnsCommand { get; }
+
     public ICommand ShowCheatSheetCommand { get; }
 
     public UserControl InitialContent => _evolutionCalculatorUserControl.Value;
@@ -77,6 +83,8 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
     private void ShowTamerWiki() => _setCurrentSelectedMainWindowContent(_tamerVisionUserControl.Value);
 
     private void ShowEvoTreeHelper() => _setCurrentSelectedMainWindowContent(_evoTreeHelperUserControl.Value);
+
+    private void ShowItemSpawns() => _setCurrentSelectedMainWindowContent(_itemSpawnsUserControl.Value);
 
     private void ShowCheatSheet() => _setCurrentSelectedMainWindowContent(_cheatSheetUserControl.Value);
 
