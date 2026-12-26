@@ -227,7 +227,7 @@
                 <Label Grid.Column="0" Grid.Row="0" Style="{StaticResource DefaultLabelStyle}" Content="Poop level:">
                     <Label.ToolTip>
                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
-                            <TextBlock Text="The happiness of your digimon." />
+                            <TextBlock Text="The poop level of your digimon." />
                         </ToolTip>
                     </Label.ToolTip>
                 </Label>
@@ -240,7 +240,7 @@
                          Text="{Binding PoopLevel}">
                     <TextBox.ToolTip>
                         <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                            <TextBlock Text="The happiness of your digimon." />
+                            <TextBlock Text="The poop level of your digimon." />
                         </ToolTip>
                     </TextBox.ToolTip>
                 </TextBox>
@@ -254,7 +254,7 @@
                 <Label Grid.Column="0" Grid.Row="0" Style="{StaticResource DefaultLabelStyle}" Content="Pooping timer:">
                     <Label.ToolTip>
                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
-                            <TextBlock Text="The discipline of your digimon." />
+                            <TextBlock Text="The time until your digimon has to poop again." />
                         </ToolTip>
                     </Label.ToolTip>
                 </Label>
@@ -267,7 +267,7 @@
                          Text="{Binding PoopingTimer}">
                     <TextBox.ToolTip>
                         <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                            <TextBlock Text="The discipline of your digimon." />
+                            <TextBlock Text="The time until your digimon has to poop again." />
                         </ToolTip>
                     </TextBox.ToolTip>
                 </TextBox>
@@ -281,7 +281,7 @@
                 <Label Grid.Column="0" Grid.Row="0" Style="{StaticResource DefaultLabelStyle}" Content="Tiredness:">
                     <Label.ToolTip>
                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
-                            <TextBlock Text="The virus count, when this reaches 16 your digimon will evolve into Sukamon." />
+                            <TextBlock Text="The tiredness of your digimon, from 80 it gets the tired condition." />
                         </ToolTip>
                     </Label.ToolTip>
                 </Label>
@@ -294,7 +294,7 @@
                          Text="{Binding Tiredness}">
                     <TextBox.ToolTip>
                         <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                            <TextBlock Text="The virus count, when this reaches 16 your digimon will evolve into Sukamon." />
+                            <TextBlock Text="The tiredness of your digimon, from 80 it gets the tired condition." />
                         </ToolTip>
                     </TextBox.ToolTip>
                 </TextBox>
@@ -308,7 +308,7 @@
                 <Label Grid.Column="0" Grid.Row="0" Style="{StaticResource DefaultLabelStyle}" Content="Energy level:">
                     <Label.ToolTip>
                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
-                            <TextBlock Text="The weight of your digimon." />
+                            <TextBlock Text="The energy level of your digimon." />
                         </ToolTip>
                     </Label.ToolTip>
                 </Label>
@@ -321,7 +321,7 @@
                          Text="{Binding EnergyLevel}">
                     <TextBox.ToolTip>
                         <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                            <TextBlock Text="The weight of your Digimon." />
+                            <TextBlock Text="The energy level of your digimon." />
                         </ToolTip>
                     </TextBox.ToolTip>
                 </TextBox>
@@ -335,7 +335,7 @@
                 <Label Grid.Column="0" Grid.Row="0" Style="{StaticResource DefaultLabelStyle}" Content="Hunger timer:">
                     <Label.ToolTip>
                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
-                            <TextBlock Text="The care mistakes for your digimon." />
+                            <TextBlock Text="The time until your digimon gets hungry." />
                         </ToolTip>
                     </Label.ToolTip>
                 </Label>
@@ -348,7 +348,7 @@
                          Text="{Binding HungryTimer}">
                     <TextBox.ToolTip>
                         <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                            <TextBlock Text="The care mistakes for your Digimon." />
+                            <TextBlock Text="The time until your digimon gets hungry." />
                         </ToolTip>
                     </TextBox.ToolTip>
                 </TextBox>
@@ -359,10 +359,10 @@
                     <ColumnDefinition Width="{StaticResource LabelTextboxSpacing}" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Label Grid.Column="0" Grid.Row="0" Style="{StaticResource DefaultLabelStyle}" Content="StarvationTimer:">
+                <Label Grid.Column="0" Grid.Row="0" Style="{StaticResource DefaultLabelStyle}" Content="Starvation timer:">
                     <Label.ToolTip>
                         <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
-                            <TextBlock Text="The battle count of your digimon." />
+                            <TextBlock Text="The time you have left to feed your hungry digimon, when it runs out you get a care mistake." />
                         </ToolTip>
                     </Label.ToolTip>
                 </Label>
@@ -375,7 +375,7 @@
                          Text="{Binding StarvationTimer}">
                     <TextBox.ToolTip>
                         <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                            <TextBlock Text="The battle count of your digimon." />
+                            <TextBlock Text="The time you have left to feed your hungry digimon, when it runs out you get a care mistake." />
                         </ToolTip>
                     </TextBox.ToolTip>
                 </TextBox>
