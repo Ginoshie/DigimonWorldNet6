@@ -146,6 +146,7 @@ Be aware that the site shows Digimon art and guide links to everyone. The deskto
 
 | Symptom | Cause |
 | --- | --- |
+| A click on a link or button does nothing now and then, it only looks pressed | The mouse moved a little during the click, so the browser started to drag the link or its image and sent no click. `js/drag.js` stops that. |
 | Images or font missing with `dotnet run`, fine when published | The development server returns an empty file for linked content. That is why `CopySharedAssets` in the `.csproj` makes real copies in `wwwroot`, which git ignores. |
 | The local site stays on "Loading 0%", `dotnet.<hash>.js` gives a 404 | The solution was built or tested while `dotnet run` was running, which replaced its files. Restart `dotnet run`. |
 | With `dotnet watch`, changed elements lose their style, or clicking them does nothing | Hot reload applied the change to a `.razor` file wrongly (seen with buttons in a `@foreach`, which lost all their attributes). Press Ctrl+R in the `dotnet watch` window and reload the page. |

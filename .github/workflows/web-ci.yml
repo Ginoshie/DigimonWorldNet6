@@ -63,7 +63,7 @@ jobs:
       - name: Check the published files
         working-directory: publish/wwwroot
         run: |
-          for file in index.html _headers robots.txt manifest.webmanifest service-worker.js service-worker-assets.js js/focus.js js/offline.js js/scroll.js Images/Web/AppIcons/icon-512.png css/app.css Fonts/DW1_US_Regular.ttf Images/Misc/app-icon.jpg \
+          for file in index.html _headers robots.txt manifest.webmanifest service-worker.js service-worker-assets.js js/drag.js js/focus.js js/offline.js js/scroll.js Images/Web/AppIcons/icon-512.png css/app.css Fonts/DW1_US_Regular.ttf Images/Misc/app-icon.jpg \
             Images/Icons/Digimon/agumon-icon.png Images/Icons/Items/Food/steak.png Images/Web/Digimon/MetalEtemon.webp Images/Icons/Labels/your-digimon-label.png \
             Images/Icons/Menu/menu.jpg Images/Wiki/AgeTopic/profile-section-screen.jpg Images/Wiki/PoopTopic/port.potty-shop.png; do
             test -f "$file" || { echo "::error::Missing $file"; exit 1; }
