@@ -15,10 +15,10 @@
         </TamerForm>
 
         <section class="outcome" aria-label="Result" tabindex="-1" @ref="_outcome">
-            <div aria-live="polite">
+            <div aria-live="polite" tabindex="-1" @ref="_narrator">
                 <Narrator Name="Jijimon" Image="Images/Web/Digimon/jijimon-narrator-left.webp" Text="@_text" IsFlipped="_result != EvolutionResult.Unknown" />
             </div>
-            <div class="result">
+            <div class="result" tabindex="-1" @ref="_images">
                 <div class="bevel"><img src="@ImagePath.DigimonArt(TamerStorage.Current.Digimon.ToString())" alt="@TamerStorage.Current.Digimon" /></div>
                 <svg viewBox="0 0 34 94" aria-hidden="true">
                     <path d="M 2 2 L 2 92 L 32 47 Z" fill="#575c60" />
@@ -49,6 +49,8 @@
                                       $"When done, press the \"{UiText.CALCULATE_BUTTON_TEXT}\" button to see the result.";
 
     private ElementReference _outcome;
+    private ElementReference _narrator;
+    private ElementReference _images;
     private EvolutionResult _result = EvolutionResult.Unknown;
     private string _text = INTRO_TEXT;
 
@@ -73,7 +75,10 @@
         _text = JijimonEvolutionCalculatorNarratorText.EvolutionResultCalculated(_result)
             .Replace(JijimonEvolutionCalculatorNarratorText.ShowEvolutionResultKeyWord, string.Empty);
 
-        // Brings the result into view on a small screen.
+        // Brings the result into view on a small screen: the images, or Jijimon when only the text has something to tell.
+        await (_result >= EvolutionResult.Agumon ? _images : _narrator).FocusAsync();
+
+        // Next to the stats both fit. Below each other this does nothing, because the css leaves out the box around them.
         await _outcome.FocusAsync();
     }
 }

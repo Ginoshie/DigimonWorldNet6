@@ -131,6 +131,7 @@ dd {
 
 h1:focus,
 .outcome:focus,
+.outcome > :focus,
 .told:focus {
     outline: none;
 }
@@ -1472,6 +1473,20 @@ main:has(> .topics) {
         grid-template-columns: minmax(0, var(--outcome));
     }
 
+    /* Jijimon on top, then the stats, then the images */
+    .outcome {
+        display: contents;
+    }
+
+    .outcome > :first-child {
+        order: -1;
+    }
+
+    /* Jijimon only starts out looking at the stats when they are next to it. */
+    .outcome .narrator img {
+        transform: scaleX(-1);
+    }
+
     /* The stats in two columns */
     .fields {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1685,11 +1700,6 @@ main:has(> .topics) {
 
     .speech {
         justify-self: stretch;
-    }
-
-    /* Jijimon always looks the same way: the images are below it here, not beside it. */
-    .outcome .narrator img {
-        transform: scaleX(-1);
     }
 
     .result {
