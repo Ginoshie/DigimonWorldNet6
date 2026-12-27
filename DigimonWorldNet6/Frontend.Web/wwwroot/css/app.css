@@ -239,7 +239,7 @@ main:has(> .pane) {
 .site-header .content {
     display: flex;
     flex-wrap: wrap;
-    gap: 7px 29px;
+    gap: 7px 14px;
     align-items: center;
     padding-top: 9px;
     padding-bottom: 9px;
@@ -262,26 +262,84 @@ main:has(> .pane) {
 /* All as wide as the widest, and as high as the highest */
 .site-header nav {
     display: grid;
-    grid-auto-columns: 1fr;
-    grid-auto-flow: column;
+    grid-template-columns: repeat(4, 1fr);
     gap: 7px;
     margin-right: auto;
 }
 
 .site-header nav a {
     display: flex;
-    gap: 7px;
+    gap: 5px;
     align-items: center;
     justify-content: center;
-    padding: 5px 9px;
+    padding: 5px 4px;
     color: var(--text);
+    font-size: 12px;
+    text-align: center;
     text-decoration: none;
 }
 
-.site-header nav img {
+/* The icons of the desktop app. The image has the still icon and the 24 frames of its animation next to each other. */
+.menu-icon {
+    flex: none;
     width: 29px;
     height: 29px;
-    object-fit: contain;
+    background: 0 0 / 2500% 100% no-repeat;
+}
+
+.calculator-icon {
+    background-image: url("../Images/Web/Menu/calculator.png");
+}
+
+.evo-tree-icon {
+    background-image: url("../Images/Web/Menu/evo-tree.png");
+}
+
+.digi-wiki-icon {
+    background-image: url("../Images/Web/Menu/digi-wiki.png");
+}
+
+.tamer-icon {
+    background: url("../Images/Web/Menu/tamer.png") center / contain no-repeat;
+}
+
+/* Plays while the mouse is over the button, as in the desktop app. */
+@media (hover: hover) {
+    .site-header nav a:hover .menu-icon {
+        animation: menu-icon 2.4s steps(24, jump-none) infinite;
+    }
+
+    .site-header nav a:hover .tamer-icon {
+        animation: hop 0.6s steps(1) infinite;
+    }
+}
+
+/* A phone has no mouse: there it plays once on the page you open. */
+@media (hover: none) {
+    .site-header nav a.active .menu-icon {
+        animation: menu-icon 2.4s steps(24, jump-none);
+    }
+
+    .site-header nav a.active .tamer-icon {
+        animation: hop 0.6s steps(1) 4;
+    }
+}
+
+@keyframes menu-icon {
+    /* The first frame after the still icon */
+    from {
+        background-position-x: calc(100% / 24);
+    }
+
+    to {
+        background-position-x: 100%;
+    }
+}
+
+@keyframes hop {
+    50% {
+        transform: translateY(-3px);
+    }
 }
 
 .game-version {
@@ -1182,6 +1240,10 @@ main:has(> .topics) {
     .narrator img {
         transition: none;
     }
+
+    .site-header nav .menu-icon {
+        animation: none !important;
+    }
 }
 
 /* Every page fits on a maximized window of 2560 x 1440 without scrolling. */
@@ -1250,6 +1312,71 @@ main:has(> .topics) {
     }
 }
 
+/* About & Credits. Both lists have the same columns, so they line up. */
+.about dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin: 14px 0;
+}
+
+.about dt {
+    text-align: right;
+}
+
+.about dd {
+    overflow-wrap: anywhere;
+}
+
+.about-links {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    width: max-content;
+    margin: 0 auto;
+}
+
+.copyright {
+    text-align: center;
+}
+
+/* The dots of this font are so narrow that 1.0.0 looks like 100. */
+.version {
+    font-kerning: none;
+    letter-spacing: 3px;
+}
+
+/* A button per version, the newest first */
+.versions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    justify-content: center;
+    margin-top: 14px;
+}
+
+.versions .button {
+    width: 104px;
+}
+
+.release {
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+}
+
+.release ul {
+    width: min(100%, var(--outcome));
+    margin: 0;
+    padding-left: 22px;
+    font-weight: normal;
+    font-size: calc(1em + 1pt);
+}
+
+.release li + li {
+    margin-top: 5px;
+}
+
 /* Before and outside Blazor */
 .loading {
     padding: 30vh 14px;
@@ -1293,6 +1420,26 @@ main:has(> .topics) {
     background: var(--speech);
 }
 
+/* The header has to stay one row. */
+@media (max-width: 1320px) {
+    .site-header .content {
+        column-gap: 7px;
+    }
+
+    /* Still read out by a screen reader. */
+    .game-version span {
+        position: absolute;
+        clip-path: inset(50%);
+    }
+}
+
+/* The names of the buttons on two lines */
+@media (min-width: 991px) and (max-width: 1200px) {
+    .site-header nav {
+        grid-template-columns: repeat(4, 120px);
+    }
+}
+
 @media (max-width: 1280px) {
     :root {
         --space: 14px;
@@ -1301,28 +1448,6 @@ main:has(> .topics) {
     /* The longest text takes more lines here. */
     .topic .speech {
         min-height: 408px;
-    }
-
-    /* Three equally wide buttons need more room, and the header has to stay one row. */
-    .site-header .content {
-        column-gap: 7px;
-    }
-
-    .site-header nav a {
-        gap: 5px;
-        padding-right: 4px;
-        padding-left: 4px;
-        font-size: 12px;
-    }
-
-    .site-header nav img {
-        width: 26px;
-    }
-
-    /* Still read out by a screen reader. */
-    .game-version span {
-        position: absolute;
-        clip-path: inset(50%);
     }
 }
 
@@ -1701,6 +1826,12 @@ main:has(> .topics) {
         --arrow: 18px;
     }
 
+    /* The address of the channel has to fit on one line. */
+    .about dl {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        font-size: 12.5px;
+    }
+
     /* The title and the game version together are as wide as the buttons below them. */
     /* On a row of its own when the longest name does not fit next to the title. */
     .game-version {
@@ -1716,7 +1847,6 @@ main:has(> .topics) {
         gap: 4px;
         padding: 4px 2px;
         font-size: 11.7px;
-        text-align: center;
     }
 }
 

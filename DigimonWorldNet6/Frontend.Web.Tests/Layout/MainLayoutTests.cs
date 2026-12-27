@@ -18,6 +18,8 @@ public sealed class MainLayoutTests : WebTestBase
     [TestCase("wiki", "Digi-Wiki")]
     [TestCase("wiki/weight", "Weight")]
     [TestCase("wiki/nothing", "Digi-Wiki")]
+    [TestCase("about", "About & Credits")]
+    [TestCase("release-notes/1-0-0", "Release notes")]
     [TestCase("nothing", "Not found")]
     public void App_ShouldShowThePageOfTheAddress(string address, string expectedTitle)
     {
@@ -39,6 +41,17 @@ public sealed class MainLayoutTests : WebTestBase
 
         // Assert
         sut.Find("main").InnerHtml.Trim().ShouldBe("<p>content</p>");
+    }
+
+    [Test]
+    public void Menu_ShouldHaveAnIconAndANameForEveryPage()
+    {
+        // Act
+        IRenderedComponent<MainLayout> sut = Context.Render<MainLayout>();
+
+        // Assert
+        sut.FindAll("nav a").Select(link => link.TextContent).ShouldBe(["Evolution Calculator", "Evolution Tree", "Digi-Wiki", "About & Credits"]);
+        sut.FindAll("nav a .menu-icon").Count.ShouldBe(4);
     }
 
     [TestCase("Original", GameVariant.Original)]

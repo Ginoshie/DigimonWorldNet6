@@ -1,0 +1,53 @@
+@page "/about"
+
+<PageTitle>@AboutText.ABOUT_AND_CREDITS - @UiText.TOOL_NAME</PageTitle>
+
+<h1 class="visually-hidden">@AboutText.ABOUT_AND_CREDITS</h1>
+
+<section class="about">
+    <h2>@AboutText.ABOUT</h2>
+    <dl>
+        <dt>@AboutText.TITLE_LABEL</dt>
+        <dd>@AboutText.TITLE</dd>
+        <dt>@AboutText.CREATED_BY_LABEL</dt>
+        <dd>@AboutText.CREATED_BY</dd>
+        <dt>@AboutText.CONTACT_LABEL</dt>
+        <dd>@UiText.CONTACT_EMAIL_ADDRESS</dd>
+        <dt>@AboutText.YOUTUBE_LABEL</dt>
+        <dd>@Url.YOUTUBE_ADDRESS</dd>
+        <dt>@AboutText.VERSION_LABEL</dt>
+        <dd><span class="version">@ReleaseNotes.CurrentVersion</span></dd>
+    </dl>
+    <div class="about-links">
+        <a class="button" href="@($"mailto:{UiText.CONTACT_EMAIL_ADDRESS}")">Send e-mail</a>
+        <a class="button" href="@($"https://{Url.YOUTUBE_ADDRESS}")" target="_blank" rel="noopener">@AboutText.GO_TO_YOUTUBE</a>
+    </div>
+</section>
+
+<section class="about">
+    <h2>@AboutText.CREDITS</h2>
+    <dl>
+        <dt>@AboutText.EVOLUTION_CRITERIA_LABEL</dt>
+        <dd>@AboutText.EVOLUTION_CRITERIA</dd>
+        <dt>@AboutText.EVOLUTION_SPRITES_LABEL</dt>
+        <dd>@AboutText.EVOLUTION_SPRITES</dd>
+        <dt>@AboutText.DIGIMON_SPRITES_LABEL</dt>
+        <dd>@AboutText.DIGIMON_SPRITES</dd>
+        <dt>@AboutText.TAMER_SPRITE_LABEL</dt>
+        <dd>@AboutText.TAMER_SPRITE</dd>
+        <dt>@AboutText.DIGIMON_IMAGES_LABEL</dt>
+        <dd>@AboutText.DIGIMON_IMAGES</dd>
+    </dl>
+</section>
+
+<section class="about">
+    <h2>@ReleaseNotes.TITLE</h2>
+    <div class="versions">
+        @foreach (Release release in ReleaseNotes.Releases)
+        {
+            <a class="button version" href="@($"release-notes/{release.Slug}")">@release.Version</a>
+        }
+    </div>
+</section>
+
+<p class="copyright">@AboutText.COPYRIGHT</p>

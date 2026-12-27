@@ -5,6 +5,7 @@
                               xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                               xmlns:aboutAndCredits="clr-namespace:DigimonWorld.Frontend.WPF.Windows.AboutAndCredits"
                               xmlns:baseClasses="clr-namespace:DigimonWorld.Frontend.WPF.Windows.BaseClasses"
+                              xmlns:c="clr-namespace:DigimonWorld.Frontend.Common.Constants;assembly=Frontend.Common"
                               mc:Ignorable="d"
                               d:DataContext="{d:DesignInstance Type=aboutAndCredits:AboutAndCreditsWindowViewModel, IsDesignTimeCreatable=True}"
                               Title="Configuration"
@@ -52,8 +53,6 @@
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
                                 <RowDefinition Height="25" />
                             </Grid.RowDefinitions>
                             <Grid.ColumnDefinitions>
@@ -61,14 +60,14 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             
-                            <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource DefaultTitleStyle}" Text="About" Margin="10" />
-                            <Label Grid.Row="1" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Title:" Margin="10, 0, 5, 0" />
-                            <Label Grid.Row="2" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Created by:" Margin="10, 0, 5, 0" />
-                            <Label Grid.Row="3" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Contact:" Margin="10, 0, 5, 0" />
-                            <Label Grid.Row="4" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Youtube:" Margin="10, 0, 5, 0" />
-                            <Label Grid.Row="5" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Version:" Margin="10, 0, 5, 0" />
-                            <Label Grid.Row="1" Grid.Column="1" Style="{StaticResource DefaultLabelStyle}" HorizontalAlignment="Left" Content="Digimon World Tool" />
-                            <Label Grid.Row="2" Grid.Column="1" Style="{StaticResource DefaultLabelStyle}" HorizontalAlignment="Left" Content="Ginoshie" />
+                            <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource DefaultTitleStyle}" Text="{x:Static c:AboutText.ABOUT}" Margin="10" />
+                            <Label Grid.Row="1" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.TITLE_LABEL}" Margin="10, 0, 5, 0" />
+                            <Label Grid.Row="2" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.CREATED_BY_LABEL}" Margin="10, 0, 5, 0" />
+                            <Label Grid.Row="3" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.CONTACT_LABEL}" Margin="10, 0, 5, 0" />
+                            <Label Grid.Row="4" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.YOUTUBE_LABEL}" Margin="10, 0, 5, 0" />
+                            <Label Grid.Row="5" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.VERSION_LABEL}" Margin="10, 0, 5, 0" />
+                            <Label Grid.Row="1" Grid.Column="1" Style="{StaticResource DefaultLabelStyle}" HorizontalAlignment="Left" Content="{x:Static c:AboutText.TITLE}" />
+                            <Label Grid.Row="2" Grid.Column="1" Style="{StaticResource DefaultLabelStyle}" HorizontalAlignment="Left" Content="{x:Static c:AboutText.CREATED_BY}" />
                             <Label Grid.Row="3" Grid.Column="1" Style="{StaticResource DefaultLabelStyle}" HorizontalAlignment="Left" Content="{Binding ContactEmailAddress}" />
                             <Label Grid.Row="4" Grid.Column="1" Style="{StaticResource DefaultLabelStyle}" HorizontalAlignment="Left" Content="{Binding YoutubeAddress}" />
                             <Label Grid.Row="5" Grid.Column="1" Style="{StaticResource DefaultLabelStyle}" HorizontalAlignment="Left" Content="{Binding VersionText}" />
@@ -81,30 +80,26 @@
                                         Content="Copy e-mail"
                                         Command="{Binding CopyContactEmailCommand}" />
                                 <Button Style="{StaticResource DefaultSmallButtonStyle}"
-                                        Content="Go to youtube"
+                                        Content="{x:Static c:AboutText.GO_TO_YOUTUBE}"
                                         Margin="5, 0, 0, 0"
                                         Command="{Binding OpenYoutubeWebsiteCommand}" />
                             </StackPanel>
                             
-                            <TextBlock Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource DefaultTitleStyle}" Text="Credits" Margin="10" />
-                            <Label Grid.Row="9" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Support and love:" Margin="10, 0, 5, 0" />
-                            <Label Grid.Row="10" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Giromon witty text:" Margin="10, 0, 5, 0" />
-                            <Label Grid.Row="11" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Evolution criteria:" Margin="10, 0, 5, 0" />
-                            <Label Grid.Row="12" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Evolution sprites:" Margin="10, 0, 5, 0" />
-                            <Label Grid.Row="13" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Digimon sprites:" Margin="10, 0, 5, 0" />
-                            <Label Grid.Row="14" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Digi-Radar sprites:" Margin="10, 0, 5, 0" />
-                            <Label Grid.Row="15" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Digimon images:" Margin="10, 0, 5, 0" />
-                            <Label Grid.Row="9" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}" Content="Flaminamigo" />
-                            <Label Grid.Row="10" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}" Content="Flaminamigo" />
-                            <Label Grid.Row="11" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}" Content="Harceru" />
-                            <Label Grid.Row="12" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}" Content="Rommstar" />
-                            <Label Grid.Row="13" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}" Content="www.digimon.fandom.com" />
-                            <Label Grid.Row="14" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}">
-                                <TextBlock Text="@placebo_yue" />
+                            <TextBlock Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource DefaultTitleStyle}" Text="{x:Static c:AboutText.CREDITS}" Margin="10" />
+                            <Label Grid.Row="9" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.EVOLUTION_CRITERIA_LABEL}" Margin="10, 0, 5, 0" />
+                            <Label Grid.Row="10" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.EVOLUTION_SPRITES_LABEL}" Margin="10, 0, 5, 0" />
+                            <Label Grid.Row="11" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.DIGIMON_SPRITES_LABEL}" Margin="10, 0, 5, 0" />
+                            <Label Grid.Row="12" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Digi-Radar sprites:" Margin="10, 0, 5, 0" />
+                            <Label Grid.Row="13" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.DIGIMON_IMAGES_LABEL}" Margin="10, 0, 5, 0" />
+                            <Label Grid.Row="9" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.EVOLUTION_CRITERIA}" />
+                            <Label Grid.Row="10" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.EVOLUTION_SPRITES}" />
+                            <Label Grid.Row="11" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.DIGIMON_SPRITES}" />
+                            <Label Grid.Row="12" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}">
+                                <TextBlock Text="{x:Static c:AboutText.TAMER_SPRITE}" />
                             </Label>
-                            <Label Grid.Row="15" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}" Content="www.grindosaur.com" />
+                            <Label Grid.Row="13" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.DIGIMON_IMAGES}" />
 
-                            <Button Grid.Row="16" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource DefaultButtonStyle}"
+                            <Button Grid.Row="14" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource DefaultButtonStyle}"
                                     HorizontalAlignment="Center"
                                     Padding="10"
                                     Margin="0, 15, 0, 5"
@@ -116,8 +111,8 @@
                                 </Button.ToolTip>
                             </Button>
 
-                            <Label Grid.Row="17" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Center" Style="{StaticResource DefaultLabelStyle}"
-                                   Content="© 2026 Ginoshie - Non-commercial use only." />
+                            <Label Grid.Row="15" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Center" Style="{StaticResource DefaultLabelStyle}"
+                                   Content="{x:Static c:AboutText.COPYRIGHT}" />
                         </Grid>
                     </Border>
                 </Border>

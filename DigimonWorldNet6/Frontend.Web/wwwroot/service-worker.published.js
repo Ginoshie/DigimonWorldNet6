@@ -9,7 +9,8 @@ const NEEDED_AT_ONCE = [
     /^\/index\.html$/,
     /^\/manifest\.webmanifest$/,
     /^\/(_framework|css|js|Fonts)\//,
-    /^\/Images\/(Icons|Web)\/Digimon\//
+    /^\/Images\/(Icons|Web)\/Digimon\//,
+    /^\/Images\/Web\/Menu\//
 ];
 
 const files = new Map(self.assetsManifest.assets.map(asset => {

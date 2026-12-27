@@ -1,0 +1,29 @@
+@page "/release-notes/{Slug}"
+
+<PageTitle>@ReleaseNotes.TITLE - @UiText.TOOL_NAME</PageTitle>
+
+<article class="release">
+    <h1>@ReleaseNotes.TITLE</h1>
+    @if (_release is null)
+    {
+        <p>There is no such version.</p>
+    } else
+    {
+        <h2 class="version">@_release.Version</h2>
+        <ul>
+            @foreach (string change in _release.Changes)
+            {
+                <li>@change</li>
+            }
+        </ul>
+    }
+    <a class="button" href="about">Back to @AboutText.ABOUT_AND_CREDITS</a>
+</article>
+
+@code {
+    private Release? _release;
+
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    protected override void OnParametersSet() => _release = ReleaseNotes.Releases.FirstOrDefault(release => release.Slug == Slug);
+}
