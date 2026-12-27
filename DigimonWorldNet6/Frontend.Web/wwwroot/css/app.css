@@ -1390,6 +1390,13 @@ main:has(> .topics) {
     margin-top: 5px;
 }
 
+/* A list with a line on two lines gets all the space there is, which leaves a gap on the right. This is the width of its longest line then. */
+@media (max-width: 830px) {
+    .release ul {
+        max-width: 632px;
+    }
+}
+
 /* Before and outside Blazor */
 .loading {
     padding: 30vh 14px;
@@ -1763,6 +1770,11 @@ main:has(> .topics) {
         align-content: start;
         padding-top: 14px;
         padding-bottom: 14px;
+    }
+
+    /* This page has no picture that has to stay in its place, so it is in the middle as on a monitor. */
+    main:has(> .release) {
+        align-content: center;
     }
 
     /* Shellmon and the topics below it are one part here, without the line between them. */
