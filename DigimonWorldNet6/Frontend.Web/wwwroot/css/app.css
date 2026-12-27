@@ -286,7 +286,7 @@ main:has(> .pane) {
     justify-content: center;
     padding: 5px 4px;
     color: var(--text);
-    font-size: 12px;
+    font-size: 13.5px;
     text-align: center;
     text-decoration: none;
 }
@@ -1433,8 +1433,16 @@ main:has(> .topics) {
     background: var(--speech);
 }
 
+/* The header is as wide as the border around the content, so everything fits on one row. */
+@media (min-width: 1371px) {
+    .site-header .content {
+        --content: 1244px;
+        column-gap: 7px;
+    }
+}
+
 /* The header has to stay one row. */
-@media (max-width: 1320px) {
+@media (max-width: 1370px) {
     .site-header .content {
         column-gap: 7px;
     }
@@ -1447,7 +1455,7 @@ main:has(> .topics) {
 }
 
 /* The names of the buttons on two lines */
-@media (min-width: 991px) and (max-width: 1200px) {
+@media (min-width: 991px) and (max-width: 1250px) {
     .site-header nav {
         grid-template-columns: repeat(4, 120px);
     }
@@ -1859,7 +1867,7 @@ main:has(> .topics) {
         flex-direction: column;
         gap: 4px;
         padding: 4px 2px;
-        font-size: 11.7px;
+        font-size: 13px;
     }
 }
 
@@ -1868,5 +1876,12 @@ main:has(> .topics) {
     .site-title {
         gap: 5px;
         font-size: 16px;
+    }
+}
+
+/* The names of the buttons still on two lines on the smallest phones */
+@media (max-width: 370px) {
+    .site-header nav a {
+        font-size: 11.7px;
     }
 }
