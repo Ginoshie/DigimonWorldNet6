@@ -13,7 +13,7 @@
         </label>
         <label>
             <span>E-mail (optional, for a reply)</span>
-            <input type="email" autocomplete="email" maxlength="200" @bind="_email" />
+            <input type="email" autocomplete="email" maxlength="200" pattern="@EMAIL_PATTERN" title="Like name@@example.com" @bind="_email" />
         </label>
         <label>
             <span>Message</span>
@@ -33,6 +33,9 @@
 }
 
 @code {
+    /// <summary>The same as in functions/api/contact.js. By itself a browser also accepts an address without a dot, like name@example.</summary>
+    private const string EMAIL_PATTERN = @"[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+";
+
     [Parameter] public EventCallback OnSent { get; set; }
 
     private ElementReference _captcha;

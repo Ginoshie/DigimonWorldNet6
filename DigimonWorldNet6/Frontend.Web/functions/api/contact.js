@@ -25,7 +25,7 @@ export async function onRequestPost({ request, env }) {
         return answer(400);
     }
 
-    // The form has the same limits, but a bot does not need the form.
+    // The form has the same limits and the same pattern for the address, but a bot does not need the form.
     const name = read(form, 'name', 100);
     const email = read(form, 'email', 200);
     const message = read(form, 'message', 5000);
