@@ -1380,14 +1380,16 @@ main:has(> .topics) {
 }
 
 .release ul {
-    width: min(100%, var(--outcome));
+    max-width: var(--outcome);
     margin: 0;
-    padding-left: 22px;
+    padding: 0;
     font-size: calc(1em + 1pt);
+    text-align: center;
+    list-style: none;
 }
 
 .release li + li {
-    margin-top: 5px;
+    margin-top: 9px;
 }
 
 /* Before and outside Blazor */

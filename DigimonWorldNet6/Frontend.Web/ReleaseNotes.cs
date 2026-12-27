@@ -6,22 +6,14 @@ public sealed record Release(string Version, IReadOnlyList<string> Changes)
     public string Slug => Version.Replace('.', '-');
 }
 
-/// <summary>The releases of the website, newest first. Add one on top before a release with "Website CD": its version is the version of the site,
-/// apart from the one of the desktop app in Version.props.</summary>
+/// <summary>The releases of the website, newest first. The version on top is the version of the site, apart from the one of the desktop app in
+/// Version.props. Only add one when the owner asks for a new version, not for every release with "Website CD".</summary>
 public static class ReleaseNotes
 {
     public const string TITLE = "Release notes";
 
     public static IReadOnlyList<Release> Releases { get; } =
     [
-        new("1.0.2",
-        [
-            "The text on the menu buttons is bigger."
-        ]),
-        new("1.0.1",
-        [
-            "Plain text is no longer bold, so it is easier to read."
-        ]),
         new("1.0.0",
         [
             "The first version of the website.",
