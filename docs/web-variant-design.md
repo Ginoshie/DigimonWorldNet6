@@ -111,7 +111,7 @@ There is no database or login, and the only server code is the one of the contac
 
 The button "Send e-mail" on `/about` opens it (`ContactForm.razor`). `functions/api/contact.js` runs on Cloudflare as a [Pages Function](https://developers.cloudflare.com/pages/functions/) and mails the message with [Resend](https://resend.com).
 
-- [Turnstile](https://developers.cloudflare.com/turnstile/) checks that the visitor is not a bot. The server code asks Cloudflare whether the check is real, so skipping the form does not help. A check works once, for five minutes.
+- [Turnstile](https://developers.cloudflare.com/turnstile/) checks that the visitor is not a bot. The server code asks Cloudflare whether the check is real, so skipping the form does not help. A check works once, for five minutes. It runs in the background: its box only shows up when the visitor has to do something.
 - The address and the subject are fixed in the server code, so it cannot send mail to anybody else. The message is sent as plain text, and the server code checks the length of every field again.
 - The secret keys are only in the Pages project at Cloudflare: `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY`. The site key in `js/captcha.js` is public.
 - Resend only sends to the address of its own account without a domain, so that account must have the address in `contact.js`. The free plan sends 100 messages per day.

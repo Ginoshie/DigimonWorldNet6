@@ -109,7 +109,7 @@ public sealed class ContactFormTests : WebTestBase
         sut.Find("form").Submit();
 
         // Assert
-        sut.WaitForElement("[role=alert]").TextContent.ShouldBe("Do the check above first.");
+        sut.WaitForElement("[role=alert]").TextContent.ShouldBe("The bot check is not done yet. Do it above, or try again in a moment.");
         handler.Sent.ShouldBeEmpty();
     }
 

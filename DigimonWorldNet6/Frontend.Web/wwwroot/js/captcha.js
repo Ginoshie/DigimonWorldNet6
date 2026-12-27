@@ -22,6 +22,8 @@ window.captcha = {
                 // Not a secret, and it only works on the address of the site.
                 sitekey: '0x4AAAAAAHEcO6aAIju0097V',
                 theme: 'dark',
+                // Hidden, unless Cloudflare wants the visitor to do something.
+                appearance: 'interaction-only',
                 size: element.clientWidth < 300 ? 'compact' : 'normal'
             });
         }
@@ -29,9 +31,14 @@ window.captcha = {
         return true;
     },
 
-    // Empty when the check is not done yet. It can be used once.
-    takeAnswer() {
-        const answer = turnstile.getResponse(this.id);
+    // Empty when the check is not done after five seconds. It can be used once.
+    async takeAnswer() {
+        let answer = turnstile.getResponse(this.id);
+
+        for (let i = 0; !answer && i < 20; i++) {
+            await new Promise(resolve => setTimeout(resolve, 250));
+            answer = turnstile.getResponse(this.id);
+        }
 
         if (answer) {
             turnstile.reset(this.id);
