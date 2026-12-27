@@ -30,7 +30,7 @@
 
     <!-- The site keeps the names the files have in Frontend.Common, which is what ImagePath and WikiCatalog return. -->
     <ItemGroup>
-        <SharedAsset Include="../Frontend.Common/Images/Icons/**/*.png;../Frontend.Common/Images/Icons/**/*.jpg" Folder="Images/Icons/" />
+        <SharedAsset Include="../Frontend.Common/Images/Icons/**/*.png;../Frontend.Common/Images/Icons/**/*.jpg" Exclude="../Frontend.Common/Images/Icons/Items/ById/**;../Frontend.Common/Images/Icons/Menu/Animations/**;../Frontend.Common/Images/Icons/Digimon/Wild/**;../Frontend.Common/Images/Icons/Map/**" Folder="Images/Icons/" />
         <SharedAsset Include="../Frontend.Common/Images/Wiki/**/*" Folder="Images/Wiki/" />
         <SharedAsset Include="../Frontend.Common/Images/Misc/app-icon.jpg" Folder="Images/Misc/" />
         <SharedAsset Include="../Frontend.Common/Images/Web/**/*" Folder="Images/Web/" />
