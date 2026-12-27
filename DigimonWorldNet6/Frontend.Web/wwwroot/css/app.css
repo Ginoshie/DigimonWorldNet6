@@ -1379,17 +1379,15 @@ main:has(> .topics) {
     justify-items: center;
 }
 
+/* As wide as the longest line, so the block is in the middle and its text starts on the left. */
 .release ul {
-    max-width: var(--outcome);
     margin: 0;
-    padding: 0;
+    padding-left: 18px;
     font-size: calc(1em + 1pt);
-    text-align: center;
-    list-style: none;
 }
 
 .release li + li {
-    margin-top: 9px;
+    margin-top: 5px;
 }
 
 /* Before and outside Blazor */
