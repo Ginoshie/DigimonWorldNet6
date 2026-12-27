@@ -12,9 +12,12 @@ namespace Frontend.Web.Tests.Components;
 [TestFixture]
 public sealed class ContactFormTests : WebTestBase
 {
+    private int _timesSent;
+
     [SetUp]
     public void SetUp()
     {
+        _timesSent = 0;
         Context.JSInterop.Setup<bool>("captcha.show", _ => true).SetResult(true);
         Context.JSInterop.Setup<string?>("captcha.takeAnswer").SetResult("checked");
     }
@@ -27,7 +30,7 @@ public sealed class ContactFormTests : WebTestBase
     {
         // Arrange
         FakeHandler handler = UseAnswer(HttpStatusCode.OK);
-        IRenderedComponent<ContactForm> sut = Context.Render<ContactForm>();
+        IRenderedComponent<ContactForm> sut = RenderForm();
         sut.Find("input[type=text]").Change("Tai");
         sut.Find("input[type=email]").Change("tai@example.com");
         sut.Find("textarea").Change(" Nice & useful ");
@@ -36,8 +39,7 @@ public sealed class ContactFormTests : WebTestBase
         sut.Find("form").Submit();
 
         // Assert
-        sut.WaitForElement(".contact-result");
-        sut.FindAll("form").ShouldBeEmpty();
+        sut.WaitForAssertion(() => _timesSent.ShouldBe(1));
 
         System.Collections.Specialized.NameValueCollection sent = HttpUtility.ParseQueryString(handler.Sent.Single());
         sent["name"].ShouldBe("Tai");
@@ -51,14 +53,14 @@ public sealed class ContactFormTests : WebTestBase
     {
         // Arrange
         FakeHandler handler = UseAnswer(HttpStatusCode.OK);
-        IRenderedComponent<ContactForm> sut = Context.Render<ContactForm>();
+        IRenderedComponent<ContactForm> sut = RenderForm();
         sut.Find("textarea").Change("Hello");
 
         // Act
         sut.Find("form").Submit();
 
         // Assert
-        sut.WaitForElement(".contact-result");
+        sut.WaitForAssertion(() => _timesSent.ShouldBe(1));
         HttpUtility.ParseQueryString(handler.Sent.Single())["message"].ShouldBe("Hello");
     }
 
@@ -68,7 +70,7 @@ public sealed class ContactFormTests : WebTestBase
     {
         // Arrange
         UseAnswer(answer);
-        IRenderedComponent<ContactForm> sut = Context.Render<ContactForm>();
+        IRenderedComponent<ContactForm> sut = RenderForm();
         sut.Find("textarea").Change("Hello");
 
         // Act
@@ -79,6 +81,7 @@ public sealed class ContactFormTests : WebTestBase
         error.QuerySelector("a")!.GetAttribute("href").ShouldBe("mailto:ginoshie@gmail.com");
         sut.Find("textarea").GetAttribute("value").ShouldBe("Hello");
         sut.Find("button").HasAttribute("disabled").ShouldBeFalse();
+        _timesSent.ShouldBe(0);
     }
 
     [Test]
@@ -86,7 +89,7 @@ public sealed class ContactFormTests : WebTestBase
     {
         // Arrange
         FakeHandler handler = UseAnswer(HttpStatusCode.OK);
-        IRenderedComponent<ContactForm> sut = Context.Render<ContactForm>();
+        IRenderedComponent<ContactForm> sut = RenderForm();
         sut.Find("textarea").Change("   ");
 
         // Act
@@ -94,6 +97,7 @@ public sealed class ContactFormTests : WebTestBase
 
         // Assert
         handler.Sent.ShouldBeEmpty();
+        _timesSent.ShouldBe(0);
     }
 
     [Test]
@@ -102,7 +106,7 @@ public sealed class ContactFormTests : WebTestBase
         // Arrange
         FakeHandler handler = UseAnswer(HttpStatusCode.OK);
         Context.JSInterop.Setup<string?>("captcha.takeAnswer").SetResult(string.Empty);
-        IRenderedComponent<ContactForm> sut = Context.Render<ContactForm>();
+        IRenderedComponent<ContactForm> sut = RenderForm();
         sut.Find("textarea").Change("Hello");
 
         // Act
@@ -111,6 +115,7 @@ public sealed class ContactFormTests : WebTestBase
         // Assert
         sut.WaitForElement("[role=alert]").TextContent.ShouldBe("The bot check is not done yet. Do it above, or try again in a moment.");
         handler.Sent.ShouldBeEmpty();
+        _timesSent.ShouldBe(0);
     }
 
     [Test]
@@ -121,14 +126,18 @@ public sealed class ContactFormTests : WebTestBase
         Context.JSInterop.Setup<bool>("captcha.show", _ => true).SetResult(false);
 
         // Act
-        IRenderedComponent<ContactForm> sut = Context.Render<ContactForm>();
+        IRenderedComponent<ContactForm> sut = RenderForm();
         sut.Find("textarea").Change("Hello");
         sut.Find("form").Submit();
 
         // Assert
         sut.WaitForElement("[role=alert] a").GetAttribute("href").ShouldBe("mailto:ginoshie@gmail.com");
         handler.Sent.ShouldBeEmpty();
+        _timesSent.ShouldBe(0);
     }
+
+    private IRenderedComponent<ContactForm> RenderForm() =>
+        Context.Render<ContactForm>(parameters => parameters.Add(form => form.OnSent, () => _timesSent++));
 
     private static FakeHandler UseAnswer(HttpStatusCode? answer)
     {

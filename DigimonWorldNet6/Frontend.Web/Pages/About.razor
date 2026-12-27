@@ -29,10 +29,14 @@
             @* Stays after the first time, so closing the form does not lose the message. *@
             @if (_formNumber > 0)
             {
-                <ContactForm @key="_formNumber" OnSent="() => _isSent = true" />
+                <ContactForm @key="_formNumber" OnSent="CloseSentForm" />
             }
         </div>
     </div>
+    @if (_isSent)
+    {
+        <p class="contact-result" role="status">Your message is sent. Thank you!</p>
+    }
 </section>
 
 <section class="about">
@@ -79,6 +83,12 @@
             _formNumber++;
             _isSent = false;
         }
+    }
+
+    private void CloseSentForm()
+    {
+        _isWriting = false;
+        _isSent = true;
     }
 
     private async Task CopyAsync()

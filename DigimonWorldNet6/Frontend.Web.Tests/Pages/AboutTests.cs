@@ -55,19 +55,22 @@ public sealed class AboutTests : WebTestBase
     }
 
     [Test]
-    public async Task SendEmail_ShouldGiveANewForm_AfterAMessageIsSent()
+    public async Task Form_ShouldCloseAndThank_AndBeEmptyTheNextTime_WhenTheMessageIsSent()
     {
         // Arrange
         IRenderedComponent<About> sut = Context.Render<About>();
         sut.FindAll(".about-links button")[0].Click();
         sut.Find("textarea").Change("Hello");
+
+        // Act and assert
         await sut.InvokeAsync(sut.FindComponent<ContactForm>().Instance.OnSent.InvokeAsync);
+        sut.FindAll(".slide.open").ShouldBeEmpty();
+        sut.FindAll(".about-links button")[0].GetAttribute("aria-expanded").ShouldBe("false");
+        sut.FindAll(".contact-result").Count.ShouldBe(1);
 
-        // Act
         sut.FindAll(".about-links button")[0].Click();
-        sut.FindAll(".about-links button")[0].Click();
-
-        // Assert
+        sut.FindAll(".slide.open").Count.ShouldBe(1);
+        sut.FindAll(".contact-result").ShouldBeEmpty();
         sut.Find("textarea").GetAttribute("value").ShouldBeNullOrEmpty();
     }
 
