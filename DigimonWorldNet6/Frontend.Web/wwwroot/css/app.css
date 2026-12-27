@@ -1416,6 +1416,12 @@ main:has(> .topics) {
     text-align: center;
 }
 
+/* Below the field it is about */
+.contact .field-error {
+    justify-self: start;
+    text-align: left;
+}
+
 .contact a {
     color: inherit;
 }

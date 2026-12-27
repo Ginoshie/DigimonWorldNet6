@@ -1,19 +1,29 @@
 @* Opens below the button "Send e-mail" of the About page. *@
+@using System.Text.RegularExpressions
 @inject IJSRuntime Js
 
-<form class="contact" @onsubmit="SendAsync">
+@* novalidate: the messages of the browser itself are unclear, and different in every browser. *@
+<form class="contact" novalidate @onsubmit="SendAsync">
     <label>
         <span>Name (optional)</span>
         <input type="text" autocomplete="name" maxlength="100" @bind="_name" />
     </label>
     <label>
         <span>E-mail (optional, for a reply)</span>
-        <input type="email" autocomplete="email" maxlength="200" pattern="@EMAIL_PATTERN" title="Like name@@example.com" @bind="_email" />
+        <input type="email" autocomplete="email" maxlength="200" aria-invalid="@(_hasTried && !IsEmailValid ? "true" : null)" @bind="_email" />
     </label>
+    @if (_hasTried && !IsEmailValid)
+    {
+        <p class="field-error" role="alert">Fill in a full address, like name@@example.com, or leave it empty.</p>
+    }
     <label>
         <span>Message</span>
-        <textarea rows="6" maxlength="5000" required @bind="_message"></textarea>
+        <textarea rows="6" maxlength="5000" required aria-invalid="@(_hasTried && !HasMessage ? "true" : null)" @bind="_message"></textarea>
     </label>
+    @if (_hasTried && !HasMessage)
+    {
+        <p class="field-error" role="alert">Write a message first.</p>
+    }
     <div class="captcha" @ref="_captcha"></div>
     @if (_isCheckMissing)
     {
@@ -27,8 +37,8 @@
 </form>
 
 @code {
-    /// <summary>The same as in functions/api/contact.js. By itself a browser also accepts an address without a dot, like name@example.</summary>
-    private const string EMAIL_PATTERN = @"[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+";
+    /// <summary>The same as in functions/api/contact.js.</summary>
+    private const string EMAIL_PATTERN = @"^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$";
 
     [Parameter] public EventCallback OnSent { get; set; }
 
@@ -37,9 +47,14 @@
     private string _email = string.Empty;
     private string _message = string.Empty;
     private bool _canCheck;
+    private bool _hasTried;
     private bool _isCheckMissing;
     private bool _isSending;
     private bool _hasFailed;
+
+    private bool IsEmailValid => string.IsNullOrWhiteSpace(_email) || Regex.IsMatch(_email.Trim(), EMAIL_PATTERN);
+
+    private bool HasMessage => !string.IsNullOrWhiteSpace(_message);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -53,8 +68,9 @@
 
     private async Task SendAsync()
     {
-        // The browser already asks for a message, but accepts one with only spaces.
-        if (_isSending || !_canCheck || string.IsNullOrWhiteSpace(_message))
+        _hasTried = true;
+
+        if (_isSending || !_canCheck || !IsEmailValid || !HasMessage)
         {
             return;
         }

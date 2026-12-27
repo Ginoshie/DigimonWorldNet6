@@ -84,18 +84,43 @@ public sealed class ContactFormTests : WebTestBase
         _timesSent.ShouldBe(0);
     }
 
-    [Test]
-    public void Send_ShouldSendNothing_WhenTheMessageOnlyHasSpaces()
+    [TestCase("test")]
+    [TestCase("test@sdf")]
+    [TestCase("test@sdf.")]
+    [TestCase("a@example.com, b@example.com")]
+    public void Send_ShouldAskForAFullAddress_UntilItIsOne(string email)
     {
         // Arrange
         FakeHandler handler = UseAnswer(HttpStatusCode.OK);
         IRenderedComponent<ContactForm> sut = RenderForm();
-        sut.Find("textarea").Change("   ");
+        sut.Find("textarea").Change("Hello");
+        sut.Find("input[type=email]").Change(email);
+        sut.FindAll("[role=alert]").ShouldBeEmpty();
+
+        // Act and assert
+        sut.Find("form").Submit();
+        sut.Find("[role=alert]").TextContent.ShouldBe("Fill in a full address, like name@example.com, or leave it empty.");
+        handler.Sent.ShouldBeEmpty();
+        _timesSent.ShouldBe(0);
+
+        sut.Find("input[type=email]").Change("test@sdf.nl");
+        sut.FindAll("[role=alert]").ShouldBeEmpty();
+    }
+
+    [TestCase("")]
+    [TestCase("   ")]
+    public void Send_ShouldAskForAMessage_WhenThereIsNone(string message)
+    {
+        // Arrange
+        FakeHandler handler = UseAnswer(HttpStatusCode.OK);
+        IRenderedComponent<ContactForm> sut = RenderForm();
+        sut.Find("textarea").Change(message);
 
         // Act
         sut.Find("form").Submit();
 
         // Assert
+        sut.Find("[role=alert]").TextContent.ShouldBe("Write a message first.");
         handler.Sent.ShouldBeEmpty();
         _timesSent.ShouldBe(0);
     }
