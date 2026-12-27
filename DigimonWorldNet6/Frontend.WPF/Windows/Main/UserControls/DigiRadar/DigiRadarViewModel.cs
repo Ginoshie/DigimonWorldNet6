@@ -29,6 +29,7 @@ public sealed class DigiRadarViewModel : BaseViewModel, IDisposable
     private readonly CompositeDisposable _disposables;
 
     private int[] _mapPixels = [];
+    private byte? _mapScreen;
     private HashSet<string> _namesOnScreen = [];
 
     public DigiRadarViewModel()
@@ -50,6 +51,13 @@ public sealed class DigiRadarViewModel : BaseViewModel, IDisposable
     }
 
     private static DigiRadarConfig Config => UserConfigurationManager.DigiRadarConfig;
+
+    /// <summary>The title is above the map while connected, also when a screen is loading and there is no map for a moment.</summary>
+    public bool IsConnected
+    {
+        get;
+        private set => SetField(ref field, value);
+    }
 
     public string Title
     {
@@ -189,7 +197,9 @@ public sealed class DigiRadarViewModel : BaseViewModel, IDisposable
         PlayerIsShown = Config.ShowPlayer;
         NamesAreShown = Config.ShowNames;
 
-        if (!LiveMemoryReader.Instance.Connected)
+        IsConnected = LiveMemoryReader.Instance.Connected;
+
+        if (!IsConnected)
         {
             Title = "Digi-Radar";
             Message = "Connect to an emulator to see what is on the screen you are on.";
@@ -208,7 +218,10 @@ public sealed class DigiRadarViewModel : BaseViewModel, IDisposable
         ScreenDigimon screenDigimon = LiveMemoryReader.Instance.ScreenDigimon;
         _namesOnScreen = picture.Digimon.Select(digimon => digimon.Name).ToHashSet();
         UpdateDigimon(screenDigimon, _namesOnScreen);
-        UpdateMap(picture, itemsOnScreen, Config.ShowItems ? itemSpawns.PossibleSpots : [], screenDigimon);
+
+        // The items of a new screen are there before its picture. They have no place on the previous picture.
+        bool itemsAreOnPicture = Config.ShowItems && itemSpawns.Screen == picture.Screen;
+        UpdateMap(picture, itemsAreOnPicture ? itemsOnScreen : [], itemsAreOnPicture ? itemSpawns.PossibleSpots : [], screenDigimon);
 
         // What the user hides is still there.
         bool isEmpty = itemSpawns.ItemsOnScreen.Count + itemSpawns.PossibleItems.Count + screenDigimon.Recruits.Count + screenDigimon.Residents.Count == 0 && !screenDigimon.Spawns.Any(spawn => spawn.IsEnemy);
@@ -220,7 +233,7 @@ public sealed class DigiRadarViewModel : BaseViewModel, IDisposable
     {
         ScreenPicture picture = LiveMemoryReader.Instance.ScreenMap.Picture;
 
-        if (picture.Pixels != _mapPixels || !_namesOnScreen.SetEquals(picture.Digimon.Select(digimon => digimon.Name)))
+        if (picture.Pixels != _mapPixels || picture.Screen != _mapScreen || !_namesOnScreen.SetEquals(picture.Digimon.Select(digimon => digimon.Name)))
         {
             Update();
             return;
@@ -260,7 +273,7 @@ public sealed class DigiRadarViewModel : BaseViewModel, IDisposable
         EnemiesHeader = Enemies.Count == 0 ? string.Empty : "Enemies";
         Residents = KeepIfSame(Residents, screenDigimon.Residents
             .Where(spawn => Config.ShowResidents && screenDigimon.Recruits.All(recruit => recruit.Name != spawn.Name))
-            .Select(spawn => CreateRow(spawn.Name, spawn.Hours.Count == 0 ? "Not recruited" : ToTimeText(spawn), false))
+            .Select(spawn => CreateRow(spawn.Name, ToTimeText(spawn), false))
             .ToList());
         ResidentsHeader = Residents.Count == 0 ? string.Empty : "Residents";
 
@@ -299,6 +312,8 @@ public sealed class DigiRadarViewModel : BaseViewModel, IDisposable
 
     private void UpdateMap(ScreenPicture map, IReadOnlyList<ItemSpot> itemsOnScreen, IReadOnlyList<ItemSpot> possibleItems, ScreenDigimon screenDigimon)
     {
+        _mapScreen = map.Screen;
+
         if (map.Width == 0)
         {
             _mapPixels = [];

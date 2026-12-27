@@ -19,7 +19,8 @@
             <DataTrigger Binding="{Binding Status}" Value="CanLearn">
                 <Setter TargetName="Text" Property="Foreground" Value="#7CFC00" />
                 <Setter TargetName="Chance" Property="Visibility" Value="Visible" />
-                <Setter TargetName="Explanation" Property="Content" Value="{Binding Chance, StringFormat=Your Digimon has a {0}% chance to learn this}" />
+                <Setter TargetName="Explanation" Property="Content" Value="{Binding Chance}" />
+                <Setter TargetName="Explanation" Property="ContentStringFormat" Value="{}{0}% chance that your Digimon learns this move after a battle in which the enemy uses it" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Status}" Value="Learned">
                 <Setter TargetName="Check" Property="Visibility" Value="Visible" />

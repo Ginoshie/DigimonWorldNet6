@@ -9,7 +9,7 @@
             <Trigger Property="Text" Value="">
                 <Setter Property="Visibility" Value="Collapsed" />
             </Trigger>
-            <DataTrigger Binding="{Binding Map}" Value="{x:Null}">
+            <DataTrigger Binding="{Binding IsConnected}" Value="False">
                 <Setter Property="HorizontalAlignment" Value="Center" />
             </DataTrigger>
         </Style.Triggers>

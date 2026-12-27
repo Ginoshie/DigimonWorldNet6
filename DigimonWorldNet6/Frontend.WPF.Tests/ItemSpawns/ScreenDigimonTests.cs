@@ -63,23 +63,26 @@ public sealed class ScreenDigimonTests
     }
 
     [Test]
-    public void Residents_ShouldShowWhoIsNotRecruited_WhenTheyCanLiveHere()
+    public void Residents_ShouldBeReadAgain_WhenThePlayerLoadsASaveStateOnTheSameScreen()
     {
-        // Arrange: Koromon is always there, Kabuterimon only when it is recruited.
-        Write(0x12CEB4 + 2 * 52, "Koromon\0"u8);
+        // Arrange: Kabuterimon is only there when it is recruited.
         Write(0x12CEB4 + 19 * 52, "Kabuterimon\0"u8);
         Write(0x12CEB4 + 141 * 52, "Kabuterimon\0"u8);
-        Write(0x1B1D30, [0, 0, 112, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x47, 2, 0, 0, 0x19, 0, 0, 0, 219, 0, 0x18, 0, 30, 0, 0x19, 0, 0x47, 141, 1, 0, 0xFE, 0]);
+        Write(0x1B1D30, [0, 0, 112, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x19, 0, 0, 0, 219, 0, 0x18, 0, 26, 0, 0x19, 0, 0x47, 141, 1, 0, 0xFE, 0]);
         _ram.WriteByte(0x134DA8, 112);
-
-        // Act & Assert
-        _sut.UpdateData();
-        _sut.Residents.Select(resident => resident.Name).ShouldBe(["Koromon", "Kabuterimon"]);
-        _sut.Residents[1].Hours.ShouldBeEmpty();
-
         _ram.WriteByte(0x1BDFCD + 219 / 8, 1 << 219 % 8);
+        _ram.WriteInt32(0x134F00, 50000);
         _sut.UpdateData();
-        _sut.Residents.Select(resident => resident.Hours.Count).ShouldBe([24, 24]);
+        _sut.UpdateData();
+        _sut.Residents.ShouldHaveSingleItem().Name.ShouldBe("Kabuterimon");
+
+        // Act
+        _ram.WriteByte(0x1BDFCD + 219 / 8, 0);
+        _ram.WriteInt32(0x134F00, 49000);
+        _sut.UpdateData();
+
+        // Assert
+        _sut.Residents.ShouldBeEmpty();
     }
 
     [Test]

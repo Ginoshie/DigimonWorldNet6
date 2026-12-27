@@ -1,3 +1,6 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using Frontend.WPF.Tests.Emulator;
 using MemoryAccess.MemoryValues.World;
@@ -67,6 +70,10 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         using DigiRadarViewModel sut = new();
         UiThread.WaitUntil(() => sut.Items.All(item => !item.IsHere), "the ground is empty");
         sut.Map.ShouldBeNull();
+        ResourceDictionary resources = new() { Source = new Uri("/Frontend.WPF;component/Windows/Main/UserControls/DigiRadar/Styles/AreaTitleStyle.xaml", UriKind.Relative) };
+        TextBlock title = new() { DataContext = sut, Style = (Style)resources["AreaTitleStyle"]! };
+        UiThread.ProcessQueue();
+        title.Margin.Left.ShouldBe(460);
 
         Write(0x1269DC + 40 * 32, "Steak\0"u8);
         Write(0x1269DC + 69 * 32, "Happymushrm\0"u8);
@@ -108,6 +115,16 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         Emulator.WriteInt16((0x1E << 16) + 0x78, 50);
         UiThread.WaitUntil(() => Math.Abs(sut.DigimonMarkers[0].Left - 64.5 * 450 / 128) < 0.001, "Dokunemon walks");
         sut.DigimonMarkers.ShouldBeSameAs(digimonMarkers);
+
+        // The items of the next screen are there before its picture, which has a part without a place until then.
+        ImageSource previousMap = sut.Map!;
+        Write(0x14F084, [0, 0, 0, 0]);
+        Emulator.WriteByte(0x134DA8, 20);
+        UiThread.WaitUntil(() => sut.PossibleMarkers.Count == 0 && sut.MarkersOnScreen.Count == 0, "the items leave the previous picture");
+        sut.Map.ShouldBeSameAs(previousMap);
+        sut.Items.Count.ShouldBe(2);
+        Write(0x14F084, [8, 0, 2, 0x80]);
+        UiThread.WaitUntil(() => sut.PossibleMarkers.Count == 1 && sut.MarkersOnScreen.Count == 1, "the items are on the new picture");
 
         Emulator.WriteByte(0x150C3C, 0);
         Emulator.WriteByte(0x134DA8, 3);
@@ -203,7 +220,7 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
     [Test]
     public void Residents_ShouldShowWhoCanBeHere_WhenThePlayerIsInTheCity()
     {
-        // Arrange: Whamon all day, Andromon in 1 of 4 cases, and Betamon when it is recruited.
+        // Arrange: Whamon all day, Andromon in 1 of 4 cases, and Betamon only when it is recruited.
         using DigiRadarViewModel sut = new();
         Write(0x12CEB4 + 146 * 52, "Whamon\0"u8);
         Write(0x12CEB4 + 160 * 52, "Andromon\0"u8);
@@ -212,10 +229,10 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         Emulator.WriteByte(0x134DA8, 168);
 
         // Act & Assert
-        UiThread.WaitUntil(() => sut.Residents.Count == 3, "the residents are shown");
+        UiThread.WaitUntil(() => sut.Residents.Count == 2, "the residents are shown");
         sut.ResidentsHeader.ShouldBe("Residents");
-        sut.Residents.Select(resident => resident.Name).ShouldBe(["Whamon", "Andromon", "Betamon"]);
-        sut.Residents.Select(resident => resident.Details).ShouldBe(["All day", "25% chance", "Not recruited"]);
+        sut.Residents.Select(resident => resident.Name).ShouldBe(["Whamon", "Andromon"]);
+        sut.Residents.Select(resident => resident.Details).ShouldBe(["All day", "25% chance"]);
         sut.Enemies.ShouldBeEmpty();
 
         // Act: Whamon is on the map, and the user hides the residents.
@@ -225,7 +242,7 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         Emulator.WriteByte(0x155828, 146);
         Emulator.WriteByte(0x134DA8, 169);
         Emulator.WriteByte(0x1B1D32, 169);
-        UiThread.WaitUntil(() => sut.DigimonMarkers.Count == 1 && sut.DigimonMarkers[0].Name == "Whamon" && sut.Residents.Count == 3, "Whamon is on the map");
+        UiThread.WaitUntil(() => sut.DigimonMarkers.Count == 1 && sut.DigimonMarkers[0].Name == "Whamon" && sut.Residents.Count == 2, "Whamon is on the map");
 
         try
         {
@@ -241,7 +258,7 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
             UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowResidents = true);
         }
 
-        UiThread.WaitUntil(() => sut.Residents.Count == 3, "the residents are back");
+        UiThread.WaitUntil(() => sut.Residents.Count == 2, "the residents are back");
         Emulator.WriteByte(0x150C3C, 0);
         Emulator.WriteByte(0x134DA8, 3);
         UiThread.WaitUntil(() => sut.Residents.Count == 0 && sut.Map == null, "the player leaves the city");

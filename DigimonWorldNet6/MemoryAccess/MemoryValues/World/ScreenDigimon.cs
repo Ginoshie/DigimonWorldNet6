@@ -28,7 +28,7 @@ public sealed class ScreenDigimon(ProcessMemory mem, PsxRam ram) : MemoryValueSy
 
     public IReadOnlyList<Recruit> Recruits { get; private set; } = [];
 
-    /// <summary>The Digimon that can be on this screen of the city, also the ones that first have to be recruited. Empty outside the city.</summary>
+    /// <summary>The friendly Digimon that can be on this screen of the city. Empty outside the city.</summary>
     public IReadOnlyList<DigimonSpawn> Residents { get; private set; } = [];
 
     /// <summary>The moves of everyone on the map, the ones that can be learned first.</summary>
@@ -36,6 +36,8 @@ public sealed class ScreenDigimon(ProcessMemory mem, PsxRam ram) : MemoryValueSy
 
     protected override void OnUpdateData()
     {
+        _scripts.FollowPlaytime();
+
         if (GameState.IsInBattle(mem, ram))
         {
             return;
@@ -47,10 +49,9 @@ public sealed class ScreenDigimon(ProcessMemory mem, PsxRam ram) : MemoryValueSy
         if (hasNewScreen)
         {
             byte screen = _scripts.Screen!.Value;
-            DigimonSpawnScript digimonScript = new(_scripts.ReadDigimonScript(), isTriggerSet, _scripts.ReadVariables());
-            Spawns = ReadSpawns(digimonScript, screen);
+            Spawns = ReadSpawns(new DigimonSpawnScript(_scripts.ReadDigimonScript(), isTriggerSet, _scripts.ReadVariables()), screen);
             Residents = screen is >= FIRST_CITY_SCREEN and <= LAST_CITY_SCREEN or GREEN_GYM or ARENA_LOBBY
-                ? [.. Spawns.Where(spawn => !spawn.IsEnemy), .. ReadFutureResidents(digimonScript, screen, isTriggerSet)]
+                ? Spawns.Where(spawn => !spawn.IsEnemy).ToList()
                 : [];
             _recruits = new RecruitScript(_scripts.ReadScreenScript()).GetRecruits().Select(recruit => (recruit.Digimon, DigimonNames.Read(mem, ram, recruit.Digimon), recruit.Fights)).ToList();
         }
@@ -76,19 +77,4 @@ public sealed class ScreenDigimon(ProcessMemory mem, PsxRam ram) : MemoryValueSy
             .GroupBy(spawn => DigimonNames.Read(mem, ram, spawn.Digimon))
             .Select(group => new DigimonSpawn(group.Key, group.SelectMany(spawn => spawn.Hours).Distinct().Order().ToList(), Math.Min(1, group.Sum(spawn => spawn.Chance)), group.Any(spawn => spawn.IsEnemy)))
             .ToList();
-
-    private IEnumerable<DigimonSpawn> ReadFutureResidents(DigimonSpawnScript digimonScript, byte screen, Func<int, bool> isTriggerSet)
-    {
-        HashSet<string> notRecruited = RecruitScript.Recruitable
-            .Where(digimon => !isTriggerSet(RecruitScript.GetTrigger(digimon)))
-            .Select(digimon => DigimonNames.Read(mem, ram, digimon))
-            .ToHashSet();
-
-        return digimonScript.GetFriendlyDigimon(screen)
-            .Where(digimon => digimon < DigimonNames.COUNT)
-            .Select(digimon => DigimonNames.Read(mem, ram, digimon))
-            .Distinct()
-            .Where(name => notRecruited.Contains(name) && Spawns.All(spawn => spawn.Name != name))
-            .Select(name => new DigimonSpawn(name, [], 0, false));
-    }
 }

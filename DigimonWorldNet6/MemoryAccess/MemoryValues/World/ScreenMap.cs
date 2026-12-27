@@ -9,8 +9,9 @@ namespace MemoryAccess.MemoryValues.World;
 /// <remarks>The game keeps the whole picture in memory as parts of 128 by 128 pixels, and shows the piece around the player. During a battle everything stays as it was.</remarks>
 public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBase
 {
-    // Everyone moves all the time, but the picture is large and hardly ever changes.
-    private const int POSITION_UPDATES_PER_SECOND = 20;
+    // The game moves everyone 20 times per second. Reading more often than that finds every step soon after it happens.
+    // The picture is large and hardly ever changes, so that is only read once per second.
+    private const int POSITION_UPDATES_PER_SECOND = 60;
 
     private const int POINTER_MASK = 0x001FFFFF;
     private const int CURRENT_SCREEN_OFFSET = 0x00134DA8;
@@ -153,7 +154,7 @@ public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBa
         _screen = screen;
         bool isSamePicture = columns * PART_LENGTH == Picture.Width && rows * PART_LENGTH == Picture.Height && (Picture.Width == 0 || data.AsSpan().SequenceEqual(_data));
 
-        if (isSamePicture && (Picture.Width == 0 || player == _player && digimon.SequenceEqual(Picture.Digimon)))
+        if (isSamePicture && screen == Picture.Screen && (Picture.Width == 0 || player == _player && digimon.SequenceEqual(Picture.Digimon)))
         {
             return;
         }
@@ -161,6 +162,7 @@ public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBa
         _player = player;
         _data = data;
         Picture = new ScreenPicture(
+            screen,
             columns * PART_LENGTH,
             rows * PART_LENGTH,
             isSamePicture ? Picture.Pixels : CreatePixels(parts, colors, columns, rows),

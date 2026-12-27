@@ -25,9 +25,30 @@ public sealed class ScreenScripts(ProcessMemory mem, PsxRam ram)
     private const int VARIABLES_OFFSET = 0x001BE031;
     private const int VARIABLES_SIZE = 256;
 
+    // Counts the frames that are played, 20 per second. This is more than the game can do between two checks, also when the emulator fast forwards.
+    private const int PLAYTIME_OFFSET = 0x00134F00;
+    private const int MAXIMUM_FRAMES_PER_CHECK = 600;
+
     private int _readsLeft;
+    private int _playtime;
 
     public byte? Screen { get; private set; }
+
+    /// <summary>
+    /// A save state can bring the player to another moment on the same screen. The play time then jumps, and the screen counts as a new one.
+    /// </summary>
+    /// <remarks>Also call this during a battle, because the time goes on.</remarks>
+    public void FollowPlaytime()
+    {
+        int playtime = mem.ReadInt32(ram.A(PLAYTIME_OFFSET));
+
+        if (playtime < _playtime || playtime > _playtime + MAXIMUM_FRAMES_PER_CHECK)
+        {
+            Screen = null;
+        }
+
+        _playtime = playtime;
+    }
 
     /// <returns>True when the player entered another screen and its script is loaded.</returns>
     public bool HasNewScreen()

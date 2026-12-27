@@ -52,15 +52,6 @@ public sealed class DigimonSpawnScript(GameScript script, Func<int, bool> isTrig
         return spawns.Select(spawn => (spawn.Key, spawn.Value.Hours, spawn.Value.Chance, enemies.Contains(spawn.Key))).ToList();
     }
 
-    /// <returns>The IDs of the friendly Digimon that can ever be placed on the screen, whatever the story and the time are.</returns>
-    public List<byte> GetFriendlyDigimon(int screen) => script.FindSection(screen) is { } start
-        ? script.GetReachable(start)
-            .Where(position => script.ReadByte(position) == PLACE_DIGIMON && script.ReadByte(position + 3) != ENEMY)
-            .Select(position => script.ReadByte(position + 1))
-            .Distinct()
-            .ToList()
-        : [];
-
     /// <param name="chance">The chance to get to this place.</param>
     /// <param name="variables">The variables that the script changed, with every value they can have. More than one is a random number.</param>
     /// <param name="placed">The Digimon that are placed on the way to this place.</param>

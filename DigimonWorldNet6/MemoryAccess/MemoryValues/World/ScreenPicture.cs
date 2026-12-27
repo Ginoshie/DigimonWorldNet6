@@ -3,13 +3,16 @@ namespace MemoryAccess.MemoryValues.World;
 /// <summary>
 /// The picture of a screen, with everyone on it at one moment. It never changes, because the game is read on another thread than the one that shows it.
 /// </summary>
-public sealed class ScreenPicture(int width, int height, int[] pixels, byte[] camera, int cameraDistance, (int X, int Z) player, IReadOnlyList<MapDigimon> digimon)
+public sealed class ScreenPicture(byte? screen, int width, int height, int[] pixels, byte[] camera, int cameraDistance, (int X, int Z) player, IReadOnlyList<MapDigimon> digimon)
 {
     // Nine numbers of 2 bytes for the rotation, and from here three of 4 bytes for the position.
     private const int CAMERA_POSITION_INDEX = 20;
     private const double CAMERA_ROTATION_SCALE = 4096;
 
-    public static ScreenPicture Empty { get; } = new(0, 0, [], [], 0, (0, 0), []);
+    public static ScreenPicture Empty { get; } = new(null, 0, 0, [], [], 0, (0, 0), []);
+
+    /// <summary>The screen this is a picture of. While the game loads another one, this stays the previous screen.</summary>
+    public byte? Screen { get; } = screen;
 
     /// <summary>0 while the game loads a screen.</summary>
     public int Width { get; } = width;
@@ -23,7 +26,7 @@ public sealed class ScreenPicture(int width, int height, int[] pixels, byte[] ca
     public IReadOnlyList<MapDigimon> Digimon { get; } = digimon;
 
     /// <returns>The same screen, with everyone in another place.</returns>
-    public ScreenPicture Move((int X, int Z) newPlayer, IReadOnlyList<MapDigimon> newDigimon) => new(Width, Height, Pixels, camera, cameraDistance, newPlayer, newDigimon);
+    public ScreenPicture Move((int X, int Z) newPlayer, IReadOnlyList<MapDigimon> newDigimon) => new(Screen, Width, Height, Pixels, camera, cameraDistance, newPlayer, newDigimon);
 
     /// <returns>The pixel the player stands on.</returns>
     public (double X, double Y) GetPlayerPosition() => GetPosition(player.X, player.Z);

@@ -107,6 +107,53 @@ public sealed class ItemSpawnsTests
         _sut.PossibleSpots.ShouldBe([new ItemSpot(_steak, 61, 64, CHANCE)]);
     }
 
+    [TestCase(10000)]
+    [TestCase(90000)]
+    public void UpdateData_ShouldReadTheItemsAgain_WhenThePlayerLoadsASaveStateOnTheSameScreen(int playtime)
+    {
+        // Arrange
+        _ram.WriteInt32(0x134F00, 50000);
+        _sut.UpdateData();
+        _sut.UpdateData();
+        _ram.WriteByte(PLACED_ITEM, 40);
+
+        // Act & Assert: normal play changes nothing, also during a battle.
+        _ram.WriteInt32(0x134F00, 50200);
+        _sut.UpdateData();
+        _ram.WriteByte(0x134F0A, 1);
+        _ram.WriteInt32(0x134F00, 50700);
+        _sut.UpdateData();
+        _ram.WriteByte(0x134F0A, 0);
+        _ram.WriteInt32(0x134F00, 51200);
+        _sut.UpdateData();
+        _sut.PossibleSpots[0].Item.ShouldBe(_happymushrm);
+
+        _ram.WriteInt32(0x134F00, playtime);
+        _sut.UpdateData();
+        _sut.PossibleSpots[0].Item.ShouldBe(_steak);
+    }
+
+    [Test]
+    public void ItemsOnScreen_ShouldStayWithTheirScreen_WhileTheNextOneIsLoading()
+    {
+        // Arrange
+        WriteGroundItem(0, 69);
+        _sut.UpdateData();
+        _ram.WriteByte(0x134DA8, SCREEN + 1);
+        _ram.WriteInt16(0x134FC2, SCRIPT + 1);
+        WriteGroundItem(0, 40);
+
+        // Act & Assert
+        _sut.UpdateData();
+        _sut.Screen.ShouldBe(SCREEN);
+        _sut.ItemsOnScreen.ShouldHaveSingleItem().Item.ShouldBe(_happymushrm);
+
+        _ram.WriteInt16(0x134FC2, SCRIPT);
+        _sut.UpdateData();
+        _sut.Screen.ShouldBe((byte)(SCREEN + 1));
+        _sut.ItemsOnScreen.ShouldHaveSingleItem().Item.ShouldBe(_steak);
+    }
+
     [Test]
     public void UpdateData_ShouldFollowTheItemsOnTheGround_WhenTheyAppearAndArePickedUp()
     {

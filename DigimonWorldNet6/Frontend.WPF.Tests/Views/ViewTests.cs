@@ -3,11 +3,13 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using DigimonWorld.Frontend.WPF;
 using DigimonWorld.Frontend.WPF.Windows.Dialogs;
 using DigimonWorld.Frontend.WPF.Windows.Main;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki.UserControls.Navigation.NavigationButtons;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator;
+using MemoryAccess.MemoryValues.World;
 using NUnit.Framework;
 using Shouldly;
 
@@ -73,6 +75,26 @@ public sealed class ViewTests
         // Assert
         tooltips.ShouldNotBeEmpty();
         tooltips.ShouldBeUnique();
+    }
+
+    [TestCase(MoveStatus.CanLearn, "28% chance that your Digimon learns this move after a battle in which the enemy uses it")]
+    [TestCase(MoveStatus.Learned, "Your Digimon already knows this move")]
+    [TestCase(MoveStatus.CannotLearn, "Your Digimon can't learn this move")]
+    public void EnemyMove_ShouldHaveATooltipThatExplainsIt(MoveStatus status, string expected)
+    {
+        // Arrange
+        ResourceDictionary resources = new() { Source = new Uri("/Frontend.WPF;component/Windows/Main/UserControls/DigiRadar/DataTemplates/EnemyMoveTemplate.xaml", UriKind.Relative) };
+        ContentPresenter view = new() { Content = new EnemyMove("Dokunemon", "Poison Claw", status, 28), ContentTemplate = (DataTemplate)resources["EnemyMoveTemplate"]! };
+        view.Measure(_viewSize);
+        UiThread.ProcessQueue();
+
+        // Act
+        ToolTip tooltip = (ToolTip)((FrameworkElement)VisualTreeHelper.GetChild(view, 0)).ToolTip;
+        tooltip.DataContext = view.Content;
+        UiThread.ProcessQueue();
+
+        // Assert
+        (tooltip.ContentStringFormat == null ? tooltip.Content : string.Format(tooltip.ContentStringFormat, tooltip.Content)).ShouldBe(expected);
     }
 
     [Test]

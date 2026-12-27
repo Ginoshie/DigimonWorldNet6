@@ -8,7 +8,7 @@
     <Style x:Key="AreaTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource DefaultTitleStyle}">
         <Setter Property="Margin" Value="460,10,0,10" />
         <Style.Triggers>
-            <DataTrigger Binding="{Binding Map}" Value="{x:Null}">
+            <DataTrigger Binding="{Binding IsConnected}" Value="False">
                 <Setter Property="Margin" Value="0,10" />
             </DataTrigger>
         </Style.Triggers>

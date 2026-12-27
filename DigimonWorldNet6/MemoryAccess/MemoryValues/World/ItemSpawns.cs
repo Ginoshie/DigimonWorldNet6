@@ -37,6 +37,9 @@ public sealed class ItemSpawns(ProcessMemory mem, PsxRam ram) : MemoryValueSyncB
 
     public static ItemSpawns Empty { get; } = new();
 
+    /// <summary>The screen that the items belong to. Null until the first one is read.</summary>
+    public byte? Screen { get; private set; }
+
     public string AreaName { get; private set; } = string.Empty;
 
     public IReadOnlyList<ItemSpot> ItemsOnScreen { get; private set; } = [];
@@ -49,13 +52,20 @@ public sealed class ItemSpawns(ProcessMemory mem, PsxRam ram) : MemoryValueSyncB
 
     protected override void OnUpdateData()
     {
+        _scripts.FollowPlaytime();
+
         if (GameState.IsInBattle(mem, ram))
         {
             return;
         }
 
-        UpdateItemsOnScreen();
         UpdatePossibleItems();
+
+        // While the game loads another screen, the items of the previous one stay.
+        if (_scripts.Screen == Screen)
+        {
+            UpdateItemsOnScreen();
+        }
     }
 
     private void UpdateItemsOnScreen()
@@ -84,6 +94,7 @@ public sealed class ItemSpawns(ProcessMemory mem, PsxRam ram) : MemoryValueSyncB
             return;
         }
 
+        Screen = _scripts.Screen;
         AreaName = ReadAreaName(_scripts.Screen!.Value);
         ReadPossibleItems();
 

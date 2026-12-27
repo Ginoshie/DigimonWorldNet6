@@ -10,8 +10,8 @@ public static class GlideBehavior
 {
     private const double MAXIMUM_DISTANCE = 60;
 
-    // A bit longer than the time between two positions, so the element does not stop in between.
-    private static readonly Duration _duration = TimeSpan.FromMilliseconds(80);
+    // A bit longer than a step of the game (50 ms), so the element does not stop in between. Longer than this only makes it run behind.
+    private static readonly Duration _duration = TimeSpan.FromMilliseconds(60);
 
     public static readonly DependencyProperty LeftProperty = DependencyProperty.RegisterAttached(
         "Left", typeof(double), typeof(GlideBehavior), new PropertyMetadata(double.NaN, (element, e) => Move(element, Canvas.LeftProperty, (double)e.NewValue)));

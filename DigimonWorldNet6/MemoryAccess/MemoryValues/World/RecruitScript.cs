@@ -11,7 +11,7 @@ public sealed class RecruitScript(GameScript script)
     private const int FIRST_TRIGGER = 200;
 
     // The triggers of the others mean something else. Between the first and the last one are 6 baby Digimon.
-    public static IReadOnlyList<byte> Recruitable { get; } = Enumerable.Range(3, 56).Where(digimon => digimon is not (15 or 16 or 29 or 30 or 43 or 44)).Select(digimon => (byte)digimon).ToList();
+    private static readonly IReadOnlyList<byte> _recruitable = Enumerable.Range(3, 56).Where(digimon => digimon is not (15 or 16 or 29 or 30 or 43 or 44)).Select(digimon => (byte)digimon).ToList();
 
     public static int GetTrigger(byte digimon) => FIRST_TRIGGER + digimon;
 
@@ -35,7 +35,7 @@ public sealed class RecruitScript(GameScript script)
                 hasBattle = true;
             }
 
-            if (script.ReadByte(position) == SET_TRIGGER && script.ReadUInt16(position + 2) - FIRST_TRIGGER is var digimon && Recruitable.Any(recruitable => recruitable == digimon))
+            if (script.ReadByte(position) == SET_TRIGGER && script.ReadUInt16(position + 2) - FIRST_TRIGGER is var digimon && _recruitable.Any(recruitable => recruitable == digimon))
             {
                 recruits.Add((byte)digimon);
             }
