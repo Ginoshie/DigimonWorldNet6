@@ -89,7 +89,7 @@ jobs:
         run: >
           vpk pack
           --packId ${{ env.PACK_ID }}
-          --packTitle "DW 1 Tool"
+          --packTitle "DW1 Tool"
           --packVersion ${{ env.VERSION }}
           --packDir publish
           --mainExe Frontend.WPF.exe

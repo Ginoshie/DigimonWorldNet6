@@ -4,7 +4,7 @@
 
 @if (_topic is null)
 {
-    <PageTitle>Not found - DW1 Tool</PageTitle>
+    <PageTitle>Not found - @UiText.TOOL_NAME</PageTitle>
     <WikiTopics />
     <div class="pane topic">
         <h1 class="visually-hidden">@UiText.DIGI_WIKI</h1>
@@ -14,7 +14,7 @@
     return;
 }
 
-<PageTitle>@_topic.Title - DW1 Tool</PageTitle>
+<PageTitle>@_topic.Title - @UiText.TOOL_NAME</PageTitle>
 
 <WikiTopics />
 

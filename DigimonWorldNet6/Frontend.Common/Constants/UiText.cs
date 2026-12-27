@@ -11,5 +11,6 @@ public static class UiText
     public const string MORE_INFO = "More info";
     public const string ORIGINAL = "Original";
     public const string SCORE = "Score";
+    public const string TOOL_NAME = "DW1 Tool";
     public const string YOUR_DIGIMON = "Your Digimon";
 }

@@ -7,6 +7,7 @@ using System.Reactive.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Input;
+using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.Common.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.Windows.GeneralConfig.Utility;
@@ -50,7 +51,7 @@ public class EmulatorProcessPickerViewModel : BaseViewModel, IDisposable
     {
         List<Process> currentProcesses = Process
             .GetProcesses()
-            .Where(p => p.MainWindowHandle != IntPtr.Zero && p.MainWindowTitle != "Digimon World Tool")
+            .Where(p => p.MainWindowHandle != IntPtr.Zero && p.MainWindowTitle != UiText.TOOL_NAME)
             .OrderBy(p => p.ProcessName, StringComparer.OrdinalIgnoreCase)
             .ToList();
 

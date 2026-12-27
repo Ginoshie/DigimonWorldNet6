@@ -34,7 +34,7 @@ dotnet publish Frontend.WPF/Frontend.WPF.csproj -c Release --self-contained fals
 ### 3. Pack with Velopack
 
 ```powershell
-vpk pack --packId DW1Tool --packTitle "DW 1 Tool" --packVersion 1.4.0 --packDir "C:\DW1 Tool" --mainExe Frontend.WPF.exe --icon "C:\git\DigimonWorldNet6\DigimonWorldNet6\Frontend.WPF\Images\Misc\app-icon.ico" --framework net10.0-x64-desktop --outputDir "C:\DW1Tool-Releases"
+vpk pack --packId DW1Tool --packTitle "DW1 Tool" --packVersion 1.4.0 --packDir "C:\DW1 Tool" --mainExe Frontend.WPF.exe --icon "C:\git\DigimonWorldNet6\DigimonWorldNet6\Frontend.WPF\Images\Misc\app-icon.ico" --framework net10.0-x64-desktop --outputDir "C:\DW1Tool-Releases"
 ```
 
 > **The releases output dir must be OUTSIDE `--packDir`.** `vpk pack` bundles everything inside `--packDir` into the package, so if the releases folder lives under `C:\DW1 Tool` it nests every previous package into the new one — the package balloons to hundreds of MB / GB and compounds each release. Keep the app in `C:\DW1 Tool` and the releases in a separate `C:\DW1Tool-Releases`. Also always pass `--outputDir` explicitly: without it `vpk pack` writes to a `Releases` folder relative to the current directory, which both lands in the wrong place and misses the previous `.nupkg` (no delta). The `--outputDir` here must match the one in the upload step and hold the previous version's `.nupkg`.

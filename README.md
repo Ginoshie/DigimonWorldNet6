@@ -4,7 +4,7 @@
 
 <a name="image-banner"><img src="docs/readme/banner.png" alt="The Digimon World logo, with Agumon on the left and Greymon on the right" width="100%" /></a>
 
-### Digimon World 1 Tool
+### DW1 Tool
 
 **A companion app for Digimon World 1 on the PlayStation.**
 
@@ -53,9 +53,9 @@ The app is for Windows. The website works on any device, and you can even instal
 
 <a name="image-install-warning"><img src="docs/readme/install-warning.png" alt="The Windows warning: first click More info below the text, then the Run anyway button that appears" /></a>
 
-**3.** The app installs and starts by itself. If your PC does not have .NET 10 yet, the setup installs that too. Next time, use the **DW 1 Tool** shortcut on your desktop. Enjoy! 🥳
+**3.** The app installs and starts by itself. If your PC does not have .NET 10 yet, the setup installs that too. Next time, use the **DW1 Tool** shortcut on your desktop. Enjoy! 🥳
 
-<a name="image-install-shortcut"><img src="docs/readme/install-shortcut.png" alt="The DW 1 Tool shortcut on the desktop" /></a>
+<a name="image-install-shortcut"><img src="docs/readme/install-shortcut.png" alt="The DW1 Tool shortcut on the desktop" /></a>
 
 Older versions are on the [release page](https://github.com/Ginoshie/DigimonWorldNet6/releases). The app is installed in `%LocalAppData%\DW1Tool`.
 
@@ -66,7 +66,7 @@ The app looks for updates when it starts. A button appears at the top when there
 <h3 align="center"><a name="image-theme-head-uninstallation"><img src="docs/readme/theme-head-uninstallation.png" alt="Uninstallation" /></a></h3>
 
 1. Open **Installed apps** in the Windows settings.
-2. Search for **DW 1 Tool**.
+2. Search for **DW1 Tool**.
 3. Click the three dots next to it and choose **Uninstall**.
 
 <br /><br /><a name="features"></a>
