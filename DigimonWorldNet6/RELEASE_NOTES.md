@@ -15,9 +15,11 @@ A new page with a live map of the screen you are on. It needs the emulator link 
 - Changes only apply when you press Save, which also closes the window.
 
 ## Look
+- The app is now called DW1 Tool everywhere. It had three slightly different names.
 - Titles are yellow text, like in the game.
 - The menu icons are animated when you point at them, and the buttons are a bit smaller.
 - All scrollbars have the style of the app.
+- Tamer Vision: "Evo result mask" is now called "Display mode", and "None" is called "Normal".
 
 ## Number fields
 - A number field empties when you click it, so you can type right away. If you leave it empty or enter something invalid, the old value comes back.
