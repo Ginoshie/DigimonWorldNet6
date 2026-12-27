@@ -25,7 +25,7 @@ What you get in the app and on the website:
 | Evo Tree Helper | ✅ | ✅ |
 | Digi-Wiki | ✅ | ✅ |
 | Tamer Vision | ✅ | ❌ |
-| Item Spawns | ✅ | ❌ |
+| Digi-Radar | ✅ | ❌ |
 | Cheat Sheet | ✅ | ❌ |
 | Giromon's Jukebox | ✅ | ❌ |
 | Emulator link | ✅ | ❌ |
@@ -77,7 +77,7 @@ The app looks for updates when it starts. A button appears at the top when there
 <a href="#evolution-calculator"><img src="docs/readme/theme-tile-evolution-calculator.png" alt="Evolution Calculator: see which Digimon yours will evolve into. Emulator optional." width="32%" /></a>
 <a href="#evo-tree-helper"><img src="docs/readme/theme-tile-evo-tree-helper.png" alt="Evo Tree Helper: see every evolution and what it still needs. Needs the emulator." width="32%" /></a>
 <a href="#tamer-vision"><img src="docs/readme/theme-tile-tamer-vision.png" alt="Tamer Vision: see hidden stats and timers live. Needs the emulator." width="32%" /></a>
-<a href="#item-spawns"><img src="docs/readme/theme-tile-item-spawns.png" alt="Item Spawns: see which items can appear where you are. Needs the emulator." width="32%" /></a>
+<a href="#digi-radar"><img src="docs/readme/theme-tile-digi-radar.png" alt="Digi-Radar: see the items on the screen you are on. Needs the emulator." width="32%" /></a>
 <a href="#cheat-sheet"><img src="docs/readme/theme-tile-cheat-sheet.png" alt="Cheat Sheet: change and lock values in the running game. Needs the emulator." width="32%" /></a>
 <a href="#digi-wiki"><img src="docs/readme/theme-tile-digi-wiki.png" alt="Digi-Wiki: read how the game's mechanics work. No emulator needed." width="32%" /></a>
 <a href="#giromons-jukebox"><img src="docs/readme/theme-tile-giromons-jukebox.png" alt="Giromon's Jukebox: listen to the music of the game. No emulator needed." width="32%" /></a>
@@ -114,13 +114,13 @@ See the exact numbers the game does not show you, live while you play: care mist
 
 <p align="center"><a href="#features"><img src="docs/readme/theme-back.png" alt="Back to features" /></a></p>
 
-<br /><a name="item-spawns"></a>
+<br /><a name="digi-radar"></a>
 
-<h4 align="center"><a name="image-theme-title-item-spawns"><img src="docs/readme/theme-title-item-spawns.png" alt="Item Spawns" /></a></h4>
+<h4 align="center"><a name="image-theme-title-digi-radar"><img src="docs/readme/theme-title-digi-radar.png" alt="Digi-Radar" /></a></h4>
 
-The items that can appear on the screen you are on, with the chance of each item. Walk to another screen and the list changes with you.
+A map of the screen you are on, with yourself, the other Digimon, the items that are there right now and, half transparent, the spots where items can appear. Next to it you see the chance of every item, who you can recruit here and which enemies are there, depending on the time of day. You also see the moves of each enemy, and which ones your Digimon can learn by fighting it. Pick something up or walk to another screen and the map changes with you.
 
-<a name="image-item-spawns"><img src="docs/readme/item-spawns.png" alt="Item Spawns shows that Native Forest can have two Digimushrm and a Happymushrm, with their chances" width="100%" /></a>
+<a name="image-digi-radar"><img src="docs/readme/digi-radar.png" alt="The Digi-Radar shows a map of Native Forest with the enemies, their moves and the spots where items can appear" width="100%" /></a>
 
 <p align="center"><a href="#features"><img src="docs/readme/theme-back.png" alt="Back to features" /></a></p>
 
