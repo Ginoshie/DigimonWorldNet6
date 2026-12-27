@@ -104,8 +104,8 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Label Grid.Row="0" Grid.Column="0" HorizontalAlignment="Center" Grid.ColumnSpan="2" Content="Evo result mask" />
-                <Button Grid.Row="1" Grid.Column="0" Width="90" Padding="1" Style="{StaticResource DefaultOptionPickerButtonStyle}" Tag="{Binding EvoResultMaskNoneIsSelected}" Content="None"
+                <Label Grid.Row="0" Grid.Column="0" HorizontalAlignment="Center" Grid.ColumnSpan="2" Content="Display mode" />
+                <Button Grid.Row="1" Grid.Column="0" Width="90" Padding="1" Style="{StaticResource DefaultOptionPickerButtonStyle}" Tag="{Binding EvoResultMaskNoneIsSelected}" Content="Normal"
                         Command="{Binding SetEvoResultMaskNoneCommand}" />
                 <Button Grid.Row="1" Grid.Column="1" Width="90" Padding="1" Style="{StaticResource DefaultOptionPickerButtonStyle}" Tag="{Binding EvoResultMaskBlurredIsSelected}" Content="Blurred"
                         Command="{Binding SetEvoResultMaskBlurredCommand}" />
