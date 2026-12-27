@@ -6,7 +6,7 @@
              xmlns:generalConfig="clr-namespace:DigimonWorld.Frontend.WPF.Windows.GeneralConfig"
              xmlns:validation="clr-namespace:DigimonWorld.Frontend.WPF.Validation"
              mc:Ignorable="d"
-             Height="{StaticResource ConfigurationSectionHeight}"
+             MinHeight="{StaticResource ConfigurationSectionHeight}"
              Width="{StaticResource ConfigurationSectionWidth}"
              d:DataContext="{d:DesignInstance Type=generalConfig:GeneralConfigWindowViewModel, IsDesignTimeCreatable=True}">
 

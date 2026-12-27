@@ -2,7 +2,9 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using DigimonWorld.Frontend.WPF.Windows.GeneralConfig;
 using NUnit.Framework;
 using Shared.Configuration;
@@ -63,6 +65,43 @@ public sealed class GeneralConfigWindowViewModelTests
             isSelected().ShouldBeTrue();
             sections.Count(section => section.IsSelected()).ShouldBe(1);
         }
+    }
+
+    [Test]
+    public void EveryButton_ShouldFitInTheWindow_OnEverySection()
+    {
+        // Arrange: a window with the same size rules, because the real one looks for the main window.
+        GeneralConfigWindow original = new();
+        FrameworkElement root = (FrameworkElement)original.Content;
+        original.Content = null;
+        Window window = new() { Content = root, DataContext = _sut, SizeToContent = original.SizeToContent, WindowStyle = WindowStyle.None, AllowsTransparency = true, Opacity = 0, ShowInTaskbar = false, ShowActivated = false };
+        window.Show();
+        ICommand[] sections =
+        [
+            _sut.ShowHomeConfigurationSectionCommand, _sut.ShowMusicPlayerConfigurationSectionCommand, _sut.ShowNarrationConfigurationSectionCommand, _sut.ShowEvolutionConfigurationSectionCommand,
+            _sut.ShowEmulatorLinkConfigurationSectionCommand, _sut.ShowTamerVisionConfigurationSectionCommand, _sut.ShowDigiRadarConfigurationSectionCommand
+        ];
+
+        foreach (ICommand section in sections)
+        {
+            // Act
+            section.Execute(null);
+            window.UpdateLayout();
+            UiThread.ProcessQueue();
+
+            // Assert: the bottom right corner is there to click on.
+            List<Button> buttons = FindButtons(root).Where(button => button.ActualHeight > 0).ToList();
+            buttons.Count.ShouldBeGreaterThanOrEqualTo(9);
+            buttons.Where(button => !IsHit(button, new Point(button.ActualWidth - 1, button.ActualHeight - 1))).Select(button => button.Content).ShouldBeEmpty();
+        }
+
+        window.Close();
+
+        bool IsHit(Button button, Point corner) => VisualTreeHelper.HitTest(root, button.TranslatePoint(corner, root))?.VisualHit is { } hit && button.IsAncestorOf(hit);
+
+        static IEnumerable<Button> FindButtons(DependencyObject parent) => Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(parent))
+            .Select(index => VisualTreeHelper.GetChild(parent, index))
+            .SelectMany(child => child is Button button ? [button] : FindButtons(child));
     }
 
     [Test]
