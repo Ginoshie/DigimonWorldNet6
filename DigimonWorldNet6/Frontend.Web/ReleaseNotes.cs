@@ -14,6 +14,10 @@ public static class ReleaseNotes
 
     public static IReadOnlyList<Release> Releases { get; } =
     [
+        new("1.0.1",
+        [
+            "Plain text is no longer bold, so it is easier to read."
+        ]),
         new("1.0.0",
         [
             "The first version of the website.",
