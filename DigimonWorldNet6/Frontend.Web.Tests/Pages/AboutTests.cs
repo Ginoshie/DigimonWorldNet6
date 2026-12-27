@@ -1,5 +1,6 @@
 using Bunit;
 using DigimonWorld.Frontend.Web;
+using DigimonWorld.Frontend.Web.Components;
 using DigimonWorld.Frontend.Web.Pages;
 using Microsoft.JSInterop;
 using NUnit.Framework;
@@ -29,10 +30,45 @@ public sealed class AboutTests : WebTestBase
 
         // Act and assert
         sut.FindAll(".about-links button")[0].Click();
-        sut.FindAll("form").Count.ShouldBe(1);
+        sut.FindAll(".slide.open form").Count.ShouldBe(1);
+        sut.FindAll(".about-links button")[0].GetAttribute("aria-expanded").ShouldBe("true");
 
         sut.FindAll(".about-links button")[0].Click();
-        sut.FindAll("form").ShouldBeEmpty();
+        sut.FindAll(".slide.open").ShouldBeEmpty();
+        sut.FindAll(".about-links button")[0].GetAttribute("aria-expanded").ShouldBe("false");
+    }
+
+    [Test]
+    public void SendEmail_ShouldKeepTheMessage_WhenTheFormWasClosed()
+    {
+        // Arrange
+        IRenderedComponent<About> sut = Context.Render<About>();
+        sut.FindAll(".about-links button")[0].Click();
+        sut.Find("textarea").Change("Hello");
+
+        // Act
+        sut.FindAll(".about-links button")[0].Click();
+        sut.FindAll(".about-links button")[0].Click();
+
+        // Assert
+        sut.Find("textarea").GetAttribute("value").ShouldBe("Hello");
+    }
+
+    [Test]
+    public async Task SendEmail_ShouldGiveANewForm_AfterAMessageIsSent()
+    {
+        // Arrange
+        IRenderedComponent<About> sut = Context.Render<About>();
+        sut.FindAll(".about-links button")[0].Click();
+        sut.Find("textarea").Change("Hello");
+        await sut.InvokeAsync(sut.FindComponent<ContactForm>().Instance.OnSent.InvokeAsync);
+
+        // Act
+        sut.FindAll(".about-links button")[0].Click();
+        sut.FindAll(".about-links button")[0].Click();
+
+        // Assert
+        sut.Find("textarea").GetAttribute("value").ShouldBeNullOrEmpty();
     }
 
     [Test]

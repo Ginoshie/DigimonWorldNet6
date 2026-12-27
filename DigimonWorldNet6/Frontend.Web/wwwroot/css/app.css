@@ -400,8 +400,9 @@ main:has(> .pane) {
     object-fit: contain;
 }
 
-/* A click only changes the borders. The menu button of the page you are on stays pressed in. */
+/* A click only changes the borders. The menu button of the page you are on stays pressed in, and so does a button while what it opens is open. */
 .button:active,
+.button[aria-expanded="true"],
 button.icon-button:active,
 .site-header nav a:active,
 .site-header nav a.active {
@@ -1356,6 +1357,31 @@ main:has(> .topics) {
     width: max-content;
     max-width: 100%;
     margin: 0 auto;
+}
+
+/* Slides open and closed. The visibility keeps the Tab key out of it while it is closed. */
+.slide {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 0.3s ease, visibility 0.3s;
+}
+
+.slide.open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+}
+
+.slide > div {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide {
+        transition: none;
+    }
 }
 
 /* Opens below the button "Send e-mail". */

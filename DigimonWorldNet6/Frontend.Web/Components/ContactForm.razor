@@ -33,6 +33,8 @@
 }
 
 @code {
+    [Parameter] public EventCallback OnSent { get; set; }
+
     private ElementReference _captcha;
     private string _name = string.Empty;
     private string _email = string.Empty;
@@ -74,5 +76,10 @@
         }
 
         _isSending = false;
+
+        if (_isSent)
+        {
+            await OnSent.InvokeAsync();
+        }
     }
 }

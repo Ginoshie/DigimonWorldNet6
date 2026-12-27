@@ -20,14 +20,19 @@
         <dd><span class="version">@ReleaseNotes.CurrentVersion</span></dd>
     </dl>
     <div class="about-links">
-        <button type="button" class="button" aria-expanded="@(_isWriting ? "true" : "false")" @onclick="() => _isWriting = !_isWriting">Send e-mail</button>
+        <button type="button" class="button" aria-expanded="@(_isWriting ? "true" : "false")" @onclick="ToggleForm">Send e-mail</button>
         <button type="button" class="button" @onclick="CopyAsync">@(_isCopied ? "Copied" : "Copy e-mail")</button>
         <a class="button" href="@($"https://{Url.YOUTUBE_ADDRESS}")" target="_blank" rel="noopener">@AboutText.GO_TO_YOUTUBE</a>
     </div>
-    @if (_isWriting)
-    {
-        <ContactForm />
-    }
+    <div class="slide @(_isWriting ? "open" : null)">
+        <div>
+            @* Stays after the first time, so closing the form does not lose the message. *@
+            @if (_formNumber > 0)
+            {
+                <ContactForm @key="_formNumber" OnSent="() => _isSent = true" />
+            }
+        </div>
+    </div>
 </section>
 
 <section class="about">
@@ -59,8 +64,22 @@
 <p class="copyright">@AboutText.COPYRIGHT</p>
 
 @code {
+    private int _formNumber;
     private bool _isWriting;
+    private bool _isSent;
     private bool _isCopied;
+
+    private void ToggleForm()
+    {
+        _isWriting = !_isWriting;
+
+        // A new form the first time, and after a message is sent.
+        if (_isWriting && (_formNumber == 0 || _isSent))
+        {
+            _formNumber++;
+            _isSent = false;
+        }
+    }
 
     private async Task CopyAsync()
     {
