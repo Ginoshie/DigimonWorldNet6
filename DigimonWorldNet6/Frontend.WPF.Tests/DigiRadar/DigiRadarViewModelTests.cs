@@ -293,10 +293,14 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
 
             // Act & Assert
             sut.PlayerIsShown.ShouldBeTrue();
+            sut.NamesAreShown.ShouldBeTrue();
             UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowPlayer = false);
+            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowNames = false);
             UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowPercentages = false);
             UiThread.WaitUntil(() => sut.Items[0].Chance.Length == 0, "the percentages are hidden");
             sut.PlayerIsShown.ShouldBeFalse();
+            sut.NamesAreShown.ShouldBeFalse();
+            sut.DigimonMarkers.Count.ShouldBe(2);
             sut.PossibleMarkers[0].Names.ShouldBe("Happymushrm");
             sut.Enemies[0].Details.ShouldBe("Sometimes here");
             sut.Recruits[0].Details.ShouldBe("Sometimes here");
@@ -326,7 +330,7 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
             UserConfigurationManager.ChangeDigiRadarConfig(config =>
             {
                 config.ShowPlayer = config.ShowItems = config.ShowRecruits = config.ShowEnemies = true;
-                config.ShowPercentages = config.ShowLearnableMoves = config.ShowUnlearnableMoves = true;
+                config.ShowNames = config.ShowPercentages = config.ShowLearnableMoves = config.ShowUnlearnableMoves = true;
             });
         }
 

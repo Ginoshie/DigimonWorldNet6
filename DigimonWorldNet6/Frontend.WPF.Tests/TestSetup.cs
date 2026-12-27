@@ -28,7 +28,7 @@ public sealed class TestSetup
         UserConfigurationManager.ChangeDigiRadarConfig(config =>
         {
             config.ShowPlayer = config.ShowItems = config.ShowRecruits = config.ShowResidents = config.ShowEnemies = true;
-            config.ShowPercentages = config.ShowLearnableMoves = config.ShowUnlearnableMoves = true;
+            config.ShowNames = config.ShowPercentages = config.ShowLearnableMoves = config.ShowUnlearnableMoves = true;
         });
 
         // Never attach to the developer's own emulator.

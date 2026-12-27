@@ -171,6 +171,7 @@ public sealed class GeneralConfigWindowViewModelTests
             ("Recruits:", () => config.ShowRecruits),
             ("Residents:", () => config.ShowResidents),
             ("Enemies:", () => config.ShowEnemies),
+            ("Names on map:", () => config.ShowNames),
             ("Spawn chances:", () => config.ShowPercentages),
             ("Learnable moves:", () => config.ShowLearnableMoves),
             ("Unlearnable moves:", () => config.ShowUnlearnableMoves)

@@ -13,6 +13,9 @@ public sealed class DigiRadarConfig
 
     public bool ShowEnemies { get; set; } = true;
 
+    /// <summary>The names of the Digimon on the map. The lists always have them.</summary>
+    public bool ShowNames { get; set; } = true;
+
     /// <summary>The chance that something appears. The chance to learn a move belongs to <see cref="ShowLearnableMoves"/>.</summary>
     public bool ShowPercentages { get; set; } = true;
 

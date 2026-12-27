@@ -140,6 +140,12 @@ public sealed class DigiRadarViewModel : BaseViewModel, IDisposable
         private set => SetField(ref field, value);
     } = [];
 
+    public bool NamesAreShown
+    {
+        get;
+        private set => SetField(ref field, value);
+    } = Config.ShowNames;
+
     public bool PlayerIsShown
     {
         get;
@@ -181,6 +187,7 @@ public sealed class DigiRadarViewModel : BaseViewModel, IDisposable
     private void Update()
     {
         PlayerIsShown = Config.ShowPlayer;
+        NamesAreShown = Config.ShowNames;
 
         if (!LiveMemoryReader.Instance.Connected)
         {

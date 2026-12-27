@@ -92,6 +92,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
             new ShowHideOption("Recruits:", digiRadarConfig.ShowRecruits, (config, isShown) => config.ShowRecruits = isShown),
             new ShowHideOption("Residents:", digiRadarConfig.ShowResidents, (config, isShown) => config.ShowResidents = isShown),
             new ShowHideOption("Enemies:", digiRadarConfig.ShowEnemies, (config, isShown) => config.ShowEnemies = isShown),
+            new ShowHideOption("Names on map:", digiRadarConfig.ShowNames, (config, isShown) => config.ShowNames = isShown),
             new ShowHideOption("Spawn chances:", digiRadarConfig.ShowPercentages, (config, isShown) => config.ShowPercentages = isShown),
             new ShowHideOption("Learnable moves:", digiRadarConfig.ShowLearnableMoves, (config, isShown) => config.ShowLearnableMoves = isShown),
             new ShowHideOption("Unlearnable moves:", digiRadarConfig.ShowUnlearnableMoves, (config, isShown) => config.ShowUnlearnableMoves = isShown)
