@@ -10,7 +10,7 @@ namespace Frontend.Web.Tests.Pages;
 public sealed class ReleasePageTests : WebTestBase
 {
     [Test]
-    public void ReleasePage_ShouldShowTheChanges_ForEveryRelease()
+    public void ReleasePage_ShouldOnlyGiveTheFeaturesABullet_ForEveryRelease()
     {
         foreach (Release release in ReleaseNotes.Releases)
         {
@@ -19,7 +19,8 @@ public sealed class ReleasePageTests : WebTestBase
 
             // Assert
             sut.Find("h2").TextContent.ShouldBe(release.Version);
-            sut.FindAll("li").Select(change => change.TextContent).ShouldBe(release.Changes);
+            sut.FindAll("li").Select(feature => feature.TextContent).ShouldBe(release.Features);
+            sut.FindAll(".release-text p").Select(text => text.TextContent).ShouldBe([release.Introduction, "Features:", .. release.Remarks]);
         }
     }
 

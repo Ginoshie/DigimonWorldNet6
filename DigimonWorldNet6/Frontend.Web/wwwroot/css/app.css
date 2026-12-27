@@ -1380,20 +1380,27 @@ main:has(> .topics) {
 }
 
 /* As wide as the longest line, so the block is in the middle and its text starts on the left. */
-.release ul {
+.release-text {
+    display: grid;
+    gap: 16px;
+    margin: 10px 0;
+    line-height: 1.4;
+}
+
+.release-text ul {
     margin: 0;
     padding-left: 18px;
     font-size: calc(1em + 1pt);
 }
 
-.release li + li {
-    margin-top: 5px;
+.release-text li {
+    margin-top: 8px;
 }
 
-/* A list with a line on two lines gets all the space there is, which leaves a gap on the right. This is the width of its longest line then. */
+/* Text with a line on two lines gets all the space there is, which leaves a gap on the right. This is the width of its longest line then. */
 @media (max-width: 830px) {
-    .release ul {
-        max-width: 632px;
+    .release-text {
+        max-width: 621px;
     }
 }
 

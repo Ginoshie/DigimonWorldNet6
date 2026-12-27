@@ -10,12 +10,22 @@
     } else
     {
         <h2 class="version">@_release.Version</h2>
-        <ul>
-            @foreach (string change in _release.Changes)
+        <div class="release-text">
+            <p>@_release.Introduction</p>
+            <div>
+                <p>Features:</p>
+                <ul>
+                    @foreach (string feature in _release.Features)
+                    {
+                        <li>@feature</li>
+                    }
+                </ul>
+            </div>
+            @foreach (string remark in _release.Remarks)
             {
-                <li>@change</li>
+                <p>@remark</p>
             }
-        </ul>
+        </div>
     }
     <a class="button" href="about">Back to @AboutText.ABOUT_AND_CREDITS</a>
 </article>
