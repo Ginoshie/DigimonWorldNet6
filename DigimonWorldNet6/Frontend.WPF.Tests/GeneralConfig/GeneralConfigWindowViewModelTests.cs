@@ -1,3 +1,6 @@
+using System.Reactive.Disposables;
+using System.Reactive.Linq;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
 using DigimonWorld.Frontend.WPF.Windows.GeneralConfig;
@@ -7,6 +10,7 @@ using Shared.Enums;
 using Shared.Services;
 using Shared.Services.Events;
 using Shouldly;
+using Player = DigimonWorld.Frontend.WPF.Services.MusicPlayer;
 
 namespace Frontend.WPF.Tests.GeneralConfig;
 
@@ -44,6 +48,7 @@ public sealed class GeneralConfigWindowViewModelTests
             (_sut.ShowEvolutionConfigurationSectionCommand, () => _sut.EvolutionConfigurationSectionIsSelected),
             (_sut.ShowEmulatorLinkConfigurationSectionCommand, () => _sut.EmulatorLinkConfigurationSectionIsSelected),
             (_sut.ShowTamerVisionConfigurationSectionCommand, () => _sut.TamerVisionConfigurationSectionIsSelected),
+            (_sut.ShowDigiRadarConfigurationSectionCommand, () => _sut.DigiRadarConfigurationSectionIsSelected),
             (_sut.ShowHomeConfigurationSectionCommand, () => _sut.HomeConfigurationSectionIsSelected)
         ];
 
@@ -108,9 +113,47 @@ public sealed class GeneralConfigWindowViewModelTests
             command.Execute(null);
 
             // Assert
+            _sut.SaveCommand.Execute(null);
             UserConfigurationManager.TamerVisionConfig.EvoResultMask.ShouldBe(mask);
             new[] { _sut.TamerVisionEvoResultMaskIsNone, _sut.TamerVisionEvoResultMaskIsBlurred, _sut.TamerVisionEvoResultMaskIsDigiGuess, _sut.TamerVisionEvoResultMaskIsAnonymous }
                 .Count(isSelected => isSelected).ShouldBe(1);
+        }
+    }
+
+    [Test]
+    public void DigiRadarOptions_ShouldEachChangeTheirOwnSetting_WhenHidden()
+    {
+        // Arrange
+        DigiRadarConfig config = UserConfigurationManager.DigiRadarConfig;
+        (string Name, Func<bool> IsShown)[] settings =
+        [
+            ("Player:", () => config.ShowPlayer),
+            ("Items:", () => config.ShowItems),
+            ("Recruits:", () => config.ShowRecruits),
+            ("Residents:", () => config.ShowResidents),
+            ("Enemies:", () => config.ShowEnemies),
+            ("Spawn chances:", () => config.ShowPercentages),
+            ("Learnable moves:", () => config.ShowLearnableMoves),
+            ("Unlearnable moves:", () => config.ShowUnlearnableMoves)
+        ];
+
+        _sut.DigiRadarOptions.Select(option => option.Name).ShouldBe(settings.Select(setting => setting.Name));
+
+        foreach ((ShowHideOption option, (string _, Func<bool> isShown)) in _sut.DigiRadarOptions.Zip(settings))
+        {
+            // Act & Assert
+            option.IsShown.ShouldBeTrue();
+            option.HideCommand.Execute(null);
+            option.IsHidden.ShouldBeTrue();
+            isShown().ShouldBeTrue();
+            _sut.SaveCommand.Execute(null);
+            isShown().ShouldBeFalse();
+            settings.Count(setting => !setting.IsShown()).ShouldBe(1);
+
+            option.ShowCommand.Execute(null);
+            option.IsShown.ShouldBeTrue();
+            _sut.SaveCommand.Execute(null);
+            isShown().ShouldBeTrue();
         }
     }
 
@@ -129,6 +172,7 @@ public sealed class GeneralConfigWindowViewModelTests
         _sut.SetEmulatorSyncModeManualCommand.Execute(null);
         _sut.SetTamerVisionShowEvoCommand.Execute(null);
         _sut.SetTamerVisionEvoResultMaskDigiGuessCommand.Execute(null);
+        _sut.DigiRadarOptions[0].HideCommand.Execute(null);
 
         // Act
         _sut.SaveCommand.Execute(null);
@@ -146,6 +190,104 @@ public sealed class GeneralConfigWindowViewModelTests
         saved.EmulatorLinkConfiguration.EmulatorLinkSyncMode.ShouldBe(EmulatorLinkSyncMode.Manual);
         saved.TamerVisionConfig.ShowEvo.ShouldBeTrue();
         saved.TamerVisionConfig.EvoResultMask.ShouldBe(EvoResultMask.DigiGuess);
+        saved.DigiRadarConfig.ShowPlayer.ShouldBeFalse();
+        saved.DigiRadarConfig.ShowEnemies.ShouldBeTrue();
+    }
+
+    [Test]
+    public void Settings_ShouldOnlyChangeWhenSaved_WhenTheUserPicksOthers()
+    {
+        // Arrange
+        string before = JsonSerializer.Serialize(UserConfigurationManager.GetConfiguration());
+        List<object> changes = [];
+        using CompositeDisposable subscriptions = new(
+            UserConfigurationManager.CurrentMusicPlayerConfig.Skip(1).Subscribe(changes.Add),
+            UserConfigurationManager.CurrentSpeakingSimulatorConfig.Skip(1).Subscribe(changes.Add),
+            UserConfigurationManager.CurrentEvolutionCalculatorConfig.Skip(1).Subscribe(changes.Add),
+            UserConfigurationManager.CurrentTamerVisionConfig.Skip(1).Subscribe(changes.Add),
+            UserConfigurationManager.CurrentDigiRadarConfig.Skip(1).Subscribe(changes.Add),
+            EmulatorLinkEventHub.EmulatorLinkSyncModeChangedObservable.Subscribe(mode => changes.Add(mode)));
+
+        // Act
+        _sut.Volume = 20;
+        _sut.SetMuteOnCommand.Execute(null);
+        _sut.SetShuffleModeOnCommand.Execute(null);
+        _sut.SetRepeatModeSingleCommand.Execute(null);
+        _sut.SetPauseOnCloseCommand.Execute(null);
+        _sut.SetNarratorModeInstantCommand.Execute(null);
+        _sut.SetGameVariantDetectionManualCommand.Execute(null);
+        _sut.SetEvolutionCalculatorModeViceCommand.Execute(null);
+        _sut.SetEvolutionCalculatorModeViceMyotismonEnabledCommand.Execute(null);
+        _sut.SetEmulatorSyncModeManualCommand.Execute(null);
+        _sut.SetTamerVisionShowEvoCommand.Execute(null);
+        _sut.SetTamerVisionEvoResultMaskBlurredCommand.Execute(null);
+        _sut.DigiRadarOptions[0].HideCommand.Execute(null);
+
+        // Assert
+        changes.ShouldBeEmpty();
+        JsonSerializer.Serialize(UserConfigurationManager.GetConfiguration()).ShouldBe(before);
+        Player.Volume.ShouldBe(0.5f);
+        Player.ShuffleMode.ShouldBe(ShuffleMode.Chronological);
+        Player.RepeatMode.ShouldBe(RepeatMode.All);
+        using GeneralConfigWindowViewModel reopened = new(new Window());
+        reopened.Volume.ShouldBe(50);
+        reopened.GameVariantIsAutoDetected.ShouldBeTrue();
+    }
+
+    [Test]
+    public void Save_ShouldChangeThePlayerRightAway_WhenMusicSettingsChanged()
+    {
+        // Act & Assert
+        _sut.Volume = 20;
+        _sut.SetShuffleModeOnCommand.Execute(null);
+        _sut.SetRepeatModeSingleCommand.Execute(null);
+        _sut.SaveCommand.Execute(null);
+        Player.Volume.ShouldBe(0.2f);
+        Player.ShuffleMode.ShouldBe(ShuffleMode.Shuffle);
+        Player.RepeatMode.ShouldBe(RepeatMode.Single);
+
+        _sut.SetMuteOnCommand.Execute(null);
+        _sut.SaveCommand.Execute(null);
+        Player.Volume.ShouldBe(0);
+        Player.UnMute();
+        Player.Volume.ShouldBe(0.2f);
+
+        // The user turned up the volume in the player, and saves something else.
+        Player.Volume = 0.7f;
+        _sut.SetTamerVisionShowEvoCommand.Execute(null);
+        _sut.SaveCommand.Execute(null);
+        Player.Volume.ShouldBe(0.7f);
+    }
+
+    [Test]
+    public void Constructor_ShouldLeaveThePlayerAlone_WhenItDiffersFromTheSettings()
+    {
+        // Arrange
+        Player.Volume = 0.7f;
+        Player.SetShuffleMode(ShuffleMode.Shuffle);
+
+        // Act
+        using GeneralConfigWindowViewModel sut = new(new Window());
+
+        // Assert
+        Player.Volume.ShouldBe(0.7f);
+        Player.ShuffleMode.ShouldBe(ShuffleMode.Shuffle);
+    }
+
+    [Test]
+    public void Save_ShouldCloseTheWindow_WhenExecuted()
+    {
+        // Arrange
+        Window window = new();
+        bool isClosed = false;
+        window.Closed += (_, _) => isClosed = true;
+        using GeneralConfigWindowViewModel sut = new(window);
+
+        // Act
+        sut.SaveCommand.Execute(null);
+
+        // Assert
+        isClosed.ShouldBeTrue();
     }
 
     [Test]
@@ -162,12 +304,14 @@ public sealed class GeneralConfigWindowViewModelTests
     {
         // Act & Assert
         _sut.SetGameVariantDetectionManualCommand.Execute(null);
+        _sut.GameVariantIsManual.ShouldBeTrue();
+        _sut.SaveCommand.Execute(null);
         UserConfigurationManager.EvolutionCalculatorConfig.AutoDetectGameVariant.ShouldBeFalse();
-        UiThread.WaitUntil(() => _sut.GameVariantIsManual, "the setting is shown");
 
         _sut.SetGameVariantDetectionAutoCommand.Execute(null);
+        _sut.GameVariantIsAutoDetected.ShouldBeTrue();
+        _sut.SaveCommand.Execute(null);
         UserConfigurationManager.EvolutionCalculatorConfig.AutoDetectGameVariant.ShouldBeTrue();
-        UiThread.WaitUntil(() => _sut.GameVariantIsAutoDetected, "the setting is shown");
     }
 
     [TestCase(GameVariant.Original)]
@@ -176,9 +320,11 @@ public sealed class GeneralConfigWindowViewModelTests
     {
         // Arrange
         UserConfigurationManager.SetEvolutionCalculatorMode(variant == GameVariant.Vice ? GameVariant.Original : GameVariant.Vice);
+        _sut.SetGameVariantDetectionManualCommand.Execute(null);
 
         // Act
         (variant == GameVariant.Vice ? _sut.SetEvolutionCalculatorModeViceCommand : _sut.SetEvolutionCalculatorModeOriginalCommand).Execute(null);
+        _sut.SaveCommand.Execute(null);
 
         // Assert
         UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.ShouldBe(variant);
@@ -194,12 +340,15 @@ public sealed class GeneralConfigWindowViewModelTests
         // Act & Assert
         _sut.SetEvolutionCalculatorModeViceMyotismonEnabledCommand.Execute(null);
         _sut.SetEvolutionCalculatorModeVicePanjyamonEnabledCommand.Execute(null);
+        _sut.SaveCommand.Execute(null);
         UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Vice | GameVariant.MyotismonPatch | GameVariant.PanjyamonPatch);
 
         _sut.SetEvolutionCalculatorModeViceMyotismonDisabledCommand.Execute(null);
+        _sut.SaveCommand.Execute(null);
         UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Vice | GameVariant.PanjyamonPatch);
 
         _sut.SetEvolutionCalculatorModeOriginalCommand.Execute(null);
+        _sut.SaveCommand.Execute(null);
         UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Original);
     }
 
@@ -207,7 +356,9 @@ public sealed class GeneralConfigWindowViewModelTests
     public void PatchCommands_ShouldDoNothing_WhenTheGameIsNotVice()
     {
         // Act
+        _sut.SetGameVariantDetectionManualCommand.Execute(null);
         _sut.SetEvolutionCalculatorModeViceMyotismonEnabledCommand.Execute(null);
+        _sut.SaveCommand.Execute(null);
 
         // Assert
         UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Original);
@@ -217,12 +368,15 @@ public sealed class GeneralConfigWindowViewModelTests
     public void ViceOptions_ShouldBeEnabled_OnlyWhenChosenByHandForVice()
     {
         // Act & Assert
-        _sut.SetEvolutionCalculatorModeViceCommand.Execute(null);
-        UiThread.WaitUntil(() => _sut.EvolutionCalculatorModeIsVice, "the version is shown");
-        _sut.ViceOptionsAreEnabled.ShouldBeFalse();
-
         _sut.SetGameVariantDetectionManualCommand.Execute(null);
-        UiThread.WaitUntil(() => _sut.ViceOptionsAreEnabled, "the options are enabled");
+        _sut.ViceOptionsAreEnabled.ShouldBeFalse();
+        _sut.SetEvolutionCalculatorModeViceCommand.Execute(null);
+        _sut.ViceOptionsAreEnabled.ShouldBeTrue();
+
+        // Auto shows the version of the last played game again.
+        _sut.SetGameVariantDetectionAutoCommand.Execute(null);
+        _sut.ViceOptionsAreEnabled.ShouldBeFalse();
+        _sut.EvolutionCalculatorModeIsOriginal.ShouldBeTrue();
     }
 
     [Test]
@@ -238,17 +392,28 @@ public sealed class GeneralConfigWindowViewModelTests
     }
 
     [Test]
-    public void SelectedEmulatorProcessName_ShouldFollowProcessPicker_WhenNameChanges()
+    public void GameVersion_ShouldKeepTheChoice_WhenAGameIsDetectedWhileChoosingByHand()
     {
+        // Arrange
+        _sut.SetGameVariantDetectionManualCommand.Execute(null);
+        _sut.SetEvolutionCalculatorModeOriginalCommand.Execute(null);
+        bool isRaised = false;
+        _sut.PropertyChanged += (_, _) => isRaised = true;
+
         // Act
-        EmulatorLinkEventHub.SignalEmulatorProcessNameChanged("other-emulator");
+        UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Vice);
+        UiThread.WaitUntil(() => isRaised, "the change is handled");
 
         // Assert
-        _sut.SelectedEmulatorProcessName.ShouldBe("other-emulator");
+        _sut.EvolutionCalculatorModeIsOriginal.ShouldBeTrue();
+        _sut.EvolutionCalculatorModeIsVice.ShouldBeFalse();
     }
 
     private static void ResetConfiguration()
     {
+        Player.SetVolume(50, MuteMode.Unmuted);
+        Player.SetShuffleMode(ShuffleMode.Chronological);
+        Player.SetRepeatMode(RepeatMode.All);
         UserConfigurationManager.SetVolume(50);
         UserConfigurationManager.SetMuteIsOn(MuteMode.Unmuted);
         UserConfigurationManager.SetShuffleModeIsOn(ShuffleMode.Chronological);
@@ -260,5 +425,6 @@ public sealed class GeneralConfigWindowViewModelTests
         UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Auto);
         UserConfigurationManager.SetTamerVisionShowEvo(false);
         UserConfigurationManager.SetTamerVisionEvoResultMask(EvoResultMask.None);
+        UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowPlayer = true);
     }
 }

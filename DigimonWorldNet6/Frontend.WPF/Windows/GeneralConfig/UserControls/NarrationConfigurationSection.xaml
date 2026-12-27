@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:system="clr-namespace:System;assembly=System.Runtime"
              xmlns:generalConfig="clr-namespace:DigimonWorld.Frontend.WPF.Windows.GeneralConfig"
              mc:Ignorable="d"
              Height="{StaticResource ConfigurationSectionHeight}"
@@ -13,50 +12,24 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="../../../ResourceDictionaries/Styles/Buttons/DefaultButtonStyle.xaml" />
-                <ResourceDictionary Source="../../../ResourceDictionaries/Styles/Buttons/DefaultOptionPickerButtonStyle.xaml" />
-                <ResourceDictionary Source="../../../ResourceDictionaries/Styles/Labels/DefaultSheenLabelStyle.xaml" />
-                <ResourceDictionary Source="../../../ResourceDictionaries/Styles/Labels/DefaultLabelStyle.xaml" />
-                <ResourceDictionary Source="../../../ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
-                <ResourceDictionary Source="../../../ResourceDictionaries/Styles/DefaultTextboxStyle.xaml" />
-                <ResourceDictionary Source="../Styles/SaveButtonStyle.xaml" />
+                <ResourceDictionary Source="/Windows/GeneralConfig/Styles/ConfigurationRowStyle.xaml" />
+                <ResourceDictionary Source="/Windows/GeneralConfig/Styles/ConfigurationLabelStyle.xaml" />
+                <ResourceDictionary Source="/Windows/GeneralConfig/Styles/ConfigurationOptionButtonStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
-
-            <system:Double x:Key="OptionWidth">75</system:Double>
-            <system:Double x:Key="OptionHeight">24</system:Double>
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid HorizontalAlignment="Center">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <Grid Grid.Row="0">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <Label Grid.Row="0" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="* Narrator mode:" Margin="0, 0, 5, 5" />
-            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0, 0, 5, 5">
-                <Button Style="{StaticResource DefaultOptionPickerButtonStyle}"
-                        Height="{StaticResource OptionHeight}"
-                        Width="{StaticResource OptionWidth}"
-                        Content="Speech"
-                        Command="{Binding SetNarratorModeSpeechCommand}"
-                        Tag="{Binding IsNarratorModeSpeech}" />
-                <Button Style="{StaticResource DefaultOptionPickerButtonStyle}"
-                        Height="{StaticResource OptionHeight}"
-                        Width="{StaticResource OptionWidth}"
-                        Content="Instant"
-                        Command="{Binding SetNarratorModeInstantCommand}"
-                        Tag="{Binding IsNarratorModeInstant}" />
-            </StackPanel>
-        </Grid>
-    </Grid>
+    <StackPanel>
+        <StackPanel Style="{StaticResource ConfigurationRowStyle}">
+            <Label Style="{StaticResource ConfigurationLabelStyle}" Content="Narrator mode:" />
+            <Button Style="{StaticResource ConfigurationOptionButtonStyle}"
+                    Content="Speech"
+                    Command="{Binding SetNarratorModeSpeechCommand}"
+                    Tag="{Binding IsNarratorModeSpeech}" />
+            <Button Style="{StaticResource ConfigurationOptionButtonStyle}"
+                    Content="Instant"
+                    Command="{Binding SetNarratorModeInstantCommand}"
+                    Tag="{Binding IsNarratorModeInstant}" />
+        </StackPanel>
+    </StackPanel>
 </UserControl>

@@ -2,7 +2,11 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:system="clr-namespace:System;assembly=System.Runtime">
 
-    <system:Double x:Key="ConfigurationSectionHeight">210</system:Double>
-    <system:Double x:Key="ConfigurationSectionWidth">280</system:Double>
+    <system:Double x:Key="ConfigurationSectionHeight">256</system:Double>
+    <system:Double x:Key="ConfigurationSectionWidth">340</system:Double>
+    <system:Double x:Key="ConfigurationLabelWidth">135</system:Double>
+    <system:Double x:Key="ConfigurationButtonWidth">96</system:Double>
+    <system:Double x:Key="ConfigurationOptionHeight">26</system:Double>
+    <system:Double x:Key="ConfigurationActionHeight">36</system:Double>
 
 </ResourceDictionary>

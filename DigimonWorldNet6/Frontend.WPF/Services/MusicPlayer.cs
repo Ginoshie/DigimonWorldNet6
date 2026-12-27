@@ -170,6 +170,14 @@ public static class MusicPlayer
         MusicPlayerEventHub.SignalRepeatMode(RepeatMode);
     }
 
+    /// <summary>While muted, the volume counts from the moment the sound is turned on again.</summary>
+    public static void SetVolume(int volume, MuteMode muteMode)
+    {
+        _volumeBeforeMute = volume / 100f;
+
+        Volume = muteMode == MuteMode.Mute ? 0 : _volumeBeforeMute;
+    }
+
     public static void Mute()
     {
         if (Volume == 0)
@@ -306,18 +314,7 @@ public static class MusicPlayer
 
         SetRepeatMode(musicPlayerConfig.RepeatMode);
 
-        Volume = musicPlayerConfig.Volume / 100f;
-        
-        _volumeBeforeMute = Volume;
-
-        if (musicPlayerConfig.MuteMode == MuteMode.Mute)
-        {
-            Mute();
-        }
-        else
-        {
-            UnMute();
-        }
+        SetVolume(musicPlayerConfig.Volume, musicPlayerConfig.MuteMode);
     }
 
     private static void PlayCurrentTrack()

@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/ResourceDictionaries/Styles/Buttons/DefaultOptionPickerButtonStyle.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="ConfigurationOptionButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultOptionPickerButtonStyle}">
+        <Setter Property="Width" Value="{StaticResource ConfigurationButtonWidth}" />
+        <Setter Property="Padding" Value="0,3,0,0" />
+        <Setter Property="Height" Value="{StaticResource ConfigurationOptionHeight}" />
+    </Style>
+
+</ResourceDictionary>

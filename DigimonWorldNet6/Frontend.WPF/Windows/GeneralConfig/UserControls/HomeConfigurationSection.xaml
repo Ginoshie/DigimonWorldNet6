@@ -9,7 +9,7 @@
              Width="{StaticResource ConfigurationSectionWidth}"
              d:DataContext="{d:DesignInstance Type=generalConfig:GeneralConfigWindowViewModel, IsDesignTimeCreatable=True}">
 
-    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+    <Grid HorizontalAlignment="Center" VerticalAlignment="Top">
         <TextBlock TextAlignment="Left"
                    TextWrapping="Wrap"
                    Margin="0, 0, 6,0">
@@ -17,9 +17,7 @@
             <LineBreak />
             Click one of the category buttons on the left to open up the configuration section for that category.<LineBreak />
             <LineBreak />
-            Apply the settings as you see fit and press save to store them. Upon (re)booting the tool the settings will be applied.<LineBreak />
-            <LineBreak />
-            Settings prefixed with an ' * ' are applied both immediately and on startup.
+            Changes apply when you press save. Close the menu without saving to undo them.
         </TextBlock>
     </Grid>
 </UserControl>

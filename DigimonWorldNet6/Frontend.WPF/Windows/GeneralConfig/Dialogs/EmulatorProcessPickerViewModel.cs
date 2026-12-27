@@ -10,7 +10,6 @@ using System.Windows.Input;
 using DigimonWorld.Frontend.Common.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.Windows.GeneralConfig.Utility;
-using Shared.Services;
 
 namespace DigimonWorld.Frontend.WPF.Windows.GeneralConfig.Dialogs;
 
@@ -77,8 +76,6 @@ public class EmulatorProcessPickerViewModel : BaseViewModel, IDisposable
         }
 
         _memorySyncSubscription?.Dispose();
-
-        UserConfigurationManager.SetEmulatorProcessName(SelectedProcess.Name);
 
         _owner.DialogResult = true;
     }
