@@ -77,7 +77,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
     color: inherit;
     font: inherit;
 }
@@ -408,6 +409,9 @@ button.icon-button:active,
 }
 
 input[type="number"],
+input[type="text"],
+input[type="email"],
+textarea,
 select {
     display: block;
     width: 100%;
@@ -433,6 +437,9 @@ input[type="number"]::-webkit-inner-spin-button {
 /* Only with a mouse: after a touch it would stay. */
 @media (hover: hover) {
     input[type="number"]:hover,
+    input[type="text"]:hover,
+    input[type="email"]:hover,
+    textarea:hover,
     select:hover {
         border-color: var(--bevel-dark) #456a7d #456a7d var(--bevel-dark);
         background-color: #567d91;
@@ -1344,10 +1351,55 @@ main:has(> .topics) {
 
 .about-links {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 7px;
     width: max-content;
+    max-width: 100%;
     margin: 0 auto;
+}
+
+/* Opens below the button "Send e-mail". */
+.contact {
+    display: grid;
+    gap: 11px;
+    justify-items: center;
+    width: min(100%, 420px);
+    margin: 16px auto 0;
+}
+
+.contact label {
+    display: grid;
+    gap: 4px;
+    width: 100%;
+}
+
+.contact textarea {
+    height: auto;
+    padding: 5px;
+    resize: vertical;
+}
+
+.captcha {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+}
+
+.contact p,
+.contact-result {
+    text-align: center;
+}
+
+.contact a {
+    color: inherit;
+}
+
+.contact .contact-note {
+    font-size: 12px;
+}
+
+.contact-result {
+    margin-top: 16px;
 }
 
 .copyright {
@@ -1488,10 +1540,16 @@ main:has(> .topics) {
     }
 
     input[type="number"],
+    input[type="text"],
+    input[type="email"],
     select,
     .game-version select,
     .criteria input {
         height: 44px;
+        font-size: 16px;
+    }
+
+    .contact textarea {
         font-size: 16px;
     }
 

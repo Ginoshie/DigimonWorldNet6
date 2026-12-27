@@ -1,6 +1,7 @@
 using Bunit;
 using DigimonWorld.Frontend.Web;
 using DigimonWorld.Frontend.Web.Pages;
+using Microsoft.JSInterop;
 using NUnit.Framework;
 using Shouldly;
 
@@ -10,14 +11,56 @@ namespace Frontend.Web.Tests.Pages;
 public sealed class AboutTests : WebTestBase
 {
     [Test]
-    public void About_ShouldLinkToTheMaker()
+    public void About_ShouldLinkToTheChannelOfTheMaker()
     {
         // Act
         IRenderedComponent<About> sut = Context.Render<About>();
 
         // Assert
-        sut.FindAll(".about-links a").Select(link => link.GetAttribute("href"))
-           .ShouldBe(["mailto:ginoshie@gmail.com", "https://www.youtube.com/@ginoshie"]);
+        sut.Find(".about-links a").GetAttribute("href").ShouldBe("https://www.youtube.com/@ginoshie");
+    }
+
+    [Test]
+    public void SendEmail_ShouldOpenAndCloseTheForm()
+    {
+        // Arrange
+        IRenderedComponent<About> sut = Context.Render<About>();
+        sut.FindAll("form").ShouldBeEmpty();
+
+        // Act and assert
+        sut.FindAll(".about-links button")[0].Click();
+        sut.FindAll("form").Count.ShouldBe(1);
+
+        sut.FindAll(".about-links button")[0].Click();
+        sut.FindAll("form").ShouldBeEmpty();
+    }
+
+    [Test]
+    public void CopyEmail_ShouldCopyTheAddress_AndTellIt()
+    {
+        // Arrange
+        IRenderedComponent<About> sut = Context.Render<About>();
+
+        // Act
+        sut.FindAll(".about-links button")[1].Click();
+
+        // Assert
+        Context.JSInterop.Invocations["navigator.clipboard.writeText"].Single().Arguments[0].ShouldBe("ginoshie@gmail.com");
+        sut.FindAll(".about-links button")[1].TextContent.ShouldBe("Copied");
+    }
+
+    [Test]
+    public void CopyEmail_ShouldNotSayItIsCopied_WhenTheBrowserDoesNotAllowIt()
+    {
+        // Arrange
+        Context.JSInterop.SetupVoid("navigator.clipboard.writeText", _ => true).SetException(new JSException("NotAllowedError"));
+        IRenderedComponent<About> sut = Context.Render<About>();
+
+        // Act
+        sut.FindAll(".about-links button")[1].Click();
+
+        // Assert
+        sut.FindAll(".about-links button")[1].TextContent.ShouldBe("Copy e-mail");
     }
 
     [Test]

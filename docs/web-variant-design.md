@@ -26,8 +26,8 @@ The calculator and the tree share the same input: game version (Original or Vice
 | Decision | Why |
 | --- | --- |
 | **Blazor WebAssembly, standalone, .NET 10** | Runs the existing C# engine in the browser, so there is one set of evolution rules. A rewrite in JavaScript would be a second one. |
-| **Not Blazor Server or an API** | The engine keeps static state (`Session.HistoricEvolutions`, `UserConfigurationManager`). On a server all visitors would share it. In WebAssembly every tab has its own copy. |
-| **Cloudflare Pages, Free plan** | Only static files are needed, and the owner picks the name in the address (`dw1tool.pages.dev`). HTTPS is included. Up to 20,000 files of at most 25 MB each ([limits](https://developers.cloudflare.com/pages/platform/limits/)); the site has about 500 files, the largest about 5 MB. It was on Azure Static Web Apps before, where the address is random. |
+| **Not Blazor Server, and no API for the game data** | The engine keeps static state (`Session.HistoricEvolutions`, `UserConfigurationManager`). On a server all visitors would share it. In WebAssembly every tab has its own copy. |
+| **Cloudflare Pages, Free plan** | Except for the contact form only static files are needed, and the owner picks the name in the address (`dw1tool.pages.dev`). HTTPS is included. Up to 20,000 files of at most 25 MB each ([limits](https://developers.cloudflare.com/pages/platform/limits/)); the site has about 500 files, the largest about 5 MB. It was on Azure Static Web Apps before, where the address is random. |
 | **Reference `Frontend.Common`, never `Frontend.WPF`** | Every frontend uses the same backend and the same shared texts and lists. A frontend project holds only its own screens. |
 | **Copy images and the font from `Frontend.Common` at build time** | One copy in the repo. The published site is about 60 MB; a visitor only downloads the images on the screen. |
 | **Style of the desktop app, layout of a website** | Same images, colors, borders, font and labels, but no copy of the app window. |
@@ -105,7 +105,18 @@ Take the script `js/offline.js` out of `index.html` in the same release, or the 
 
 ## Security
 
-There is no server code, database, login or cookie, so there is little to attack. What the visitor fills in never leaves the browser.
+There is no database or login, and the only server code is the one of the contact form. What the visitor fills in never leaves the browser, except a message they send.
+
+**Contact form**
+
+The button "Send e-mail" on `/about` opens it (`ContactForm.razor`). `functions/api/contact.js` runs on Cloudflare as a [Pages Function](https://developers.cloudflare.com/pages/functions/) and mails the message with [Resend](https://resend.com).
+
+- [Turnstile](https://developers.cloudflare.com/turnstile/) checks that the visitor is not a bot. The server code asks Cloudflare whether the check is real, so skipping the form does not help. A check works once, for five minutes.
+- The address and the subject are fixed in the server code, so it cannot send mail to anybody else. The message is sent as plain text, and the server code checks the length of every field again.
+- The secret keys are only in the Pages project at Cloudflare: `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY`. The site key in `js/captcha.js` is public.
+- Resend only sends to the address of its own account without a domain, so that account must have the address in `contact.js`. The free plan sends 100 messages per day.
+- `js/captcha.js` loads the script of Turnstile when the form opens, so the other visitors never get it. The security policy allows `challenges.cloudflare.com` for it.
+- With `dotnet run` there is no server code, so sending always fails there.
 
 **In the code**
 
@@ -117,14 +128,14 @@ There is no server code, database, login or cookie, so there is little to attack
 
 **DDoS**
 
-This cannot be solved in the code, because the traffic arrives at Cloudflare and not at the app. The site has only static files and no Pages Functions, so there is nothing that is counted or billed per visit.
+This cannot be solved in the code, because the traffic arrives at Cloudflare and not at the app. Static files are free and unlimited. Only a call to `/api/contact` counts, and on the Free plan that stops at 100,000 per day without costs. The rest of the site keeps working then.
 
 ## Pipelines
 
 | Workflow | Starts | Does |
 | --- | --- | --- |
 | `web-ci.yml` "Website CI" | Push to `main` or a pull request that touches the website or anything it uses | Tests the shared code and the website, publishes it, fills in the security policy, checks the files, and keeps the result for 7 days |
-| `web-release.yml` "Website CD" | By hand, from the Actions tab | Runs the CI workflow and puts that exact result online |
+| `web-release.yml` "Website CD" | By hand, from the Actions tab | Runs the CI workflow and puts that exact result online, with the server code of the same commit |
 
 `release.yml` releases the desktop app only.
 
@@ -137,6 +148,12 @@ Only needed once.
 3. On GitHub: repo **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Never put the token in a file.
 4. Push the change, open the **Actions** tab, choose **Website CD** and run it on `main`.
 5. Open `https://dw1tool.pages.dev`. When somebody else has that name, Cloudflare adds characters to it: the dashboard shows the real address under **Compute**, **Workers & Pages**.
+
+For the contact form, before the first release that has it:
+
+1. In the dashboard of Cloudflare, open **Turnstile** and add a widget for the hostname `dw1tool.pages.dev`, mode **Managed**. Put the site key in `js/captcha.js`.
+2. Make a free account on [resend.com](https://resend.com) with the address in `functions/api/contact.js`, and an API key that can only send.
+3. In the Pages project `dw1tool`: **Settings**, **Variables and Secrets**. Add `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY`, both encrypted. They work from the next release on.
 
 Check after the first deploy, with the network tab of the browser:
 

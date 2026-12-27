@@ -1,0 +1,79 @@
+@* Opens below the button "Send e-mail" of the About page. *@
+@inject IJSRuntime Js
+
+@if (_isSent)
+{
+    <p class="contact-result" role="status">Your message is sent. Thank you!</p>
+} else
+{
+    <form class="contact" @onsubmit="SendAsync">
+        <label>
+            <span>Name (optional)</span>
+            <input type="text" autocomplete="name" maxlength="100" @bind="_name" />
+        </label>
+        <label>
+            <span>E-mail (optional, for a reply)</span>
+            <input type="email" autocomplete="email" maxlength="200" @bind="_email" />
+        </label>
+        <label>
+            <span>Message</span>
+            <textarea rows="6" maxlength="5000" required @bind="_message"></textarea>
+        </label>
+        <div class="captcha" @ref="_captcha"></div>
+        @if (_isCheckMissing)
+        {
+            <p role="alert">Do the check above first.</p>
+        }
+        @if (_hasFailed)
+        {
+            <p role="alert">Your message cannot be sent now. Try again later, or send it to <a href="@($"mailto:{UiText.CONTACT_EMAIL_ADDRESS}")">@UiText.CONTACT_EMAIL_ADDRESS</a>.</p>
+        }
+        <button type="submit" class="button" disabled="@_isSending">@(_isSending ? "Sending" : "Send")</button>
+        <p class="contact-note">Cloudflare checks that you are not a bot, and Resend sends your message.</p>
+    </form>
+}
+
+@code {
+    private ElementReference _captcha;
+    private string _name = string.Empty;
+    private string _email = string.Empty;
+    private string _message = string.Empty;
+    private bool _canCheck;
+    private bool _isCheckMissing;
+    private bool _isSending;
+    private bool _isSent;
+    private bool _hasFailed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _canCheck = await Js.InvokeAsync<bool>("captcha.show", _captcha);
+            _hasFailed = !_canCheck;
+            StateHasChanged();
+        }
+    }
+
+    private async Task SendAsync()
+    {
+        // The browser already asks for a message, but accepts one with only spaces.
+        if (_isSending || !_canCheck || string.IsNullOrWhiteSpace(_message))
+        {
+            return;
+        }
+
+        _isSending = true;
+        _hasFailed = false;
+
+        string? answer = await Js.InvokeAsync<string?>("captcha.takeAnswer");
+        _isCheckMissing = string.IsNullOrEmpty(answer);
+
+        if (!_isCheckMissing)
+        {
+            _isSent = await ContactService.SendAsync(_name.Trim(), _email.Trim(), _message.Trim(), answer!);
+            _hasFailed = !_isSent;
+        }
+
+        _isSending = false;
+    }
+}

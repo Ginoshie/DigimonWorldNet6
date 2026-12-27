@@ -1,4 +1,5 @@
 @page "/about"
+@inject IJSRuntime Js
 
 <PageTitle>@AboutText.ABOUT_AND_CREDITS - @UiText.TOOL_NAME</PageTitle>
 
@@ -19,9 +20,14 @@
         <dd><span class="version">@ReleaseNotes.CurrentVersion</span></dd>
     </dl>
     <div class="about-links">
-        <a class="button" href="@($"mailto:{UiText.CONTACT_EMAIL_ADDRESS}")">Send e-mail</a>
+        <button type="button" class="button" aria-expanded="@(_isWriting ? "true" : "false")" @onclick="() => _isWriting = !_isWriting">Send e-mail</button>
+        <button type="button" class="button" @onclick="CopyAsync">@(_isCopied ? "Copied" : "Copy e-mail")</button>
         <a class="button" href="@($"https://{Url.YOUTUBE_ADDRESS}")" target="_blank" rel="noopener">@AboutText.GO_TO_YOUTUBE</a>
     </div>
+    @if (_isWriting)
+    {
+        <ContactForm />
+    }
 </section>
 
 <section class="about">
@@ -51,3 +57,27 @@
 </section>
 
 <p class="copyright">@AboutText.COPYRIGHT</p>
+
+@code {
+    private bool _isWriting;
+    private bool _isCopied;
+
+    private async Task CopyAsync()
+    {
+        try
+        {
+            await Js.InvokeVoidAsync("navigator.clipboard.writeText", UiText.CONTACT_EMAIL_ADDRESS);
+        } catch (JSException)
+        {
+            // The browser does not allow it. The address is on the page, so it can still be copied by hand.
+            return;
+        }
+
+        _isCopied = true;
+        StateHasChanged();
+
+        await Task.Delay(2000);
+
+        _isCopied = false;
+    }
+}

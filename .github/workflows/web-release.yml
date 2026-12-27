@@ -27,6 +27,11 @@ jobs:
             exit 1
           fi
 
+      # For the server code. Wrangler looks for the folder "functions" where it runs.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: DigimonWorldNet6/Frontend.Web/functions
+
       - uses: actions/download-artifact@v8
         with:
           name: website
@@ -41,4 +46,5 @@ jobs:
 
       # "main" is the production branch of the Cloudflare project. Any other name gives a preview at another address.
       - name: Deploy
-        run: npx --yes wrangler@4 pages deploy website --project-name=dw1tool --branch=main --commit-hash="$GITHUB_SHA"
+        working-directory: DigimonWorldNet6/Frontend.Web
+        run: npx --yes wrangler@4 pages deploy "$GITHUB_WORKSPACE/website" --project-name=dw1tool --branch=main --commit-hash="$GITHUB_SHA"
