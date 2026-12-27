@@ -2,21 +2,27 @@
 
 # Changes
 
-## Item Spawns
-There is a new page in the menu: Item Spawns. It shows which items can appear on the screen you are on, with the chance of each item. The list changes by itself when you walk to another screen.
-- It needs the emulator link, and reads everything from your game, so it also works with the Vice mod.
-- Items that need story progress only show when your save has made that progress.
-- An item can be in the list more than once. The game then has several spots for it, each with its own chance.
+## Digi-Radar
+A new page with a live map of the screen you are on. It needs the emulator link and also works with the Vice mod.
+- **Map:** you, the other Digimon and the items. Half transparent items can appear there, but are not there now.
+- **Items:** what can appear, with the chance.
+- **Recruits and residents:** who you can recruit here, and who can be around in File City.
+- **Enemies:** who is there at what time, and their moves. Green moves can be learned by your Digimon, with the chance. A check mark means it already knows the move.
+- You can hide anything you don't need in the settings.
+
+## Settings
+- Every page has the same layout.
+- Changes only apply when you press Save, which also closes the window.
 
 ## Look
-- Titles are now yellow text, like in the game, instead of pictures.
+- Titles are yellow text, like in the game.
+- The menu icons are animated when you point at them, and the buttons are a bit smaller.
 - All scrollbars have the style of the app.
-- The menu buttons are a bit smaller, to make space for the new page.
 
 ## Number fields
-A number field is now empty when you click it, so you can type right away. If you leave it empty or type something that is not valid, the old value comes back.
+- A number field empties when you click it, so you can type right away. If you leave it empty or enter something invalid, the old value comes back.
 
 ## Fixes
-- Jijimon now says that an Ultimate cannot evolve. Before, you were told to try other stats.
-- Six care values in Tamer Vision showed the tooltip of another value.
-- Several tooltips and typos in the Digi-Wiki are corrected.
+- Jijimon now says that an Ultimate cannot evolve, instead of telling you to try other stats.
+- Six care values in Tamer Vision showed the wrong tooltip.
+- Corrected several tooltips and typos in the Digi-Wiki.
