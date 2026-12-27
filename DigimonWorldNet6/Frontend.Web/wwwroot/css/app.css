@@ -1453,17 +1453,13 @@ main:has(> .topics) {
     width: 104px;
 }
 
-.release {
-    display: grid;
-    gap: 14px;
-    justify-items: center;
-}
-
 /* As wide as the longest line, so the block is in the middle and its text starts on the left. js/center.js does the rest when a line wraps. */
 .release-text {
     display: grid;
     gap: 16px;
-    margin: 10px 0;
+    width: fit-content;
+    margin: 0 auto;
+    padding-top: 16px;
     line-height: 1.4;
 }
 

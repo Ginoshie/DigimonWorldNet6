@@ -1,0 +1,33 @@
+@* Opens below the button of the version on the About page. *@
+@inject IJSRuntime Js
+
+<div class="release-text" @ref="_text">
+    <p>@Release.Introduction</p>
+    <div>
+        <p>Features:</p>
+        <ul>
+            @foreach (string feature in Release.Features)
+            {
+                <li>@feature</li>
+            }
+        </ul>
+    </div>
+    @foreach (string remark in Release.Remarks)
+    {
+        <p>@remark</p>
+    }
+</div>
+
+@code {
+    private ElementReference _text;
+
+    [Parameter, EditorRequired] public Release Release { get; set; } = null!;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Js.InvokeVoidAsync("centerText", _text);
+        }
+    }
+}

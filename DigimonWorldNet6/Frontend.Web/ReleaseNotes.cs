@@ -1,11 +1,7 @@
 namespace DigimonWorld.Frontend.Web;
 
 /// <summary>Only the features get a bullet, the introduction and the remarks are normal text.</summary>
-public sealed record Release(string Version, string Introduction, IReadOnlyList<string> Features, IReadOnlyList<string> Remarks)
-{
-    /// <summary>Without dots: the development server takes an address with a dot for a file.</summary>
-    public string Slug => Version.Replace('.', '-');
-}
+public sealed record Release(string Version, string Introduction, IReadOnlyList<string> Features, IReadOnlyList<string> Remarks);
 
 /// <summary>The releases of the website, newest first. The version on top is the version of the site, apart from the one of the desktop app in
 /// Version.props. Only add one when the owner asks for a new version, not for every release with "Website CD".</summary>

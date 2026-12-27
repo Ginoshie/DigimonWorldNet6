@@ -60,9 +60,17 @@
     <div class="versions">
         @foreach (Release release in ReleaseNotes.Releases)
         {
-            <a class="button version" href="@($"release-notes/{release.Slug}")">@release.Version</a>
+            <button type="button" class="button version" aria-expanded="@(release == _openRelease ? "true" : "false")" @onclick="() => _openRelease = release == _openRelease ? null : release">@release.Version</button>
         }
     </div>
+    @foreach (Release release in ReleaseNotes.Releases)
+    {
+        <div class="slide @(release == _openRelease ? "open" : null)">
+            <div>
+                <ReleaseText Release="release" />
+            </div>
+        </div>
+    }
 </section>
 
 <p class="copyright">@AboutText.COPYRIGHT</p>
@@ -72,6 +80,7 @@
     private bool _isWriting;
     private bool _isSent;
     private bool _isCopied;
+    private Release? _openRelease;
 
     private void ToggleForm()
     {

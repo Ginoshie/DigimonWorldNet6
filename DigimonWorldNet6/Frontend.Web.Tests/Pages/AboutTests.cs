@@ -103,15 +103,34 @@ public sealed class AboutTests : WebTestBase
     }
 
     [Test]
-    public void About_ShouldShowTheVersion_AndLinkToTheNotesOfEveryRelease()
+    public void About_ShouldShowTheVersion_AndHaveAButtonForEveryRelease()
     {
         // Act
         IRenderedComponent<About> sut = Context.Render<About>();
 
         // Assert
         sut.FindAll(".about")[0].QuerySelectorAll("dd").Last().TextContent.ShouldBe(ReleaseNotes.CurrentVersion);
-        sut.FindAll(".versions a").Select(link => link.TextContent).ShouldBe(ReleaseNotes.Releases.Select(release => release.Version));
-        sut.FindAll(".versions a").Last().GetAttribute("href").ShouldBe("release-notes/1-0-0");
+        sut.FindAll(".versions button").Select(button => button.TextContent).ShouldBe(ReleaseNotes.Releases.Select(release => release.Version));
+    }
+
+    [Test]
+    public void Version_ShouldOpenAndCloseItsReleaseNotes()
+    {
+        // Arrange
+        IRenderedComponent<About> sut = Context.Render<About>();
+        sut.FindAll(".slide.open").ShouldBeEmpty();
+
+        // Act and assert
+        for (int i = 0; i < ReleaseNotes.Releases.Count; i++)
+        {
+            sut.FindAll(".versions button")[i].Click();
+            sut.FindAll(".versions button").Select(button => button.GetAttribute("aria-expanded") == "true").ToList().IndexOf(true).ShouldBe(i);
+            sut.FindAll(".slide.open").Single().QuerySelector("p")!.TextContent.ShouldBe(ReleaseNotes.Releases[i].Introduction);
+        }
+
+        sut.FindAll(".versions button").Last().Click();
+        sut.FindAll(".slide.open").ShouldBeEmpty();
+        sut.FindAll(".versions button[aria-expanded=true]").ShouldBeEmpty();
     }
 
     [Test]

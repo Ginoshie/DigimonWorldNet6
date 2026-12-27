@@ -19,7 +19,6 @@ public sealed class MainLayoutTests : WebTestBase
     [TestCase("wiki/weight", "Weight")]
     [TestCase("wiki/nothing", "Digi-Wiki")]
     [TestCase("about", "About & Credits")]
-    [TestCase("release-notes/1-0-0", "Release notes")]
     [TestCase("nothing", "Not found")]
     public void App_ShouldShowThePageOfTheAddress(string address, string expectedTitle)
     {
