@@ -3,5 +3,18 @@
 Blazor.start({
     loadBootResource: (type, name, url, integrity) =>
         // Blazor only takes an address for these. The browser checks them, because _headers has no Cache-Control for them.
-        type === 'dotnetjs' || type === 'manifest' ? undefined : fetch(url, { integrity, cache: 'no-cache' })
+        type === 'dotnetjs' || type === 'manifest' ? undefined : load(url, integrity, 10)
 });
+
+// The new file is there a few seconds later, so try again every second.
+async function load(url, integrity, retries) {
+    try {
+        return await fetch(url, { integrity, cache: 'no-cache' });
+    } catch (error) {
+        if (retries === 0) {
+            throw error;
+        }
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        return load(url, integrity, retries - 1);
+    }
+}
