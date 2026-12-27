@@ -1394,10 +1394,6 @@ main:has(> .topics) {
     color: inherit;
 }
 
-.contact .contact-note {
-    font-size: 12px;
-}
-
 .contact-result {
     margin-top: 16px;
 }

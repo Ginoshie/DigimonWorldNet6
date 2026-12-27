@@ -29,7 +29,6 @@
             <p role="alert">Your message cannot be sent now. Try again later, or send it to <a href="@($"mailto:{UiText.CONTACT_EMAIL_ADDRESS}")">@UiText.CONTACT_EMAIL_ADDRESS</a>.</p>
         }
         <button type="submit" class="button" disabled="@_isSending">@(_isSending ? "Sending" : "Send")</button>
-        <p class="contact-note">Cloudflare checks that you are not a bot, and Resend sends your message.</p>
     </form>
 }
 
