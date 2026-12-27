@@ -1,4 +1,5 @@
 @page "/release-notes/{Slug}"
+@inject IJSRuntime Js
 
 <PageTitle>@ReleaseNotes.TITLE - @UiText.TOOL_NAME</PageTitle>
 
@@ -10,7 +11,7 @@
     } else
     {
         <h2 class="version">@_release.Version</h2>
-        <div class="release-text">
+        <div class="release-text" @ref="_text">
             <p>@_release.Introduction</p>
             <div>
                 <p>Features:</p>
@@ -32,8 +33,17 @@
 
 @code {
     private Release? _release;
+    private ElementReference _text;
 
     [Parameter] public string Slug { get; set; } = string.Empty;
 
     protected override void OnParametersSet() => _release = ReleaseNotes.Releases.FirstOrDefault(release => release.Slug == Slug);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && _release is not null)
+        {
+            await Js.InvokeVoidAsync("centerText", _text);
+        }
+    }
 }

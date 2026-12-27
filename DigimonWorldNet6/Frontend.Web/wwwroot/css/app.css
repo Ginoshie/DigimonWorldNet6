@@ -1453,7 +1453,7 @@ main:has(> .topics) {
     justify-items: center;
 }
 
-/* As wide as the longest line, so the block is in the middle and its text starts on the left. */
+/* As wide as the longest line, so the block is in the middle and its text starts on the left. js/center.js does the rest when a line wraps. */
 .release-text {
     display: grid;
     gap: 16px;
@@ -1469,13 +1469,6 @@ main:has(> .topics) {
 
 .release-text li {
     margin-top: 8px;
-}
-
-/* Text with a line on two lines gets all the space there is, which leaves a gap on the right. This is the width of its longest line then. */
-@media (max-width: 830px) {
-    .release-text {
-        max-width: 621px;
-    }
 }
 
 /* Before and outside Blazor */
