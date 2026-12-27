@@ -71,6 +71,16 @@ public sealed class ItemSpawnScriptTests
         ShouldBe(spawns, (STEAK, 1), (MUSHROOM, 1));
     }
 
+    [Test]
+    public void GetSpawns_ShouldGiveTheTile_WhenAnItemIsPlaced()
+    {
+        // Act
+        List<(byte Item, double Chance, short TileX, short TileY)> spawns = new ItemSpawnScript(new GameScript(CreateScript(Spawn(STEAK))), _ => false, _ => 0).GetSpawns();
+
+        // Assert
+        spawns.ShouldBe([(STEAK, 1, 61, 64)]);
+    }
+
     [TestCase(true, true)]
     [TestCase(false, false)]
     public void GetSpawns_ShouldFollowTheStory_WhenAnItemNeedsATrigger(bool isTriggerSet, bool isSpawned)
@@ -94,19 +104,32 @@ public sealed class ItemSpawnScriptTests
     }
 
     [Test]
+    public void GetChance_ShouldCountTheItemOnce_WhenItCanAppearOnMoreSpots()
+    {
+        // Arrange: two steaks on one roll of 10%, then one on another roll of 50%.
+        ItemSpawnScript sut = new(new GameScript(CreateScript(
+        [
+            .. Random(99), .. IfRollAtMost(9, START + 28), .. Spawn(STEAK), .. Spawn(STEAK),
+            .. Random(99), .. IfRollAtMost(49, START + 50), .. Spawn(STEAK)
+        ])), _ => false, _ => 0);
+
+        // Act & Assert
+        sut.GetChance(STEAK).ShouldBe(0.55, 0.0001);
+        sut.GetChance(MUSHROOM).ShouldBe(0);
+    }
+
+    [Test]
     public void GetSpawns_ShouldBeEmpty_WhenNoScriptIsLoaded()
     {
         // Act & Assert
-        new ItemSpawnScript(new byte[0x4000], _ => false, _ => 0).GetSpawns().ShouldBeEmpty();
-        new ItemSpawnScript([], _ => false, _ => 0).GetSpawns().ShouldBeEmpty();
+        new ItemSpawnScript(new GameScript(new byte[0x4000]), _ => false, _ => 0).GetSpawns().ShouldBeEmpty();
+        new ItemSpawnScript(new GameScript([]), _ => false, _ => 0).GetSpawns().ShouldBeEmpty();
     }
 
     private static List<(byte Item, double Chance)> Read(byte[] commands, Func<int, bool>? trigger = null, Func<byte, byte>? variable = null)
-    {
-        byte[] script = [0, 0, 0xFE, 0, START, 0, 0xFF, 0xFF, 0xFF, 0xFF, .. commands, 0xFE, 0];
+        => new ItemSpawnScript(new GameScript(CreateScript(commands)), trigger ?? (_ => false), variable ?? (_ => 0)).GetSpawns().Select(spawn => (spawn.Item, spawn.Chance)).ToList();
 
-        return new ItemSpawnScript(script, trigger ?? (_ => false), variable ?? (_ => 0)).GetSpawns();
-    }
+    private static byte[] CreateScript(byte[] commands) => [0, 0, 0xFE, 0, START, 0, 0xFF, 0xFF, 0xFF, 0xFF, .. commands, 0xFE, 0];
 
     private static void ShouldBe(List<(byte Item, double Chance)> spawns, params (byte Item, double Chance)[] expected)
     {

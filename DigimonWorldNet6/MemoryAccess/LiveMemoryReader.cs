@@ -40,6 +40,8 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
     private readonly SerialDisposable _technical = new();
     private readonly SerialDisposable _evolutionData = new();
     private readonly SerialDisposable _itemSpawns = new();
+    private readonly SerialDisposable _screenMap = new();
+    private readonly SerialDisposable _screenDigimon = new();
 
     public static LiveMemoryReader Instance => _instance.Value;
 
@@ -64,6 +66,8 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         _technical.Disposable = Technical.Empty;
         _evolutionData.Disposable = EvolutionData.Empty;
         _itemSpawns.Disposable = ItemSpawns.Empty;
+        _screenMap.Disposable = ScreenMap.Empty;
+        _screenDigimon.Disposable = ScreenDigimon.Empty;
     }
 
     public ParameterStats ParameterStats
@@ -148,6 +152,18 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
     {
         get => (ItemSpawns)_itemSpawns.Disposable!;
         private set => _itemSpawns.Disposable = value;
+    }
+
+    public ScreenMap ScreenMap
+    {
+        get => (ScreenMap)_screenMap.Disposable!;
+        private set => _screenMap.Disposable = value;
+    }
+
+    public ScreenDigimon ScreenDigimon
+    {
+        get => (ScreenDigimon)_screenDigimon.Disposable!;
+        private set => _screenDigimon.Disposable = value;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -297,6 +313,10 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         EvolutionData.UpdateData();
         ItemSpawns = new ItemSpawns(mem, ram);
         ItemSpawns.UpdateData();
+        ScreenMap = new ScreenMap(mem, ram);
+        ScreenMap.UpdateData();
+        ScreenDigimon = new ScreenDigimon(mem, ram);
+        ScreenDigimon.UpdateData();
 
         try
         {
@@ -359,6 +379,8 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         Technical = Technical.Empty;
         EvolutionData = EvolutionData.Empty;
         ItemSpawns = ItemSpawns.Empty;
+        ScreenMap = ScreenMap.Empty;
+        ScreenDigimon = ScreenDigimon.Empty;
     }
 
     public void Dispose()

@@ -17,6 +17,7 @@ public static class UserConfigurationManager
     private static readonly BehaviorSubject<MusicPlayerConfig> _currentMusicPlayerConfigSubject;
     private static readonly BehaviorSubject<EvolutionCalculatorConfig> _currentEvolutionCalculatorConfigSubject;
     private static readonly BehaviorSubject<TamerVisionConfig> _currentTamerVisionConfigSubject;
+    private static readonly BehaviorSubject<DigiRadarConfig> _currentDigiRadarConfigSubject;
 
     // Must stay outside the install directory: Velopack replaces that directory on every update. Tests point it at a temporary file.
     internal static string ConfigFilePath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DW1Tool", "userconfig.json");
@@ -30,6 +31,7 @@ public static class UserConfigurationManager
         EvolutionCalculatorConfig = _userConfiguration.EvolutionCalculatorConfig;
         EmulatorLinkConfig = _userConfiguration.EmulatorLinkConfiguration;
         TamerVisionConfig = _userConfiguration.TamerVisionConfig;
+        DigiRadarConfig = _userConfiguration.DigiRadarConfig;
 
         _currentSpeakingSimulatorConfigSubject = new BehaviorSubject<SpeakingSimulatorConfig>(SpeakingSimulatorConfig);
         CurrentSpeakingSimulatorConfig = _currentSpeakingSimulatorConfigSubject.AsObservable();
@@ -42,12 +44,16 @@ public static class UserConfigurationManager
 
         _currentTamerVisionConfigSubject = new BehaviorSubject<TamerVisionConfig>(TamerVisionConfig);
         CurrentTamerVisionConfig = _currentTamerVisionConfigSubject.AsObservable();
+
+        _currentDigiRadarConfigSubject = new BehaviorSubject<DigiRadarConfig>(DigiRadarConfig);
+        CurrentDigiRadarConfig = _currentDigiRadarConfigSubject.AsObservable();
     }
 
     public static IObservable<SpeakingSimulatorConfig> CurrentSpeakingSimulatorConfig { get; }
     public static IObservable<MusicPlayerConfig> CurrentMusicPlayerConfig { get; }
     public static IObservable<EvolutionCalculatorConfig> CurrentEvolutionCalculatorConfig { get; }
     public static IObservable<TamerVisionConfig> CurrentTamerVisionConfig { get; }
+    public static IObservable<DigiRadarConfig> CurrentDigiRadarConfig { get; }
 
     public static MusicPlayerConfig MusicPlayerConfig { get; }
 
@@ -58,6 +64,8 @@ public static class UserConfigurationManager
     public static EmulatorLinkConfig EmulatorLinkConfig { get; }
 
     public static TamerVisionConfig TamerVisionConfig { get; }
+
+    public static DigiRadarConfig DigiRadarConfig { get; }
 
     public static void SetNarratorMode(NarratorMode mode)
     {
@@ -146,6 +154,13 @@ public static class UserConfigurationManager
         TamerVisionConfig.EvoResultMask = evoResultMask;
 
         _currentTamerVisionConfigSubject.OnNext(TamerVisionConfig);
+    }
+
+    public static void ChangeDigiRadarConfig(Action<DigiRadarConfig> change)
+    {
+        change(DigiRadarConfig);
+
+        _currentDigiRadarConfigSubject.OnNext(DigiRadarConfig);
     }
 
     public static void SaveConfiguration()

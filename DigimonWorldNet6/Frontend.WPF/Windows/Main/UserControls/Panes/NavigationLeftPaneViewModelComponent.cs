@@ -6,10 +6,10 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.ItemSpawns;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.TamerVision;
 using ReactiveUI;
 
@@ -27,7 +27,7 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
     private readonly Lazy<DigiWikiUserControl> _digiWikiUserControl = new();
     private readonly Lazy<TamerVisionUserControl> _tamerVisionUserControl = new();
     private readonly Lazy<EvoTreeHelperUserControl> _evoTreeHelperUserControl = new();
-    private readonly Lazy<ItemSpawnsUserControl> _itemSpawnsUserControl = new();
+    private readonly Lazy<DigiRadarUserControl> _digiRadarUserControl = new();
     private readonly Lazy<CheatSheetUserControl> _cheatSheetUserControl = new();
 
     public NavigationLeftPaneViewModelComponent(Action<UserControl> setCurrentSelectedMainWindowContent)
@@ -45,7 +45,7 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
         ShowEvoTreeHelperCommand = new CommandHandler(ShowEvoTreeHelper);
         
-        ShowItemSpawnsCommand = new CommandHandler(ShowItemSpawns);
+        ShowDigiRadarCommand = new CommandHandler(ShowDigiRadar);
 
         ShowCheatSheetCommand = new CommandHandler(ShowCheatSheet);
 
@@ -70,7 +70,7 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
     public ICommand ShowEvoTreeHelperCommand { get; }
 
-    public ICommand ShowItemSpawnsCommand { get; }
+    public ICommand ShowDigiRadarCommand { get; }
 
     public ICommand ShowCheatSheetCommand { get; }
 
@@ -84,7 +84,7 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
     private void ShowEvoTreeHelper() => _setCurrentSelectedMainWindowContent(_evoTreeHelperUserControl.Value);
 
-    private void ShowItemSpawns() => _setCurrentSelectedMainWindowContent(_itemSpawnsUserControl.Value);
+    private void ShowDigiRadar() => _setCurrentSelectedMainWindowContent(_digiRadarUserControl.Value);
 
     private void ShowCheatSheet() => _setCurrentSelectedMainWindowContent(_cheatSheetUserControl.Value);
 

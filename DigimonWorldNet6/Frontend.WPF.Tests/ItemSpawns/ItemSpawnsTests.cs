@@ -13,8 +13,12 @@ public sealed class ItemSpawnsTests
     private const byte SCREEN = 109;
     private const byte SCRIPT = 105;
 
-    // The highest roll that places the item, in the script below.
-    private const int CHANCE = 0x1B9ED8 + 19;
+    // The item that the script below places.
+    private const int PLACED_ITEM = 0x1B9ED8 + 27;
+    private const double CHANCE = 0.03;
+
+    private readonly Item _steak = new(40, "Steak");
+    private readonly Item _happymushrm = new(69, "Happymushrm");
 
     private FakeRam _ram = null!;
     private SpawnReader _sut = null!;
@@ -29,8 +33,14 @@ public sealed class ItemSpawnsTests
         Write(0x1292D4 + SCREEN * 16 + 15, [2]);
         _ram.WriteInt32(0x1291BC + 2 * 4, 0x80128A34);
         Write(0x128A34, Encoding.ASCII.GetBytes("      Native Forest     \0"));
+        Write(0x1269DC + 40 * 32, "Steak\0"u8);
         Write(0x1269DC + 69 * 32, "Happymushrm\0"u8);
         Write(0x1B9ED8, [0, 0, 0xFE, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x24, 0, 110, 99, 0x19, 0, 0x0B, 0, 110, 2, 0x18, 0, 32, 0, 0x19, 0, 0x74, 69, 61, 0, 64, 0, 0xFE, 0]);
+
+        for (int slot = 0; slot < 11; slot++)
+        {
+            WriteGroundItem(slot, 255);
+        }
 
         _sut = new SpawnReader(_ram, FakeRam.Psx);
     }
@@ -39,14 +49,15 @@ public sealed class ItemSpawnsTests
     public void TearDown() => _sut.Dispose();
 
     [Test]
-    public void UpdateData_ShouldGiveTheAreaAndItsItems_WhenThePlayerIsOnAScreen()
+    public void UpdateData_ShouldGiveTheAreaAndItsPossibleItems_WhenThePlayerIsOnAScreen()
     {
         // Act
         _sut.UpdateData();
 
         // Assert
         _sut.AreaName.ShouldBe("Native Forest");
-        _sut.Spawns.ShouldBe([new ItemSpawn("Happymushrm", 3)]);
+        _sut.PossibleSpots.ShouldBe([new ItemSpot(_happymushrm, 61, 64, CHANCE)]);
+        _sut.PossibleItems.ShouldBe([new PossibleItem(_happymushrm, CHANCE)]);
     }
 
     [Test]
@@ -57,26 +68,26 @@ public sealed class ItemSpawnsTests
 
         // Act & Assert
         _sut.UpdateData();
-        _sut.Spawns.ShouldBeEmpty();
+        _sut.PossibleItems.ShouldBeEmpty();
 
         _ram.WriteInt16(0x134FC2, SCRIPT);
         _sut.UpdateData();
-        _sut.Spawns.ShouldHaveSingleItem();
+        _sut.PossibleItems.ShouldHaveSingleItem();
     }
 
     [Test]
     public void UpdateData_ShouldCorrectTheItems_WhenTheScriptWasStillLoading()
     {
         // Arrange
-        _ram.WriteByte(CHANCE, 0);
+        _ram.WriteByte(PLACED_ITEM, 40);
         _sut.UpdateData();
-        _ram.WriteByte(CHANCE, 2);
+        _ram.WriteByte(PLACED_ITEM, 69);
 
         // Act
         _sut.UpdateData();
 
         // Assert
-        _sut.Spawns[0].Chance.ShouldBe(3);
+        _sut.PossibleSpots.ShouldBe([new ItemSpot(_happymushrm, 61, 64, CHANCE)]);
     }
 
     [Test]
@@ -85,15 +96,56 @@ public sealed class ItemSpawnsTests
         // Arrange
         _sut.UpdateData();
         _sut.UpdateData();
-        _ram.WriteByte(CHANCE, 9);
+        _ram.WriteByte(PLACED_ITEM, 40);
 
         // Act & Assert
         _sut.UpdateData();
-        _sut.Spawns[0].Chance.ShouldBe(3);
+        _sut.PossibleSpots.ShouldBe([new ItemSpot(_happymushrm, 61, 64, CHANCE)]);
 
         _ram.WriteByte(0x134DA8, SCREEN + 1);
         _sut.UpdateData();
-        _sut.Spawns[0].Chance.ShouldBe(10);
+        _sut.PossibleSpots.ShouldBe([new ItemSpot(_steak, 61, 64, CHANCE)]);
+    }
+
+    [Test]
+    public void UpdateData_ShouldFollowTheItemsOnTheGround_WhenTheyAppearAndArePickedUp()
+    {
+        // Act & Assert
+        _sut.UpdateData();
+        _sut.ItemsOnScreen.ShouldBeEmpty();
+
+        WriteGroundItem(0, 69);
+        WriteGroundItem(1, 40);
+        WriteGroundItem(10, 40);
+        _sut.UpdateData();
+        _sut.ItemsOnScreen.ShouldBe([new ItemSpot(_happymushrm, 36, 0), new ItemSpot(_steak, 36, 1), new ItemSpot(_steak, 36, 10)]);
+
+        WriteGroundItem(0, 255);
+        _sut.UpdateData();
+        _sut.ItemsOnScreen.ShouldBe([new ItemSpot(_steak, 36, 1), new ItemSpot(_steak, 36, 10)]);
+    }
+
+    [Test]
+    public void UpdateData_ShouldKeepTheItems_WhenThePlayerIsInABattle()
+    {
+        // Arrange
+        WriteGroundItem(0, 69);
+        _sut.UpdateData();
+        _ram.WriteByte(0x134F0A, 1);
+        WriteGroundItem(0, 255);
+
+        // Act
+        _sut.UpdateData();
+
+        // Assert
+        _sut.ItemsOnScreen.ShouldHaveSingleItem();
+    }
+
+    private void WriteGroundItem(int slot, byte item)
+    {
+        _ram.WriteByte(0x13D4E8 + slot * 16, item);
+        _ram.WriteInt16(0x13D4EC + slot * 16, 36);
+        _ram.WriteInt16(0x13D4EE + slot * 16, (short)slot);
     }
 
     private void Write(int offset, ReadOnlySpan<byte> bytes)

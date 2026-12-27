@@ -5,25 +5,10 @@ using Shared.Services.Events;
 namespace MemoryAccess.MemoryValues.World;
 
 /// <summary>
-/// The items that can appear on the screen the player is on.
+/// The items that lie on the screen the player is on, and the items that can appear there.
 /// </summary>
 public sealed class ItemSpawns(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBase
 {
-    // The game only places items when the player enters a screen. The second read is for when the first one came while the script was still loading.
-    private const int READS_PER_SCREEN = 2;
-
-    private const int CURRENT_SCREEN_OFFSET = 0x00134DA8;
-    // The script that belongs to the screen, and the one that is loaded. They differ while the game loads.
-    private const int SCREEN_SCRIPT_ID_OFFSET = 0x00134FC0;
-    private const int LOADED_SCRIPT_ID_OFFSET = 0x00134FC2;
-    private const int SCRIPT_OFFSET = 0x001B9ED8;
-    private const int SCRIPT_SIZE = 0x4000;
-
-    private const int TRIGGERS_OFFSET = 0x001BDFCD;
-    private const int TRIGGERS_SIZE = 100;
-    private const int VARIABLES_OFFSET = 0x001BE031;
-    private const int VARIABLES_SIZE = 256;
-
     private const int SCREENS_OFFSET = 0x001292D4;
     private const int SCREENS_ENTRY_SIZE = 16;
     private const int SCREENS_AREA_NAME_INDEX = 15;
@@ -37,8 +22,14 @@ public sealed class ItemSpawns(ProcessMemory mem, PsxRam ram) : MemoryValueSyncB
     private const int ITEM_NAME_LENGTH = 20;
     private const int ITEM_COUNT = 128;
 
-    private byte? _screen;
-    private int _readsLeft;
+    // Every item on the ground has a slot. The game empties it when the item is picked up.
+    private const int GROUND_ITEMS_OFFSET = 0x0013D4E8;
+    private const int GROUND_ITEMS_ENTRY_SIZE = 16;
+    private const int GROUND_ITEMS_COUNT = 11;
+    private const int GROUND_ITEMS_TILE_X_INDEX = 4;
+    private const int GROUND_ITEMS_TILE_Y_INDEX = 6;
+
+    private readonly ScreenScripts _scripts = new(mem, ram);
 
     private ItemSpawns() : this(ProcessMemory.Empty, PsxRam.Empty)
     {
@@ -48,45 +39,77 @@ public sealed class ItemSpawns(ProcessMemory mem, PsxRam ram) : MemoryValueSyncB
 
     public string AreaName { get; private set; } = string.Empty;
 
-    public IReadOnlyList<ItemSpawn> Spawns { get; private set; } = [];
+    public IReadOnlyList<ItemSpot> ItemsOnScreen { get; private set; } = [];
+
+    /// <summary>The most likely one first.</summary>
+    public IReadOnlyList<PossibleItem> PossibleItems { get; private set; } = [];
+
+    /// <summary>Every spot where an item can appear, the most likely one first.</summary>
+    public IReadOnlyList<ItemSpot> PossibleSpots { get; private set; } = [];
 
     protected override void OnUpdateData()
     {
-        byte screen = mem.ReadByte(ram.A(CURRENT_SCREEN_OFFSET));
-
-        if (screen != _screen)
-        {
-            _screen = screen;
-            _readsLeft = READS_PER_SCREEN;
-        }
-
-        if (_readsLeft == 0 || mem.ReadInt16(ram.A(SCREEN_SCRIPT_ID_OFFSET)) != mem.ReadInt16(ram.A(LOADED_SCRIPT_ID_OFFSET)))
+        if (GameState.IsInBattle(mem, ram))
         {
             return;
         }
 
-        _readsLeft--;
-        AreaName = ReadAreaName(screen);
-        Spawns = ReadSpawns();
+        UpdateItemsOnScreen();
+        UpdatePossibleItems();
+    }
+
+    private void UpdateItemsOnScreen()
+    {
+        List<ItemSpot> items = Enumerable.Range(0, GROUND_ITEMS_COUNT)
+            .Select(slot => GROUND_ITEMS_OFFSET + slot * GROUND_ITEMS_ENTRY_SIZE)
+            .Select(offset => (Id: mem.ReadByte(ram.A(offset)), TileX: mem.ReadInt16(ram.A(offset + GROUND_ITEMS_TILE_X_INDEX)), TileY: mem.ReadInt16(ram.A(offset + GROUND_ITEMS_TILE_Y_INDEX))))
+            .Where(item => item.Id < ITEM_COUNT)
+            .Select(item => new ItemSpot(ReadItem(item.Id), item.TileX, item.TileY))
+            .ToList();
+
+        if (items.SequenceEqual(ItemsOnScreen))
+        {
+            return;
+        }
+
+        ItemsOnScreen = items;
 
         EmulatorLinkEventHub.SignalItemSpawnsSynchronized();
     }
 
-    private List<ItemSpawn> ReadSpawns()
+    private void UpdatePossibleItems()
     {
-        byte[] triggers = mem.ReadBytes(ram.A(TRIGGERS_OFFSET), TRIGGERS_SIZE);
-        byte[] variables = mem.ReadBytes(ram.A(VARIABLES_OFFSET), VARIABLES_SIZE);
+        if (!_scripts.HasNewScreen())
+        {
+            return;
+        }
 
-        ItemSpawnScript script = new(
-            mem.ReadBytes(ram.A(SCRIPT_OFFSET), SCRIPT_SIZE),
-            trigger => trigger / 8 < TRIGGERS_SIZE && (triggers[trigger / 8] & 1 << trigger % 8) != 0,
-            variable => variables[variable]);
+        AreaName = ReadAreaName(_scripts.Screen!.Value);
+        ReadPossibleItems();
 
-        return script.GetSpawns()
-            .Where(spawn => spawn.Item < ITEM_COUNT)
-            .Select(spawn => new ItemSpawn(ReadText(ITEMS_OFFSET + spawn.Item * ITEMS_ENTRY_SIZE, ITEM_NAME_LENGTH), Math.Round(spawn.Chance * 100, 2)))
+        EmulatorLinkEventHub.SignalItemSpawnsSynchronized();
+    }
+
+    private void ReadPossibleItems()
+    {
+        ItemSpawnScript script = new(_scripts.ReadScreenScript(), _scripts.ReadTriggers(), _scripts.ReadVariables());
+
+        PossibleSpots = script.GetSpawns()
+            .Where(spawn => spawn.Item < ITEM_COUNT && spawn.Chance > 0)
+            .GroupBy(spawn => (spawn.Item, spawn.TileX, spawn.TileY))
+            .Select(group => new ItemSpot(ReadItem(group.Key.Item), group.Key.TileX, group.Key.TileY, Math.Min(group.Sum(spawn => spawn.Chance), 1)))
+            .OrderByDescending(spot => spot.Chance)
+            .ToList();
+
+        PossibleItems = PossibleSpots
+            .Select(spot => spot.Item)
+            .Distinct()
+            .Select(item => new PossibleItem(item, script.GetChance(item.Id)))
+            .OrderByDescending(item => item.Chance)
             .ToList();
     }
+
+    private Item ReadItem(byte id) => new(id, ReadText(ITEMS_OFFSET + id * ITEMS_ENTRY_SIZE, ITEM_NAME_LENGTH));
 
     private string ReadAreaName(byte screen)
     {

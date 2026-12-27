@@ -20,6 +20,8 @@ public static class EmulatorLinkEventHub
     private static readonly Subject<Unit> _digimonTechniqueStatsSynchronizedSubject = new();
     private static readonly Subject<Unit> _historicEvolutionsSynchronizedSubject = new();
     private static readonly Subject<Unit> _itemSpawnsSynchronizedSubject = new();
+    private static readonly Subject<Unit> _screenMapSynchronizedSubject = new();
+    private static readonly Subject<Unit> _screenDigimonSynchronizedSubject = new();
     private static readonly Subject<Unit> _emulatorInvalidRomDetectedSubject = new();
     private static readonly Subject<Unit> _emulatorReconnectRequestedSubject = new();
 
@@ -36,6 +38,8 @@ public static class EmulatorLinkEventHub
     public static IObservable<Unit> DigimonTechniqueStatsSynchronizedObservable => _digimonTechniqueStatsSynchronizedSubject.AsObservable();
     public static IObservable<Unit> HistoricEvolutionsSynchronizedObservable => _historicEvolutionsSynchronizedSubject.AsObservable();
     public static IObservable<Unit> ItemSpawnsSynchronizedObservable => _itemSpawnsSynchronizedSubject.AsObservable();
+    public static IObservable<Unit> ScreenMapSynchronizedObservable => _screenMapSynchronizedSubject.AsObservable();
+    public static IObservable<Unit> ScreenDigimonSynchronizedObservable => _screenDigimonSynchronizedSubject.AsObservable();
     public static IObservable<Unit> EmulatorInvalidRomDetectedObservable => _emulatorInvalidRomDetectedSubject.AsObservable();
     public static IObservable<Unit> EmulatorReconnectRequestedObservable => _emulatorReconnectRequestedSubject.AsObservable();
 
@@ -52,6 +56,8 @@ public static class EmulatorLinkEventHub
     public static void SignalDigimonTechniqueStatsSynchronized() => _digimonTechniqueStatsSynchronizedSubject.OnNext(Unit.Default);
     public static void SignalHistoricEvolutionsSynchronized() => _historicEvolutionsSynchronizedSubject.OnNext(Unit.Default);
     public static void SignalItemSpawnsSynchronized() => _itemSpawnsSynchronizedSubject.OnNext(Unit.Default);
+    public static void SignalScreenMapSynchronized() => _screenMapSynchronizedSubject.OnNext(Unit.Default);
+    public static void SignalScreenDigimonSynchronized() => _screenDigimonSynchronizedSubject.OnNext(Unit.Default);
     public static void SignalEmulatorInvalidRomDetected() => _emulatorInvalidRomDetectedSubject.OnNext(Unit.Default);
     public static void SignalEmulatorReconnectRequested() => _emulatorReconnectRequestedSubject.OnNext(Unit.Default);
 }

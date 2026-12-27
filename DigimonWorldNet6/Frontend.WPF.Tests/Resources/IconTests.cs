@@ -1,6 +1,7 @@
 using System.Globalization;
 using DigimonWorld.Frontend.WPF.Conversion;
 using DigimonWorld.Frontend.WPF.Services;
+using MemoryAccess.MemoryValues.World;
 using NUnit.Framework;
 using Shared.Constants;
 using Shared.Enums;
@@ -24,6 +25,31 @@ public sealed class IconTests
         // Act & Assert
         AppResources.Contains(DigimonIconFactory.Create(digimon).IconPath).ShouldBeTrue();
         AppResources.Contains((string)new DigimonNameToIconPathConverter().Convert(digimon, typeof(string), null, CultureInfo.InvariantCulture)).ShouldBeTrue();
+    }
+
+    [TestCase("Greymon", "Images/Icons/Digimon/greymon-icon.png")]
+    [TestCase("ModokiBetamon", "Images/Icons/Digimon/Wild/modokibetamon-icon.png")]
+    [TestCase("King of Sukamon", "Images/Icons/Digimon/Wild/king of sukamon-icon.png")]
+    [TestCase("Tentomon", "Images/Icons/Digimon/Wild/tentomon-icon.png")]
+    [TestCase("H-Kabuterimon", "Images/Icons/Digimon/herculeskabuterimon-icon.png")]
+    [TestCase("Jijimon", "Images/Icons/Digimon/Wild/jijimon-icon.png")]
+    [TestCase("Market Manager", "Images/Icons/Digimon/Wild/market manager-icon.png")]
+    [TestCase("Hagurumon", "Images/Icons/Digimon/Wild/hagurumon-icon.png")]
+    [TestCase("No Digimon", null)]
+    public void MapDigimonIcon_ShouldBeFound_WhenThereIsOne(string name, string? path)
+    {
+        // Act & Assert
+        MapDigimonIcons.Find(name).ShouldBe(path == null ? null : "/Frontend.WPF;component/" + path);
+    }
+
+    [Test]
+    public void ItemIcon_ShouldExist_ForEveryItem()
+    {
+        // Arrange
+        IEnumerable<Item> items = Enumerable.Range(0, 128).Select(id => new Item((byte)id, "Item")).Append(new Item(126, "Weird Slime"));
+
+        // Act & Assert
+        items.ShouldAllBe(item => AppResources.Contains((string)new ItemToIconPathConverter().Convert(item, typeof(string), null, CultureInfo.InvariantCulture)));
     }
 
     [Test]

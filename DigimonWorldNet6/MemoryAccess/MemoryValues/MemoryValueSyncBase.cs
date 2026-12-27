@@ -16,8 +16,12 @@ public abstract class MemoryValueSyncBase : IDisposable
         );
     }
 
+    protected virtual TimeSpan UpdateInterval => TimeSpan.FromSeconds(1);
+
     private void OnEmulatorConnected(bool isConnected) =>
-        _updateDataSubscription.Disposable = isConnected ? Observable.Interval(TimeSpan.FromSeconds(1)).Subscribe(_ => OnUpdateData()) : null;
+        _updateDataSubscription.Disposable = isConnected ? Observable.Interval(UpdateInterval).Subscribe(OnInterval) : null;
+
+    protected virtual void OnInterval(long count) => OnUpdateData();
 
     protected virtual void OnUpdateData()
     {

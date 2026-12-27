@@ -25,6 +25,11 @@ public sealed class TestSetup
         UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Original);
         UserConfigurationManager.EmulatorLinkConfig.EmulatorLinkSyncMode = EmulatorLinkSyncMode.Auto;
         UserConfigurationManager.TamerVisionConfig.ShowEvo = false;
+        UserConfigurationManager.ChangeDigiRadarConfig(config =>
+        {
+            config.ShowPlayer = config.ShowItems = config.ShowRecruits = config.ShowResidents = config.ShowEnemies = true;
+            config.ShowPercentages = config.ShowLearnableMoves = config.ShowUnlearnableMoves = true;
+        });
 
         // Never attach to the developer's own emulator.
         UserConfigurationManager.EmulatorLinkConfig.SelectedProcessName = FakeEmulatorProcess.PROCESS_NAME;

@@ -19,6 +19,7 @@ public sealed class MenuIconAnimationBehaviorTests
         CreateCase(() => new DigiWikiNavigationButton()),
         CreateCase(() => new TamerVisionNavigationButton()),
         CreateCase(() => new EvoTreeHelperNavigationButton()),
+        CreateCase(() => new DigiRadarNavigationButton()),
         CreateCase(() => new CheatSheetNavigationButton())
     ];
 

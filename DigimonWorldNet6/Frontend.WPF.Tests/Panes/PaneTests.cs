@@ -89,7 +89,7 @@ public sealed class PaneTests
             (sut.ShowDigiWikiCommand, "DigiWikiUserControl"),
             (sut.ShowTamerVisionCommand, "TamerVisionUserControl"),
             (sut.ShowEvoTreeHelperCommand, "EvoTreeHelperUserControl"),
-            (sut.ShowItemSpawnsCommand, "ItemSpawnsUserControl"),
+            (sut.ShowDigiRadarCommand, "DigiRadarUserControl"),
             (sut.ShowCheatSheetCommand, "CheatSheetUserControl"),
             (sut.ShowEvolutionCalculatorCommand, "EvolutionCalculatorUserControl")
         ];

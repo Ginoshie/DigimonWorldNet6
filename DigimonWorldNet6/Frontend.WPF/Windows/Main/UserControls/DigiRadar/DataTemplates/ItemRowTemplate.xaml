@@ -1,0 +1,34 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:conversion="clr-namespace:DigimonWorld.Frontend.WPF.Conversion"
+                    xmlns:digiRadar="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Windows/Main/UserControls/DigiRadar/Styles/BoxStyle.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <conversion:ItemToIconPathConverter x:Key="ItemToIconPath" />
+
+    <DataTemplate x:Key="ItemRowTemplate" DataType="{x:Type digiRadar:ItemRow}">
+        <Border Style="{StaticResource BoxStyle}">
+            <Border BorderBrush="#6789A5" BorderThickness="0,0,3,3" Background="#354A5B" Padding="10,5">
+                <Grid Background="Transparent">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Image x:Name="Icon" Width="32" Height="32" Margin="0,0,10,0" Opacity="0.5" Source="{Binding Item, Converter={StaticResource ItemToIconPath}}" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Name}" />
+                    <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Chance}" />
+                </Grid>
+            </Border>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsHere}" Value="True">
+                <Setter TargetName="Icon" Property="Opacity" Value="1" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+</ResourceDictionary>
