@@ -74,7 +74,7 @@ self.addEventListener('fetch', event => {
     }
 });
 
-// A new version waits until the visitor presses Reload, or until all tabs of the site are closed.
+// A new version waits until the page asks for it at a moment that does not interrupt the visitor, or until all tabs of the site are closed.
 self.addEventListener('message', event => {
     if (event.data === 'activate') {
         self.skipWaiting();

@@ -82,11 +82,11 @@ A visitor can install the site from the browser: "Install app" on Android, **Sha
 | `manifest.webmanifest` | Name, colors and icons of the installed app. The icons are `Frontend.Common/Images/Web/AppIcons`, cut square from `app-icon.jpg` |
 | `service-worker.published.js` | Becomes `service-worker.js` in a published site. Stores the files and answers from them |
 | `service-worker.js` | The one for `dotnet run`. Does nothing, so a change is always visible |
-| `js/offline.js` | Starts the worker and shows the message about a new version (`#update-notice` in `index.html`) |
+| `js/offline.js` | Starts the worker and reloads the page when it has a new version |
 
 - At install it downloads the program, style, font, all Digimon pictures, the small Digimon icons and the icons of the menu: about 200 files, 14 MB, about 8 MB compressed. All other images are only stored after the visitor has seen them, because together they are about 40 MB. Offline, one that was never on the screen is missing.
 - The build writes the list of files with their hashes in `service-worker-assets.js`. Every file is stored under its hash, so a release only downloads what changed.
-- A new version is downloaded in the background, and waits until the visitor presses **Reload** or closes all tabs of the site. Until then the old version stays, so after a release a normal reload still shows the old site.
+- A new version is downloaded in the background, and then the page reloads by itself: at once when the visitor did not click, type or scroll yet, otherwise when they go to another page. So the first page after a release is still the old one for a moment.
 - `index.html` is stored with its security headers, and stored again for every version. That is why a change in `_headers` alone also arrives.
 - The browser pane of the Claude app cannot start a service worker, not even an empty one. Test in a normal browser, with a published build on localhost.
 
@@ -152,13 +152,13 @@ Be aware that the site shows Digimon art and guide links to everyone. The deskto
 
 | Symptom | Cause |
 | --- | --- |
-| The site stays on "Loading" for one visitor, the console mentions `integrity` | In the first seconds after a release Cloudflare can answer with the index page for a new file. The browser may never keep that without checking: no `immutable` for `_framework` in `_headers`, and `js/start.js` overrules the `force-cache` of Blazor (`BlazorCacheBootResources` does not, in .NET 10). Reloading the page then helps. |
+| The site stays on "Loading" for one visitor, the console mentions `integrity` | In the first seconds after a release Cloudflare can answer with the index page for a new file. The browser may never keep that without checking: no `immutable` for `_framework` in `_headers`, and `js/start.js` overrules the `force-cache` of Blazor (`BlazorCacheBootResources` does not, in .NET 10). `js/start.js` tries a file again for 10 seconds. Only the files of the runtime itself (`dotnet*.js`) cannot be tried again; reloading the page then helps. |
 | A click on a link or button does nothing now and then, it only looks pressed | The mouse moved a little during the click, so the browser started to drag the link or its image and sent no click. `js/drag.js` stops that. |
 | Images or font missing with `dotnet run`, fine when published | The development server returns an empty file for linked content. That is why `CopySharedAssets` in the `.csproj` makes real copies in `wwwroot`, which git ignores. |
 | The local site stays on "Loading 0%", `dotnet.<hash>.js` gives a 404 | The solution was built or tested while `dotnet run` was running, which replaced its files. Restart `dotnet run`. |
 | With `dotnet watch`, changed elements lose their style, or clicking them does nothing | Hot reload applied the change to a `.razor` file wrongly (seen with buttons in a `@foreach`, which lost all their attributes). Press Ctrl+R in the `dotnet watch` window and reload the page. |
 | The site stays on "Loading", the console mentions Content Security Policy | The hash of the import map is missing or wrong. Run `set-script-hash.sh` on the published `wwwroot`. |
-| After a release the site is still the old one | The service worker shows the stored version until **Reload** in the message is pressed. See Installing and offline use. |
+| After a release the site is still the old one | The service worker shows the stored version until the new one is downloaded and the visitor goes to another page. See Installing and offline use. |
 | The published site never works offline | `service-worker.js` is the one for development. The path in the `ServiceWorker` item of the `.csproj` must have a backslash, or the build silently skips it. `Website CI` checks this. |
 | Old files in the published folder | `dotnet publish` does not empty the output folder. Use a new one. |
 | A list does not change with the game version | Blazor skips a child component whose parameters did not change. That is why the version is a parameter of `TamerForm`, `DigimonSelect` and `HistoricEvolutionPicker`. |

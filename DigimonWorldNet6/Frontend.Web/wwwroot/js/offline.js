@@ -1,12 +1,45 @@
-// Starts the service worker and tells the visitor when it has a new version. Not a component, so it also works when the app itself does not start.
+// Starts the service worker and reloads the page when it has a new version. Not a component, so it also works when the app itself does not start.
 if ('serviceWorker' in navigator) {
-    const notice = document.getElementById('update-notice');
-    let reloading = false;
+    let controlled = navigator.serviceWorker.controller !== null;
+    let newVersion = false;
+    let used = false;
+    let registration;
+
+    // Only at a moment that does not interrupt the visitor: before the first click or scroll, or on the way to another page.
+    const reload = () => {
+        if (registration?.waiting) {
+            // The page reloads when the new version has taken over.
+            registration.waiting.postMessage('activate');
+        } else {
+            location.reload();
+        }
+    };
+
+    const reloadWhenUnused = () => {
+        if (newVersion && !used) {
+            reload();
+        }
+    };
+
+    for (const type of ['pointerdown', 'keydown', 'wheel']) {
+        addEventListener(type, () => used = true, { capture: true, passive: true });
+    }
+
+    window.navigation?.addEventListener('currententrychange', event => {
+        if (newVersion && event.navigationType !== 'replace') {
+            used = false;
+            reload();
+        }
+    });
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (reloading) {
-            location.reload();
+        if (controlled) {
+            // Another tab can also have started the new version. This one then reloads at its own moment.
+            newVersion = true;
+            reloadWhenUnused();
         } else {
+            controlled = true;
+
             // First visit: these images were loaded before the worker started, maybe on a page the visitor already left. Asking again lets it keep them.
             for (const { name } of performance.getEntriesByType('resource')) {
                 if (name.startsWith(`${location.origin}/Images/`)) {
@@ -16,25 +49,18 @@ if ('serviceWorker' in navigator) {
         }
     });
 
-    navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).then(registration => {
-        const showNotice = () => {
+    navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).then(result => {
+        registration = result;
+
+        const checkWaiting = () => {
             if (registration.waiting && navigator.serviceWorker.controller) {
-                notice.hidden = false;
+                newVersion = true;
+                reloadWhenUnused();
             }
         };
 
-        showNotice();
-        registration.addEventListener('updatefound', () => registration.installing.addEventListener('statechange', showNotice));
-
-        notice.querySelector('button').addEventListener('click', () => {
-            reloading = true;
-
-            if (registration.waiting) {
-                registration.waiting.postMessage('activate');
-            } else {
-                location.reload();
-            }
-        });
+        checkWaiting();
+        registration.addEventListener('updatefound', () => registration.installing.addEventListener('statechange', checkWaiting));
 
         // An installed app can stay open for days without loading a page.
         document.addEventListener('visibilitychange', () => {
