@@ -60,7 +60,17 @@ if ('serviceWorker' in navigator) {
         };
 
         checkWaiting();
-        registration.addEventListener('updatefound', () => registration.installing.addEventListener('statechange', checkWaiting));
+        registration.addEventListener('updatefound', () => {
+            const worker = registration.installing;
+            const message = document.getElementById('new-version');
+
+            // Not on the first visit: then there is no older version on the screen.
+            message.hidden = !navigator.serviceWorker.controller;
+            worker.addEventListener('statechange', () => {
+                message.hidden = true;
+                checkWaiting();
+            });
+        });
 
         // An installed app can stay open for days without loading a page.
         document.addEventListener('visibilitychange', () => {

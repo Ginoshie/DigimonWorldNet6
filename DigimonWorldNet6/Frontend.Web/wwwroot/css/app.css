@@ -1538,6 +1538,48 @@ main:has(> .topics) {
     content: " " var(--blazor-load-percentage-text, "0%");
 }
 
+/* js/offline.js shows it while a new version is downloading. Not at once, so it does not flash when that takes only a moment. */
+#new-version {
+    display: flex;
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 25;
+    gap: 9px;
+    align-items: center;
+    padding: 5px 13px 5px 9px;
+    border: 3px solid var(--light-blue);
+    border-radius: 5px;
+    background: var(--speech);
+    box-shadow: 0 0 0 3px var(--blue), 0 0 0 6px #000;
+    animation: appear 0.3s 0.3s both;
+}
+
+#new-version[hidden] {
+    display: none;
+}
+
+/* Otherwise a sliding page moves over it. */
+:root[data-slide] #new-version {
+    view-transition-name: new-version;
+}
+
+#new-version .tamer-icon {
+    animation: hop 0.6s steps(1) infinite;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #new-version .tamer-icon {
+        animation: none;
+    }
+}
+
 #blazor-error-ui {
     display: none;
     position: fixed;
