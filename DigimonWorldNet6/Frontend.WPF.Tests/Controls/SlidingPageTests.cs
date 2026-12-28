@@ -71,14 +71,45 @@ public sealed class SlidingPageTests
     }
 
     [Test]
-    public void Page_ShouldEndOnTheLastOne_WhenButtonsArePressedQuickly()
+    public void Page_ShouldFinishItsSlideFirst_WhenOtherButtonsArePressed()
+    {
+        // Arrange
+        Assume.That(SystemParameters.ClientAreaAnimation, "Windows shows animations");
+        Border last = new() { Width = 200, Height = 100 };
+
+        // Act
+        _sut.Position = 2;
+        _sut.Page = _second;
+        UiThread.WaitUntil(() => X(NewPage) is > 0 and < 199, "the page is moving");
+        double position = X(NewPage);
+        _sut.Position = 3;
+        _sut.Page = _first;
+        _sut.Position = 0;
+        _sut.Page = last;
+
+        // Assert: the slide goes on, and only the last page follows, from its own side.
+        NewPage.Content.ShouldBe(_second);
+        X(NewPage).ShouldBeInRange(0, position);
+        List<object> shown = [];
+        UiThread.WaitUntil(() =>
+        {
+            shown.Add(NewPage.Content);
+            return NewPage.Content == last;
+        }, "the last page follows");
+        X(NewPage).ShouldBeLessThan(0);
+        shown.ShouldNotContain(_first);
+        UiThread.WaitUntil(() => OldPage.Source is null, "the last page is there");
+        X(NewPage).ShouldBe(0);
+    }
+
+    [Test]
+    public void Page_ShouldStay_WhenItsButtonIsPressedAgainDuringTheSlide()
     {
         // Act
         _sut.Position = 2;
         _sut.Page = _second;
         _sut.Position = 1;
         _sut.Page = _first;
-        UiThread.WaitUntil(() => X(NewPage) != 0 && X(NewPage) > -199, "the page is moving");
         _sut.Position = 2;
         _sut.Page = _second;
 

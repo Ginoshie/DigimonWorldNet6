@@ -14,7 +14,7 @@ namespace DigimonWorld.Frontend.WPF.Controls;
 public sealed class SlidingPage : Grid
 {
     public static readonly DependencyProperty PageProperty = DependencyProperty.Register(
-        nameof(Page), typeof(FrameworkElement), typeof(SlidingPage), new PropertyMetadata(null, (d, e) => ((SlidingPage)d).Show((FrameworkElement?)e.OldValue, (FrameworkElement?)e.NewValue)));
+        nameof(Page), typeof(FrameworkElement), typeof(SlidingPage), new PropertyMetadata(null, (d, _) => ((SlidingPage)d).ShowPage()));
 
     public static readonly DependencyProperty PositionProperty = DependencyProperty.Register(nameof(Position), typeof(int), typeof(SlidingPage));
 
@@ -23,6 +23,7 @@ public sealed class SlidingPage : Grid
     private readonly ContentControl _page;
     private readonly Image _oldPage;
     private int _shownPosition;
+    private bool _isSliding;
 
     public SlidingPage()
     {
@@ -59,42 +60,41 @@ public sealed class SlidingPage : Grid
         _ => 500
     });
 
-    private void Show(FrameworkElement? oldPage, FrameworkElement? newPage)
+    private void ShowPage()
     {
+        // The running slide finishes first, and then shows the last chosen page.
+        if (_isSliding || _page.Content == Page)
+        {
+            return;
+        }
+
         double distance = Position < _shownPosition ? -ActualWidth : ActualWidth;
         _shownPosition = Position;
         TimeSpan duration = SlideDuration;
 
-        // A page without a size is not drawn yet: another button was pressed right after its own.
-        if (oldPage is null || oldPage.ActualWidth == 0 || duration == TimeSpan.Zero || !IsVisible || !SystemParameters.ClientAreaAnimation)
+        // A page without a size is not drawn yet, so there is nothing to slide out.
+        if (_page.Content is not FrameworkElement { ActualWidth: > 0 } oldPage || duration == TimeSpan.Zero || !IsVisible || !SystemParameters.ClientAreaAnimation)
         {
-            _page.Content = newPage;
+            _page.Content = Page;
             return;
         }
 
         // The old page can only be in one place, so a picture of it slides out.
-        ImageSource picture = TakePicture(oldPage);
-        _oldPage.Source = picture;
+        _isSliding = true;
+        _oldPage.Source = TakePicture(oldPage);
         Move(_oldMovement, 0);
         Move(_movement, distance);
-        _page.Content = newPage;
+        _page.Content = Page;
 
         // The first time a page is shown takes a moment. The movement only starts after that, or its first part would be skipped.
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
         {
-            // Another button was pressed in the meantime.
-            if (_oldPage.Source != picture)
-            {
-                return;
-            }
-
             DoubleAnimation slideOut = new(-distance, duration) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } };
             slideOut.Completed += (_, _) =>
             {
-                if (_oldPage.Source == picture)
-                {
-                    _oldPage.Source = null;
-                }
+                _isSliding = false;
+                _oldPage.Source = null;
+                ShowPage();
             };
             _oldMovement.BeginAnimation(TranslateTransform.XProperty, slideOut);
             _movement.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, duration) { EasingFunction = slideOut.EasingFunction });
