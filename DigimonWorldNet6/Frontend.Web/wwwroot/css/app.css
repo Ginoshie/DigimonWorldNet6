@@ -1473,6 +1473,61 @@ main:has(> .topics) {
     margin-top: 8px;
 }
 
+/* From one page of the menu to another. js/slide.js sets data-slide. Only the page moves, the header and the border stay in place. */
+:root[data-slide] {
+    --slide: 100%;
+}
+
+:root[data-slide="from-left"] {
+    --slide: -100%;
+}
+
+:root[data-slide] main {
+    view-transition-name: page;
+}
+
+::view-transition {
+    pointer-events: none;
+}
+
+::view-transition-old(root) {
+    display: none;
+}
+
+::view-transition-new(root) {
+    animation: none;
+}
+
+/* The background shows below the shortest of the two pages. */
+::view-transition-group(page) {
+    overflow: clip;
+    border-radius: 5px;
+    background: var(--pane);
+    animation-duration: 0.35s;
+}
+
+::view-transition-old(page),
+::view-transition-new(page) {
+    animation: slide-out 0.35s ease both;
+    mix-blend-mode: normal;
+}
+
+::view-transition-new(page) {
+    animation-name: slide-in;
+}
+
+@keyframes slide-out {
+    to {
+        transform: translateX(calc(-1 * var(--slide)));
+    }
+}
+
+@keyframes slide-in {
+    from {
+        transform: translateX(var(--slide));
+    }
+}
+
 /* Before and outside Blazor */
 .loading {
     padding: 30vh 14px;
@@ -1835,11 +1890,6 @@ main:has(> .topics) {
         align-content: start;
         padding-top: 14px;
         padding-bottom: 14px;
-    }
-
-    /* This page has no picture that has to stay in its place, so it is in the middle as on a monitor. */
-    main:has(> .release) {
-        align-content: center;
     }
 
     /* Shellmon and the topics below it are one part here, without the line between them. */
