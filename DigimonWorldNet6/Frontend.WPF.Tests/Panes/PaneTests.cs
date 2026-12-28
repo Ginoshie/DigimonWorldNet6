@@ -125,7 +125,7 @@ public sealed class PaneTests
         MainWindow window = new() { Left = -8000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false };
         NavigationLeftPaneViewModelComponent pane = ((MainWindowViewModel)window.DataContext).LeftPaneViewModelComponent;
         NavigationUserControl menu = new() { DataContext = window.DataContext };
-        List<Border> buttons = ((StackPanel)((Grid)menu.Content).Children[0]).Children.OfType<Border>().ToList();
+        List<ContentControl> buttons = ((StackPanel)((Grid)menu.Content).Children[0]).Children.OfType<ContentControl>().ToList();
         window.Content = menu;
         window.Show();
         ICommand[] commands =
@@ -140,13 +140,13 @@ public sealed class PaneTests
         {
             command.Execute(null);
             UiThread.ProcessQueue();
-            Button button = (Button)((UserControl)buttons[MarkedButton()].Child).Content;
+            Button button = (Button)((UserControl)buttons[MarkedButton()].Content).Content;
             button.Command.ShouldBeSameAs(command);
         }
 
         window.Close();
 
-        int MarkedButton() => buttons.IndexOf(buttons.Where(button => button.Background is not null).ShouldHaveSingleItem());
+        int MarkedButton() => buttons.IndexOf(buttons.Where(button => ((Border)VisualTreeHelper.GetChild(button, 0)).Effect is not null).ShouldHaveSingleItem());
     }
 
     [Test]

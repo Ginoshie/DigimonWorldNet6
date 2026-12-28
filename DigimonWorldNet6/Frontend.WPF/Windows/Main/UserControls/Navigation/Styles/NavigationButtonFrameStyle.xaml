@@ -1,24 +1,36 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Style x:Key="NavigationButtonFrameStyle" TargetType="Border">
-        <Setter Property="Margin" Value="1,1,3,1" />
-        <Setter Property="BorderThickness" Value="2" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="CornerRadius" Value="3" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding Path=Tag, RelativeSource={RelativeSource Self}}" Value="True">
-                <Setter Property="BorderBrush" Value="#90D9FA" />
-                <Setter Property="Background">
-                    <Setter.Value>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Offset="0" Color="#4A9FC5" />
-                            <GradientStop Offset="1" Color="#1D4456" />
-                        </LinearGradientBrush>
-                    </Setter.Value>
-                </Setter>
-            </DataTrigger>
-        </Style.Triggers>
+    <Style x:Key="NavigationButtonFrameStyle" TargetType="ContentControl">
+        <Setter Property="Margin" Value="3,1" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border x:Name="OuterBorder" BorderBrush="Transparent" BorderThickness="2,2,0,0">
+                        <Border x:Name="InnerBorder" BorderBrush="Transparent" BorderThickness="0,0,2,2">
+                            <ContentPresenter />
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Path=Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                            <Setter TargetName="OuterBorder" Property="BorderBrush" Value="#99B0B0B0" />
+                            <Setter TargetName="InnerBorder" Property="BorderBrush" Value="#CC060100" />
+                            <Setter TargetName="OuterBorder" Property="RenderTransform">
+                                <Setter.Value>
+                                    <TranslateTransform X="-1" Y="-2" />
+                                </Setter.Value>
+                            </Setter>
+                            <Setter TargetName="OuterBorder" Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect Direction="315" ShadowDepth="4" BlurRadius="4" Opacity="0.6" />
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
 </ResourceDictionary>
