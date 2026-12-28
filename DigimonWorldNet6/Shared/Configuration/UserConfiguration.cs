@@ -2,6 +2,8 @@ namespace Shared.Configuration;
 
 public class UserConfiguration
 {
+    public GeneralConfig GeneralConfig { get; init; } = new();
+
     public SpeakingSimulatorConfig SpeakingSimulatorConfig { get; init; } = new();
 
     public MusicPlayerConfig MusicPlayerConfig { get; init; } = new();

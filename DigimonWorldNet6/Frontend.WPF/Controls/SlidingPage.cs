@@ -5,14 +5,14 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Shared.Enums;
+using Shared.Services;
 
 namespace DigimonWorld.Frontend.WPF.Controls;
 
 /// <summary>Shows a page. Another page slides in while the old one slides out: from the right when its button is lower in the menu, otherwise from the left.</summary>
 public sealed class SlidingPage : Grid
 {
-    private static readonly Duration _duration = TimeSpan.FromMilliseconds(350);
-
     public static readonly DependencyProperty PageProperty = DependencyProperty.Register(
         nameof(Page), typeof(FrameworkElement), typeof(SlidingPage), new PropertyMetadata(null, (d, e) => ((SlidingPage)d).Show((FrameworkElement?)e.OldValue, (FrameworkElement?)e.NewValue)));
 
@@ -51,13 +51,22 @@ public sealed class SlidingPage : Grid
         set => SetValue(PositionProperty, value);
     }
 
+    private static TimeSpan SlideDuration => TimeSpan.FromMilliseconds(UserConfigurationManager.GeneralConfig.SlideSpeed switch
+    {
+        SlideSpeed.Slow => 800,
+        SlideSpeed.Fast => 300,
+        SlideSpeed.Instant => 0,
+        _ => 500
+    });
+
     private void Show(FrameworkElement? oldPage, FrameworkElement? newPage)
     {
         double distance = Position < _shownPosition ? -ActualWidth : ActualWidth;
         _shownPosition = Position;
+        TimeSpan duration = SlideDuration;
 
         // A page without a size is not drawn yet: another button was pressed right after its own.
-        if (oldPage is null || oldPage.ActualWidth == 0 || !IsVisible || !SystemParameters.ClientAreaAnimation)
+        if (oldPage is null || oldPage.ActualWidth == 0 || duration == TimeSpan.Zero || !IsVisible || !SystemParameters.ClientAreaAnimation)
         {
             _page.Content = newPage;
             return;
@@ -79,7 +88,7 @@ public sealed class SlidingPage : Grid
                 return;
             }
 
-            DoubleAnimation slideOut = new(-distance, _duration) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } };
+            DoubleAnimation slideOut = new(-distance, duration) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } };
             slideOut.Completed += (_, _) =>
             {
                 if (_oldPage.Source == picture)
@@ -88,7 +97,7 @@ public sealed class SlidingPage : Grid
                 }
             };
             _oldMovement.BeginAnimation(TranslateTransform.XProperty, slideOut);
-            _movement.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, _duration) { EasingFunction = slideOut.EasingFunction });
+            _movement.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, duration) { EasingFunction = slideOut.EasingFunction });
         });
     }
 

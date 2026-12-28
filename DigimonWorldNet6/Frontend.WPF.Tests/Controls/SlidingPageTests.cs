@@ -1,8 +1,11 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using DigimonWorld.Frontend.WPF.Controls;
 using NUnit.Framework;
+using Shared.Enums;
+using Shared.Services;
 using Shouldly;
 
 namespace Frontend.WPF.Tests.Controls;
@@ -24,6 +27,7 @@ public sealed class SlidingPageTests
     public void SetUp()
     {
         UiThread.Initialize();
+        UserConfigurationManager.GeneralConfig.SlideSpeed = SlideSpeed.Medium;
 
         // Animations only run in a window that is open.
         _sut = new SlidingPage { Position = 1, Page = _first };
@@ -39,6 +43,7 @@ public sealed class SlidingPageTests
     [TearDown]
     public void TearDown()
     {
+        UserConfigurationManager.GeneralConfig.SlideSpeed = SlideSpeed.Medium;
         NewPage.Content = null;
         _window.Close();
         SynchronizationContext.SetSynchronizationContext(null);
@@ -80,6 +85,48 @@ public sealed class SlidingPageTests
         // Assert
         UiThread.WaitUntil(() => OldPage.Source is null, "the old page is gone");
         NewPage.Content.ShouldBe(_second);
+        X(NewPage).ShouldBe(0);
+    }
+
+    [Test]
+    public void Page_ShouldSlideAsFastAsTheSetting_WhenItChanges()
+    {
+        // Arrange
+        Assume.That(SystemParameters.ClientAreaAnimation, "Windows shows animations");
+
+        // Act
+        TimeSpan slow = Slide(SlideSpeed.Slow);
+        TimeSpan medium = Slide(SlideSpeed.Medium);
+        TimeSpan fast = Slide(SlideSpeed.Fast);
+
+        // Assert
+        slow.ShouldBeGreaterThan(medium);
+        medium.ShouldBeGreaterThan(fast);
+
+        TimeSpan Slide(SlideSpeed speed)
+        {
+            UserConfigurationManager.GeneralConfig.SlideSpeed = speed;
+            Stopwatch clock = Stopwatch.StartNew();
+            _sut.Page = _sut.Page == _first ? _second : _first;
+            UiThread.WaitUntil(() => OldPage.Source is null, "the old page is gone");
+
+            return clock.Elapsed;
+        }
+    }
+
+    [Test]
+    public void Page_ShouldNotSlide_WhenTheSettingIsInstant()
+    {
+        // Arrange
+        UserConfigurationManager.GeneralConfig.SlideSpeed = SlideSpeed.Instant;
+
+        // Act
+        _sut.Position = 2;
+        _sut.Page = _second;
+
+        // Assert
+        NewPage.Content.ShouldBe(_second);
+        OldPage.Source.ShouldBeNull();
         X(NewPage).ShouldBe(0);
     }
 

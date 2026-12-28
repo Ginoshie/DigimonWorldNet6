@@ -26,6 +26,7 @@ public static class UserConfigurationManager
     {
         _userConfiguration = GetConfiguration();
 
+        GeneralConfig = _userConfiguration.GeneralConfig;
         MusicPlayerConfig = _userConfiguration.MusicPlayerConfig;
         SpeakingSimulatorConfig = _userConfiguration.SpeakingSimulatorConfig;
         EvolutionCalculatorConfig = _userConfiguration.EvolutionCalculatorConfig;
@@ -54,6 +55,8 @@ public static class UserConfigurationManager
     public static IObservable<EvolutionCalculatorConfig> CurrentEvolutionCalculatorConfig { get; }
     public static IObservable<TamerVisionConfig> CurrentTamerVisionConfig { get; }
     public static IObservable<DigiRadarConfig> CurrentDigiRadarConfig { get; }
+
+    public static GeneralConfig GeneralConfig { get; }
 
     public static MusicPlayerConfig MusicPlayerConfig { get; }
 

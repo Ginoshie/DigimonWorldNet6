@@ -23,6 +23,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     private readonly CompositeDisposable _disposables;
     private readonly Window _window;
     private readonly HomeConfigurationSection _homeConfigurationSection = new();
+    private readonly GeneralConfigurationSection _generalConfigurationSection = new();
     private readonly MusicPlayerConfigurationSection _musicPlayerConfigurationSection = new();
     private readonly NarrationConfigurationSection _narrationConfigurationSection = new();
     private readonly EvolutionConfigurationSection _evolutionConfigurationSection = new();
@@ -41,12 +42,18 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
         CloseCommand = new CommandHandler(() => _window.Close());
 
         ShowHomeConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _homeConfigurationSection);
+        ShowGeneralConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _generalConfigurationSection);
         ShowMusicPlayerConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _musicPlayerConfigurationSection);
         ShowNarrationConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _narrationConfigurationSection);
         ShowEvolutionConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _evolutionConfigurationSection);
         ShowEmulatorLinkConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _emulatorLinkConfigurationSection);
         ShowTamerVisionConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _tamerVisionConfigurationSection);
         ShowDigiRadarConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _digiRadarConfigurationSection);
+
+        SetSlideSpeedSlowCommand = new CommandHandler(() => SlideSpeed = SlideSpeed.Slow);
+        SetSlideSpeedMediumCommand = new CommandHandler(() => SlideSpeed = SlideSpeed.Medium);
+        SetSlideSpeedFastCommand = new CommandHandler(() => SlideSpeed = SlideSpeed.Fast);
+        SetSlideSpeedInstantCommand = new CommandHandler(() => SlideSpeed = SlideSpeed.Instant);
 
         SetNarratorModeSpeechCommand = new CommandHandler(() => SetNarratorMode(NarratorMode.Speech));
         SetNarratorModeInstantCommand = new CommandHandler(() => SetNarratorMode(NarratorMode.Instant));
@@ -114,12 +121,36 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     #region UserControl Selection Properties
 
     public bool HomeConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(HomeConfigurationSection);
+    public bool GeneralConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(GeneralConfigurationSection);
     public bool MusicPlayerConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(MusicPlayerConfigurationSection);
     public bool NarrationConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(NarrationConfigurationSection);
     public bool EvolutionConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(EvolutionConfigurationSection);
     public bool EmulatorLinkConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(EmulatorLinkConfigurationSection);
     public bool TamerVisionConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(TamerVisionConfigurationSection);
     public bool DigiRadarConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(DigiRadarConfigurationSection);
+
+    #endregion
+
+    #region General Properties
+
+    private SlideSpeed SlideSpeed
+    {
+        get;
+        set
+        {
+            SetField(ref field, value);
+
+            OnPropertyChanged(nameof(SlideSpeedIsSlow));
+            OnPropertyChanged(nameof(SlideSpeedIsMedium));
+            OnPropertyChanged(nameof(SlideSpeedIsFast));
+            OnPropertyChanged(nameof(SlideSpeedIsInstant));
+        }
+    }
+
+    public bool SlideSpeedIsSlow => SlideSpeed == SlideSpeed.Slow;
+    public bool SlideSpeedIsMedium => SlideSpeed == SlideSpeed.Medium;
+    public bool SlideSpeedIsFast => SlideSpeed == SlideSpeed.Fast;
+    public bool SlideSpeedIsInstant => SlideSpeed == SlideSpeed.Instant;
 
     #endregion
 
@@ -269,6 +300,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
             SetField(ref _currentSelectedSettingCategoryUserControl, value);
 
             OnPropertyChanged(nameof(HomeConfigurationSectionIsSelected));
+            OnPropertyChanged(nameof(GeneralConfigurationSectionIsSelected));
             OnPropertyChanged(nameof(MusicPlayerConfigurationSectionIsSelected));
             OnPropertyChanged(nameof(NarrationConfigurationSectionIsSelected));
             OnPropertyChanged(nameof(EvolutionConfigurationSectionIsSelected));
@@ -285,12 +317,17 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     public ICommand SaveCommand { get; }
     public ICommand CloseCommand { get; }
     public ICommand ShowHomeConfigurationSectionCommand { get; }
+    public ICommand ShowGeneralConfigurationSectionCommand { get; }
     public ICommand ShowMusicPlayerConfigurationSectionCommand { get; }
     public ICommand ShowNarrationConfigurationSectionCommand { get; }
     public ICommand ShowEvolutionConfigurationSectionCommand { get; }
     public ICommand ShowEmulatorLinkConfigurationSectionCommand { get; }
     public ICommand ShowTamerVisionConfigurationSectionCommand { get; }
     public ICommand ShowDigiRadarConfigurationSectionCommand { get; }
+    public ICommand SetSlideSpeedSlowCommand { get; }
+    public ICommand SetSlideSpeedMediumCommand { get; }
+    public ICommand SetSlideSpeedFastCommand { get; }
+    public ICommand SetSlideSpeedInstantCommand { get; }
     public ICommand SetNarratorModeSpeechCommand { get; }
     public ICommand SetNarratorModeInstantCommand { get; }
     public ICommand SetMuteOnCommand { get; }
@@ -401,6 +438,8 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
 
     private void LoadConfig()
     {
+        SlideSpeed = UserConfigurationManager.GeneralConfig.SlideSpeed;
+
         MusicPlayerConfig musicPlayerConfig = UserConfigurationManager.MusicPlayerConfig;
         Volume = musicPlayerConfig.Volume;
         MuteIsOn = musicPlayerConfig.MuteMode == MuteMode.Mute;
@@ -422,6 +461,8 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
 
     private void SaveConfiguration()
     {
+        UserConfigurationManager.GeneralConfig.SlideSpeed = SlideSpeed;
+
         SaveMusicPlayerConfiguration();
 
         UserConfigurationManager.SetNarratorMode(IsNarratorModeSpeech ? NarratorMode.Speech : NarratorMode.Instant);

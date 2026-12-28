@@ -45,6 +45,7 @@ public sealed class GeneralConfigWindowViewModelTests
         // Arrange
         (ICommand Command, Func<bool> IsSelected)[] sections =
         [
+            (_sut.ShowGeneralConfigurationSectionCommand, () => _sut.GeneralConfigurationSectionIsSelected),
             (_sut.ShowMusicPlayerConfigurationSectionCommand, () => _sut.MusicPlayerConfigurationSectionIsSelected),
             (_sut.ShowNarrationConfigurationSectionCommand, () => _sut.NarrationConfigurationSectionIsSelected),
             (_sut.ShowEvolutionConfigurationSectionCommand, () => _sut.EvolutionConfigurationSectionIsSelected),
@@ -78,7 +79,7 @@ public sealed class GeneralConfigWindowViewModelTests
         window.Show();
         ICommand[] sections =
         [
-            _sut.ShowHomeConfigurationSectionCommand, _sut.ShowMusicPlayerConfigurationSectionCommand, _sut.ShowNarrationConfigurationSectionCommand, _sut.ShowEvolutionConfigurationSectionCommand,
+            _sut.ShowHomeConfigurationSectionCommand, _sut.ShowGeneralConfigurationSectionCommand, _sut.ShowMusicPlayerConfigurationSectionCommand, _sut.ShowNarrationConfigurationSectionCommand, _sut.ShowEvolutionConfigurationSectionCommand,
             _sut.ShowEmulatorLinkConfigurationSectionCommand, _sut.ShowTamerVisionConfigurationSectionCommand, _sut.ShowDigiRadarConfigurationSectionCommand
         ];
 
@@ -160,6 +161,30 @@ public sealed class GeneralConfigWindowViewModelTests
     }
 
     [Test]
+    public void SlideSpeed_ShouldSelectExactlyOneOption_WhenChanged()
+    {
+        // Arrange
+        (ICommand Command, SlideSpeed Speed)[] options =
+        [
+            (_sut.SetSlideSpeedSlowCommand, SlideSpeed.Slow),
+            (_sut.SetSlideSpeedFastCommand, SlideSpeed.Fast),
+            (_sut.SetSlideSpeedInstantCommand, SlideSpeed.Instant),
+            (_sut.SetSlideSpeedMediumCommand, SlideSpeed.Medium)
+        ];
+
+        foreach ((ICommand command, SlideSpeed speed) in options)
+        {
+            // Act
+            command.Execute(null);
+
+            // Assert
+            _sut.SaveCommand.Execute(null);
+            UserConfigurationManager.GeneralConfig.SlideSpeed.ShouldBe(speed);
+            new[] { _sut.SlideSpeedIsSlow, _sut.SlideSpeedIsMedium, _sut.SlideSpeedIsFast, _sut.SlideSpeedIsInstant }.Count(isSelected => isSelected).ShouldBe(1);
+        }
+    }
+
+    [Test]
     public void DigiRadarOptions_ShouldEachChangeTheirOwnSetting_WhenHidden()
     {
         // Arrange
@@ -202,6 +227,7 @@ public sealed class GeneralConfigWindowViewModelTests
     {
         // Arrange
         _sut.Volume = 21;
+        _sut.SetSlideSpeedSlowCommand.Execute(null);
         _sut.SetMuteOnCommand.Execute(null);
         _sut.SetShuffleModeOnCommand.Execute(null);
         _sut.SetRepeatModeSingleCommand.Execute(null);
@@ -219,6 +245,7 @@ public sealed class GeneralConfigWindowViewModelTests
 
         // Assert
         UserConfiguration saved = UserConfigurationManager.GetConfiguration();
+        saved.GeneralConfig.SlideSpeed.ShouldBe(SlideSpeed.Slow);
         saved.MusicPlayerConfig.Volume.ShouldBe(21);
         saved.MusicPlayerConfig.MuteMode.ShouldBe(MuteMode.Mute);
         saved.MusicPlayerConfig.ShuffleMode.ShouldBe(ShuffleMode.Shuffle);
@@ -250,6 +277,7 @@ public sealed class GeneralConfigWindowViewModelTests
 
         // Act
         _sut.Volume = 20;
+        _sut.SetSlideSpeedSlowCommand.Execute(null);
         _sut.SetMuteOnCommand.Execute(null);
         _sut.SetShuffleModeOnCommand.Execute(null);
         _sut.SetRepeatModeSingleCommand.Execute(null);
@@ -271,6 +299,7 @@ public sealed class GeneralConfigWindowViewModelTests
         Player.RepeatMode.ShouldBe(RepeatMode.All);
         using GeneralConfigWindowViewModel reopened = new(new Window());
         reopened.Volume.ShouldBe(50);
+        reopened.SlideSpeedIsMedium.ShouldBeTrue();
         reopened.GameVariantIsAutoDetected.ShouldBeTrue();
     }
 
@@ -451,6 +480,7 @@ public sealed class GeneralConfigWindowViewModelTests
 
     private static void ResetConfiguration()
     {
+        UserConfigurationManager.GeneralConfig.SlideSpeed = SlideSpeed.Medium;
         Player.SetVolume(50, MuteMode.Unmuted);
         Player.SetShuffleMode(ShuffleMode.Chronological);
         Player.SetRepeatMode(RepeatMode.All);

@@ -72,6 +72,7 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
 
                                         <Button Grid.Row="0"
@@ -84,39 +85,46 @@
                                         <Button Grid.Row="1"
                                                 Style="{StaticResource DefaultOptionPickerButtonStyle}"
                                                 Padding="10"
+                                                Content="GENERAL"
+                                                Command="{Binding ShowGeneralConfigurationSectionCommand}"
+                                                Tag="{Binding GeneralConfigurationSectionIsSelected}" />
+
+                                        <Button Grid.Row="2"
+                                                Style="{StaticResource DefaultOptionPickerButtonStyle}"
+                                                Padding="10"
                                                 Content="MUSIC PLAYER"
                                                 Command="{Binding ShowMusicPlayerConfigurationSectionCommand}"
                                                 Tag="{Binding MusicPlayerConfigurationSectionIsSelected}" />
 
-                                        <Button Grid.Row="2"
+                                        <Button Grid.Row="3"
                                                 Style="{StaticResource DefaultOptionPickerButtonStyle}"
                                                 Padding="10"
                                                 Content="NARRATION"
                                                 Command="{Binding ShowNarrationConfigurationSectionCommand}"
                                                 Tag="{Binding NarrationConfigurationSectionIsSelected}" />
 
-                                        <Button Grid.Row="3"
+                                        <Button Grid.Row="4"
                                                 Style="{StaticResource DefaultOptionPickerButtonStyle}"
                                                 Padding="10"
                                                 Content="GAME VERSION"
                                                 Command="{Binding ShowEvolutionConfigurationSectionCommand}"
                                                 Tag="{Binding EvolutionConfigurationSectionIsSelected}" />
 
-                                        <Button Grid.Row="4"
+                                        <Button Grid.Row="5"
                                                 Style="{StaticResource DefaultOptionPickerButtonStyle}"
                                                 Padding="10"
                                                 Content="EMULATOR LINK"
                                                 Command="{Binding ShowEmulatorLinkConfigurationSectionCommand}"
                                                 Tag="{Binding EmulatorLinkConfigurationSectionIsSelected}" />
 
-                                        <Button Grid.Row="5"
+                                        <Button Grid.Row="6"
                                                 Style="{StaticResource DefaultOptionPickerButtonStyle}"
                                                 Padding="10"
                                                 Content="TAMER VISION"
                                                 Command="{Binding ShowTamerVisionConfigurationSectionCommand}"
                                                 Tag="{Binding TamerVisionConfigurationSectionIsSelected}" />
 
-                                        <Button Grid.Row="6"
+                                        <Button Grid.Row="7"
                                                 Style="{StaticResource DefaultOptionPickerButtonStyle}"
                                                 Padding="10"
                                                 Content="DIGI-RADAR"
