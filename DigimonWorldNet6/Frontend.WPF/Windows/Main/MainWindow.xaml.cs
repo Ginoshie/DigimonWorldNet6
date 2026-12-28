@@ -19,11 +19,6 @@ public partial class MainWindow
 
     private void MainWindow_Closed(object? sender, EventArgs e)
     {
-        if (CurrentSelectedMainWindowContent is IDisposable disposableContent)
-        {
-            disposableContent.Dispose();
-        }
-
         _viewModel.Dispose();
     }
 }

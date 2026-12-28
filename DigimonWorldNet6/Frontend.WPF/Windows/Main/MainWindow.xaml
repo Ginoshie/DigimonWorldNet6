@@ -6,6 +6,7 @@
         xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
         xmlns:behaviors="clr-namespace:DigimonWorld.Frontend.WPF.Behaviors"
         xmlns:c="clr-namespace:DigimonWorld.Frontend.Common.Constants;assembly=Frontend.Common"
+        xmlns:controls="clr-namespace:DigimonWorld.Frontend.WPF.Controls"
         xmlns:main="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main"
         xmlns:panes="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes"
         mc:Ignorable="d"
@@ -412,7 +413,7 @@
         <Border x:Name="OuterBorderWindow" Grid.Row="2" Grid.Column="1" Background="Transparent" Panel.ZIndex="2">
             <Border CornerRadius="12" BorderBrush="Black" BorderThickness="3" Padding="0" >
                 <Border CornerRadius="9" BorderBrush="#4A9FC5" BorderThickness="3" Padding="0" >
-                    <ContentControl Content="{Binding CurrentSelectedMainWindowContent}" x:Name="CurrentSelectedMainWindowContent" />
+                    <controls:SlidingPage Position="{Binding LeftPaneViewModelComponent.SelectedPosition}" Page="{Binding CurrentSelectedMainWindowContent}" />
                 </Border>
             </Border>
         </Border>

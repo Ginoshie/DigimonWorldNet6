@@ -76,18 +76,30 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
     public UserControl InitialContent => _evolutionCalculatorUserControl.Value;
 
-    private void ShowEvolutionCalculator() => _setCurrentSelectedMainWindowContent(_evolutionCalculatorUserControl.Value);
+    /// <summary>The place of the button of the current page, from top to bottom. The pages slide in that direction.</summary>
+    public int SelectedPosition
+    {
+        get;
+        private set => SetField(ref field, value);
+    }
 
-    private void ShowDigiWiki() => _setCurrentSelectedMainWindowContent(_digiWikiUserControl.Value);
+    private void ShowEvolutionCalculator() => Show(0, _evolutionCalculatorUserControl.Value);
 
-    private void ShowTamerWiki() => _setCurrentSelectedMainWindowContent(_tamerVisionUserControl.Value);
+    private void ShowDigiWiki() => Show(1, _digiWikiUserControl.Value);
 
-    private void ShowEvoTreeHelper() => _setCurrentSelectedMainWindowContent(_evoTreeHelperUserControl.Value);
+    private void ShowTamerWiki() => Show(2, _tamerVisionUserControl.Value);
 
-    private void ShowDigiRadar() => _setCurrentSelectedMainWindowContent(_digiRadarUserControl.Value);
+    private void ShowEvoTreeHelper() => Show(3, _evoTreeHelperUserControl.Value);
 
-    private void ShowCheatSheet() => _setCurrentSelectedMainWindowContent(_cheatSheetUserControl.Value);
+    private void ShowDigiRadar() => Show(4, _digiRadarUserControl.Value);
 
+    private void ShowCheatSheet() => Show(5, _cheatSheetUserControl.Value);
+
+    private void Show(int position, UserControl page)
+    {
+        SelectedPosition = position;
+        _setCurrentSelectedMainWindowContent(page);
+    }
 
     public bool PaneIsOpen
     {

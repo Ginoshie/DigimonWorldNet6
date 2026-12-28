@@ -1,0 +1,87 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using DigimonWorld.Frontend.WPF.Controls;
+using NUnit.Framework;
+using Shouldly;
+
+namespace Frontend.WPF.Tests.Controls;
+
+[TestFixture]
+[Apartment(ApartmentState.STA)]
+public sealed class SlidingPageTests
+{
+    private readonly Border _first = new() { Width = 200, Height = 100 };
+    private readonly Border _second = new() { Width = 200, Height = 100 };
+
+    private SlidingPage _sut = null!;
+    private Window _window = null!;
+
+    private ContentControl NewPage => _sut.Children.OfType<ContentControl>().Single();
+    private Image OldPage => _sut.Children.OfType<Canvas>().Single().Children.OfType<Image>().Single();
+
+    [SetUp]
+    public void SetUp()
+    {
+        UiThread.Initialize();
+
+        // Animations only run in a window that is open.
+        _sut = new SlidingPage { Position = 1, Page = _first };
+        _window = new Window
+        {
+            Content = _sut, SizeToContent = SizeToContent.WidthAndHeight, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Left = -8000, Top = 0,
+            WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false
+        };
+        _window.Show();
+        UiThread.ProcessQueue();
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        NewPage.Content = null;
+        _window.Close();
+        SynchronizationContext.SetSynchronizationContext(null);
+    }
+
+    [TestCase(2, 200)]
+    [TestCase(0, -200)]
+    public void Page_ShouldSlideIn_FromTheSideOfItsButton(int position, double start)
+    {
+        // Arrange
+        Assume.That(SystemParameters.ClientAreaAnimation, "Windows shows animations");
+
+        // Act
+        _sut.Position = position;
+        _sut.Page = _second;
+
+        // Assert
+        NewPage.Content.ShouldBe(_second);
+        X(NewPage).ShouldBe(start);
+        OldPage.Source.Width.ShouldBe(200, 1);
+        X(OldPage).ShouldBe(0);
+        UiThread.WaitUntil(() => OldPage.Source is null, "the old page is gone");
+        X(NewPage).ShouldBe(0);
+        X(OldPage).ShouldBe(-start);
+    }
+
+    [Test]
+    public void Page_ShouldEndOnTheLastOne_WhenButtonsArePressedQuickly()
+    {
+        // Act
+        _sut.Position = 2;
+        _sut.Page = _second;
+        _sut.Position = 1;
+        _sut.Page = _first;
+        UiThread.WaitUntil(() => X(NewPage) != 0 && X(NewPage) > -199, "the page is moving");
+        _sut.Position = 2;
+        _sut.Page = _second;
+
+        // Assert
+        UiThread.WaitUntil(() => OldPage.Source is null, "the old page is gone");
+        NewPage.Content.ShouldBe(_second);
+        X(NewPage).ShouldBe(0);
+    }
+
+    private static double X(UIElement element) => ((TranslateTransform)element.RenderTransform).X;
+}
