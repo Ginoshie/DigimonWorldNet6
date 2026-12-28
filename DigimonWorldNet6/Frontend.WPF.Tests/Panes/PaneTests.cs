@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using DigimonWorld.Frontend.WPF.Windows.Main;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Navigation;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;
 using NUnit.Framework;
 using Shared.Enums;
@@ -115,6 +116,37 @@ public sealed class PaneTests
             command.Execute(null);
             (_shown!.DataContext as IDisposable)?.Dispose();
         }
+    }
+
+    [Test]
+    public void Menu_ShouldOnlyMarkTheButtonOfTheOpenPage_WhenNavigating()
+    {
+        // Arrange
+        MainWindow window = new() { Left = -8000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false };
+        NavigationLeftPaneViewModelComponent pane = ((MainWindowViewModel)window.DataContext).LeftPaneViewModelComponent;
+        NavigationUserControl menu = new() { DataContext = window.DataContext };
+        List<Border> buttons = ((StackPanel)((Grid)menu.Content).Children[0]).Children.OfType<Border>().ToList();
+        window.Content = menu;
+        window.Show();
+        ICommand[] commands =
+        [
+            pane.ShowDigiWikiCommand, pane.ShowTamerVisionCommand, pane.ShowEvoTreeHelperCommand, pane.ShowDigiRadarCommand, pane.ShowCheatSheetCommand, pane.ShowEvolutionCalculatorCommand
+        ];
+
+        // Act & Assert
+        MarkedButton().ShouldBe(0);
+
+        foreach (ICommand command in commands)
+        {
+            command.Execute(null);
+            UiThread.ProcessQueue();
+            Button button = (Button)((UserControl)buttons[MarkedButton()].Child).Content;
+            button.Command.ShouldBeSameAs(command);
+        }
+
+        window.Close();
+
+        int MarkedButton() => buttons.IndexOf(buttons.Where(button => button.Background is not null).ShouldHaveSingleItem());
     }
 
     [Test]

@@ -6,14 +6,34 @@
              xmlns:userControls="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Navigation.UserControls"
              mc:Ignorable="d">
 
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Windows/Main/UserControls/Navigation/Styles/NavigationButtonFrameStyle.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
     <Grid Background="Transparent">
         <StackPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
-            <userControls:EvolutionCalculatorNavigationButton />
-            <userControls:DigiWikiNavigationButton />
-            <userControls:TamerVisionNavigationButton />
-            <userControls:EvoTreeHelperNavigationButton />
-            <userControls:DigiRadarNavigationButton />
-            <userControls:CheatSheetNavigationButton />
+            <Border Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.EvolutionCalculatorIsSelected}">
+                <userControls:EvolutionCalculatorNavigationButton Margin="-3,-3,-5,-3" />
+            </Border>
+            <Border Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.DigiWikiIsSelected}">
+                <userControls:DigiWikiNavigationButton Margin="-3,-3,-5,-3" />
+            </Border>
+            <Border Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.TamerVisionIsSelected}">
+                <userControls:TamerVisionNavigationButton Margin="-3,-3,-5,-3" />
+            </Border>
+            <Border Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.EvoTreeHelperIsSelected}">
+                <userControls:EvoTreeHelperNavigationButton Margin="-3,-3,-5,-3" />
+            </Border>
+            <Border Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.DigiRadarIsSelected}">
+                <userControls:DigiRadarNavigationButton Margin="-3,-3,-5,-3" />
+            </Border>
+            <Border Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.CheatSheetIsSelected}">
+                <userControls:CheatSheetNavigationButton Margin="-3,-3,-5,-3" />
+            </Border>
         </StackPanel>
     </Grid>
 </UserControl>

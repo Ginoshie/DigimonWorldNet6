@@ -20,6 +20,14 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
     private const double PANEL_OPENED_X_OFFSET = 12;
     private const double PANEL_CLOSED_X_OFFSET = 120;
 
+    // From top to bottom in the menu.
+    private const int EVOLUTION_CALCULATOR_POSITION = 0;
+    private const int DIGI_WIKI_POSITION = 1;
+    private const int TAMER_VISION_POSITION = 2;
+    private const int EVO_TREE_HELPER_POSITION = 3;
+    private const int DIGI_RADAR_POSITION = 4;
+    private const int CHEAT_SHEET_POSITION = 5;
+
     private readonly Action<UserControl> _setCurrentSelectedMainWindowContent;
     private readonly CompositeDisposable _disposable;
 
@@ -80,20 +88,37 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
     public int SelectedPosition
     {
         get;
-        private set => SetField(ref field, value);
+        private set
+        {
+            SetField(ref field, value);
+
+            OnPropertyChanged(nameof(EvolutionCalculatorIsSelected));
+            OnPropertyChanged(nameof(DigiWikiIsSelected));
+            OnPropertyChanged(nameof(TamerVisionIsSelected));
+            OnPropertyChanged(nameof(EvoTreeHelperIsSelected));
+            OnPropertyChanged(nameof(DigiRadarIsSelected));
+            OnPropertyChanged(nameof(CheatSheetIsSelected));
+        }
     }
 
-    private void ShowEvolutionCalculator() => Show(0, _evolutionCalculatorUserControl.Value);
+    public bool EvolutionCalculatorIsSelected => SelectedPosition == EVOLUTION_CALCULATOR_POSITION;
+    public bool DigiWikiIsSelected => SelectedPosition == DIGI_WIKI_POSITION;
+    public bool TamerVisionIsSelected => SelectedPosition == TAMER_VISION_POSITION;
+    public bool EvoTreeHelperIsSelected => SelectedPosition == EVO_TREE_HELPER_POSITION;
+    public bool DigiRadarIsSelected => SelectedPosition == DIGI_RADAR_POSITION;
+    public bool CheatSheetIsSelected => SelectedPosition == CHEAT_SHEET_POSITION;
 
-    private void ShowDigiWiki() => Show(1, _digiWikiUserControl.Value);
+    private void ShowEvolutionCalculator() => Show(EVOLUTION_CALCULATOR_POSITION, _evolutionCalculatorUserControl.Value);
 
-    private void ShowTamerWiki() => Show(2, _tamerVisionUserControl.Value);
+    private void ShowDigiWiki() => Show(DIGI_WIKI_POSITION, _digiWikiUserControl.Value);
 
-    private void ShowEvoTreeHelper() => Show(3, _evoTreeHelperUserControl.Value);
+    private void ShowTamerWiki() => Show(TAMER_VISION_POSITION, _tamerVisionUserControl.Value);
 
-    private void ShowDigiRadar() => Show(4, _digiRadarUserControl.Value);
+    private void ShowEvoTreeHelper() => Show(EVO_TREE_HELPER_POSITION, _evoTreeHelperUserControl.Value);
 
-    private void ShowCheatSheet() => Show(5, _cheatSheetUserControl.Value);
+    private void ShowDigiRadar() => Show(DIGI_RADAR_POSITION, _digiRadarUserControl.Value);
+
+    private void ShowCheatSheet() => Show(CHEAT_SHEET_POSITION, _cheatSheetUserControl.Value);
 
     private void Show(int position, UserControl page)
     {
