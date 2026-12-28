@@ -1,7 +1,9 @@
 using System.Reactive;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using DigimonWorld.Frontend.WPF.Windows.Main;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;
 using NUnit.Framework;
 using Shared.Enums;
@@ -136,9 +138,11 @@ public sealed class PaneTests
         sut.CurrentEmulatorLinkModeText.ShouldBe("Emulator mode: Manual");
         sut.CurrentEmulatorLinkModeBrush.ShouldBe(Brushes.Yellow);
         UiThread.WaitUntil(() => IsAt(sut.PaneOffset, -420), "the closed pane is shown");
+        sut.PaneIsClosed.ShouldBeTrue();
 
         sut.ToggleRightPaneCommand.Execute(null);
         UiThread.WaitUntil(() => IsAt(sut.PaneOffset, -12), "the pane is open");
+        sut.PaneIsClosed.ShouldBeFalse();
     }
 
     [Test]
@@ -171,10 +175,28 @@ public sealed class PaneTests
         UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual);
         sut.EmulatorSyncButtonSectionIsOpen.ShouldBeTrue();
         UiThread.WaitUntil(() => IsAt(sut.PaneOffset, -12) && IsAt(sut.EmulatorButtonSectionOffset, -12), "the pane and the buttons are shown");
+        sut.PaneIsClosed.ShouldBeFalse();
 
         sut.ToggleBottomPaneCommand.Execute(null);
         sut.EmulatorSyncButtonSectionIsOpen.ShouldBeFalse();
         UiThread.WaitUntil(() => IsAt(sut.PaneOffset, -475), "the pane is closed");
+        sut.PaneIsClosed.ShouldBeTrue();
+    }
+
+    [Test]
+    public void ClosedBottomPane_ShouldTakeNoSpace_ExceptForItsLabel()
+    {
+        // Arrange
+        MainWindow window = new() { Left = -8000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false };
+        HistoricEvolutionsBottomPaneViewModelComponent pane = ((MainWindowViewModel)window.DataContext).BottomPaneViewModelComponent;
+
+        // Act & Assert
+        window.Show();
+        double openHeight = window.ActualHeight;
+        UiThread.WaitUntil(() => window.ActualHeight < openHeight - 474, "the closed pane takes no space");
+        pane.ToggleBottomPaneCommand.Execute(null);
+        UiThread.WaitUntil(() => window.ActualHeight > openHeight - 1, "the pane has space to open");
+        window.Close();
     }
 
     [Test]

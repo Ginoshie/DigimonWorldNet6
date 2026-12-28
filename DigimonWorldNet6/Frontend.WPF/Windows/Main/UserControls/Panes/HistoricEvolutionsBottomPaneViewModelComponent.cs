@@ -50,7 +50,7 @@ public class HistoricEvolutionsBottomPaneViewModelComponent : PaneBaseViewModel,
             .DistinctUntilChanged()
             .Select(targetOffset => AnimateOffset(PaneOffset, targetOffset).ObserveOn(_uiSynchronizationContext))
             .Switch()
-            .Subscribe(v => PaneOffset = v)
+            .Subscribe(v => ShowPaneAt(v))
             .DisposeWith(_disposable);
 
         EmulatorButtonSectionOffset = EmulatorSyncButtonSectionIsOpen ? EMULATOR_SYNC_BUTTON_SECTION_OPENED_X_OFFSET : EMULATOR_SYNC_BUTTON_SECTION_CLOSED_X_OFFSET;
@@ -106,6 +106,13 @@ public class HistoricEvolutionsBottomPaneViewModelComponent : PaneBaseViewModel,
         private set => SetField(ref field, value);
     }
 
+    /// <summary>A closed pane takes no space in the window: a smaller window is drawn faster. At the start it still does, so the window opens where all panes fit.</summary>
+    public bool PaneIsClosed
+    {
+        get;
+        private set => SetField(ref field, value);
+    }
+
     public double EmulatorButtonSectionOffset
     {
         get;
@@ -139,6 +146,12 @@ public class HistoricEvolutionsBottomPaneViewModelComponent : PaneBaseViewModel,
     public bool EmulatorSyncButtonSectionIsOpen => PaneIsOpen && EmulatorConnected && EmulatorLinkSyncMode == EmulatorLinkSyncMode.Manual;
 
     private void ToggleBottomPane() => PaneIsOpen = !PaneIsOpen;
+
+    private void ShowPaneAt(double offset)
+    {
+        PaneIsClosed = offset < PANEL_CLOSED_X_OFFSET + 0.5;
+        PaneOffset = offset;
+    }
 
     private void SignalSyncFreshStageHistoricEvolutions() => HistoricEvolutionEventHub.SignalSyncFreshStageHistoricEvolutions();
 

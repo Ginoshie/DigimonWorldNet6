@@ -32,10 +32,18 @@
                 </Style.Triggers>
             </Style>
 
+            <Style x:Key="BottomPaneStyle" TargetType="Grid">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding BottomPaneViewModelComponent.PaneIsClosed}" Value="True">
+                        <Setter Property="Margin" Value="0,0,0,-475" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid Background="Transparent" SnapsToDevicePixels="True" UseLayoutRounding="True" RenderTransformOrigin="0.5,0.5" Panel.ZIndex="0">
+    <Grid Style="{StaticResource BottomPaneStyle}" Background="Transparent" SnapsToDevicePixels="True" UseLayoutRounding="True" RenderTransformOrigin="0.5,0.5" Panel.ZIndex="0">
         <Grid.RenderTransform>
             <TranslateTransform Y="{Binding BottomPaneViewModelComponent.PaneOffset}" />
         </Grid.RenderTransform>

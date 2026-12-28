@@ -42,7 +42,7 @@ public class EmulatorLinkRightPaneViewModelComponent : PaneBaseViewModel, IDispo
             .DistinctUntilChanged()
             .Select(targetOffset => AnimateOffset(PaneOffset, targetOffset).ObserveOn(uiSynchronizationContext))
             .Switch()
-            .Subscribe(v => PaneOffset = v)
+            .Subscribe(v => ShowPaneAt(v))
             .DisposeWith(_disposable);
     }
 
@@ -55,6 +55,13 @@ public class EmulatorLinkRightPaneViewModelComponent : PaneBaseViewModel, IDispo
     }
 
     public double PaneOffset
+    {
+        get;
+        private set => SetField(ref field, value);
+    }
+
+    /// <summary>A closed pane takes no space in the window: a smaller window is drawn faster. At the start it still does, so the window opens where all panes fit.</summary>
+    public bool PaneIsClosed
     {
         get;
         private set => SetField(ref field, value);
@@ -128,6 +135,12 @@ public class EmulatorLinkRightPaneViewModelComponent : PaneBaseViewModel, IDispo
     }
 
     private void ToggleRightPane() => PaneIsOpen = !PaneIsOpen;
+
+    private void ShowPaneAt(double offset)
+    {
+        PaneIsClosed = offset < PANEL_CLOSED_X_OFFSET + 0.5;
+        PaneOffset = offset;
+    }
 
     private void OnEmulatorConnectedChanged(bool isConnected) => EmulatorConnected = isConnected;
 

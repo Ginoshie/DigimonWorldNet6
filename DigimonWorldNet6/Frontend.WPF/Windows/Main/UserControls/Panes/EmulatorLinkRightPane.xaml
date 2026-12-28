@@ -31,10 +31,18 @@
                 </Style.Triggers>
             </Style>
 
+            <Style x:Key="RightPaneStyle" TargetType="Grid">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding RightPaneViewModelComponent.PaneIsClosed}" Value="True">
+                        <Setter Property="Margin" Value="0,0,-420,0" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid Background="Transparent" VerticalAlignment="Center" SnapsToDevicePixels="True" UseLayoutRounding="True" Panel.ZIndex="0">
+    <Grid Style="{StaticResource RightPaneStyle}" Background="Transparent" VerticalAlignment="Center" SnapsToDevicePixels="True" UseLayoutRounding="True" Panel.ZIndex="0">
         <Grid.RenderTransform>
             <TranslateTransform X="{Binding RightPaneViewModelComponent.PaneOffset}" />
         </Grid.RenderTransform>
