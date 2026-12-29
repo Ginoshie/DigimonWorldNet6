@@ -35,6 +35,9 @@ namespace MemoryAccess.Core
 
         public static PsxRam Empty { get; } = new EmptyPsxRam();
 
+        /// <summary>For a source in which every offset is also the address, like a game disc.</summary>
+        public static PsxRam WithoutEmulator { get; } = new();
+
         public IntPtr Base { get; }
 
         public virtual IntPtr A(int offset) => Base + offset;

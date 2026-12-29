@@ -22,6 +22,7 @@ public static class EmulatorLinkEventHub
     private static readonly Subject<Unit> _itemSpawnsSynchronizedSubject = new();
     private static readonly Subject<Unit> _screenMapSynchronizedSubject = new();
     private static readonly Subject<Unit> _screenDigimonSynchronizedSubject = new();
+    private static readonly Subject<Unit> _gameProgressSynchronizedSubject = new();
     private static readonly Subject<Unit> _emulatorInvalidRomDetectedSubject = new();
     private static readonly Subject<Unit> _emulatorReconnectRequestedSubject = new();
 
@@ -40,6 +41,7 @@ public static class EmulatorLinkEventHub
     public static IObservable<Unit> ItemSpawnsSynchronizedObservable => _itemSpawnsSynchronizedSubject.AsObservable();
     public static IObservable<Unit> ScreenMapSynchronizedObservable => _screenMapSynchronizedSubject.AsObservable();
     public static IObservable<Unit> ScreenDigimonSynchronizedObservable => _screenDigimonSynchronizedSubject.AsObservable();
+    public static IObservable<Unit> GameProgressSynchronizedObservable => _gameProgressSynchronizedSubject.AsObservable();
     public static IObservable<Unit> EmulatorInvalidRomDetectedObservable => _emulatorInvalidRomDetectedSubject.AsObservable();
     public static IObservable<Unit> EmulatorReconnectRequestedObservable => _emulatorReconnectRequestedSubject.AsObservable();
 
@@ -58,6 +60,7 @@ public static class EmulatorLinkEventHub
     public static void SignalItemSpawnsSynchronized() => _itemSpawnsSynchronizedSubject.OnNext(Unit.Default);
     public static void SignalScreenMapSynchronized() => _screenMapSynchronizedSubject.OnNext(Unit.Default);
     public static void SignalScreenDigimonSynchronized() => _screenDigimonSynchronizedSubject.OnNext(Unit.Default);
+    public static void SignalGameProgressSynchronized() => _gameProgressSynchronizedSubject.OnNext(Unit.Default);
     public static void SignalEmulatorInvalidRomDetected() => _emulatorInvalidRomDetectedSubject.OnNext(Unit.Default);
     public static void SignalEmulatorReconnectRequested() => _emulatorReconnectRequestedSubject.OnNext(Unit.Default);
 }

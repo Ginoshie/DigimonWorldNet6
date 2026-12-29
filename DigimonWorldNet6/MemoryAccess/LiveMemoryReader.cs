@@ -25,6 +25,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
 
     private CancellationTokenSource? _cts;
     private string _emulatorProcessName = UserConfigurationManager.EmulatorLinkConfig.SelectedProcessName;
+    private ProcessMemory _emulator = ProcessMemory.Empty;
 
     private readonly SerialDisposable _parameterStats = new();
     private readonly SerialDisposable _conditionStats = new();
@@ -42,6 +43,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
     private readonly SerialDisposable _itemSpawns = new();
     private readonly SerialDisposable _screenMap = new();
     private readonly SerialDisposable _screenDigimon = new();
+    private readonly SerialDisposable _gameProgress = new();
 
     public static LiveMemoryReader Instance => _instance.Value;
 
@@ -68,6 +70,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         _itemSpawns.Disposable = ItemSpawns.Empty;
         _screenMap.Disposable = ScreenMap.Empty;
         _screenDigimon.Disposable = ScreenDigimon.Empty;
+        _gameProgress.Disposable = GameProgress.Empty;
     }
 
     public ParameterStats ParameterStats
@@ -166,6 +169,12 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         private set => _screenDigimon.Disposable = value;
     }
 
+    public GameProgress GameProgress
+    {
+        get => (GameProgress)_gameProgress.Disposable!;
+        private set => _gameProgress.Disposable = value;
+    }
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public bool Connected
@@ -185,6 +194,9 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(Connected));
         }
     }
+
+    /// <returns>The paths of the files that the emulator has open, like the disc image of the game. Empty without a connection.</returns>
+    public IReadOnlyList<string> FindOpenFiles() => Connected && _emulator != ProcessMemory.Empty ? OpenFiles.Find(_emulator.Handle) : [];
 
     public void Start()
     {
@@ -286,6 +298,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
     {
         ProcessMemory mem = new(proc);
         PsxRam ram = new(mem);
+        _emulator = mem;
 
         ParameterStats = new ParameterStats(mem, ram);
         ParameterStats.UpdateData();
@@ -317,6 +330,8 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         ScreenMap.UpdateData();
         ScreenDigimon = new ScreenDigimon(mem, ram);
         ScreenDigimon.UpdateData();
+        GameProgress = new GameProgress(mem, ram);
+        GameProgress.UpdateData();
 
         try
         {
@@ -365,6 +380,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
 
     private void ResetMemorySyncs()
     {
+        _emulator = ProcessMemory.Empty;
         ParameterStats = ParameterStats.Empty;
         ConditionStats = ConditionStats.Empty;
         ProfileStats = ProfileStats.Empty;
@@ -381,6 +397,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         ItemSpawns = ItemSpawns.Empty;
         ScreenMap = ScreenMap.Empty;
         ScreenDigimon = ScreenDigimon.Empty;
+        GameProgress = GameProgress.Empty;
     }
 
     public void Dispose()

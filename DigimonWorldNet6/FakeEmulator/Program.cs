@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 
 // Test helper: a process holding a PSX-sized RAM block, so the real attach/scan/read/write code can run without DuckStation.
-// Commands on stdin: "write <hex offset> <byte>", "read <hex offset>", "insert" (writes the game signature). Exits when stdin closes.
+// Commands on stdin: "write <hex offset> <byte>", "read <hex offset>", "insert" (writes the game signature), "open <path>" (keeps the file open, like the disc image), "close". Exits when stdin closes.
 const int RAM_SIZE = 0x200000;
 const int SIGNATURE_OFFSET = 0x90800;
 
@@ -18,6 +18,8 @@ for (int i = 0; i < RAM_SIZE; i++)
     Marshal.WriteByte(ram, i, 0);
 }
 
+FileStream? disc = null;
+
 Console.WriteLine("ready");
 
 while (Console.ReadLine() is { } line)
@@ -32,6 +34,15 @@ while (Console.ReadLine() is { } line)
             break;
         case "read":
             Console.WriteLine(Marshal.ReadByte(ram, int.Parse(parts[1], NumberStyles.HexNumber)));
+            break;
+        case "open":
+            disc?.Dispose();
+            disc = new FileStream(line["open ".Length..], FileMode.Open, FileAccess.Read);
+            Console.WriteLine("ok");
+            break;
+        case "close":
+            disc?.Dispose();
+            Console.WriteLine("ok");
             break;
         case "insert":
             WriteSignature(leftoverSignature);

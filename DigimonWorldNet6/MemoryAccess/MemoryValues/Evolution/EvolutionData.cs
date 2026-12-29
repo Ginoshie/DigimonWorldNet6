@@ -11,6 +11,10 @@ public sealed class EvolutionData(ProcessMemory mem, PsxRam ram) : MemoryValueSy
 {
     public const int DIGIMON_COUNT = 66;
 
+    // Vice and its patches put other Digimon in these places.
+    public const int FIRST_CHANGED_DIGIMON = 62;
+    public const int SECOND_CHANGED_DIGIMON = 63;
+
     // ===== Tables, all indexed by Digimon ID =====
     private const int NAMES_OFFSET = 0x0012CEB4;
     private const int NAMES_ENTRY_SIZE = 52;
@@ -41,7 +45,11 @@ public sealed class EvolutionData(ProcessMemory mem, PsxRam ram) : MemoryValueSy
         Encoding.ASCII.GetString(Names, digimonId * NAMES_ENTRY_SIZE, NAME_LENGTH).Split('\0')[0];
 
     /// <returns>The version of the game, recognized by the two Digimon that differ between all versions, or null when it is unknown or not loaded yet.</returns>
-    public GameVariant? GetGameVariant() => (GetName(62), GetName(63)) switch
+    public GameVariant? GetGameVariant() => GetGameVariant(GetName(FIRST_CHANGED_DIGIMON), GetName(SECOND_CHANGED_DIGIMON));
+
+    /// <param name="firstName">The name of <see cref="FIRST_CHANGED_DIGIMON"/>.</param>
+    /// <param name="secondName">The name of <see cref="SECOND_CHANGED_DIGIMON"/>.</param>
+    public static GameVariant? GetGameVariant(string firstName, string secondName) => (firstName, secondName) switch
     {
         ("WereGarurumon", "Panjyamon") => GameVariant.Original,
         ("Machinedramon", "WereGarurumon") => GameVariant.Vice,

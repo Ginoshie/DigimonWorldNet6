@@ -65,6 +65,10 @@ public sealed class FakeEmulatorProcess : IDisposable
         }
     }
 
+    public void OpenDisc(string path) => Send($"open {path}");
+
+    public void CloseDisc() => Send("close");
+
     public void WriteByte(int offset, byte value) => Send($"write {offset:X} {value}");
 
     public void WriteInt16(int offset, short value)
