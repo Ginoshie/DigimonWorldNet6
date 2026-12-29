@@ -122,6 +122,11 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
     private void Show(int position, UserControl page)
     {
+        if (position != SelectedPosition)
+        {
+            (page.DataContext as INarratedPage)?.SpeakAgain();
+        }
+
         SelectedPosition = position;
         _setCurrentSelectedMainWindowContent(page);
     }

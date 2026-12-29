@@ -28,7 +28,7 @@ using Shared.Services.Events;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.Models;
 
-public class CheatSheetViewModel : BaseViewModel, IDisposable
+public class CheatSheetViewModel : BaseViewModel, INarratedPage, IDisposable
 {
     private const int UPGRADE_TRAINED_THRESHOLD = 10;
     private const int FREEZE_INTERVAL_MS = 100;
@@ -818,6 +818,8 @@ public class CheatSheetViewModel : BaseViewModel, IDisposable
             target.Add(slot);
         }
     }
+
+    public void SpeakAgain() => _speakingSimulator.SpeakAgain();
 
     public void Dispose()
     {

@@ -16,6 +16,7 @@ public sealed class SpeakingSimulator : IDisposable
     private readonly CompositeDisposable _compositeDisposable;
 
     private CancellationTokenSource? _typingCancellationTokenSource;
+    private Action? _speakAgain;
     private volatile bool _instantDisplayRequested;
     private volatile bool _configInstantMode;
 
@@ -32,13 +33,19 @@ public sealed class SpeakingSimulator : IDisposable
         SpeechDelay delay = SpeechDelay.None,
         Action? showEvolutionAction = null)
     {
+        _speakAgain = () =>
+        {
+            updateTextAction(string.Empty);
+            _ = SpeakAsync(fullText, updateTextAction, delay, showEvolutionAction);
+        };
+
         CancelAndReset();
 
         CancellationToken token = _typingCancellationTokenSource!.Token;
 
         try
         {
-            int delayMs = ResolveDelay(delay);
+            int delayMs = _configInstantMode ? 0 : ResolveDelay(delay);
 
             if (delayMs > 0)
             {
@@ -57,6 +64,8 @@ public sealed class SpeakingSimulator : IDisposable
         }
     }
 
+    /// <summary>Starts over with the last text.</summary>
+    public void SpeakAgain() => _speakAgain?.Invoke();
 
     public void RequestInstantDisplay()
     {

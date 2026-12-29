@@ -119,4 +119,39 @@ public sealed class SpeakingSimulatorTests
         updatesBeforeDelay.ShouldBe(0);
         updates.ShouldBe(["one"]);
     }
+
+    [Test]
+    public async Task SpeakAsync_ShouldNotWait_WhenModeIsInstant()
+    {
+        // Arrange
+        UserConfigurationManager.SetNarratorMode(NarratorMode.Instant);
+        using SpeakingSimulator sut = new();
+        List<string> updates = [];
+
+        // Act
+        Task speaking = sut.SpeakAsync("one two", updates.Add, SpeechDelay.Long);
+
+        // Assert
+        updates.ShouldBe(["one two"]);
+        await speaking;
+    }
+
+    [TestCase(NarratorMode.Speech, "one ")]
+    [TestCase(NarratorMode.Instant, "one two")]
+    public async Task SpeakAgain_ShouldStartOverWithTheLastText(NarratorMode mode, string expected)
+    {
+        // Arrange
+        UserConfigurationManager.SetNarratorMode(mode);
+        using SpeakingSimulator sut = new();
+        List<string> updates = [];
+        await sut.SpeakAsync("old", updates.Add);
+        await sut.SpeakAsync("one two", updates.Add);
+        updates.Clear();
+
+        // Act
+        sut.SpeakAgain();
+
+        // Assert
+        updates.ShouldBe([string.Empty, expected]);
+    }
 }

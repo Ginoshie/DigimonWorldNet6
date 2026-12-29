@@ -27,7 +27,7 @@ using Shared.Services.Events;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper;
 
-public class EvoTreeHelperViewModel : BaseViewModel, IDisposable
+public class EvoTreeHelperViewModel : BaseViewModel, INarratedPage, IDisposable
 {
     private readonly CompositeDisposable _disposables;
     private readonly SpeakingSimulator _speakingSimulator;
@@ -388,6 +388,8 @@ public class EvoTreeHelperViewModel : BaseViewModel, IDisposable
         Nodes = layout.Nodes.Select(node => new EvoTreeNode(node.X, node.Y, DigimonIconFactory.Create(node.Digimon).IconPath, node.Digimon)).ToList();
         SpecialEvolutions = new ObservableCollection<SpecialEvolutionInfo>(SpecialEvolutionProvider.GetAvailableSpecialEvolutions(currentDigimon));
     }
+
+    public void SpeakAgain() => _speakingSimulator.SpeakAgain();
 
     public void Dispose() => _disposables.Dispose();
 }

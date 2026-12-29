@@ -1,21 +1,27 @@
+using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
+using DigimonWorld.Frontend.Common.Services;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Dialogs;
 
-public class JijimonYesNoDialogViewModel : INotifyPropertyChanged
+public class JijimonYesNoDialogViewModel : INotifyPropertyChanged, IDisposable
 {
+    private readonly SpeakingSimulator _speakingSimulator = new();
     private readonly JijimonYesNoDialog _dialog;
 
     public JijimonYesNoDialogViewModel(string message, JijimonYesNoDialog dialog)
     {
-        Message = message;
+        FullMessage = message;
         _dialog = dialog;
         YesCommand = new CommandHandler(OnYes);
+        InstantDisplayCommand = new CommandHandler(_speakingSimulator.RequestInstantDisplay);
+        _ = _speakingSimulator.SpeakAsync(message, text => Message = text);
     }
 
+    /// <summary>What he has said so far.</summary>
     public string Message
     {
         get;
@@ -27,7 +33,10 @@ public class JijimonYesNoDialogViewModel : INotifyPropertyChanged
                 OnPropertyChanged();
             }
         }
-    }
+    } = string.Empty;
+
+    /// <summary>Keeps room for the whole text, so the window does not grow while he talks.</summary>
+    public string FullMessage { get; }
 
     public bool ButtonsVisible
     {
@@ -43,6 +52,7 @@ public class JijimonYesNoDialogViewModel : INotifyPropertyChanged
     } = true;
 
     public ICommand YesCommand { get; }
+    public ICommand InstantDisplayCommand { get; }
 
     private void OnYes()
     {
@@ -54,6 +64,8 @@ public class JijimonYesNoDialogViewModel : INotifyPropertyChanged
     {
         ButtonsVisible = false;
     }
+
+    public void Dispose() => _speakingSimulator.Dispose();
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

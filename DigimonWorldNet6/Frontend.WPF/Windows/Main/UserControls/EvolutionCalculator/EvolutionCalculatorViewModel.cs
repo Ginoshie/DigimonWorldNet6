@@ -21,7 +21,7 @@ using GameVariant = Shared.Enums.GameVariant;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator;
 
-public sealed class EvolutionCalculatorViewModel : BaseViewModel, IDisposable
+public sealed class EvolutionCalculatorViewModel : BaseViewModel, INarratedPage, IDisposable
 {
     private readonly SpeakingSimulator _speakingSimulator;
     private readonly CompositeDisposable _compositeDisposable;
@@ -426,6 +426,8 @@ public sealed class EvolutionCalculatorViewModel : BaseViewModel, IDisposable
             PlayerDigimonType = availableDigimonTypes.First();
         }
     }
+
+    public void SpeakAgain() => _speakingSimulator.SpeakAgain();
 
     public void Dispose() => _compositeDisposable.Dispose();
 }

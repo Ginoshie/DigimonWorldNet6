@@ -33,7 +33,7 @@ using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki.UserControls.
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki;
 
-public class DigiWikiViewModel : BaseViewModel, IDisposable
+public class DigiWikiViewModel : BaseViewModel, INarratedPage, IDisposable
 {
     private readonly SpeakingSimulator _speakingSimulator = new();
 
@@ -183,6 +183,8 @@ public class DigiWikiViewModel : BaseViewModel, IDisposable
     {
         _speakingSimulator.RequestInstantDisplay();
     }
+
+    public void SpeakAgain() => _speakingSimulator.SpeakAgain();
 
     public void Dispose() => _speakingSimulator.Dispose();
 }

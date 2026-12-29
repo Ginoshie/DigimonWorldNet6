@@ -29,7 +29,7 @@ using Shared.Services.Events;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.TamerVision;
 
-public class TamerVisionViewModel : BaseViewModel, IDisposable
+public class TamerVisionViewModel : BaseViewModel, INarratedPage, IDisposable
 {
     private const string BACKGROUND = "pack://application:,,,/Images/Misc/background{0}";
     private const string HIDE_EVO = "pack://application:,,,/Images/Misc/hidden-background.jpg";
@@ -592,6 +592,8 @@ public class TamerVisionViewModel : BaseViewModel, IDisposable
             EvoResultMask.Anonymous => ANONYMOUS_VARIANT_SUFFIX,
             _ => throw new ArgumentOutOfRangeException()
         };
+
+    public void SpeakAgain() => _speakingSimulator.SpeakAgain();
 
     public void Dispose() => _disposables.Dispose();
 }

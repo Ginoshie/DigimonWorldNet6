@@ -44,6 +44,9 @@
                                     <Border CornerRadius="8" BorderBrush="#4A9FC5" BorderThickness="3" Background="#4A9FC5">
                                         <Border CornerRadius="5" BorderBrush="#90D9FA" BorderThickness="3" Background="#2E3841">
                                             <Border CornerRadius="5" BorderBrush="Transparent" BorderThickness="0" Background="#77000000">
+                                                <Border.InputBindings>
+                                                    <MouseBinding Gesture="LeftClick" Command="{Binding InstantDisplayCommand}" />
+                                                </Border.InputBindings>
                                                 <StackPanel Margin="5">
                                                     <TextBlock Text="{Binding NarratorName}"
                                                                Foreground="#D4D604"
@@ -54,7 +57,17 @@
                                                                Width="250"
                                                                Height="16"
                                                                TextWrapping="Wrap" />
-                                                    <TextBlock Foreground="#B3B5B1"
+                                                    <Grid Background="Transparent">
+                                                        <TextBlock Foreground="#B3B5B1"
+                                                               FontSize="14"
+                                                               HorizontalAlignment="Left"
+                                                               VerticalAlignment="Top"
+                                                               Margin="0,5"
+                                                               Width="300"
+                                                               TextWrapping="Wrap"
+                                                               Visibility="Hidden"
+                                                               Text="{Binding FullMessage}" />
+                                                        <TextBlock Foreground="#B3B5B1"
                                                                FontSize="14"
                                                                HorizontalAlignment="Left"
                                                                VerticalAlignment="Top"
@@ -62,6 +75,7 @@
                                                                Width="300"
                                                                TextWrapping="Wrap"
                                                                Text="{Binding Message}" />
+                                                    </Grid>
                                                 </StackPanel>
                                             </Border>
                                         </Border>
@@ -90,4 +104,3 @@
         </Border>
     </Border>
 </baseClasses:BaseDialogWindow>
-
