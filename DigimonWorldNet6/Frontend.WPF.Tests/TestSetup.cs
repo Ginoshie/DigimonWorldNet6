@@ -36,6 +36,7 @@ public sealed class TestSetup
             ShowEverything(config);
             config.ShowUnrecruitedResidents = config.ShowRoutes = true;
             config.DiscPath = null;
+            config.UsesDiscOfEmulator = false;
             config.SyncScreen = false;
         });
 

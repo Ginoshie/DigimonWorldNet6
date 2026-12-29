@@ -30,6 +30,7 @@ public sealed class DigiMapConnectedTests : ConnectedEmulatorTestBase
         using FakeDisc earlier = new();
         using FakeDisc disc = new();
         UserConfigurationManager.DigiMapConfig.DiscPath = earlier.Path;
+        UserConfigurationManager.DigiMapConfig.UsesDiscOfEmulator = true;
         Emulator.OpenDisc(disc.Path);
 
         // Act
@@ -40,20 +41,42 @@ public sealed class DigiMapConnectedTests : ConnectedEmulatorTestBase
         sut.HasDisc.ShouldBeTrue();
         UserConfigurationManager.GetConfiguration().DigiMapConfig.DiscPath.ShouldBe(disc.Path);
         Emulator.CloseDisc();
-        UserConfigurationManager.DigiMapConfig.DiscPath = null;
+        sut.UnloadDisc();
     }
 
     [Test]
     [Order(2)]
-    public void Andromon_ShouldOnlyAskForTheFile_WhenTheEmulatorHasNoneOpen()
+    public void Disc_ShouldBeTheChoiceOfTheUser_WhenConnected()
     {
-        // Act
-        using DigiMapViewModel sut = new();
+        // Arrange
+        using FakeDisc chosen = new();
+        using FakeDisc disc = new();
+        Emulator.OpenDisc(disc.Path);
 
-        // Assert
-        UiThread.WaitUntil(() => sut.Andromon.FullText == AndromonMapNarratorText.DIGI_MAP_NO_FILE_TEXT, "Andromon asks for the file");
-        sut.IsConnected.ShouldBeTrue();
+        // Act & Assert: nothing is used before the user chooses.
+        using DigiMapViewModel sut = new();
+        UiThread.WaitUntil(() => sut.Andromon.FullText == AndromonMapNarratorText.DIGI_MAP_NO_FILE_TEXT, "Andromon asks for a choice");
+        (sut.IsConnected, sut.HasDisc, sut.EmulatorChoiceButton).ShouldBe((true, false, "Use emulator"));
+
+        // Act & Assert: the emulator.
+        sut.UseEmulatorCommand.Execute(null);
+        (sut.DiscPath, UserConfigurationManager.GetConfiguration().DigiMapConfig.UsesDiscOfEmulator).ShouldBe((disc.Path, true));
+
+        // Act & Assert: a file stays, also with the next connection.
+        sut.UnloadDisc();
+        (sut.HasDisc, UserConfigurationManager.GetConfiguration().DigiMapConfig.UsesDiscOfEmulator).ShouldBe((false, false));
+        sut.UseDisc(chosen.Path).ShouldBeTrue();
+        using DigiMapViewModel next = new();
+        UiThread.ProcessQueue();
+        next.DiscPath.ShouldBe(chosen.Path);
+
+        // Act & Assert: the emulator has nothing open.
+        sut.UnloadDisc();
+        Emulator.CloseDisc();
+        sut.UseEmulatorCommand.Execute(null);
         sut.HasDisc.ShouldBeFalse();
+        sut.Andromon.FullText.ShouldBe(AndromonMapNarratorText.DIGI_MAP_NOT_FOUND_TEXT);
+        sut.UnloadDisc();
     }
 
     [Test]

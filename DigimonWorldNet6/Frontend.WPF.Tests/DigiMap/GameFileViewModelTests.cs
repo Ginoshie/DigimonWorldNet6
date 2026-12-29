@@ -129,7 +129,7 @@ public sealed class GameFileViewModelTests
     }
 
     [Test]
-    public void Unload_ShouldForgetTheFile_WhenOneIsLoaded()
+    public void Unload_ShouldForgetTheFileAndClose_WhenOneIsLoaded()
     {
         // Arrange
         _digiMap.OpenDisc(_disc.Path);
@@ -138,8 +138,7 @@ public sealed class GameFileViewModelTests
         _sut.UnloadCommand.Execute(null);
 
         // Assert
-        (_digiMap.HasDisc, _sut.HasFile, _isClosed).ShouldBe((false, false, false));
-        _sut.Message.ShouldBe("Choose a US version ROM to read the map data from.");
+        (_digiMap.HasDisc, _isClosed).ShouldBe((false, true));
     }
 
     private void Open(string name)

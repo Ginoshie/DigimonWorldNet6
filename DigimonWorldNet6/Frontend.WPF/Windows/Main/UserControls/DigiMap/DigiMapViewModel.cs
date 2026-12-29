@@ -56,7 +56,7 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
     public DigiMapViewModel()
     {
         ShowGameFileCommand = new CommandHandler(ShowGameFile);
-        SelectEmulatorCommand = new CommandHandler(SelectEmulator);
+        UseEmulatorCommand = new CommandHandler(UseEmulator);
         ShowCurrentScreenCommand = new CommandHandler(ShowCurrentScreen);
 
         _disposables = new CompositeDisposable(
@@ -93,7 +93,7 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
 
         _disposables.Add(EmulatorLinkEventHub.EmulatorConnectedObservable
             .Where(isConnected => isConnected)
-            .Select(_ => FindDiscOfEmulator())
+            .Select(_ => Config.UsesDiscOfEmulator ? FindDiscOfEmulator() : null)
             .ObserveOn(SynchronizationContext.Current!)
             .Subscribe(UseDiscOfEmulator));
     }
@@ -102,7 +102,8 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
 
     public ICommand ShowGameFileCommand { get; }
 
-    public ICommand SelectEmulatorCommand { get; }
+    /// <summary>Reads the disc that the emulator has open. Without a connection, the user selects the emulator first.</summary>
+    public ICommand UseEmulatorCommand { get; }
 
     /// <summary>Selects the screen the player is on.</summary>
     public ICommand ShowCurrentScreenCommand { get; }
@@ -134,8 +135,14 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
         {
             SetField(ref field, value);
             OnPropertyChanged(nameof(CanShowCurrentScreen));
+            OnPropertyChanged(nameof(EmulatorChoiceText));
+            OnPropertyChanged(nameof(EmulatorChoiceButton));
         }
     } = LiveMemoryReader.Instance.Connected;
+
+    public string EmulatorChoiceText => IsConnected ? "Read the map data from the ROM\nthat is open in your emulator." : "Load your save, and your ROM\nis found automatically.";
+
+    public string EmulatorChoiceButton => IsConnected ? "Use emulator" : "Select emulator";
 
     public bool HasDisc
     {
@@ -522,24 +529,31 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
         }
     }
 
-    /// <param name="path">Null when the emulator has no file open that can be used.</param>
+    /// <param name="path">Null when the user did not choose the emulator, or when it has no file open that can be used.</param>
     private void UseDiscOfEmulator(string? path)
     {
-        if (path == null)
+        if (path != null)
         {
-            if (!HasDisc)
+            if (!HasDisc || path != Config.DiscPath)
+            {
+                UseDisc(path, true);
+            }
+        } else if (!HasDisc)
+        {
+            if (Config.UsesDiscOfEmulator)
+            {
+                Andromon.Say(AndromonMapNarratorText.DIGI_MAP_NOT_FOUND_TEXT);
+            } else
             {
                 AskForDisc();
             }
-        } else if (!HasDisc || path != Config.DiscPath)
-        {
-            UseDisc(path);
         }
     }
 
     /// <summary>The next time it is also used without a connection.</summary>
+    /// <param name="isOfEmulator">Otherwise the user chose the file, and it stays until they choose something else.</param>
     /// <returns>Whether the file can be used.</returns>
-    internal bool UseDisc(string path)
+    internal bool UseDisc(string path, bool isOfEmulator = false)
     {
         if (!OpenDisc(path))
         {
@@ -547,6 +561,7 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
         }
 
         Config.DiscPath = path;
+        Config.UsesDiscOfEmulator = isOfEmulator;
         UserConfigurationManager.SaveConfiguration();
 
         return true;
@@ -560,13 +575,14 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
         Areas = [];
     }
 
-    /// <summary>The page stays without a file until the tool connects again or the user chooses one.</summary>
+    /// <summary>Lets the user choose between the emulator and a file again.</summary>
     internal void UnloadDisc()
     {
         CloseDisc();
         AskForDisc();
 
         Config.DiscPath = null;
+        Config.UsesDiscOfEmulator = false;
         UserConfigurationManager.SaveConfiguration();
     }
 
@@ -593,6 +609,18 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
         }
     }
 
+    private void UseEmulator()
+    {
+        if (LiveMemoryReader.Instance.Connected)
+        {
+            Config.UsesDiscOfEmulator = true;
+            UseDiscOfEmulator(FindDiscOfEmulator());
+        } else
+        {
+            SelectEmulator();
+        }
+    }
+
     private static void SelectEmulator()
     {
         EmulatorProcessPickerDialog dialog = new()
@@ -604,6 +632,7 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
 
         if (dialog.ShowDialog() == true && viewModel.SelectedProcess != null)
         {
+            Config.UsesDiscOfEmulator = true;
             UserConfigurationManager.SetEmulatorProcessName(viewModel.SelectedProcess.Name);
             UserConfigurationManager.SaveConfiguration();
         }

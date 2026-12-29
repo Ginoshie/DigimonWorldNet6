@@ -144,11 +144,11 @@ public sealed class GameFileViewModel : BaseViewModel
         SelectedEntry = Entries.FirstOrDefault(entry => entry.Path == previous);
     }
 
+    /// <summary>The page then has the choice between the emulator and a file.</summary>
     private void Unload()
     {
         _digiMap.UnloadDisc();
-        Message = GetLoadedFile();
-        OnPropertyChanged(nameof(HasFile));
+        _window.Close();
     }
 
     private string GetLoadedFile() => HasFile ? $"Loaded: {_digiMap.DiscVersion}. Choose another ROM to replace it." : "Choose a US version ROM to read the map data from.";

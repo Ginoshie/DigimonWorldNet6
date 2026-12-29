@@ -9,9 +9,12 @@ public static class AndromonMapNarratorText
     public const string DIGI_MAP_NOT_CONNECTED_TEXT = "Connect to your emulator or choose a ROM to get started.\n" +
                                                       "\n" +
                                                       DIGI_MAP_SHOWS;
-    public const string DIGI_MAP_NO_FILE_TEXT = "Choose a ROM to get started.\n" +
+    public const string DIGI_MAP_NO_FILE_TEXT = "Use your emulator or choose a ROM to get started.\n" +
                                                 "\n" +
                                                 DIGI_MAP_SHOWS;
+    public const string DIGI_MAP_NOT_FOUND_TEXT = "The ROM in your emulator can't be found.\n" +
+                                                  "\n" +
+                                                  "Choose the ROM yourself to continue.";
     public const string DIGI_MAP_CANNOT_OPEN_TEXT = "Your ROM can't be opened. It may have been moved, renamed or changed.\n" +
 
                                                     "\n" +
