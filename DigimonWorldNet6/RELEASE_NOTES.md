@@ -2,19 +2,14 @@
 
 # Changes
 
-## Digi-Map
-A new page with everything that can be on any screen of the game: items, recruits, residents and enemies. It reads this from your game, either from the ROM that is open in your emulator or from a ROM you choose. That can be a BIN, IMG or ISO file of the US version, with or without the Vice mod. CHD files don't work.
-- **Map:** where everyone and everything can be, for each part of the day.
-- **Lines and areas:** a line shows where a Digimon walks, and an area where it charges at you. Each Digimon has its own color.
-- **Area Overview:** a panel below the page with a picture of every screen in the area and how they are connected. Click one to open it.
-- **While connected:** see who you have recruited, who can't be there yet, and which moves your Digimon can learn. On the screen you are on, "Now" shows where everyone is at that moment.
-- **Sync screen:** shows your screen each time you enter another one in the game.
-
 ## Digi-Radar
-- Everything on the map has a name. Point at a row in the lists to make its names light up.
-- You can see the areas where Digimon charge at you.
-- Defeated Digimon stay on the map, half transparent.
-- You can choose which names are shown in the settings.
+The Digi-Radar now has everything that can be on any screen of the game: items, recruits, residents and enemies. It reads this from your game, either from the ROM that is open in your emulator or from a ROM you choose, so it also works without a connection. That can be a BIN, IMG or ISO file of the US version, with or without the Vice mod. CHD files don't work.
+- **Map:** where everyone and everything can be, for each part of the day. Point at a row in the lists to make its names on the map light up.
+- **Lines and areas:** a line shows where a Digimon walks, and an area where it charges at you. Each Digimon has its own color.
+- **Digi-Map:** a panel below the page with a picture of every screen in the area and how they are connected. Click one to open it.
+- **With the ROM of your emulator:** while you play, see who you have recruited, who can't be there yet, and which moves your Digimon can learn. On the screen you are on, "Now" shows where everyone is at that moment. Defeated Digimon stay on the map, half transparent.
+- **Sync screen:** also with the ROM of your emulator. It shows your screen each time you enter another one in the game. You can turn it off at the top of the page or in the settings.
+- **Settings:** choose what is shown, and which names are on the map.
 
 ## Look
 - The pages slide in and out. You can set the speed, or turn it off, with "Page sliding" in the general settings.
