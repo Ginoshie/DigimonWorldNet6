@@ -56,6 +56,8 @@ public sealed class UserConfigurationManagerTests
         // Assert
         new[] { config.ShowItemLabels, config.ShowRecruitLabels, config.ShowResidentLabels, config.ShowEnemyLabels }.ShouldAllBe(isShown => isShown == areShown);
         JsonSerializer.Serialize(config).ShouldNotContain("ShowNames");
+        // That version always showed the screen of the player.
+        config.SyncScreen.ShouldBeTrue();
     }
 
     [Test]

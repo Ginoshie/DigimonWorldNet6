@@ -45,7 +45,7 @@ public sealed class DigiRadarConfig
     public bool ShowRoutes { get; set; } = true;
 
     /// <summary>Show the screen of the player each time they enter another one, while connected.</summary>
-    public bool SyncScreen { get; set; }
+    public bool SyncScreen { get; set; } = true;
 
     /// <summary>Version 1.8.0 saved one choice for all names on the map. Without a getter it is only read from an old file, and never saved again.</summary>
     public bool ShowNames
