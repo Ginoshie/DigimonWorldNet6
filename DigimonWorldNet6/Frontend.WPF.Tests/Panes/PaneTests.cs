@@ -121,6 +121,28 @@ public sealed class PaneTests
     }
 
     [Test]
+    public void ShowPage_ShouldSpeakAgain_WhenTheUserComesBack()
+    {
+        // Arrange
+        UserConfigurationManager.SetNarratorMode(NarratorMode.Instant);
+        NavigationLeftPaneViewModelComponent sut = Track(new NavigationLeftPaneViewModelComponent(page => _shown = page));
+        sut.ShowDigiRadarCommand.Execute(null);
+        using DigiRadarViewModel radar = (DigiRadarViewModel)_shown!.DataContext;
+        List<string> texts = [];
+        radar.Andromon.PropertyChanged += (_, _) => texts.Add(radar.Andromon.Text);
+
+        // Act
+        sut.ShowDigiRadarCommand.Execute(null);
+        int textsOnTheSamePage = texts.Count;
+        sut.ShowEvolutionCalculatorCommand.Execute(null);
+        sut.ShowDigiRadarCommand.Execute(null);
+
+        // Assert
+        textsOnTheSamePage.ShouldBe(0);
+        texts.ShouldBe([string.Empty, radar.Andromon.FullText]);
+    }
+
+    [Test]
     public void Menu_ShouldOnlyMarkTheButtonOfTheOpenPage_WhenNavigating()
     {
         // Arrange

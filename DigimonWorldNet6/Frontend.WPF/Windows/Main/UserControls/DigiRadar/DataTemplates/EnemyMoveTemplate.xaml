@@ -29,6 +29,9 @@
             <DataTrigger Binding="{Binding Status}" Value="CannotLearn">
                 <Setter TargetName="Move" Property="Opacity" Value="0.4" />
             </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Unknown">
+                <Setter TargetName="Explanation" Property="Content" Value="Connect to an emulator to see if your Digimon can learn this move" />
+            </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
 

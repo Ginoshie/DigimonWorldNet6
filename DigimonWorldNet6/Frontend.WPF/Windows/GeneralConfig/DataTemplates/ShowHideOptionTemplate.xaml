@@ -8,15 +8,15 @@
         <ResourceDictionary Source="/Windows/GeneralConfig/Styles/ConfigurationOptionButtonStyle.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <DataTemplate x:Key="ShowHideOptionTemplate" DataType="{x:Type generalConfig:ShowHideOption}">
+    <DataTemplate DataType="{x:Type generalConfig:ShowHideOption}">
         <StackPanel Style="{StaticResource ConfigurationRowStyle}">
             <Label Style="{StaticResource ConfigurationLabelStyle}" Content="{Binding Name}" />
             <Button Style="{StaticResource ConfigurationOptionButtonStyle}"
-                    Content="Show"
+                    Content="{Binding ShowText}"
                     Command="{Binding ShowCommand}"
                     Tag="{Binding IsShown}" />
             <Button Style="{StaticResource ConfigurationOptionButtonStyle}"
-                    Content="Hide"
+                    Content="{Binding HideText}"
                     Command="{Binding HideCommand}"
                     Tag="{Binding IsHidden}" />
         </StackPanel>

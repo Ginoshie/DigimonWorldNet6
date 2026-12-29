@@ -46,6 +46,18 @@ public sealed class UserConfigurationManagerTests
         loaded.EmulatorLinkConfiguration.SelectedProcessName.ShouldBe("my-duckstation");
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void DigiRadarConfig_ShouldKeepTheChoiceForNames_WhenTheFileIsOfVersion180(bool areShown)
+    {
+        // Act
+        DigiRadarConfig config = JsonSerializer.Deserialize<DigiRadarConfig>($$"""{ "ShowItems": true, "ShowNames": {{(areShown ? "true" : "false")}} }""")!;
+
+        // Assert
+        new[] { config.ShowItemLabels, config.ShowRecruitLabels, config.ShowResidentLabels, config.ShowEnemyLabels }.ShouldAllBe(isShown => isShown == areShown);
+        JsonSerializer.Serialize(config).ShouldNotContain("ShowNames");
+    }
+
     [Test]
     public void SaveConfiguration_ShouldCreateFileThatLoadsBack_WhenFolderDoesNotExist()
     {

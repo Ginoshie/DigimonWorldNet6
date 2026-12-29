@@ -3,7 +3,7 @@
 
     <Style x:Key="ListStyle" TargetType="{x:Type ItemsControl}">
         <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Margin" Value="0,0,0,14" />
+        <Setter Property="Margin" Value="0,0,0,6" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="ItemsPanel">
             <Setter.Value>

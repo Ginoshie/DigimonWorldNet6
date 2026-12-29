@@ -18,7 +18,7 @@ public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBa
 
     // The first three palettes are for day, evening and night. The first one is the easiest to see.
     private const int PALETTE_POINTER_OFFSET = 0x00150C70;
-    private const int PALETTE_SIZE = 512;
+    internal const int PALETTE_SIZE = 512;
     // Right before the palettes. While the game loads a screen, another file is in this place, which has a much higher number here. The size before it is wrong for some screens.
     private const int PALETTE_COUNT_INDEX = -4;
     private const int MAXIMUM_PALETTES = 5;
@@ -30,8 +30,8 @@ public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBa
     private const short NO_PART = -1;
     private const int COLUMNS_OFFSET = 0x00150C3C;
     private const int ROWS_OFFSET = 0x00150C3D;
-    private const int PART_LENGTH = 128;
-    private const int PART_SIZE = PART_LENGTH * PART_LENGTH;
+    internal const int PART_LENGTH = 128;
+    internal const int PART_SIZE = PART_LENGTH * PART_LENGTH;
 
     // The rotation (9 times 2 bytes, then 2 empty bytes) and the position (3 times 4 bytes) of the camera.
     private const int CAMERA_OFFSET = 0x00136F84;
@@ -48,6 +48,14 @@ public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBa
     // The height is between the two, and is always 0 on the ground.
     private const int MODEL_X_INDEX = 0x78;
     private const int MODEL_Z_INDEX = 0x80;
+
+    // What the game knows about each of the other Digimon, in the same order as the pointers.
+    private const int PLACES_OFFSET = 0x0013CB50;
+    private const int PLACES_ENTRY_SIZE = 196;
+    private const int PLACE_X_INDEX = 0xA8;
+    private const int PLACE_Z_INDEX = 0xAC;
+    private const int PLACE_RANGE_INDEX = 0xB4;
+    private const int PLACE_BEHAVIOR_INDEX = 0xBC;
 
     private byte? _screen;
     private byte[] _data = [];
@@ -188,10 +196,19 @@ public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBa
             }
 
             (int x, int z) = ReadPosition(character);
-            digimon.Add(new MapDigimon(DigimonNames.Read(mem, ram, id), x, z));
+            digimon.Add(new MapDigimon(DigimonNames.Read(mem, ram, id), x, z, ReadChargeArea(index - FIRST_DIGIMON_INDEX)));
         }
 
         return digimon;
+    }
+
+    private ChargeArea ReadChargeArea(int index)
+    {
+        byte[] place = mem.ReadBytes(ram.A(PLACES_OFFSET + index * PLACES_ENTRY_SIZE), PLACES_ENTRY_SIZE);
+
+        return ChargeArea.Create(place[PLACE_BEHAVIOR_INDEX], ReadInt16(PLACE_X_INDEX), ReadInt16(PLACE_Z_INDEX), ReadInt16(PLACE_RANGE_INDEX));
+
+        short ReadInt16(int position) => BitConverter.ToInt16(place, position);
     }
 
     private int ReadCharacter(int index) => mem.ReadInt32(ram.A(CHARACTERS_OFFSET + index * 4)) & POINTER_MASK;
@@ -223,7 +240,7 @@ public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBa
             : mem.ReadBytes(ram.A(mem.ReadInt32(ram.A(offset)) & POINTER_MASK), PART_SIZE);
     }
 
-    private int[] CreatePixels(byte[]?[] parts, byte[] colors, int columns, int rows)
+    internal static int[] CreatePixels(byte[]?[] parts, byte[] colors, int columns, int rows)
     {
         int[] palette = Enumerable.Range(0, PALETTE_SIZE / 2).Select(index => ToArgb(BitConverter.ToUInt16(colors, index * 2))).ToArray();
         int width = columns * PART_LENGTH;

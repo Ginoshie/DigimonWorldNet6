@@ -15,4 +15,8 @@ public sealed class HoursTextTests
 
     [Test]
     public void Create_ShouldGiveAllDay_WhenItIsEveryHour() => HoursText.Create(Enumerable.Range(0, 24).ToList()).ShouldBe("All day");
+
+    [Test]
+    public void SplitPeriods_ShouldGiveEveryPeriodWithoutAGap_WhenOneGoesOnAfterMidnight() =>
+        HoursText.SplitPeriods([0, 1, 7, 8, 9, 22, 23]).Select(period => string.Join(",", period)).ShouldBe(["7,8,9", "22,23,0,1"]);
 }

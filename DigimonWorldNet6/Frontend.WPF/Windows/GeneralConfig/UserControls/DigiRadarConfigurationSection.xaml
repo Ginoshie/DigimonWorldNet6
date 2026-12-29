@@ -13,9 +13,10 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/Windows/GeneralConfig/DataTemplates/ShowHideOptionTemplate.xaml" />
+                <ResourceDictionary Source="/Windows/GeneralConfig/DataTemplates/TickBoxesOptionTemplate.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <ItemsControl Focusable="False" ItemsSource="{Binding DigiRadarOptions}" ItemTemplate="{StaticResource ShowHideOptionTemplate}" />
+    <ItemsControl Focusable="False" ItemsSource="{Binding DigiRadarOptions}" />
 </UserControl>

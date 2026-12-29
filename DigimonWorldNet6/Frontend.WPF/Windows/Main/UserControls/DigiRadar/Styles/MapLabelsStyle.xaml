@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Windows/Main/UserControls/DigiRadar/Styles/MarkersStyle.xaml" />
+        <ResourceDictionary Source="/Windows/Main/UserControls/DigiRadar/DataTemplates/MapLabelTemplate.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="MapLabelsStyle" TargetType="ItemsControl" BasedOn="{StaticResource MarkersStyle}">
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="ItemTemplate" Value="{StaticResource MapLabelTemplate}" />
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="ContentPresenter">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                            <Setter Property="Panel.ZIndex" Value="1" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

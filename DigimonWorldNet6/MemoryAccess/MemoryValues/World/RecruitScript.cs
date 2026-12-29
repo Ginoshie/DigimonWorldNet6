@@ -15,6 +15,15 @@ public sealed class RecruitScript(GameScript script)
 
     public static int GetTrigger(byte digimon) => FIRST_TRIGGER + digimon;
 
+    /// <summary>Whether it is one that never joins, or that has joined already.</summary>
+    /// <param name="readName">Gives the name of a Digimon ID. The game has more than one ID for some Digimon.</param>
+    public static bool IsInCity(string name, Func<byte, string> readName, Func<int, bool> isTriggerSet)
+    {
+        List<byte> digimon = _recruitable.Where(recruitable => readName(recruitable) == name).ToList();
+
+        return digimon.Count == 0 || digimon.Any(recruitable => isTriggerSet(GetTrigger(recruitable)));
+    }
+
     /// <returns>The Digimon IDs, and whether they start a battle in the same section as where they join.</returns>
     public List<(byte Digimon, bool Fights)> GetRecruits() => script.GetSections()
         .SelectMany(section => GetRecruits(section.Start))

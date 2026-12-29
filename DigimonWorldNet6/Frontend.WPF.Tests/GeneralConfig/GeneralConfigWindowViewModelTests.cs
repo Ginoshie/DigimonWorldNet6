@@ -185,26 +185,16 @@ public sealed class GeneralConfigWindowViewModelTests
     }
 
     [Test]
-    public void DigiRadarOptions_ShouldEachChangeTheirOwnSetting_WhenHidden()
+    public void ScreenOptions_ShouldEachChangeTheirOwnSetting_WhenHidden()
     {
-        // Arrange
-        DigiRadarConfig config = UserConfigurationManager.DigiRadarConfig;
-        (string Name, Func<bool> IsShown)[] settings =
-        [
-            ("Player:", () => config.ShowPlayer),
-            ("Items:", () => config.ShowItems),
-            ("Recruits:", () => config.ShowRecruits),
-            ("Residents:", () => config.ShowResidents),
-            ("Enemies:", () => config.ShowEnemies),
-            ("Names on map:", () => config.ShowNames),
-            ("Spawn chances:", () => config.ShowPercentages),
-            ("Learnable moves:", () => config.ShowLearnableMoves),
-            ("Unlearnable moves:", () => config.ShowUnlearnableMoves)
-        ];
+        // Arrange.
+        DigiRadarConfig radar = UserConfigurationManager.DigiRadarConfig;
+        (string Name, Func<bool> IsShown)[] radarSettings = [.. GetSettings(radar), ("Charge areas:", () => radar.ShowChargeAreas)];
+        (string Name, Func<bool> IsShown)[] settings = radarSettings;
 
-        _sut.DigiRadarOptions.Select(option => option.Name).ShouldBe(settings.Select(setting => setting.Name));
+        _sut.DigiRadarOptions.OfType<ShowHideOption>().Select(option => option.Name).ShouldBe(radarSettings.Select(setting => setting.Name));
 
-        foreach ((ShowHideOption option, (string _, Func<bool> isShown)) in _sut.DigiRadarOptions.Zip(settings))
+        foreach ((ShowHideOption option, (string _, Func<bool> isShown)) in _sut.DigiRadarOptions.OfType<ShowHideOption>().Zip(settings))
         {
             // Act & Assert
             option.IsShown.ShouldBeTrue();
@@ -220,6 +210,45 @@ public sealed class GeneralConfigWindowViewModelTests
             _sut.SaveCommand.Execute(null);
             isShown().ShouldBeTrue();
         }
+
+        static (string Name, Func<bool> IsShown)[] GetSettings(ScreenConfig config) =>
+        [
+            ("Player:", () => config.ShowPlayer),
+            ("Items:", () => config.ShowItems),
+            ("Recruits:", () => config.ShowRecruits),
+            ("Residents:", () => config.ShowResidents),
+            ("Enemies:", () => config.ShowEnemies),
+            ("Spawn chances:", () => config.ShowPercentages),
+            ("Learnable moves:", () => config.ShowLearnableMoves),
+            ("Unlearnable moves:", () => config.ShowUnlearnableMoves)
+        ];
+    }
+
+    [Test]
+    public void Labels_ShouldEachChangeTheirOwnSetting_WhenTheBoxIsCleared()
+    {
+        // Arrange
+        ScreenConfig[] configs = [UserConfigurationManager.DigiRadarConfig];
+        TickBoxesOption[] options = [_sut.DigiRadarOptions.OfType<TickBoxesOption>().Single()];
+        bool[] all = GetAll();
+
+        foreach ((TickBoxOption box, int index) in options.SelectMany(option => option.Boxes).Select((box, index) => (box, index)))
+        {
+            // Act
+            box.IsTicked.ShouldBeTrue();
+            box.IsTicked = false;
+            GetAll().ShouldBe(all);
+            _sut.SaveCommand.Execute(null);
+
+            // Assert
+            GetAll().ShouldBe(all.Select((_, other) => other != index));
+
+            box.IsTicked = true;
+            _sut.SaveCommand.Execute(null);
+            GetAll().ShouldBe(all);
+        }
+
+        bool[] GetAll() => configs.SelectMany(config => new[] { config.ShowItemLabels, config.ShowRecruitLabels, config.ShowResidentLabels, config.ShowEnemyLabels }).ToArray();
     }
 
     [Test]
@@ -238,7 +267,7 @@ public sealed class GeneralConfigWindowViewModelTests
         _sut.SetEmulatorSyncModeManualCommand.Execute(null);
         _sut.SetTamerVisionShowEvoCommand.Execute(null);
         _sut.SetTamerVisionEvoResultMaskDigiGuessCommand.Execute(null);
-        _sut.DigiRadarOptions[0].HideCommand.Execute(null);
+        ((ShowHideOption)_sut.DigiRadarOptions[0]).HideCommand.Execute(null);
 
         // Act
         _sut.SaveCommand.Execute(null);
@@ -258,7 +287,7 @@ public sealed class GeneralConfigWindowViewModelTests
         saved.TamerVisionConfig.ShowEvo.ShouldBeTrue();
         saved.TamerVisionConfig.EvoResultMask.ShouldBe(EvoResultMask.DigiGuess);
         saved.DigiRadarConfig.ShowPlayer.ShouldBeFalse();
-        saved.DigiRadarConfig.ShowEnemies.ShouldBeTrue();
+        saved.DigiRadarConfig.ShowItems.ShouldBeTrue();
     }
 
     [Test]
@@ -289,7 +318,7 @@ public sealed class GeneralConfigWindowViewModelTests
         _sut.SetEmulatorSyncModeManualCommand.Execute(null);
         _sut.SetTamerVisionShowEvoCommand.Execute(null);
         _sut.SetTamerVisionEvoResultMaskBlurredCommand.Execute(null);
-        _sut.DigiRadarOptions[0].HideCommand.Execute(null);
+        ((ShowHideOption)_sut.DigiRadarOptions[0]).HideCommand.Execute(null);
 
         // Assert
         changes.ShouldBeEmpty();

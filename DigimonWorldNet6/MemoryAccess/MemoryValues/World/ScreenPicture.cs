@@ -25,6 +25,8 @@ public sealed class ScreenPicture(byte? screen, int width, int height, int[] pix
     /// <summary>Everyone but the player and the partner, so also the Digimon that do not attack.</summary>
     public IReadOnlyList<MapDigimon> Digimon { get; } = digimon;
 
+    public HashSet<string> NamesOnScreen { get; } = digimon.Select(mapDigimon => mapDigimon.Name).ToHashSet();
+
     /// <returns>The same screen, with everyone in another place.</returns>
     public ScreenPicture Move((int X, int Z) newPlayer, IReadOnlyList<MapDigimon> newDigimon) => new(Screen, Width, Height, Pixels, camera, cameraDistance, newPlayer, newDigimon);
 
@@ -37,7 +39,8 @@ public sealed class ScreenPicture(byte? screen, int width, int height, int[] pix
     /// <returns>The pixel in the middle of a tile. It can be just outside the picture.</returns>
     public (double X, double Y) GetTilePosition(short tileX, short tileY) => GetPosition((tileX - 50) * 100 + 50, (50 - tileY) * 100 - 50);
 
-    private (double X, double Y) GetPosition(int worldX, int worldZ)
+    /// <returns>The pixel of a place in the world of the game. It can be outside the picture.</returns>
+    public (double X, double Y) GetPosition(int worldX, int worldZ)
     {
         double depth = Project(2);
 

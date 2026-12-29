@@ -14,6 +14,7 @@ public sealed class GameScript(byte[] script)
     public const byte IF = 0x19;
     private const byte TEXT = 0x1A;
     private const byte VALUES = 0x6B;
+    public const byte GO_TO_SCREEN = 0x4B;
 
     /// <returns>Where the section starts, or null when the script does not have it.</returns>
     public int? FindSection(int section)

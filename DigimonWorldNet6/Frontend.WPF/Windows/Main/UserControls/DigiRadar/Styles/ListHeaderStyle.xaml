@@ -10,7 +10,7 @@
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="Height" Value="Auto" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="Margin" Value="0,0,0,10" />
+        <Setter Property="Margin" Value="0,0,0,3" />
         <Style.Triggers>
             <Trigger Property="Text" Value="">
                 <Setter Property="Visibility" Value="Collapsed" />

@@ -8,6 +8,7 @@ using DigimonWorld.Frontend.WPF.Services;
 using Frontend.WPF.Tests.Emulator;
 using Frontend.WPF.Tests.MusicPlayer;
 using NUnit.Framework;
+using Shared.Configuration;
 using Shared.Enums;
 using Shared.Services;
 
@@ -27,8 +28,8 @@ public sealed class TestSetup
         UserConfigurationManager.TamerVisionConfig.ShowEvo = false;
         UserConfigurationManager.ChangeDigiRadarConfig(config =>
         {
-            config.ShowPlayer = config.ShowItems = config.ShowRecruits = config.ShowResidents = config.ShowEnemies = true;
-            config.ShowNames = config.ShowPercentages = config.ShowLearnableMoves = config.ShowUnlearnableMoves = true;
+            ShowEverything(config);
+            config.ShowChargeAreas = true;
         });
 
         // Never attach to the developer's own emulator.
@@ -49,6 +50,12 @@ public sealed class TestSetup
         typeof(Application).GetField("_resourceAssembly", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, typeof(App).Assembly);
 
         StartApp();
+
+        static void ShowEverything(ScreenConfig config)
+        {
+            config.ShowPlayer = config.ShowItems = config.ShowRecruits = config.ShowResidents = config.ShowEnemies = true;
+            config.ShowItemLabels = config.ShowRecruitLabels = config.ShowResidentLabels = config.ShowEnemyLabels = config.ShowPercentages = config.ShowLearnableMoves = config.ShowUnlearnableMoves = true;
+        }
     }
 
     /// <summary>

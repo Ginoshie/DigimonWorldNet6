@@ -2,15 +2,19 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Style x:Key="BoxStyle" TargetType="Border">
-        <Setter Property="Width" Value="210" />
-        <Setter Property="Height" Value="48" />
-        <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="Width" Value="237" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Margin" Value="0,0,3,3" />
         <Setter Property="BorderBrush" Value="#060100" />
         <Setter Property="BorderThickness" Value="3,3,0,0" />
     </Style>
 
+    <Style x:Key="ItemBoxStyle" TargetType="Border" BasedOn="{StaticResource BoxStyle}">
+        <Setter Property="Width" Value="157" />
+    </Style>
+
     <Style x:Key="WideBoxStyle" TargetType="Border" BasedOn="{StaticResource BoxStyle}">
-        <Setter Property="Width" Value="426" />
+        <Setter Property="Width" Value="477" />
     </Style>
 
 </ResourceDictionary>

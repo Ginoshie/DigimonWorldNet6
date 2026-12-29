@@ -80,6 +80,7 @@ public sealed class ViewTests
     [TestCase(MoveStatus.CanLearn, "28% chance that your Digimon learns this move after a battle in which the enemy uses it")]
     [TestCase(MoveStatus.Learned, "Your Digimon already knows this move")]
     [TestCase(MoveStatus.CannotLearn, "Your Digimon can't learn this move")]
+    [TestCase(MoveStatus.Unknown, "Connect to an emulator to see if your Digimon can learn this move")]
     public void EnemyMove_ShouldHaveATooltipThatExplainsIt(MoveStatus status, string expected)
     {
         // Arrange

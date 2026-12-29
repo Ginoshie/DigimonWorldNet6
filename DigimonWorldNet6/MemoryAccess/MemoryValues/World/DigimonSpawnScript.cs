@@ -16,8 +16,12 @@ public sealed class DigimonSpawnScript(GameScript script, Func<int, bool> isTrig
     private const byte PLACE_DIGIMON = 0x47;
     private const byte ENEMY = 1;
 
+    // What the command that places a Digimon has after its number: who it is, and which place of the screen it gets.
+    private const int DIGIMON_INDEX = 1;
+    private const int PLACE_INDEX = 2;
+
     // The script puts the time in these variables before it compares it.
-    private const byte HOUR_VARIABLE = 107;
+    internal const byte HOUR_VARIABLE = 107;
     private const byte MINUTE_VARIABLE = 108;
     // One screen is empty for a few minutes around noon and midnight. That is not worth showing.
     private const byte MINUTE = 30;
@@ -30,17 +34,8 @@ public sealed class DigimonSpawnScript(GameScript script, Func<int, bool> isTrig
         Dictionary<byte, (List<int> Hours, double Chance)> spawns = [];
         HashSet<byte> enemies = [];
 
-        if (script.FindSection(screen) is not { } start)
+        foreach ((int hour, Dictionary<byte, double> chances) in FollowDay(screen, DIGIMON_INDEX, enemies).Index())
         {
-            return [];
-        }
-
-        for (int hour = 0; hour < HOURS_PER_DAY; hour++)
-        {
-            Dictionary<byte, double> chances = [];
-            _stepsLeft = MAXIMUM_STEPS;
-            Follow(start, 1, new Dictionary<byte, byte[]> { [HOUR_VARIABLE] = [(byte)hour], [MINUTE_VARIABLE] = [MINUTE] }, [], chances, enemies);
-
             foreach ((byte digimon, double chance) in chances)
             {
                 (List<int> hours, double highest) = spawns.GetValueOrDefault(digimon, ([], 0));
@@ -52,10 +47,46 @@ public sealed class DigimonSpawnScript(GameScript script, Func<int, bool> isTrig
         return spawns.Select(spawn => (spawn.Key, spawn.Value.Hours, spawn.Value.Chance, enemies.Contains(spawn.Key))).ToList();
     }
 
+    /// <returns>The numbers of the places of the screen that get a Digimon, with the chance of it for every hour of the day.</returns>
+    public List<(byte Place, IReadOnlyList<double> Chances, bool IsEnemy)> GetPlaces(int screen)
+    {
+        HashSet<byte> enemies = [];
+        List<Dictionary<byte, double>> hours = FollowDay(screen, PLACE_INDEX, enemies);
+
+        return hours
+            .SelectMany(chances => chances.Keys)
+            .Distinct()
+            .Order()
+            .Select(place => (place, (IReadOnlyList<double>)hours.Select(chances => Math.Min(chances.GetValueOrDefault(place), 1)).ToList(), enemies.Contains(place)))
+            .ToList();
+    }
+
+    /// <param name="keyIndex">What to count the chances of: every Digimon, or every place.</param>
+    /// <returns>The chances for every hour. Empty when the script does not have this screen.</returns>
+    private List<Dictionary<byte, double>> FollowDay(int screen, int keyIndex, HashSet<byte> enemies)
+    {
+        List<Dictionary<byte, double>> hours = [];
+
+        if (script.FindSection(screen) is not { } start)
+        {
+            return hours;
+        }
+
+        for (int hour = 0; hour < HOURS_PER_DAY; hour++)
+        {
+            Dictionary<byte, double> chances = [];
+            _stepsLeft = MAXIMUM_STEPS;
+            Follow(start, 1, new Dictionary<byte, byte[]> { [HOUR_VARIABLE] = [(byte)hour], [MINUTE_VARIABLE] = [MINUTE] }, [], keyIndex, chances, enemies);
+            hours.Add(chances);
+        }
+
+        return hours;
+    }
+
     /// <param name="chance">The chance to get to this place.</param>
     /// <param name="variables">The variables that the script changed, with every value they can have. More than one is a random number.</param>
-    /// <param name="placed">The Digimon that are placed on the way to this place.</param>
-    private void Follow(int position, double chance, Dictionary<byte, byte[]> variables, HashSet<byte> placed, Dictionary<byte, double> chances, HashSet<byte> enemies)
+    /// <param name="placed">What is placed on the way to this place.</param>
+    private void Follow(int position, double chance, Dictionary<byte, byte[]> variables, HashSet<byte> placed, int keyIndex, Dictionary<byte, double> chances, HashSet<byte> enemies)
     {
         while (_stepsLeft-- > 0)
         {
@@ -65,16 +96,16 @@ public sealed class DigimonSpawnScript(GameScript script, Func<int, bool> isTrig
             switch (script.ReadByte(position))
             {
                 case PLACE_DIGIMON:
-                    byte digimon = script.ReadByte(position + 1);
+                    byte key = script.ReadByte(position + keyIndex);
 
-                    if (placed.Add(digimon))
+                    if (placed.Add(key))
                     {
-                        chances[digimon] = chances.GetValueOrDefault(digimon) + chance;
+                        chances[key] = chances.GetValueOrDefault(key) + chance;
                     }
 
                     if (value == ENEMY)
                     {
-                        enemies.Add(digimon);
+                        enemies.Add(key);
                     }
 
                     break;
@@ -98,7 +129,7 @@ public sealed class DigimonSpawnScript(GameScript script, Func<int, bool> isTrig
 
             foreach ((int place, double part, Dictionary<byte, byte[]> branchVariables) in next.Skip(1))
             {
-                Follow(place, chance * part, new Dictionary<byte, byte[]>(branchVariables), [.. placed], chances, enemies);
+                Follow(place, chance * part, new Dictionary<byte, byte[]>(branchVariables), [.. placed], keyIndex, chances, enemies);
             }
 
             position = next[0].Position;

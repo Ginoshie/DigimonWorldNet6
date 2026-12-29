@@ -76,12 +76,11 @@ public sealed class ScreenScripts(ProcessMemory mem, PsxRam ram)
 
     public GameScript ReadDigimonScript() => new(mem.ReadBytes(ram.A(DIGIMON_SCRIPT_OFFSET), DIGIMON_SCRIPT_SIZE));
 
-    public Func<int, bool> ReadTriggers()
-    {
-        byte[] triggers = mem.ReadBytes(ram.A(TRIGGERS_OFFSET), TRIGGERS_SIZE);
+    public Func<int, bool> ReadTriggers() => CreateTriggers(ReadTriggerBytes());
 
-        return trigger => trigger / 8 < TRIGGERS_SIZE && (triggers[trigger / 8] & 1 << trigger % 8) != 0;
-    }
+    public byte[] ReadTriggerBytes() => mem.ReadBytes(ram.A(TRIGGERS_OFFSET), TRIGGERS_SIZE);
+
+    public static Func<int, bool> CreateTriggers(byte[] triggers) => trigger => trigger / 8 < triggers.Length && (triggers[trigger / 8] & 1 << trigger % 8) != 0;
 
     public Func<byte, byte> ReadVariables()
     {

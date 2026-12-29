@@ -4,7 +4,7 @@
 
     <DataTemplate x:Key="DigimonNameTemplate" DataType="{x:Type digiRadar:DigimonRow}">
         <DockPanel>
-            <Image x:Name="Icon" DockPanel.Dock="Left" Width="32" Height="32" Margin="0,0,10,0" Opacity="0.5" Source="{Binding IconPath}" RenderOptions.BitmapScalingMode="HighQuality" />
+            <Image x:Name="Icon" DockPanel.Dock="Left" Width="28" Height="28" Margin="0,0,6,0" Opacity="0.5" Source="{Binding IconPath}" RenderOptions.BitmapScalingMode="HighQuality" />
             <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="{Binding Name}" />
                 <Viewbox HorizontalAlignment="Left" StretchDirection="DownOnly">

@@ -1,6 +1,5 @@
-using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
+using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using Frontend.WPF.Tests.Emulator;
 using MemoryAccess.MemoryValues.World;
@@ -70,10 +69,6 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         using DigiRadarViewModel sut = new();
         UiThread.WaitUntil(() => sut.Items.All(item => !item.IsHere), "the ground is empty");
         sut.Map.ShouldBeNull();
-        ResourceDictionary resources = new() { Source = new Uri("/Frontend.WPF;component/Windows/Main/UserControls/DigiRadar/Styles/AreaTitleStyle.xaml", UriKind.Relative) };
-        TextBlock title = new() { DataContext = sut, Style = (Style)resources["AreaTitleStyle"]! };
-        UiThread.ProcessQueue();
-        title.Margin.Left.ShouldBe(460);
 
         Write(0x1269DC + 40 * 32, "Steak\0"u8);
         Write(0x1269DC + 69 * 32, "Happymushrm\0"u8);
@@ -83,6 +78,8 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         Write(0x12CEB4 + 74 * 52, "Dokunemon\0"u8);
         WriteDigimon(0x155828, 0x1E, 1050);
         WriteDigimon(0x155890, 0x1F, 30000);
+        Emulator.WriteInt16(0x13CB50 + 0xA8, 1050);
+        Emulator.WriteInt16(0x13CB50 + 196 + 0xA8, 30000);
         Emulator.WriteByte(0x134DA8, 2);
 
         // Act & Assert: the picture is made 450 / 128 times as large.
@@ -103,10 +100,10 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
 
         Write(0x155770, [0, 0, 2, 0x80]);
         Emulator.WriteInt16(0x20078, 1050);
-        UiThread.WaitUntil(() => Math.Abs(sut.PlayerLeft - 74.5 * 450 / 128) < 0.001, "the player walks");
-        sut.PlayerTop.ShouldBe(225);
+        UiThread.WaitUntil(() => Math.Abs(sut.Player.Left - 74.5 * 450 / 128) < 0.001, "the player walks");
+        sut.Player.Top.ShouldBe(225);
         // The second one is outside the picture.
-        sut.DigimonMarkers.ShouldHaveSingleItem().Name.ShouldBe("Dokunemon");
+        sut.DigimonMarkers.ShouldHaveSingleItem().Label.Text.ShouldBe("Dokunemon");
         sut.DigimonMarkers[0].IconPath.ShouldBe("/Frontend.WPF;component/Images/Icons/Digimon/Wild/dokunemon-icon.png");
         sut.DigimonMarkers[0].Left.ShouldBe(74.5 * 450 / 128, 0.001);
         sut.MarkersOnScreen.ShouldBeSameAs(markers);
@@ -115,6 +112,13 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         Emulator.WriteInt16((0x1E << 16) + 0x78, 50);
         UiThread.WaitUntil(() => Math.Abs(sut.DigimonMarkers[0].Left - 64.5 * 450 / 128) < 0.001, "Dokunemon walks");
         sut.DigimonMarkers.ShouldBeSameAs(digimonMarkers);
+
+        // A defeated one is half transparent in the place where the game put it, until the player leaves.
+        Emulator.WriteByte(0x155828 + 0x34, 0);
+        UiThread.WaitUntil(() => sut.DigimonMarkers is [{ Label.Opacity: 0.5 }], "Dokunemon is defeated");
+        sut.DigimonMarkers[0].Label.Text.ShouldBe("Dokunemon");
+        Emulator.WriteByte(0x155828 + 0x34, 1);
+        UiThread.WaitUntil(() => sut.DigimonMarkers is [{ Label.Opacity: 1 }], "Dokunemon is back");
 
         // The items of the next screen are there before its picture, which has a part without a place until then.
         ImageSource previousMap = sut.Map!;
@@ -152,7 +156,7 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         sut.RecruitsHeader.ShouldBe("Recruits");
         sut.Recruits[0].Name.ShouldBe("* Kunemon *");
         sut.Recruits[0].IconPath.ShouldBe("/Frontend.WPF;component/Images/Icons/Digimon/kunemon-icon.png");
-        sut.Recruits[0].Details.ShouldBe("Here 7:00 - 0:00");
+        sut.Recruits[0].Details.ShouldBe("7:00 - 0:00");
 
         Emulator.WriteByte(0x1BDFCD + 232 / 8, 1 << 232 % 8);
         UiThread.WaitUntil(() => sut.Recruits[0].Details == "Recruited", "Kunemon joins");
@@ -209,7 +213,7 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         Emulator.WriteByte(0x134DA8, 6);
 
         // Assert
-        UiThread.WaitUntil(() => sut.DigimonMarkers.Count == 1 && sut.DigimonMarkers[0].Name == "* Kunemon *", "the recruit has stars");
+        UiThread.WaitUntil(() => sut.DigimonMarkers.Count == 1 && sut.DigimonMarkers[0].Label.Text == "* Kunemon *", "the recruit has stars");
 
         // The other tests start without a map.
         Emulator.WriteByte(0x150C3C, 0);
@@ -242,7 +246,7 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         Emulator.WriteByte(0x155828, 146);
         Emulator.WriteByte(0x134DA8, 169);
         Emulator.WriteByte(0x1B1D32, 169);
-        UiThread.WaitUntil(() => sut.DigimonMarkers.Count == 1 && sut.DigimonMarkers[0].Name == "Whamon" && sut.Residents.Count == 2, "Whamon is on the map");
+        UiThread.WaitUntil(() => sut.DigimonMarkers.Count == 1 && sut.DigimonMarkers[0].Label.Text == "Whamon" && sut.Residents.Count == 2, "Whamon is on the map");
 
         try
         {
@@ -288,6 +292,7 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         Write(0x1B9ED8, [0, 0, 0xFE, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x24, 0, 110, 99, 0x19, 0, 0x0B, 0, 110, 49, 0x18, 0, 32, 0, 0x19, 0, 0x74, 69, 50, 0, 50, 0, 0x1C, 0, 232, 0, 0xFE, 0]);
         WriteMap();
         Write(0x12F34C, [0x28, 0x58, 0x15, 0x80, 0x90, 0x58, 0x15, 0x80]);
+        Emulator.WriteInt16(0x13CB50 + 0xA8, 0);
         WriteDigimon(0x155828, 0x1E, 1050);
         WriteDigimon(0x155890, 0x1F, 1050);
         Emulator.WriteByte(0x155890, 32);
@@ -299,28 +304,44 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
             sut.PossibleMarkers[0].Names.ShouldBe("Happymushrm (50%)");
             sut.Enemies[0].Details.ShouldBe("75% chance");
 
-            // Both stand on the same spot, so the second name is below the first.
-            sut.DigimonMarkers[0].NameTop.ShouldBe(sut.DigimonMarkers[0].Top + 17);
-            sut.DigimonMarkers[1].NameTop.ShouldBe(sut.DigimonMarkers[0].NameTop + 17);
+            // Dokunemon charges from one tile around its place, in the middle of the picture. It is still there when Dokunemon walks.
+            sut.ChargeAreas.ShouldBeEmpty();
+            sut.Andromon.IsShown.ShouldBeTrue();
+            Emulator.WriteInt16(0x13CBF8 + 12, 100);
+            Emulator.WriteByte(0x13CBF8 + 20, 3);
+            UiThread.WaitUntil(() => sut.ChargeAreas.Count == 1, "the area is shown");
+            sut.ChargeAreas[0].ChargeArea.Select(corner => corner.X).ShouldBe([63 * 450 / 128d, 65 * 450 / 128d, 65 * 450 / 128d, 63 * 450 / 128d], 0.001);
+            sut.DigimonMarkers.Single(marker => marker.Label.Color != null).Label.Color.ShouldBe(sut.ChargeAreas[0].Color);
+            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowChargeAreas = false);
+            UiThread.WaitUntil(() => sut.ChargeAreas.Count == 0, "the area is hidden");
+            sut.DigimonMarkers.ShouldAllBe(marker => marker.Label.Color == null);
+            sut.Andromon.IsShown.ShouldBeFalse();
+            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowChargeAreas = true);
+            UiThread.WaitUntil(() => sut.ChargeAreas.Count == 1, "the area is back");
+            UiThread.WaitUntil(() => sut.Andromon.Text == AndromonMapNarratorText.DIGI_RADAR_TEXT, "Andromon has explained the map");
+
+            // Both stand on the same spot as the mushroom, which has its name right below it. So one name is above them, and the other below the name of the mushroom.
+            sut.DigimonMarkers[0].Label.Top.ShouldBe(sut.DigimonMarkers[0].Top - 34, 0.001);
+            sut.DigimonMarkers[1].Label.Top.ShouldBe(sut.Labels.Labels.Single(label => label.Key == "Happymushrm").Top + 17, 0.001);
             Write(0x155770, [0, 0, 2, 0x80]);
             Emulator.WriteInt16(0x20078, 1050);
-            UiThread.WaitUntil(() => sut.PlayerOpacity < 1, "the player stands in front of them");
+            UiThread.WaitUntil(() => sut.Player.Opacity < 1, "the player stands in front of them");
             Emulator.WriteInt16(0x20078, -1050);
-            UiThread.WaitUntil(() => sut.PlayerOpacity == 1, "the player walks away");
+            UiThread.WaitUntil(() => sut.Player.Opacity == 1, "the player walks away");
 
             // Act & Assert
-            sut.PlayerIsShown.ShouldBeTrue();
-            sut.NamesAreShown.ShouldBeTrue();
+            sut.Player.IsShown.ShouldBeTrue();
+            sut.Labels.Labels.ShouldAllBe(label => label.IsShown);
             UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowPlayer = false);
-            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowNames = false);
+            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowItemLabels = config.ShowRecruitLabels = config.ShowEnemyLabels = config.ShowResidentLabels = false);
             UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowPercentages = false);
             UiThread.WaitUntil(() => sut.Items[0].Chance.Length == 0, "the percentages are hidden");
-            sut.PlayerIsShown.ShouldBeFalse();
-            sut.NamesAreShown.ShouldBeFalse();
+            sut.Player.IsShown.ShouldBeFalse();
+            sut.Labels.Labels.ShouldAllBe(label => !label.IsShown);
             sut.DigimonMarkers.Count.ShouldBe(2);
             sut.PossibleMarkers[0].Names.ShouldBe("Happymushrm");
-            sut.Enemies[0].Details.ShouldBe("Sometimes here");
-            sut.Recruits[0].Details.ShouldBe("Sometimes here");
+            sut.Enemies[0].Details.ShouldBe("Not always here");
+            sut.Recruits[0].Details.ShouldBe("Not always here");
 
             UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowLearnableMoves = false);
             UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowItems = false);
@@ -335,7 +356,8 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
             UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowEnemies = false);
             UiThread.WaitUntil(() => sut.Enemies.Count == 0, "the enemies are hidden");
             sut.EnemiesHeader.ShouldBeEmpty();
-            sut.DigimonMarkers.ShouldHaveSingleItem().Name.ShouldBe("* Kunemon *");
+            sut.DigimonMarkers.ShouldHaveSingleItem().Label.Text.ShouldBe("* Kunemon *");
+            sut.ChargeAreas.ShouldBeEmpty();
 
             UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowRecruits = false);
             UiThread.WaitUntil(() => sut.Recruits.Count == 0, "the recruits are hidden");
@@ -346,9 +368,10 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         {
             UserConfigurationManager.ChangeDigiRadarConfig(config =>
             {
-                config.ShowPlayer = config.ShowItems = config.ShowRecruits = config.ShowEnemies = true;
-                config.ShowNames = config.ShowPercentages = config.ShowLearnableMoves = config.ShowUnlearnableMoves = true;
+                config.ShowPlayer = config.ShowItems = config.ShowRecruits = config.ShowEnemies = config.ShowChargeAreas = true;
+                config.ShowItemLabels = config.ShowRecruitLabels = config.ShowEnemyLabels = config.ShowResidentLabels = config.ShowPercentages = config.ShowLearnableMoves = config.ShowUnlearnableMoves = true;
             });
+            Emulator.WriteByte(0x13CBF8 + 20, 0);
         }
 
         // The other tests start without a map.
@@ -357,34 +380,5 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         UiThread.WaitUntil(() => sut.Map == null, "the next screen is loading");
     }
 
-    /// <summary>A picture of one part, seen from straight above.</summary>
-    private void WriteMap()
-    {
-        Emulator.WriteInt16(0x136F84, 4096);
-        Emulator.WriteInt16(0x136F84 + 10, -4096);
-        Emulator.WriteInt16(0x136F84 + 28, 1000);
-        Emulator.WriteInt16(0x134ED4, 10);
-        Write(0x150C70, [8, 0, 1, 0x80]);
-        Write(0x14F084, [8, 0, 2, 0x80]);
-        Emulator.WriteByte(0x150C3C, 1);
-        Emulator.WriteByte(0x150C3D, 1);
-        Write(0x10000, [1, 0, 1, 0, 3]);
-    }
-
-    private void WriteDigimon(int character, byte model, short x)
-    {
-        Write(character, [74, 0, 0, 0, 0, 0, model, 0]);
-        Emulator.WriteByte(character + 0x34, 1);
-        Emulator.WriteInt16((model << 16) + 0x78, x);
-    }
-
-    private void WriteGroundItem(int slot, byte item) => Emulator.WriteByte(0x13D4E8 + slot * 16, item);
-
-    private void Write(int offset, ReadOnlySpan<byte> bytes)
-    {
-        foreach (byte value in bytes)
-        {
-            Emulator.WriteByte(offset++, value);
-        }
-    }
+    /// <summary>A picture of one part, seen from straight above.</summary>}
 }

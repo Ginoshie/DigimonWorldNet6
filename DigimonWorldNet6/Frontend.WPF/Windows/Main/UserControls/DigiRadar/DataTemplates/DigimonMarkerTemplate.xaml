@@ -4,15 +4,10 @@
                     xmlns:digiRadar="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar">
 
     <DataTemplate x:Key="DigimonMarkerTemplate" DataType="{x:Type digiRadar:DigimonMarker}">
-        <Canvas>
+        <Canvas Opacity="{Binding Label.Opacity}">
             <Grid behaviors:GlideBehavior.Left="{Binding Left}" behaviors:GlideBehavior.Top="{Binding Top}" Width="140" Height="34" Margin="-70,-17,0,0" Background="Transparent">
                 <Ellipse x:Name="Dot" Width="18" Height="18" Fill="#D03030" Stroke="#060100" StrokeThickness="3" Visibility="Collapsed" />
                 <Image Source="{Binding IconPath}" RenderOptions.BitmapScalingMode="HighQuality" />
-            </Grid>
-            <Grid behaviors:GlideBehavior.Left="{Binding Left}" behaviors:GlideBehavior.Top="{Binding NameTop}" Width="140" Margin="-70,0,0,0" Background="Transparent" Visibility="{Binding DataContext.NamesAreShown, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource TrueToVisibility}}">
-                <Border HorizontalAlignment="Center" Padding="5,2" CornerRadius="4" Background="#2E3841">
-                    <TextBlock Text="{Binding Name}" FontSize="12" />
-                </Border>
             </Grid>
         </Canvas>
         <DataTemplate.Triggers>

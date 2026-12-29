@@ -26,6 +26,8 @@ public readonly record struct ScriptCondition(byte Type, int Argument)
 
     public bool JumpsWhen => Kind == JUMP_WHEN_TRUE;
 
+    public bool IsTrigger => Kind == TRIGGER;
+
     public bool ChecksVariable => Kind == VARIABLE;
 
     public byte Variable => (byte)Argument;

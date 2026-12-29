@@ -94,15 +94,8 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
         DigiRadarConfig digiRadarConfig = UserConfigurationManager.DigiRadarConfig;
         DigiRadarOptions =
         [
-            new ShowHideOption("Player:", digiRadarConfig.ShowPlayer, (config, isShown) => config.ShowPlayer = isShown),
-            new ShowHideOption("Items:", digiRadarConfig.ShowItems, (config, isShown) => config.ShowItems = isShown),
-            new ShowHideOption("Recruits:", digiRadarConfig.ShowRecruits, (config, isShown) => config.ShowRecruits = isShown),
-            new ShowHideOption("Residents:", digiRadarConfig.ShowResidents, (config, isShown) => config.ShowResidents = isShown),
-            new ShowHideOption("Enemies:", digiRadarConfig.ShowEnemies, (config, isShown) => config.ShowEnemies = isShown),
-            new ShowHideOption("Names on map:", digiRadarConfig.ShowNames, (config, isShown) => config.ShowNames = isShown),
-            new ShowHideOption("Spawn chances:", digiRadarConfig.ShowPercentages, (config, isShown) => config.ShowPercentages = isShown),
-            new ShowHideOption("Learnable moves:", digiRadarConfig.ShowLearnableMoves, (config, isShown) => config.ShowLearnableMoves = isShown),
-            new ShowHideOption("Unlearnable moves:", digiRadarConfig.ShowUnlearnableMoves, (config, isShown) => config.ShowUnlearnableMoves = isShown)
+            .. CreateScreenOptions(digiRadarConfig),
+            new ShowHideOption("Charge areas:", digiRadarConfig.ShowChargeAreas, isShown => digiRadarConfig.ShowChargeAreas = isShown)
         ];
 
         _currentSelectedSettingCategoryUserControl = _homeConfigurationSection;
@@ -285,7 +278,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
 
     #region Digi-Radar Properties
 
-    public IReadOnlyList<ShowHideOption> DigiRadarOptions { get; }
+    public IReadOnlyList<IConfigurationOption> DigiRadarOptions { get; }
 
     #endregion
 
@@ -360,6 +353,26 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     #endregion
 
     #region Methods
+
+    /// <summary>The settings that the Digi-Radar and the Digi-Map both have.</summary>
+    private static IEnumerable<IConfigurationOption> CreateScreenOptions(ScreenConfig config) =>
+    [
+        new ShowHideOption("Player:", config.ShowPlayer, isShown => config.ShowPlayer = isShown),
+        new ShowHideOption("Items:", config.ShowItems, isShown => config.ShowItems = isShown),
+        new ShowHideOption("Recruits:", config.ShowRecruits, isShown => config.ShowRecruits = isShown),
+        new ShowHideOption("Residents:", config.ShowResidents, isShown => config.ShowResidents = isShown),
+        new ShowHideOption("Enemies:", config.ShowEnemies, isShown => config.ShowEnemies = isShown),
+        new TickBoxesOption("Labels on map:",
+        [
+            new TickBoxOption("Items", config.ShowItemLabels, isTicked => config.ShowItemLabels = isTicked),
+            new TickBoxOption("Recruits", config.ShowRecruitLabels, isTicked => config.ShowRecruitLabels = isTicked),
+            new TickBoxOption("Residents", config.ShowResidentLabels, isTicked => config.ShowResidentLabels = isTicked),
+            new TickBoxOption("Enemies", config.ShowEnemyLabels, isTicked => config.ShowEnemyLabels = isTicked)
+        ]),
+        new ShowHideOption("Spawn chances:", config.ShowPercentages, isShown => config.ShowPercentages = isShown),
+        new ShowHideOption("Learnable moves:", config.ShowLearnableMoves, isShown => config.ShowLearnableMoves = isShown),
+        new ShowHideOption("Unlearnable moves:", config.ShowUnlearnableMoves, isShown => config.ShowUnlearnableMoves = isShown)
+    ];
 
     private void SetNarratorMode(NarratorMode mode)
     {
@@ -484,17 +497,19 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
             TamerVisionEvoResultMaskIsAnonymous ? EvoResultMask.Anonymous :
             EvoResultMask.None);
 
-        UserConfigurationManager.ChangeDigiRadarConfig(config =>
-        {
-            foreach (ShowHideOption option in DigiRadarOptions)
-            {
-                option.Apply(config);
-            }
-        });
+        UserConfigurationManager.ChangeDigiRadarConfig(_ => Apply(DigiRadarOptions));
 
         UserConfigurationManager.SaveConfiguration();
 
         _window.Close();
+
+        static void Apply(IReadOnlyList<IConfigurationOption> options)
+        {
+            foreach (IConfigurationOption option in options)
+            {
+                option.Apply();
+            }
+        }
     }
 
     // The player has buttons of its own, so it only gets the settings that changed.

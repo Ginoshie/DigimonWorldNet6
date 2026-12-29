@@ -95,6 +95,31 @@ public sealed class ScreenMapTests
         _sut.Picture.Pixels[128 * 256].ShouldBe(GREEN);
     }
 
+    [TestCase(3, 500)]
+    [TestCase(1, 0)]
+    public void Digimon_ShouldHaveTheAreaAroundTheirOwnPlace_WhenTheyChargeAtThePlayer(byte behavior, int expectedRange)
+    {
+        // Arrange: the second Digimon of the screen, which has walked away from its place.
+        _ram.WriteInt32(0x12F350, unchecked((int)0x80155890));
+        _ram.WriteInt32(0x155890, 74);
+        _ram.WriteByte(0x155890 + 0x34, 1);
+        _ram.WriteInt32(0x155890 + 4, unchecked((int)0x801B0000));
+        _ram.WriteInt32(0x1B0000 + 0x78, 900);
+        _ram.WriteInt16(0x13CCBC, -300);
+        _ram.WriteInt16(0x13CCBC + 4, 200);
+        _ram.WriteInt16(0x13CCBC + 12, 500);
+        _ram.WriteByte(0x13CCBC + 20, behavior);
+
+        // Act
+        _sut.UpdateData();
+
+        // Assert
+        MapDigimon digimon = _sut.Picture.Digimon.ShouldHaveSingleItem();
+        digimon.X.ShouldBe(900);
+        digimon.ChargeArea.Range.ShouldBe(expectedRange);
+        digimon.ChargeArea.Corners.ShouldBe(expectedRange == 0 ? [] : [(-800, -300), (200, -300), (200, 700), (-800, 700)]);
+    }
+
     [Test]
     public void UpdateData_ShouldGiveNoPicture_WhenTheGameLoadsAnotherScreen()
     {
@@ -156,7 +181,7 @@ public sealed class ScreenMapTests
         _sut.UpdateData();
 
         // Assert
-        _sut.Picture.Digimon.ShouldBe([new MapDigimon("Doku", -1350, 550)]);
+        _sut.Picture.Digimon.ShouldBe([new MapDigimon("Doku", -1350, 550, ChargeArea.None)]);
         _sut.Picture.GetPosition(_sut.Picture.Digimon[0]).ShouldBe(_sut.Picture.GetTilePosition(36, 44));
     }
 
