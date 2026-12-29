@@ -10,6 +10,8 @@ namespace MemoryAccess.Disc;
 /// </summary>
 public sealed class GameDisc
 {
+    private const int HOURS_PER_DAY = 24;
+
     private const string DAMAGED = "This file is damaged.";
 
     private const string PROGRAM_FILE = "SLUS_010.32";
@@ -144,11 +146,11 @@ public sealed class GameDisc
         List<Recruit> recruits = new RecruitScript(script).GetRecruits()
             .Select(recruit => new Recruit(DigimonNames.Read(_program, _ram, recruit.Digimon), progress?.IsTriggerSet(RecruitScript.GetTrigger(recruit.Digimon)), recruit.Fights))
             .ToList();
-        HashSet<byte>? availablePlaces = progress == null ? null : new PossibleSpawns(_digimonScript, progress.IsTriggerSet).GetPlaces(screen).Select(placed => placed.Place).ToHashSet();
+        Dictionary<byte, IReadOnlyList<double>>? availablePlaces = progress == null ? null : new PossibleSpawns(_digimonScript, progress.IsTriggerSet).GetPlaces(screen).ToDictionary(placed => placed.Place, placed => placed.Chances);
         List<PlacedDigimon> digimon = digimonSpawns.GetPlaces(screen)
             .Where(placed => placed.Place < places.Count && HasName(places[placed.Place]))
             .Select(placed => (Name: ReadName(places[placed.Place]), Placed: placed))
-            .Select(found => new PlacedDigimon(found.Name, places[found.Placed.Place], found.Placed.Chances, availablePlaces?.Contains(found.Placed.Place) != false && HasJoined(found.Name)))
+            .Select(found => new PlacedDigimon(found.Name, places[found.Placed.Place], found.Placed.Chances, GetAvailability(found.Placed.Place, found.Name)))
             .ToList();
         List<(string Name, DigimonPlace Place)> otherRecruits = recruits.Where(recruit => digimon.All(placed => placed.Name != recruit.Name))
             .Select(recruit => (recruit.Name, Place: places.FirstOrDefault(place => HasName(place) && ReadName(place) == recruit.Name)))
@@ -165,6 +167,13 @@ public sealed class GameDisc
             EnemyMoves.Read(_program, _ram, places.Select(place => ((int)place.Digimon, place.Moves)), progress?.Partner),
             digimon,
             otherRecruits);
+
+        List<bool> GetAvailability(byte place, string name)
+        {
+            bool hasJoined = HasJoined(name);
+
+            return Enumerable.Range(0, HOURS_PER_DAY).Select(hour => hasJoined && (availablePlaces == null || availablePlaces.TryGetValue(place, out IReadOnlyList<double>? chances) && chances[hour] > 0)).ToList();
+        }
 
         bool IsAvailable(string name) => progress == null || PossibleSpawns.IsAvailable(_digimonScript, script, screen, progress.IsTriggerSet, id => id < DigimonNames.COUNT && DigimonNames.Read(_program, _ram, id) == name);
 

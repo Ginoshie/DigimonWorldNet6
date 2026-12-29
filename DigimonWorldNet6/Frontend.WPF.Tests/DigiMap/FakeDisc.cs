@@ -28,14 +28,15 @@ public sealed class FakeDisc : IDisposable
     /// <param name="programName">Every region of the game has another name for its program.</param>
     /// <param name="digimon62">Vice and its patches have other Digimon in the places 62 and 63.</param>
     /// <param name="hasVersions">Whether the second screen is another version of the first one.</param>
-    public FakeDisc(bool isRaw = true, string programName = "SLUS_010.32", string digimon62 = "WereGarurumon", string digimon63 = "Panjyamon", bool hasVersions = false)
+    /// <param name="staysAtNight">Whether Goburimon is also on the first screen at night, once Agumon has joined.</param>
+    public FakeDisc(bool isRaw = true, string programName = "SLUS_010.32", string digimon62 = "WereGarurumon", string digimon63 = "Panjyamon", bool hasVersions = false, bool staysAtNight = false)
     {
         string[] screens = hasVersions ? ["ONE1A", "ONE1B", "THREE"] : ["ONE", "TWO", "THREE"];
         (string Name, byte[] Data)[] files =
         [
             (programName, CreateProgram(digimon62, digimon63, screens)),
             ("DG.SCN", CreateScreenScripts()),
-            ("MAPHEAD.SCN", CreateDigimonScript()),
+            ("MAPHEAD.SCN", CreateDigimonScript(staysAtNight)),
             .. screens.SelectMany(name => new[] { ($"{name}.MAP", CreateScreen(Array.IndexOf(screens, name))), ($"{name}.TFS", CreatePicture()) })
         ];
 
@@ -133,19 +134,26 @@ public sealed class FakeDisc : IDisposable
     }
 
     /// <summary>On the first screen are Goburimon from 7:00 to 19:00, Weedmon at night, and always Agumon. On the second one is Agumon until the intro is over.</summary>
-    private static byte[] CreateDigimonScript() =>
-    [
-        0, 0, 1, 0, 18, 0, 2, 0, 60, 0, 3, 0, 84, 0, 0xFF, 0xFF, 0xFF, 0xFF,
-        0xFB, 0, 1, 0, 0, 0,
-        0x25, 105, 0x19, 0, 0x0A, 0, 107, 7, 0x8D, 0, 107, 19, 0x18, 0, 50, 0, 0x19, 0,
-        0x47, GOBURIMON, 0, 1, 0x16, 0, 54, 0,
-        0x47, WEEDMON, 1, 1,
-        0x47, AGUMON, 2, 0, 0xFE, 0,
-        0xFB, 0, 2, 0, 0, 0,
-        0x19, 0, 0x00, 0, INTRO_TRIGGER, 0, 0x10, 0, 82, 0, 0x19, 0,
-        0x47, AGUMON, 0, 0, 0xFE, 0,
-        0xFB, 0, 3, 0, 0, 0, 0xFE, 0
-    ];
+    private static byte[] CreateDigimonScript(bool staysAtNight)
+    {
+        byte[] night = staysAtNight ? [0x19, 0, 0x00, 0, AGUMON_TRIGGER, 0, 0x18, 0, 66, 0, 0x19, 0, 0x47, GOBURIMON, 0, 1] : [];
+        byte added = (byte)night.Length;
+
+        return
+        [
+            0, 0, 1, 0, 18, 0, 2, 0, (byte)(60 + added), 0, 3, 0, (byte)(84 + added), 0, 0xFF, 0xFF, 0xFF, 0xFF,
+            0xFB, 0, 1, 0, 0, 0,
+            0x25, 105, 0x19, 0, 0x0A, 0, 107, 7, 0x8D, 0, 107, 19, 0x18, 0, 50, 0, 0x19, 0,
+            0x47, GOBURIMON, 0, 1, 0x16, 0, (byte)(54 + added), 0,
+            .. night,
+            0x47, WEEDMON, 1, 1,
+            0x47, AGUMON, 2, 0, 0xFE, 0,
+            0xFB, 0, 2, 0, 0, 0,
+            0x19, 0, 0x00, 0, INTRO_TRIGGER, 0, 0x10, 0, (byte)(82 + added), 0, 0x19, 0,
+            0x47, AGUMON, 0, 0, 0xFE, 0,
+            0xFB, 0, 3, 0, 0, 0, 0xFE, 0
+        ];
+    }
 
     private static byte[] CreateScreen(int index)
     {

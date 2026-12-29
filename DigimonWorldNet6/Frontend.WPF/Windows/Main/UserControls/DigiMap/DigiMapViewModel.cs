@@ -757,7 +757,7 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
 
         HashSet<string> hidden = details.Residents
             .Select(resident => resident.Name)
-            .Where(name => details.Recruits.All(recruit => recruit.Name != name) && details.Digimon.Any(placed => placed.Name == name) && details.Digimon.All(placed => placed.Name != name || !placed.IsAvailable))
+            .Where(name => details.Recruits.All(recruit => recruit.Name != name) && details.Digimon.Any(placed => placed.Name == name) && details.Digimon.All(placed => placed.Name != name || !placed.IsAvailable.Contains(true)))
             .ToHashSet();
 
         return details with
@@ -829,7 +829,7 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
     }
 
     private static List<PeriodOption> CreatePeriods(IReadOnlyList<PlacedDigimon> digimon) => Enumerable.Range(0, 24)
-        .GroupBy(hour => string.Join(' ', digimon.Select(placed => placed.Chances[hour])))
+        .GroupBy(hour => string.Join(' ', digimon.Select(placed => (placed.Chances[hour], placed.Chances[hour] > 0 && placed.IsAvailable[hour]))))
         .SelectMany(hours => HoursText.SplitPeriods(hours.ToList()))
         .OrderBy(hours => hours[0])
         .Select(hours => new PeriodOption(HoursText.Create(hours), hours))
@@ -878,7 +878,7 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
         IReadOnlyList<ItemSpot> itemsHere = isNow ? LiveMemoryReader.Instance.ItemSpawns.ItemsOnScreen : [];
         _namesOnScreen = isNow
             ? Live.NamesOnScreen
-            : digimon.Where(placed => !IsGone(placed.Placed)).Select(placed => placed.Placed.Name)
+            : digimon.Where(placed => !IsGone(placed.Placed, SelectedPeriod!.Hours[0])).Select(placed => placed.Placed.Name)
                 .Concat((_details?.OtherRecruits ?? []).Select(recruit => recruit.Name).Where(name => !IsGoneRecruit(name)))
                 .ToHashSet();
         Player.IsShown = isNow && IsLoaded && Config.ShowPlayer;
@@ -954,7 +954,7 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
         }
 
         // The script can have the same Digimon more than once in the same place. Only the one that says the most is shown.
-        List<(string Name, DigimonPlace Place, double Chance, bool IsGone)> placed = digimon.Select(item => (item.Placed.Name, item.Placed.Place, item.Chance, IsGone: IsGone(item.Placed)))
+        List<(string Name, DigimonPlace Place, double Chance, bool IsGone)> placed = digimon.Select(item => (item.Placed.Name, item.Placed.Place, item.Chance, IsGone: IsGone(item.Placed, SelectedPeriod!.Hours[0])))
             .Concat(_details.OtherRecruits.Where(recruit => rows.IsShownOnMap(recruit.Name)).Select(recruit => (recruit.Name, recruit.Place, Chance: 1d, IsGone: IsGoneRecruit(recruit.Name))))
             .GroupBy(item => (item.Name, item.Place.X, item.Place.Z))
             .Select(group => group.OrderBy(item => item.IsGone).ThenByDescending(item => item.Chance).ThenByDescending(item => item.Place.ChargeArea.Range).ThenByDescending(item => item.Place.CircleRange).First())
@@ -992,8 +992,8 @@ public sealed class DigiMapViewModel : BaseViewModel, INarratedPage, IDisposable
         static string AddChance(string name, double chance) => Config.ShowPercentages ? $"{name} ({ScreenRows.ToPercentage(chance)})" : name;
     }
 
-    /// <summary>Whether it has joined the city already, or does not come yet.</summary>
-    private bool IsGone(PlacedDigimon placed) => !placed.IsAvailable || IsGoneRecruit(placed.Name);
+    /// <summary>Whether it has joined the city already, or does not come yet at this hour.</summary>
+    private bool IsGone(PlacedDigimon placed, int hour) => !placed.IsAvailable[hour] || IsGoneRecruit(placed.Name);
 
     private bool IsGoneRecruit(string name) => _details!.Recruits.Any(recruit => recruit.Name == name && (recruit.IsRecruited == true || !recruit.IsAvailable));
 

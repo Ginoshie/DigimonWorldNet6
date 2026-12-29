@@ -153,6 +153,22 @@ public sealed class GameDiscTests
         screen.Digimon.Select(placed => placed.Name).ShouldBe(["Goburimon", "Weedmon", "Agumon"]);
     }
 
+    [TestCase(true, 24)]
+    [TestCase(false, 12)]
+    public void ReadScreen_ShouldTellAtWhichHoursADigimonIsThere_WhenThatDependsOnTheProgress(bool hasJoined, int expectedHours)
+    {
+        // Arrange
+        using FakeDisc disc = new(staysAtNight: true);
+
+        // Act
+        PlacedDigimon goburimon = new GameDisc(disc.Path).ReadScreen(FakeDisc.FIRST_SCREEN, new Progress(trigger => hasJoined && trigger == FakeDisc.AGUMON_TRIGGER, null)).Digimon.Single(placed => placed.Name == "Goburimon");
+
+        // Assert
+        goburimon.Chances.ShouldAllBe(chance => chance == 1);
+        goburimon.IsAvailable.Count(isAvailable => isAvailable).ShouldBe(expectedHours);
+        goburimon.IsAvailable[12].ShouldBeTrue();
+    }
+
     [Test]
     public void ReadScreen_ShouldLeaveOutTheDigimonOfTheIntro_WhateverThePlayerHasDone()
     {
