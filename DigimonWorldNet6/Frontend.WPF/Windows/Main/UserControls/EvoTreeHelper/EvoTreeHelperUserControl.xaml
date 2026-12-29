@@ -96,6 +96,9 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <Canvas Grid.Row="0" Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" VerticalAlignment="Center">
+                        <Canvas.LayoutTransform>
+                            <ScaleTransform ScaleX="0.85" ScaleY="0.85" />
+                        </Canvas.LayoutTransform>
 
                         <!-- Connection lines (rendered behind nodes) -->
                         <ItemsControl ItemsSource="{Binding Connections}">
