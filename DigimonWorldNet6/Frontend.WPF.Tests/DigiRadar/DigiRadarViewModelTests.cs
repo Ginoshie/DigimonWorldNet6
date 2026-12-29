@@ -235,8 +235,8 @@ public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
         // Act & Assert
         UiThread.WaitUntil(() => sut.Residents.Count == 2, "the residents are shown");
         sut.ResidentsHeader.ShouldBe("Residents");
-        sut.Residents.Select(resident => resident.Name).ShouldBe(["Whamon", "Andromon"]);
-        sut.Residents.Select(resident => resident.Details).ShouldBe(["All day", "25% chance"]);
+        sut.Residents.Select(resident => resident.Name).ShouldBe(["Andromon", "Whamon"]);
+        sut.Residents.Select(resident => resident.Details).ShouldBe(["25% chance", "All day"]);
         sut.Enemies.ShouldBeEmpty();
 
         // Act: Whamon is on the map, and the user hides the residents.

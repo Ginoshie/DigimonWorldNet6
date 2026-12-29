@@ -36,11 +36,14 @@ public sealed class ScreenRows(IReadOnlyList<DigimonSpawn> spawns, IReadOnlyList
 
     public List<DigimonRow> CreateEnemies() => spawns
         .Where(spawn => config.ShowEnemies && spawn.IsEnemy && !IsRecruit(spawn.Name))
+        // The script gives another order for the possible progress than for that of the player, so by name it is the same on both pages.
+        .OrderBy(spawn => spawn.Name, StringComparer.Ordinal)
         .Select(spawn => CreateRow(spawn.Name, ToTimeText(spawn), true))
         .ToList();
 
     public List<DigimonRow> CreateResidents() => residents
         .Where(spawn => config.ShowResidents && !IsRecruit(spawn.Name))
+        .OrderBy(spawn => spawn.Name, StringComparer.Ordinal)
         .Select(spawn => CreateRow(spawn.Name, ToTimeText(spawn), false))
         .ToList();
 
