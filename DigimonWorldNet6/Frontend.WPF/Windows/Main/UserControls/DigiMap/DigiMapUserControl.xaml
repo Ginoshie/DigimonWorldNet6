@@ -45,11 +45,20 @@
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Left" Width="480" Margin="10,0,0,0">
                         <radarControls:AndromonNarrator DockPanel.Dock="Top" Margin="0,0,0,8" DataContext="{Binding Andromon}" />
-                        <DockPanel DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="0,0,0,8" Visibility="{Binding HasDisc, Converter={StaticResource TrueToVisibility}}">
-                            <controls:FittingComboBox DockPanel.Dock="Right" TabIndex="2" Margin="0" Padding="5,0,20,0" Style="{StaticResource DefaultComboboxStyle}" ItemsSource="{Binding Periods}" WidestText="19:00 - 7:00" SelectedItem="{Binding SelectedPeriod}" />
-                            <controls:FittingComboBox DockPanel.Dock="Right" TabIndex="1" Margin="0,0,3,0" Padding="5,0,20,0" Style="{StaticResource DefaultComboboxStyle}" ItemsSource="{Binding Screens}" WidestText="Leomon Ancestor's Cave 2" SelectedItem="{Binding SelectedScreen}" />
-                            <controls:FittingComboBox TabIndex="0" Margin="0,0,3,0" Padding="5,0,20,0" Style="{StaticResource DefaultComboboxStyle}" ItemsSource="{Binding Areas}" SelectedItem="{Binding SelectedArea}" />
-                        </DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8" Visibility="{Binding HasDisc, Converter={StaticResource TrueToVisibility}}">
+                            <StackPanel Margin="0,0,3,0">
+                                <TextBlock Text="Area" Style="{StaticResource ListHeaderStyle}" />
+                                <controls:FittingComboBox Margin="0" Padding="5,0,20,0" Style="{StaticResource DefaultComboboxStyle}" ItemsSource="{Binding Areas}" SelectedItem="{Binding SelectedArea}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,3,0">
+                                <TextBlock Text="Screen" Style="{StaticResource ListHeaderStyle}" />
+                                <controls:FittingComboBox Margin="0" Padding="5,0,20,0" Style="{StaticResource DefaultComboboxStyle}" ItemsSource="{Binding Screens}" WidestText="Leomon Ancestor's Cave 2" SelectedItem="{Binding SelectedScreen}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Time" Style="{StaticResource ListHeaderStyle}" />
+                                <controls:FittingComboBox Margin="0" Padding="5,0,20,0" Style="{StaticResource DefaultComboboxStyle}" ItemsSource="{Binding Periods}" WidestText="19:00 - 7:00" SelectedItem="{Binding SelectedPeriod}" />
+                            </StackPanel>
+                        </StackPanel>
                         <ScrollViewer VerticalScrollBarVisibility="Hidden">
                             <StackPanel>
                                 <TextBlock Text="{Binding Message}" Style="{StaticResource NoteStyle}" FontSize="14" />
