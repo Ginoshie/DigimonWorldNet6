@@ -24,16 +24,16 @@ public class EmulatorProcessPickerViewModel : BaseViewModel, IDisposable
     {
         _owner = owner;
 
+        AttachEmulatorProcessCommand = new CommandHandler(AttachEmulatorProcess);
+
+        CancelCommand = new CommandHandler(Cancel);
+
         LoadProcesses();
 
         _memorySyncSubscription = Observable
             .Interval(TimeSpan.FromSeconds(1))
             .ObserveOn(SynchronizationContext.Current!)
             .Subscribe(_ => LoadProcesses());
-
-        AttachEmulatorProcessCommand = new CommandHandler(AttachEmulatorProcess);
-
-        CancelCommand = new CommandHandler(Cancel);
     }
 
     public ObservableCollection<ProcessItemViewModel> Processes { get; } = [];
@@ -65,7 +65,7 @@ public class EmulatorProcessPickerViewModel : BaseViewModel, IDisposable
 
         foreach (Process process in currentProcesses.Where(process => Processes.All(p => p.Process.Id != process.Id)))
         {
-            Processes.Add(new ProcessItemViewModel(process));
+            Processes.Add(new ProcessItemViewModel(process, AttachEmulatorProcessCommand));
         }
     }
 
