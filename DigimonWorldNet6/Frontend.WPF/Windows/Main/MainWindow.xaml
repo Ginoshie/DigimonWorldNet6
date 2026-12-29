@@ -413,7 +413,7 @@
         <Border x:Name="OuterBorderWindow" Grid.Row="2" Grid.Column="1" Background="Transparent" Panel.ZIndex="2">
             <Border CornerRadius="12" BorderBrush="Black" BorderThickness="3" Padding="0" >
                 <Border CornerRadius="9" BorderBrush="#4A9FC5" BorderThickness="3" Padding="0" >
-                    <controls:SlidingPage Position="{Binding LeftPaneViewModelComponent.SelectedPosition}" Page="{Binding CurrentSelectedMainWindowContent}" />
+                    <controls:SlidingPage x:Name="SlidingPage" Position="{Binding LeftPaneViewModelComponent.SelectedPosition}" Page="{Binding CurrentSelectedMainWindowContent}" />
                 </Border>
             </Border>
         </Border>

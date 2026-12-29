@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using DigimonWorld.Frontend.WPF.Windows.Main;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Navigation;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;
 using NUnit.Framework;
@@ -28,6 +29,7 @@ public sealed class PaneTests
     [TearDown]
     public void TearDown()
     {
+        UserConfigurationManager.SetNarratorMode(NarratorMode.Speech);
         _disposables.ForEach(disposable => disposable.Dispose());
         _disposables.Clear();
         UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Auto);
@@ -226,9 +228,77 @@ public sealed class PaneTests
         window.Show();
         double openHeight = window.ActualHeight;
         UiThread.WaitUntil(() => window.ActualHeight < openHeight - 474, "the closed pane takes no space");
+        double closedHeight = window.ActualHeight;
         pane.ToggleBottomPaneCommand.Execute(null);
-        UiThread.WaitUntil(() => window.ActualHeight > openHeight - 1, "the pane has space to open");
+        UiThread.WaitUntil(() => window.ActualHeight > closedHeight + 474, "the pane has space to open");
         window.Close();
+    }
+
+    [Test]
+    public void BottomPane_ShouldOnlyBeThere_WhenThePageUsesTheHistoricEvolutions()
+    {
+        // Arrange
+        MainWindow window = new() { Left = -8000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false };
+        MainWindowViewModel viewModel = (MainWindowViewModel)window.DataContext;
+        NavigationLeftPaneViewModelComponent menu = viewModel.LeftPaneViewModelComponent;
+        HistoricEvolutionsBottomPaneViewModelComponent pane = viewModel.BottomPaneViewModelComponent;
+        pane.PaneEnabled.ShouldBeTrue();
+        window.Show();
+        UiThread.ProcessQueue();
+
+        // Act & Assert
+        foreach (ICommand command in new[] { menu.ShowDigiWikiCommand, menu.ShowDigiRadarCommand, menu.ShowCheatSheetCommand })
+        {
+            command.Execute(null);
+            UiThread.WaitUntil(() => !pane.PaneEnabled, "the page without the pane is shown");
+        }
+
+        UiThread.WaitUntil(() => IsAt(pane.PaneOffset, -525), "the pane is hidden");
+        pane.PaneIsClosed.ShouldBeTrue();
+
+        foreach (ICommand command in new[] { menu.ShowTamerVisionCommand, menu.ShowEvoTreeHelperCommand, menu.ShowEvolutionCalculatorCommand })
+        {
+            command.Execute(null);
+            UiThread.WaitUntil(() => pane.PaneEnabled, "the page with the pane is shown");
+        }
+
+        UiThread.WaitUntil(() => IsAt(pane.PaneOffset, -475), "only the label is shown");
+        window.Close();
+    }
+
+    [Test]
+    public void BottomPane_ShouldWaitForThePage_WhenAnotherPageIsStillSliding()
+    {
+        // Arrange
+        MainWindow window = new() { Left = -8000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false };
+        MainWindowViewModel viewModel = (MainWindowViewModel)window.DataContext;
+        window.Show();
+        UiThread.ProcessQueue();
+        viewModel.LeftPaneViewModelComponent.ShowTamerVisionCommand.Execute(null);
+
+        // Act
+        viewModel.LeftPaneViewModelComponent.ShowDigiWikiCommand.Execute(null);
+
+        // Assert
+        viewModel.BottomPaneViewModelComponent.PaneEnabled.ShouldBeTrue();
+        UiThread.WaitUntil(() => !viewModel.BottomPaneViewModelComponent.PaneEnabled, "the pane leaves with the page");
+        window.Close();
+    }
+
+    [Test]
+    public void OpenBottomPane_ShouldComeBackClosed_WhenItWasHidden()
+    {
+        // Arrange
+        HistoricEvolutionsBottomPaneViewModelComponent sut = Track(new HistoricEvolutionsBottomPaneViewModelComponent());
+        sut.ToggleBottomPaneCommand.Execute(null);
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, -12), "the pane is open");
+
+        // Act & Assert
+        sut.PaneEnabled = false;
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, -525), "the pane is hidden");
+        sut.PaneEnabled = true;
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, -475), "only the label is shown");
+        sut.PaneIsOpen.ShouldBeFalse();
     }
 
     [Test]

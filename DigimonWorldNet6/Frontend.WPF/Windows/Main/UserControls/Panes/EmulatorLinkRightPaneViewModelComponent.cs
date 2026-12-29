@@ -2,7 +2,6 @@ using System;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
-using System.Threading;
 using System.Windows.Input;
 using System.Windows.Media;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
@@ -23,8 +22,6 @@ public class EmulatorLinkRightPaneViewModelComponent : PaneBaseViewModel, IDispo
 
     public EmulatorLinkRightPaneViewModelComponent()
     {
-        SynchronizationContext uiSynchronizationContext = SynchronizationContext.Current!;
-
         ToggleRightPaneCommand = new CommandHandler(ToggleRightPane);
 
         EmulatorLinkSyncModeIsManual = UserConfigurationManager.EmulatorLinkConfig.EmulatorLinkSyncMode == EmulatorLinkSyncMode.Manual;
@@ -40,7 +37,7 @@ public class EmulatorLinkRightPaneViewModelComponent : PaneBaseViewModel, IDispo
             .Merge(this.WhenAnyValue(x => x.PaneEnabled))
             .Select(_ => GetTargetOffset())
             .DistinctUntilChanged()
-            .Select(targetOffset => AnimateOffset(PaneOffset, targetOffset).ObserveOn(uiSynchronizationContext))
+            .Select(targetOffset => AnimateOffset(PaneOffset, targetOffset))
             .Switch()
             .Subscribe(v => ShowPaneAt(v))
             .DisposeWith(_disposable);

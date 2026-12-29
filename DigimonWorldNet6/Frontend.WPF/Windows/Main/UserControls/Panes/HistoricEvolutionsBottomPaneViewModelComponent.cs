@@ -6,6 +6,7 @@ using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using DigimonWorld.Frontend.WPF.Controls;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
 using ReactiveUI;
 using Shared.Enums;
@@ -14,21 +15,17 @@ using Shared.Services.Events;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;
 
-public class HistoricEvolutionsBottomPaneViewModelComponent : PaneBaseViewModel, IDisposable
+public class HistoricEvolutionsBottomPaneViewModelComponent : BottomPaneBaseViewModel
 {
-    private const double PANEL_OPENED_X_OFFSET = -12;
-    private const double PANEL_CLOSED_X_OFFSET = -475;
+    private const double PANE_HEIGHT = 475;
     private const double EMULATOR_SYNC_BUTTON_SECTION_OPENED_X_OFFSET = -12;
     private const double EMULATOR_SYNC_BUTTON_SECTION_CLOSED_X_OFFSET = -65;
 
-    private readonly CompositeDisposable _disposable;
     private readonly SynchronizationContext _uiSynchronizationContext;
 
-    public HistoricEvolutionsBottomPaneViewModelComponent()
+    public HistoricEvolutionsBottomPaneViewModelComponent() : base(true, PANE_HEIGHT, false)
     {
         _uiSynchronizationContext = SynchronizationContext.Current!;
-
-        ToggleBottomPaneCommand = new CommandHandler(ToggleBottomPane);
 
         SignalSyncFreshStageHistoricEvolutionsCommand = new CommandHandler(SignalSyncFreshStageHistoricEvolutions);
         SignalSyncInTrainingStageHistoricEvolutionsCommand = new CommandHandler(SignalSyncInTrainingStageHistoricEvolutions);
@@ -37,36 +34,23 @@ public class HistoricEvolutionsBottomPaneViewModelComponent : PaneBaseViewModel,
         SignalSyncUltimateStageHistoricEvolutionsCommand = new CommandHandler(SignalSyncUltimateStageHistoricEvolutions);
         SignalSyncAllStagesHistoricEvolutionsCommand = new CommandHandler(SignalSyncAllStagesHistoricEvolutions);
 
-        _disposable = new CompositeDisposable(
-            EmulatorLinkEventHub.EmulatorConnectedObservable.Subscribe(OnEmulatorConnectedChanged),
-            EmulatorLinkEventHub.EmulatorLinkSyncModeChangedObservable.Subscribe(UpdateEmulatorLinkSyncMode),
-            _memorySyncDisposable
-        );
-
-        PaneOffset = PaneIsOpen ? PANEL_OPENED_X_OFFSET : PANEL_CLOSED_X_OFFSET;
-
-        this.WhenAnyValue(x => x.PaneIsOpen)
-            .Select(paneIsOpen => paneIsOpen ? PANEL_OPENED_X_OFFSET : PANEL_CLOSED_X_OFFSET)
-            .DistinctUntilChanged()
-            .Select(targetOffset => AnimateOffset(PaneOffset, targetOffset).ObserveOn(_uiSynchronizationContext))
-            .Switch()
-            .Subscribe(v => ShowPaneAt(v))
-            .DisposeWith(_disposable);
+        Disposables.Add(EmulatorLinkEventHub.EmulatorConnectedObservable.Subscribe(OnEmulatorConnectedChanged));
+        Disposables.Add(EmulatorLinkEventHub.EmulatorLinkSyncModeChangedObservable.Subscribe(UpdateEmulatorLinkSyncMode));
+        Disposables.Add(_memorySyncDisposable);
 
         EmulatorButtonSectionOffset = EmulatorSyncButtonSectionIsOpen ? EMULATOR_SYNC_BUTTON_SECTION_OPENED_X_OFFSET : EMULATOR_SYNC_BUTTON_SECTION_CLOSED_X_OFFSET;
 
         this.WhenAnyValue(x => x.EmulatorSyncButtonSectionIsOpen)
             .Select(emulatorSyncButtonSectionIsOpen => emulatorSyncButtonSectionIsOpen ? EMULATOR_SYNC_BUTTON_SECTION_OPENED_X_OFFSET : EMULATOR_SYNC_BUTTON_SECTION_CLOSED_X_OFFSET)
             .DistinctUntilChanged()
-            .Select(targetOffset => AnimateOffset(EmulatorButtonSectionOffset, targetOffset).ObserveOn(_uiSynchronizationContext))
+            .Select(targetOffset => AnimateOffset(EmulatorButtonSectionOffset, targetOffset, PaneEnabled ? ANIMATION_DURATION_IN_MS : SlidingPage.SlideDuration.TotalMilliseconds))
             .Switch()
             .Subscribe(v => EmulatorButtonSectionOffset = v)
-            .DisposeWith(_disposable);
+            .DisposeWith(Disposables);
 
         EmulatorLinkSyncMode = UserConfigurationManager.EmulatorLinkConfig.EmulatorLinkSyncMode;
     }
 
-    public ICommand ToggleBottomPaneCommand { get; }
     public ICommand SignalSyncFreshStageHistoricEvolutionsCommand { get; }
 
     public ICommand SignalSyncInTrainingStageHistoricEvolutionsCommand { get; }
@@ -78,40 +62,6 @@ public class HistoricEvolutionsBottomPaneViewModelComponent : PaneBaseViewModel,
     public ICommand SignalSyncUltimateStageHistoricEvolutionsCommand { get; }
 
     public ICommand SignalSyncAllStagesHistoricEvolutionsCommand { get; }
-
-    public bool PaneIsOpen
-    {
-        get;
-        private set
-        {
-            if (!SetField(ref field, value))
-            {
-                return;
-            }
-
-            if (value)
-            {
-                _ = NotifyEmulatorSyncButtonSectionDelayedAsync();
-            }
-            else
-            {
-                OnPropertyChanged(nameof(EmulatorSyncButtonSectionIsOpen));
-            }
-        }
-    }
-
-    public double PaneOffset
-    {
-        get;
-        private set => SetField(ref field, value);
-    }
-
-    /// <summary>A closed pane takes no space in the window: a smaller window is drawn faster. At the start it still does, so the window opens where all panes fit.</summary>
-    public bool PaneIsClosed
-    {
-        get;
-        private set => SetField(ref field, value);
-    }
 
     public double EmulatorButtonSectionOffset
     {
@@ -143,14 +93,18 @@ public class HistoricEvolutionsBottomPaneViewModelComponent : PaneBaseViewModel,
         set => SetField(ref field, value);
     }
 
-    public bool EmulatorSyncButtonSectionIsOpen => PaneIsOpen && EmulatorConnected && EmulatorLinkSyncMode == EmulatorLinkSyncMode.Manual;
+    public bool EmulatorSyncButtonSectionIsOpen => PaneEnabled && PaneIsOpen && EmulatorConnected && EmulatorLinkSyncMode == EmulatorLinkSyncMode.Manual;
 
-    private void ToggleBottomPane() => PaneIsOpen = !PaneIsOpen;
-
-    private void ShowPaneAt(double offset)
+    protected override void OnPaneChanged()
     {
-        PaneIsClosed = offset < PANEL_CLOSED_X_OFFSET + 0.5;
-        PaneOffset = offset;
+        if (PaneEnabled && PaneIsOpen)
+        {
+            _ = NotifyEmulatorSyncButtonSectionDelayedAsync();
+        }
+        else
+        {
+            OnPropertyChanged(nameof(EmulatorSyncButtonSectionIsOpen));
+        }
     }
 
     private void SignalSyncFreshStageHistoricEvolutions() => HistoricEvolutionEventHub.SignalSyncFreshStageHistoricEvolutions();
@@ -236,6 +190,4 @@ public class HistoricEvolutionsBottomPaneViewModelComponent : PaneBaseViewModel,
     }
 
     private void StopMemorySync() => _memorySyncDisposable.Disposable = null;
-
-    public void Dispose() => _disposable.Dispose();
 }

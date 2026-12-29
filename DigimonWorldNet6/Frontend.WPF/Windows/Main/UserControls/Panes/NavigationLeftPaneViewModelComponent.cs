@@ -1,7 +1,6 @@
 using System;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
-using System.Threading;
 using System.Windows.Controls;
 using System.Windows.Input;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
@@ -40,7 +39,6 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
     public NavigationLeftPaneViewModelComponent(Action<UserControl> setCurrentSelectedMainWindowContent)
     {
-        SynchronizationContext uiSynchronizationContext = SynchronizationContext.Current!;
 
         _setCurrentSelectedMainWindowContent = setCurrentSelectedMainWindowContent;
         ToggleLeftPaneCommand = new CommandHandler(ToggleLeftPane);
@@ -63,7 +61,7 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
             this.WhenAnyValue(x => x.PaneIsOpen)
                 .Select(paneIsOpen => paneIsOpen ? PANEL_OPENED_X_OFFSET : PANEL_CLOSED_X_OFFSET)
                 .DistinctUntilChanged()
-                .Select(targetOffset => AnimateOffset(PaneOffset, targetOffset).ObserveOn(uiSynchronizationContext))
+                .Select(targetOffset => AnimateOffset(PaneOffset, targetOffset))
                 .Switch()
                 .Subscribe(v => PaneOffset = v));
     }
@@ -107,6 +105,9 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
     public bool EvoTreeHelperIsSelected => SelectedPosition == EVO_TREE_HELPER_POSITION;
     public bool DigiRadarIsSelected => SelectedPosition == DIGI_RADAR_POSITION;
     public bool CheatSheetIsSelected => SelectedPosition == CHEAT_SHEET_POSITION;
+
+    /// <summary>These pages show which evolution the Digimon gets, and that depends on the ones the player had before.</summary>
+    public bool UsesHistoricEvolutions => EvolutionCalculatorIsSelected || TamerVisionIsSelected || EvoTreeHelperIsSelected;
 
     private void ShowEvolutionCalculator() => Show(EVOLUTION_CALCULATOR_POSITION, _evolutionCalculatorUserControl.Value);
 

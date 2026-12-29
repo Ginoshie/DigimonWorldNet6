@@ -14,6 +14,14 @@ public partial class MainWindow
 
         DataContext = _viewModel;
 
+        SlidingPage.PageShown += _ => _viewModel.ShowPanes();
+
+        WindowTransparency.Apply(
+            this,
+            OuterBorderWindow,
+            [_viewModel, _viewModel.LeftPaneViewModelComponent, _viewModel.RightPaneViewModelComponent, _viewModel.BottomPaneViewModelComponent],
+            [nameof(MainWindowViewModel.ClockTime), nameof(MainWindowViewModel.ClockRotationAngle)]);
+
         Closed += MainWindow_Closed;
     }
 

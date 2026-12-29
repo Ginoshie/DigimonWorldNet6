@@ -54,7 +54,7 @@ public class MainWindowViewModel : BaseWindowViewModel, IDisposable
             _clockAnimationSubscription
         );
 
-        LeftPaneViewModelComponent = new NavigationLeftPaneViewModelComponent(uc => CurrentSelectedMainWindowContent = uc);
+        LeftPaneViewModelComponent = new NavigationLeftPaneViewModelComponent(page => CurrentSelectedMainWindowContent = page);
 
         CurrentSelectedMainWindowContent = LeftPaneViewModelComponent.InitialContent;
 
@@ -110,6 +110,9 @@ public class MainWindowViewModel : BaseWindowViewModel, IDisposable
         get;
         private set => SetField(ref field, value);
     } = CLOCK_HIDDEN_OFFSET;
+
+    /// <summary>Shows the pane that the page uses. It moves together with the page, so this is for the moment it starts to slide in.</summary>
+    public void ShowPanes() => BottomPaneViewModelComponent.PaneEnabled = LeftPaneViewModelComponent.UsesHistoricEvolutions;
 
     private void AnimateClockOffset(double target)
     {

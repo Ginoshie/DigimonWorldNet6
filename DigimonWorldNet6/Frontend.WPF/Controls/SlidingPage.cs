@@ -39,6 +39,9 @@ public sealed class SlidingPage : Grid
         Children.Add(new Canvas { Children = { _oldPage } });
     }
 
+    /// <summary>A page starts to slide in. That is later than when it was chosen, when another one was still sliding.</summary>
+    public event Action<FrameworkElement?>? PageShown;
+
     public FrameworkElement? Page
     {
         get => (FrameworkElement?)GetValue(PageProperty);
@@ -52,8 +55,10 @@ public sealed class SlidingPage : Grid
         set => SetValue(PositionProperty, value);
     }
 
-    private static TimeSpan SlideDuration => TimeSpan.FromMilliseconds(UserConfigurationManager.GeneralConfig.SlideSpeed switch
+    /// <summary>Zero when the pages do not slide.</summary>
+    public static TimeSpan SlideDuration => TimeSpan.FromMilliseconds(UserConfigurationManager.GeneralConfig.SlideSpeed switch
     {
+        _ when !SystemParameters.ClientAreaAnimation => 0,
         SlideSpeed.Slow => 800,
         SlideSpeed.Fast => 300,
         SlideSpeed.Instant => 0,
@@ -73,9 +78,10 @@ public sealed class SlidingPage : Grid
         TimeSpan duration = SlideDuration;
 
         // A page without a size is not drawn yet, so there is nothing to slide out.
-        if (_page.Content is not FrameworkElement { ActualWidth: > 0 } oldPage || duration == TimeSpan.Zero || !IsVisible || !SystemParameters.ClientAreaAnimation)
+        if (_page.Content is not FrameworkElement { ActualWidth: > 0 } oldPage || duration == TimeSpan.Zero || !IsVisible)
         {
             _page.Content = Page;
+            PageShown?.Invoke(Page);
             return;
         }
 
@@ -99,6 +105,9 @@ public sealed class SlidingPage : Grid
             _oldMovement.BeginAnimation(TranslateTransform.XProperty, slideOut);
             _movement.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, duration) { EasingFunction = slideOut.EasingFunction });
         });
+
+        // After the page, so what moves along with it starts in the same frame and not one earlier.
+        PageShown?.Invoke(Page);
     }
 
     private static void Move(TranslateTransform transform, double x)
