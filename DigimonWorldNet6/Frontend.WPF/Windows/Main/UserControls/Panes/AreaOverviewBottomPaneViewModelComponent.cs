@@ -2,12 +2,12 @@ using System;
 using System.Reactive.Disposables.Fluent;
 using System.Windows;
 using System.Windows.Controls;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiMap;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using ReactiveUI;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;
 
-/// <summary>The pictures of all screens of the area on the Digi-Map, so the user sees which one to choose.</summary>
+/// <summary>The pictures of all screens of the area on the Digi-Radar, so the user sees which one to choose.</summary>
 public sealed class AreaOverviewBottomPaneViewModelComponent : BottomPaneBaseViewModel
 {
     // As high as the monitor has room for below the page, so the pictures are as large as possible.
@@ -21,7 +21,7 @@ public sealed class AreaOverviewBottomPaneViewModelComponent : BottomPaneBaseVie
 
     public AreaOverviewBottomPaneViewModelComponent() : base(false, _paneHeight, true)
     {
-        this.WhenAnyValue(x => x.DigiMapIsShown, x => x.DigiMap!.HasDisc, (isShown, hasDisc) => isShown && hasDisc)
+        this.WhenAnyValue(x => x.DigiRadarIsShown, x => x.DigiRadar!.HasDisc, (isShown, hasDisc) => isShown && hasDisc)
             .Subscribe(isEnabled => PaneEnabled = isEnabled)
             .DisposeWith(Disposables);
     }
@@ -34,38 +34,38 @@ public sealed class AreaOverviewBottomPaneViewModelComponent : BottomPaneBaseVie
     /// <summary>Takes the space of the closed pane out of the window.</summary>
     public Thickness ClosedMargin => new(0, 0, 0, -_paneHeight);
 
-    /// <summary>Null until the user opens the Digi-Map.</summary>
-    public DigiMapViewModel? DigiMap
+    /// <summary>Null until the user opens the Digi-Radar.</summary>
+    public DigiRadarViewModel? DigiRadar
     {
         get;
         private set => SetField(ref field, value);
     }
 
-    public bool DigiMapIsShown
+    public bool DigiRadarIsShown
     {
         get;
         private set => SetField(ref field, value);
     }
 
-    /// <summary>Before the user opens the Digi-Map.</summary>
-    public void Prepare(DigiMapUserControl page)
+    /// <summary>Before the user opens the Digi-Radar.</summary>
+    public void Prepare(DigiRadarUserControl page)
     {
-        DigiMap = (DigiMapViewModel)page.DataContext;
-        DigiMap.IsShown = DigiMapIsShown;
+        DigiRadar = (DigiRadarViewModel)page.DataContext;
+        DigiRadar.IsShown = DigiRadarIsShown;
     }
 
     public void ShowPage(UserControl page)
     {
-        DigiMapIsShown = page is DigiMapUserControl;
+        DigiRadarIsShown = page is DigiRadarUserControl;
 
-        if (DigiMapIsShown)
+        if (DigiRadarIsShown)
         {
-            DigiMap = (DigiMapViewModel)page.DataContext;
+            DigiRadar = (DigiRadarViewModel)page.DataContext;
         }
 
-        if (DigiMap != null)
+        if (DigiRadar != null)
         {
-            DigiMap.IsShown = DigiMapIsShown;
+            DigiRadar.IsShown = DigiRadarIsShown;
         }
     }
 }

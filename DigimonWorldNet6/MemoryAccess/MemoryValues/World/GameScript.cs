@@ -138,35 +138,6 @@ public sealed class GameScript(byte[] script)
         return (conditions, position + 2);
     }
 
-    /// <returns>Where the script goes on, or null when it depends on something else than triggers and variables, like the money of the player.</returns>
-    public int? EvaluateIf(int position, Func<int, bool> isTriggerSet, Func<byte, byte> readVariable)
-    {
-        (List<ScriptCondition> conditions, int end) = ReadIf(position);
-        bool result = false;
-
-        foreach (ScriptCondition condition in conditions)
-        {
-            if (condition.IsJump)
-            {
-                if (result == condition.JumpsWhen)
-                {
-                    return condition.Argument;
-                }
-
-                continue;
-            }
-
-            if (condition.IsMet(isTriggerSet, readVariable) is not { } isMet)
-            {
-                return null;
-            }
-
-            result = condition.Combine(result, isMet);
-        }
-
-        return end;
-    }
-
     // A text can have an empty character in the middle. Then another character follows, which is never the number of a command.
     private int FindEndOfText(int position)
     {

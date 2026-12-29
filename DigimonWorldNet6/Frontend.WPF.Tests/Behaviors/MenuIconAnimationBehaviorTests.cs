@@ -20,7 +20,6 @@ public sealed class MenuIconAnimationBehaviorTests
         CreateCase(() => new TamerVisionNavigationButton()),
         CreateCase(() => new EvoTreeHelperNavigationButton()),
         CreateCase(() => new DigiRadarNavigationButton()),
-        CreateCase(() => new DigiMapNavigationButton()),
         CreateCase(() => new CheatSheetNavigationButton())
     ];
 

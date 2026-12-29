@@ -29,7 +29,7 @@ public partial class MainWindow
     }
 
     // The window is on the screen first, so this does not make the start slower.
-    private void MainWindow_ContentRendered(object? sender, EventArgs e) => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, _viewModel.PrepareDigiMap);
+    private void MainWindow_ContentRendered(object? sender, EventArgs e) => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, _viewModel.PrepareDigiRadar);
 
     private void MainWindow_Closed(object? sender, EventArgs e)
     {

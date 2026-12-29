@@ -115,7 +115,7 @@ public class MainWindowViewModel : BaseWindowViewModel, IDisposable
         private set => SetField(ref field, value);
     } = CLOCK_HIDDEN_OFFSET;
 
-    public void PrepareDigiMap() => AreaOverviewPaneViewModelComponent.Prepare(LeftPaneViewModelComponent.PrepareDigiMap());
+    public void PrepareDigiRadar() => AreaOverviewPaneViewModelComponent.Prepare(LeftPaneViewModelComponent.PrepareDigiRadar());
 
     /// <summary>Shows the panes that the page uses. They move together with the page, so this is for the moment it starts to slide in.</summary>
     public void ShowPanes(UserControl page)

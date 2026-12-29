@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiMap;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;
 

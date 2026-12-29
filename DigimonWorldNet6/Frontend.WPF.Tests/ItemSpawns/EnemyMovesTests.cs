@@ -20,16 +20,13 @@ public sealed class EnemyMovesTests
     private const byte FIRE = 0;
 
     private FakeRam _ram = null!;
+    private List<(int Digimon, IReadOnlyList<byte> Animations)> _enemies = null!;
 
     [SetUp]
     public void SetUp()
     {
         _ram = new FakeRam();
-
-        for (int place = 0; place < 8; place++)
-        {
-            _ram.WriteInt16(0x13CB50 + place * 196, -1);
-        }
+        _enemies = [];
 
         WriteMove(POISON_CLAW, "Poison Claw\0"u8, FILTH);
         WriteMove(DANGER_STING, "Danger Sting\0"u8, FILTH);
@@ -52,10 +49,10 @@ public sealed class EnemyMovesTests
     public void Read_ShouldGiveTheChanceOfTheSpecialty_WhenThePartnerCanLearnTheMove()
     {
         // Arrange
-        WriteEnemy(0, 48);
+        AddEnemy(48);
 
         // Act & Assert
-        EnemyMoves.Read(_ram, FakeRam.Psx).ShouldBe([new EnemyMove("Dokunemon", "Poison Claw", MoveStatus.CanLearn, 20)]);
+        Read().ShouldBe([new EnemyMove("Dokunemon", "Poison Claw", MoveStatus.CanLearn, 20)]);
     }
 
     // Spit Fire is in the list of the partner, but not one of its specialties. For Danger Sting it is the other way around.
@@ -64,39 +61,37 @@ public sealed class EnemyMovesTests
     public void Read_ShouldGiveCannotLearn_WhenTheMoveDoesNotFitThePartner(byte animation, string name)
     {
         // Arrange
-        WriteEnemy(0, animation);
+        AddEnemy(animation);
 
         // Act & Assert
-        EnemyMoves.Read(_ram, FakeRam.Psx).ShouldBe([new EnemyMove("Dokunemon", name, MoveStatus.CannotLearn, 0)]);
+        Read().ShouldBe([new EnemyMove("Dokunemon", name, MoveStatus.CannotLearn, 0)]);
     }
 
     [Test]
     public void Read_ShouldGiveLearned_WhenThePartnerKnowsTheMove()
     {
         // Arrange
-        WriteEnemy(0, 48);
+        AddEnemy(48);
         _ram.WriteByte(0x155800 + POISON_CLAW / 8, 1 << POISON_CLAW % 8);
 
         // Act & Assert
-        EnemyMoves.Read(_ram, FakeRam.Psx).ShouldBe([new EnemyMove("Dokunemon", "Poison Claw", MoveStatus.Learned, 0)]);
+        Read().ShouldBe([new EnemyMove("Dokunemon", "Poison Claw", MoveStatus.Learned, 0)]);
     }
 
     [Test]
     public void Read_ShouldGiveEveryMoveOnce_WhenThereAreMoreOfTheSameDigimon()
     {
         // Arrange: the second one also has a finisher.
-        WriteEnemy(0, 46, 48);
-        WriteEnemy(3, 48, 47, 49);
+        AddEnemy(46, 48);
+        AddEnemy(48, 47, 49);
 
         // Act & Assert: the ones that can be learned come first.
-        EnemyMoves.Read(_ram, FakeRam.Psx).Select(move => move.Name).ShouldBe(["Poison Claw", "Spit Fire", "Danger Sting"]);
+        Read().Select(move => move.Name).ShouldBe(["Poison Claw", "Spit Fire", "Danger Sting"]);
     }
 
-    private void WriteEnemy(int place, params byte[] animations)
-    {
-        _ram.WriteInt16(0x13CB50 + place * 196, DOKUNEMON);
-        Write(0x15586C + place * 104, [.. animations, .. Enumerable.Repeat((byte)0xFF, 4 - animations.Length)]);
-    }
+    private List<EnemyMove> Read() => EnemyMoves.Read(_ram, FakeRam.Psx, _enemies, EnemyMoves.ReadPartner(_ram, FakeRam.Psx));
+
+    private void AddEnemy(params byte[] animations) => _enemies.Add((DOKUNEMON, animations));
 
     private void WriteMove(int move, ReadOnlySpan<byte> name, byte specialty)
     {

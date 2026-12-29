@@ -30,7 +30,6 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     private readonly EmulatorLinkConfigurationSection _emulatorLinkConfigurationSection = new();
     private readonly TamerVisionConfigurationSection _tamerVisionConfigurationSection = new();
     private readonly DigiRadarConfigurationSection _digiRadarConfigurationSection = new();
-    private readonly DigiMapConfigurationSection _digiMapConfigurationSection = new();
 
     private GameVariant _gameVariant;
     private UserControl _currentSelectedSettingCategoryUserControl;
@@ -50,7 +49,6 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
         ShowEmulatorLinkConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _emulatorLinkConfigurationSection);
         ShowTamerVisionConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _tamerVisionConfigurationSection);
         ShowDigiRadarConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _digiRadarConfigurationSection);
-        ShowDigiMapConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _digiMapConfigurationSection);
 
         SetSlideSpeedSlowCommand = new CommandHandler(() => SlideSpeed = SlideSpeed.Slow);
         SetSlideSpeedMediumCommand = new CommandHandler(() => SlideSpeed = SlideSpeed.Medium);
@@ -96,17 +94,24 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
         DigiRadarConfig digiRadarConfig = UserConfigurationManager.DigiRadarConfig;
         DigiRadarOptions =
         [
-            .. CreateScreenOptions(digiRadarConfig),
-            new ShowHideOption("Charge areas:", digiRadarConfig.ShowChargeAreas, isShown => digiRadarConfig.ShowChargeAreas = isShown)
-        ];
-
-        DigiMapConfig digiMapConfig = UserConfigurationManager.DigiMapConfig;
-        DigiMapOptions =
-        [
-            .. CreateScreenOptions(digiMapConfig),
-            new ShowHideOption("Missing residents:", digiMapConfig.ShowUnrecruitedResidents, isShown => digiMapConfig.ShowUnrecruitedResidents = isShown),
-            new ShowHideOption("Walking routes:", digiMapConfig.ShowRoutes, isShown => digiMapConfig.ShowRoutes = isShown),
-            new ShowHideOption("Sync screen:", digiMapConfig.SyncScreen, isOn => digiMapConfig.SyncScreen = isOn, "ON", "OFF")
+            new ShowHideOption("Player:", digiRadarConfig.ShowPlayer, isShown => digiRadarConfig.ShowPlayer = isShown),
+            new ShowHideOption("Items:", digiRadarConfig.ShowItems, isShown => digiRadarConfig.ShowItems = isShown),
+            new ShowHideOption("Recruits:", digiRadarConfig.ShowRecruits, isShown => digiRadarConfig.ShowRecruits = isShown),
+            new ShowHideOption("Residents:", digiRadarConfig.ShowResidents, isShown => digiRadarConfig.ShowResidents = isShown),
+            new ShowHideOption("Missing residents:", digiRadarConfig.ShowUnrecruitedResidents, isShown => digiRadarConfig.ShowUnrecruitedResidents = isShown),
+            new ShowHideOption("Enemies:", digiRadarConfig.ShowEnemies, isShown => digiRadarConfig.ShowEnemies = isShown),
+            new TickBoxesOption("Labels on map:",
+            [
+                new TickBoxOption("Items", digiRadarConfig.ShowItemLabels, isTicked => digiRadarConfig.ShowItemLabels = isTicked),
+                new TickBoxOption("Recruits", digiRadarConfig.ShowRecruitLabels, isTicked => digiRadarConfig.ShowRecruitLabels = isTicked),
+                new TickBoxOption("Residents", digiRadarConfig.ShowResidentLabels, isTicked => digiRadarConfig.ShowResidentLabels = isTicked),
+                new TickBoxOption("Enemies", digiRadarConfig.ShowEnemyLabels, isTicked => digiRadarConfig.ShowEnemyLabels = isTicked)
+            ]),
+            new ShowHideOption("Spawn chances:", digiRadarConfig.ShowPercentages, isShown => digiRadarConfig.ShowPercentages = isShown),
+            new ShowHideOption("Learnable moves:", digiRadarConfig.ShowLearnableMoves, isShown => digiRadarConfig.ShowLearnableMoves = isShown),
+            new ShowHideOption("Unlearnable moves:", digiRadarConfig.ShowUnlearnableMoves, isShown => digiRadarConfig.ShowUnlearnableMoves = isShown),
+            new ShowHideOption("Walking routes:", digiRadarConfig.ShowRoutes, isShown => digiRadarConfig.ShowRoutes = isShown),
+            new ShowHideOption("Sync screen:", digiRadarConfig.SyncScreen, isOn => digiRadarConfig.SyncScreen = isOn, "ON", "OFF")
         ];
 
         _currentSelectedSettingCategoryUserControl = _homeConfigurationSection;
@@ -132,7 +137,6 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     public bool EmulatorLinkConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(EmulatorLinkConfigurationSection);
     public bool TamerVisionConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(TamerVisionConfigurationSection);
     public bool DigiRadarConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(DigiRadarConfigurationSection);
-    public bool DigiMapConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(DigiMapConfigurationSection);
 
     #endregion
 
@@ -294,12 +298,6 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
 
     #endregion
 
-    #region Digi-Map Properties
-
-    public IReadOnlyList<IConfigurationOption> DigiMapOptions { get; }
-
-    #endregion
-
     #region Current UserControl
 
     public UserControl CurrentSelectedSettingCategoryUserControl
@@ -318,7 +316,6 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
             OnPropertyChanged(nameof(EmulatorLinkConfigurationSectionIsSelected));
             OnPropertyChanged(nameof(TamerVisionConfigurationSectionIsSelected));
             OnPropertyChanged(nameof(DigiRadarConfigurationSectionIsSelected));
-            OnPropertyChanged(nameof(DigiMapConfigurationSectionIsSelected));
         }
     }
 
@@ -336,7 +333,6 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     public ICommand ShowEmulatorLinkConfigurationSectionCommand { get; }
     public ICommand ShowTamerVisionConfigurationSectionCommand { get; }
     public ICommand ShowDigiRadarConfigurationSectionCommand { get; }
-    public ICommand ShowDigiMapConfigurationSectionCommand { get; }
     public ICommand SetSlideSpeedSlowCommand { get; }
     public ICommand SetSlideSpeedMediumCommand { get; }
     public ICommand SetSlideSpeedFastCommand { get; }
@@ -373,26 +369,6 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     #endregion
 
     #region Methods
-
-    /// <summary>The settings that the Digi-Radar and the Digi-Map both have.</summary>
-    private static IEnumerable<IConfigurationOption> CreateScreenOptions(ScreenConfig config) =>
-    [
-        new ShowHideOption("Player:", config.ShowPlayer, isShown => config.ShowPlayer = isShown),
-        new ShowHideOption("Items:", config.ShowItems, isShown => config.ShowItems = isShown),
-        new ShowHideOption("Recruits:", config.ShowRecruits, isShown => config.ShowRecruits = isShown),
-        new ShowHideOption("Residents:", config.ShowResidents, isShown => config.ShowResidents = isShown),
-        new ShowHideOption("Enemies:", config.ShowEnemies, isShown => config.ShowEnemies = isShown),
-        new TickBoxesOption("Labels on map:",
-        [
-            new TickBoxOption("Items", config.ShowItemLabels, isTicked => config.ShowItemLabels = isTicked),
-            new TickBoxOption("Recruits", config.ShowRecruitLabels, isTicked => config.ShowRecruitLabels = isTicked),
-            new TickBoxOption("Residents", config.ShowResidentLabels, isTicked => config.ShowResidentLabels = isTicked),
-            new TickBoxOption("Enemies", config.ShowEnemyLabels, isTicked => config.ShowEnemyLabels = isTicked)
-        ]),
-        new ShowHideOption("Spawn chances:", config.ShowPercentages, isShown => config.ShowPercentages = isShown),
-        new ShowHideOption("Learnable moves:", config.ShowLearnableMoves, isShown => config.ShowLearnableMoves = isShown),
-        new ShowHideOption("Unlearnable moves:", config.ShowUnlearnableMoves, isShown => config.ShowUnlearnableMoves = isShown)
-    ];
 
     private void SetNarratorMode(NarratorMode mode)
     {
@@ -517,20 +493,17 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
             TamerVisionEvoResultMaskIsAnonymous ? EvoResultMask.Anonymous :
             EvoResultMask.None);
 
-        UserConfigurationManager.ChangeDigiRadarConfig(_ => Apply(DigiRadarOptions));
-        UserConfigurationManager.ChangeDigiMapConfig(_ => Apply(DigiMapOptions));
+        UserConfigurationManager.ChangeDigiRadarConfig(_ =>
+        {
+            foreach (IConfigurationOption option in DigiRadarOptions)
+            {
+                option.Apply();
+            }
+        });
 
         UserConfigurationManager.SaveConfiguration();
 
         _window.Close();
-
-        static void Apply(IReadOnlyList<IConfigurationOption> options)
-        {
-            foreach (IConfigurationOption option in options)
-            {
-                option.Apply();
-            }
-        }
     }
 
     // The player has buttons of its own, so it only gets the settings that changed.

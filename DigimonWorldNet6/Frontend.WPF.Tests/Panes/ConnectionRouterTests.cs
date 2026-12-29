@@ -1,5 +1,5 @@
 using System.Windows;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiMap;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;
 using MemoryAccess.Disc;
 using NUnit.Framework;

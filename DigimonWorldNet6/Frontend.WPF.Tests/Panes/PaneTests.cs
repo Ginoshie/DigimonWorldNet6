@@ -4,11 +4,10 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using DigimonWorld.Frontend.WPF.Windows.Main;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiMap;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Navigation;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;
-using Frontend.WPF.Tests.DigiMap;
+using Frontend.WPF.Tests.DigiRadar;
 using NUnit.Framework;
 using Shared.Enums;
 using Shared.Services;
@@ -57,14 +56,14 @@ public sealed class PaneTests
     {
         // Arrange
         NavigationLeftPaneViewModelComponent sut = Track(new NavigationLeftPaneViewModelComponent(_ => { }));
-        sut.PaneOffset.ShouldBe(232);
+        sut.PaneOffset.ShouldBe(120);
 
         // Act & Assert
         sut.ToggleLeftPaneCommand.Execute(null);
         UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 12), "the pane is open");
 
         sut.ToggleLeftPaneCommand.Execute(null);
-        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 232), "the pane is closed");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 120), "the pane is closed");
     }
 
     [Test]
@@ -85,7 +84,7 @@ public sealed class PaneTests
 
         // Act
         sut.ToggleLeftPaneCommand.Execute(null);
-        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 232), "the pane is closed");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 120), "the pane is closed");
 
         // Assert
         offsets.ShouldBeInOrder();
@@ -102,7 +101,6 @@ public sealed class PaneTests
             (sut.ShowTamerVisionCommand, "TamerVisionUserControl"),
             (sut.ShowEvoTreeHelperCommand, "EvoTreeHelperUserControl"),
             (sut.ShowDigiRadarCommand, "DigiRadarUserControl"),
-            (sut.ShowDigiMapCommand, "DigiMapUserControl"),
             (sut.ShowCheatSheetCommand, "CheatSheetUserControl"),
             (sut.ShowEvolutionCalculatorCommand, "EvolutionCalculatorUserControl")
         ];
@@ -157,12 +155,12 @@ public sealed class PaneTests
         MainWindow window = new() { Left = -8000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false };
         NavigationLeftPaneViewModelComponent pane = ((MainWindowViewModel)window.DataContext).LeftPaneViewModelComponent;
         NavigationUserControl menu = new() { DataContext = window.DataContext };
-        List<ContentControl> buttons = ((StackPanel)((Grid)menu.Content).Children[0]).Children.OfType<StackPanel>().SelectMany(column => column.Children.OfType<ContentControl>()).ToList();
+        List<ContentControl> buttons = ((StackPanel)((Grid)menu.Content).Children[0]).Children.OfType<ContentControl>().ToList();
         window.Content = menu;
         window.Show();
         ICommand[] commands =
         [
-            pane.ShowDigiWikiCommand, pane.ShowTamerVisionCommand, pane.ShowEvoTreeHelperCommand, pane.ShowDigiRadarCommand, pane.ShowDigiMapCommand, pane.ShowCheatSheetCommand, pane.ShowEvolutionCalculatorCommand
+            pane.ShowDigiWikiCommand, pane.ShowTamerVisionCommand, pane.ShowEvoTreeHelperCommand, pane.ShowDigiRadarCommand, pane.ShowCheatSheetCommand, pane.ShowEvolutionCalculatorCommand
         ];
 
         // Act & Assert
@@ -277,7 +275,7 @@ public sealed class PaneTests
         UiThread.ProcessQueue();
 
         // Act & Assert
-        foreach (ICommand command in new[] { menu.ShowDigiWikiCommand, menu.ShowDigiRadarCommand, menu.ShowDigiMapCommand, menu.ShowCheatSheetCommand })
+        foreach (ICommand command in new[] { menu.ShowDigiWikiCommand, menu.ShowDigiRadarCommand, menu.ShowCheatSheetCommand })
         {
             command.Execute(null);
             UiThread.WaitUntil(() => !pane.PaneEnabled, "the page without the pane is shown");
@@ -316,28 +314,28 @@ public sealed class PaneTests
     }
 
     [Test]
-    public void AreaOverview_ShouldOnlyBeThere_WhenTheDigiMapHasAGameFile()
+    public void AreaOverview_ShouldOnlyBeThere_WhenTheDigiRadarHasAGameFile()
     {
         // Arrange
         using FakeDisc disc = new();
-        using DigiMapViewModel digiMap = new();
-        DigiMapUserControl page = new() { DataContext = digiMap };
+        using DigiRadarViewModel digiRadar = new();
+        DigiRadarUserControl page = new() { DataContext = digiRadar };
         AreaOverviewBottomPaneViewModelComponent sut = Track(new AreaOverviewBottomPaneViewModelComponent());
 
         // Act & Assert
         sut.ShowPage(page);
         sut.PaneEnabled.ShouldBeFalse();
 
-        digiMap.OpenDisc(disc.Path);
+        digiRadar.OpenDisc(disc.Path);
         sut.PaneEnabled.ShouldBeTrue();
 
         sut.ShowPage(new UserControl());
         sut.PaneEnabled.ShouldBeFalse();
-        sut.DigiMap.ShouldBeSameAs(digiMap);
+        sut.DigiRadar.ShouldBeSameAs(digiRadar);
 
         sut.ShowPage(page);
         sut.PaneEnabled.ShouldBeTrue();
-        digiMap.UnloadDisc();
+        digiRadar.UnloadDisc();
         sut.PaneEnabled.ShouldBeFalse();
     }
 
@@ -346,25 +344,25 @@ public sealed class PaneTests
     {
         // Arrange
         using FakeDisc disc = new();
-        using DigiMapViewModel digiMap = new();
+        using DigiRadarViewModel digiRadar = new();
         AreaOverviewBottomPaneViewModelComponent pane = Track(new AreaOverviewBottomPaneViewModelComponent());
-        digiMap.OpenDisc(disc.Path);
-        pane.ShowPage(new DigiMapUserControl { DataContext = digiMap });
+        digiRadar.OpenDisc(disc.Path);
+        pane.ShowPage(new DigiRadarUserControl { DataContext = digiRadar });
         AreaOverviewBottomPane view = new() { DataContext = pane };
         view.Measure(new Size(2000, 2000));
         view.Arrange(new Rect(0, 0, 2000, 2000));
         UiThread.ProcessQueue();
-        ListBox screens = FindChild<ListBox>(view, list => list.ItemsSource == digiMap.Places)!;
+        ListBox screens = FindChild<ListBox>(view, list => list.ItemsSource == digiRadar.Places)!;
         screens.SelectedIndex.ShouldBe(0);
 
         // Act & Assert
         screens.SelectedIndex = 1;
-        digiMap.SelectedScreen.ShouldBe(digiMap.Screens[1]);
+        digiRadar.SelectedScreen.ShouldBe(digiRadar.Screens[1]);
 
-        digiMap.SelectedArea = "Canyon";
+        digiRadar.SelectedArea = "Canyon";
         screens.Items.Count.ShouldBe(1);
-        screens.SelectedItem.ShouldBe(digiMap.SelectedPlace);
-        digiMap.SelectedScreen.ShouldNotBeNull();
+        screens.SelectedItem.ShouldBe(digiRadar.SelectedPlace);
+        digiRadar.SelectedScreen.ShouldNotBeNull();
     }
 
     [Test]
@@ -372,28 +370,28 @@ public sealed class PaneTests
     {
         // Arrange
         using FakeDisc disc = new(hasVersions: true);
-        using DigiMapViewModel digiMap = new();
+        using DigiRadarViewModel digiRadar = new();
         AreaOverviewBottomPaneViewModelComponent pane = Track(new AreaOverviewBottomPaneViewModelComponent());
-        digiMap.OpenDisc(disc.Path);
-        pane.ShowPage(new DigiMapUserControl { DataContext = digiMap });
+        digiRadar.OpenDisc(disc.Path);
+        pane.ShowPage(new DigiRadarUserControl { DataContext = digiRadar });
         AreaOverviewBottomPane view = new() { DataContext = pane };
         view.Measure(new Size(2000, 2000));
         view.Arrange(new Rect(0, 0, 2000, 2000));
         UiThread.ProcessQueue();
-        ListBox versions = FindChild<ListBox>(view, list => list.ItemsSource == digiMap.Versions)!;
+        ListBox versions = FindChild<ListBox>(view, list => list.ItemsSource == digiRadar.Versions)!;
         versions.SelectedIndex.ShouldBe(0);
 
         // Act & Assert
         versions.SelectedIndex = 1;
-        digiMap.SelectedScreen.ShouldBe(digiMap.Screens[1]);
+        digiRadar.SelectedScreen.ShouldBe(digiRadar.Screens[1]);
 
-        digiMap.SelectedArea = "Canyon";
-        digiMap.SelectedScreen.ShouldBe(digiMap.Screens[0]);
+        digiRadar.SelectedArea = "Canyon";
+        digiRadar.SelectedScreen.ShouldBe(digiRadar.Screens[0]);
         versions.Items.Count.ShouldBe(0);
 
-        digiMap.SelectedArea = "Forest";
-        digiMap.SelectedScreen.ShouldBe(digiMap.Screens[0]);
-        versions.SelectedItem.ShouldBe(digiMap.SelectedScreen);
+        digiRadar.SelectedArea = "Forest";
+        digiRadar.SelectedScreen.ShouldBe(digiRadar.Screens[0]);
+        versions.SelectedItem.ShouldBe(digiRadar.SelectedScreen);
         view.UpdateLayout();
         ((ListBoxItem)versions.ItemContainerGenerator.ContainerFromIndex(0)).IsSelected.ShouldBeTrue();
     }
@@ -419,8 +417,8 @@ public sealed class PaneTests
     {
         // Arrange
         using FakeDisc disc = new();
-        using DigiMapViewModel digiMap = new();
-        digiMap.OpenDisc(disc.Path);
+        using DigiRadarViewModel digiRadar = new();
+        digiRadar.OpenDisc(disc.Path);
         HistoricEvolutionsBottomPaneViewModelComponent first = Track(new HistoricEvolutionsBottomPaneViewModelComponent());
         AreaOverviewBottomPaneViewModelComponent second = Track(new AreaOverviewBottomPaneViewModelComponent { OtherPane = first });
         first.OtherPane = second;
@@ -432,7 +430,7 @@ public sealed class PaneTests
 
         // Act & Assert
         first.PaneEnabled = false;
-        second.ShowPage(new DigiMapUserControl { DataContext = digiMap });
+        second.ShowPage(new DigiRadarUserControl { DataContext = digiRadar });
         UiThread.WaitUntil(() => first.PaneIsHidden && IsAt(second.LabelOffset, 0), "the second label took the place of the first one");
         (second.PaneOffset, second.LabelOpacity).ShouldBe((-second.PaneHeight, 1));
         (furthestToTheLeft, furthestToTheRight).ShouldBe((-215, 215));

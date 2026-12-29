@@ -36,11 +36,11 @@
                 <Border CornerRadius="8" BorderBrush="#90D9FA" BorderThickness="3">
                     <Border CornerRadius="5" BorderBrush="Black" BorderThickness="3" Padding="10,14,10,16" Background="#2E3841">
                         <DockPanel>
-                            <DockPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" MinHeight="34" Margin="0,8,0,0" Visibility="{Binding DigiMap.AreaHasVersions, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                <TextBlock Text="{Binding DigiMap.VersionsHeader}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <ListBox Style="{StaticResource VersionsStyle}" ItemsSource="{Binding DigiMap.Versions}" SelectedItem="{Binding DigiMap.SelectedVersion}" />
+                            <DockPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" MinHeight="34" Margin="0,8,0,0" Visibility="{Binding DigiRadar.AreaHasVersions, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Text="{Binding DigiRadar.VersionsHeader}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ListBox Style="{StaticResource VersionsStyle}" ItemsSource="{Binding DigiRadar.Versions}" SelectedItem="{Binding DigiRadar.SelectedVersion}" />
                             </DockPanel>
-                            <ListBox Style="{StaticResource ScreensStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" ItemsSource="{Binding DigiMap.Places}" SelectedItem="{Binding DigiMap.SelectedPlace}" />
+                            <ListBox Style="{StaticResource ScreensStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" ItemsSource="{Binding DigiRadar.Places}" SelectedItem="{Binding DigiRadar.SelectedPlace}" />
                         </DockPanel>
                     </Border>
                 </Border>

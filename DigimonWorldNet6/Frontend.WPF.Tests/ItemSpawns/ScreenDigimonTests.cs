@@ -8,134 +8,73 @@ namespace Frontend.WPF.Tests.ItemSpawns;
 [TestFixture]
 public sealed class ScreenDigimonTests
 {
-    private const byte SCREEN = 1;
-    private const int KUNEMON_TRIGGER_BYTE = 0x1BDFCD + 232 / 8;
-
-    private FakeRam _ram = null!;
-    private ScreenDigimon _sut = null!;
-
-    [SetUp]
-    public void SetUp()
-    {
-        _ram = new FakeRam();
-        _ram.WriteByte(0x134DA8, SCREEN);
-        // The game has two IDs for Kunemon.
-        Write(0x12CEB4 + 32 * 52, "Kunemon\0"u8);
-        Write(0x12CEB4 + 152 * 52, "Kunemon\0"u8);
-        Write(0x12CEB4 + 74 * 52, "Dokunemon\0"u8);
-        Write(0x1B1D30, [0, 0, SCREEN, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x47, 152, 0, 0, 0x47, 74, 1, 1, 0xFE, 0]);
-        Write(0x1B9ED8, [0, 0, 6, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x1C, 0, 232, 0, 0xFE, 0]);
-
-        _sut = new ScreenDigimon(_ram, FakeRam.Psx);
-    }
-
-    [TearDown]
-    public void TearDown() => _sut.Dispose();
+    private static readonly List<int> _allDay = Enumerable.Range(0, 24).ToList();
 
     [Test]
-    public void UpdateData_ShouldGiveTheDigimonAndTheRecruits_WhenThePlayerIsOnAScreen()
+    public void Hour_ShouldBeWhenThePlayerEnteredTheScreen_WhileTheTimeGoesOn()
     {
-        // Act
-        _sut.UpdateData();
+        // Arrange
+        FakeRam ram = new();
+        ram.WriteByte(0x134DA8, 1);
+        ram.WriteByte(0x1BE031 + 107, 7);
+        using ScreenDigimon sut = new(ram, FakeRam.Psx);
+        sut.UpdateData();
+        sut.UpdateData();
+        ram.WriteByte(0x1BE031 + 107, 8);
 
-        // Assert
-        _sut.Spawns.Select(spawn => spawn.Name).ShouldBe(["Kunemon", "Dokunemon"]);
-        _sut.Spawns[0].Hours.ShouldBe(Enumerable.Range(0, 24));
-        _sut.Recruits.ShouldBe([new Recruit("Kunemon", false, false)]);
+        // Act & Assert
+        sut.UpdateData();
+        sut.Hour.ShouldBe(7);
+
+        // Act & Assert: a battle uses the same memory.
+        ram.WriteByte(0x134DA8, 2);
+        ram.WriteByte(0x134F0A, 1);
+        sut.UpdateData();
+        sut.Hour.ShouldBe(7);
+
+        // Act & Assert
+        ram.WriteByte(0x134F0A, 0);
+        sut.UpdateData();
+        sut.Hour.ShouldBe(8);
     }
 
     // The second screen is outside the city.
     [TestCase(168, new[] { "Kunemon" })]
     [TestCase(112, new[] { "Kunemon" })]
     [TestCase(219, new string[0])]
-    public void Residents_ShouldOnlyBeTheFriendlyDigimon_WhenThePlayerIsInTheCity(byte screen, string[] expected)
+    public void GetResidents_ShouldOnlyGiveTheFriendlyDigimon_WhenTheScreenIsInTheCity(byte screen, string[] expected)
     {
         // Arrange
-        _ram.WriteByte(0x134DA8, screen);
-        _ram.WriteByte(0x1B1D32, screen);
+        DigimonSpawn[] spawns = [new("Kunemon", _allDay, 1, false), new("Dokunemon", _allDay, 1, true)];
 
-        // Act
-        _sut.UpdateData();
-
-        // Assert
-        _sut.Spawns.Count.ShouldBe(2);
-        _sut.Residents.Select(resident => resident.Name).ShouldBe(expected);
+        // Act & Assert
+        ScreenDigimon.GetResidents(spawns, screen).Select(resident => resident.Name).ShouldBe(expected);
     }
 
     [Test]
-    public void Residents_ShouldBeReadAgain_WhenThePlayerLoadsASaveStateOnTheSameScreen()
+    public void CreateSpawns_ShouldGiveEveryNameOnce_WhenTheGameHasMoreIds()
     {
-        // Arrange: Kabuterimon is only there when it is recruited.
-        Write(0x12CEB4 + 19 * 52, "Kabuterimon\0"u8);
-        Write(0x12CEB4 + 141 * 52, "Kabuterimon\0"u8);
-        Write(0x1B1D30, [0, 0, 112, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x19, 0, 0, 0, 219, 0, 0x18, 0, 26, 0, 0x19, 0, 0x47, 141, 1, 0, 0xFE, 0]);
-        _ram.WriteByte(0x134DA8, 112);
-        _ram.WriteByte(0x1BDFCD + 219 / 8, 1 << 219 % 8);
-        _ram.WriteInt32(0x134F00, 50000);
-        _sut.UpdateData();
-        _sut.UpdateData();
-        _sut.Residents.ShouldHaveSingleItem().Name.ShouldBe("Kabuterimon");
+        // Arrange: the game has two IDs for Kunemon, and the wrong name for the wild MetalMamemon.
+        FakeRam ram = new();
+        WriteName(ram, 32, "Kunemon\0"u8);
+        WriteName(ram, 152, "Kunemon\0"u8);
+        WriteName(ram, 27, "MetalMamemon\0"u8);
+        WriteName(ram, 149, "MetalGreymon\0"u8);
 
         // Act
-        _ram.WriteByte(0x1BDFCD + 219 / 8, 0);
-        _ram.WriteInt32(0x134F00, 49000);
-        _sut.UpdateData();
+        List<DigimonSpawn> spawns = ScreenDigimon.CreateSpawns(ram, FakeRam.Psx, [(32, [7, 8], 0.25, false), (152, [6, 7], 0.5, true), (149, _allDay, 1, true)]);
 
         // Assert
-        _sut.Residents.ShouldBeEmpty();
+        spawns.Select(spawn => spawn.Name).ShouldBe(["Kunemon", "MetalMamemon"]);
+        spawns[0].Hours.ShouldBe([6, 7, 8]);
+        (spawns[0].Chance, spawns[0].IsEnemy).ShouldBe((0.75, true));
     }
 
-    [Test]
-    public void UpdateData_ShouldUseTheRightName_WhenTheWildMetalMamemonIsPlaced()
+    private static void WriteName(FakeRam ram, int digimon, ReadOnlySpan<byte> name)
     {
-        // Arrange: the game has the wrong name for it.
-        Write(0x12CEB4 + 27 * 52, "MetalMamemon\0"u8);
-        Write(0x12CEB4 + 149 * 52, "MetalGreymon\0"u8);
-        _ram.WriteByte(0x1B1D30 + 11, 149);
-
-        // Act
-        _sut.UpdateData();
-
-        // Assert
-        _sut.Spawns[0].Name.ShouldBe("MetalMamemon");
-    }
-
-    [Test]
-    public void UpdateData_ShouldShowThatItIsRecruited_WhenTheDigimonJoins()
-    {
-        // Arrange
-        _sut.UpdateData();
-        _sut.UpdateData();
-        _ram.WriteByte(KUNEMON_TRIGGER_BYTE, 1 << 232 % 8);
-
-        // Act
-        _sut.UpdateData();
-
-        // Assert
-        _sut.Recruits.ShouldBe([new Recruit("Kunemon", true, false)]);
-    }
-
-    [Test]
-    public void UpdateData_ShouldKeepEverything_WhenThePlayerIsInABattle()
-    {
-        // Arrange
-        _sut.UpdateData();
-        _ram.WriteByte(0x134F0A, 1);
-        _ram.WriteByte(0x134DA8, SCREEN + 1);
-
-        // Act
-        _sut.UpdateData();
-
-        // Assert
-        _sut.Spawns.Count.ShouldBe(2);
-        _sut.Recruits.Count.ShouldBe(1);
-    }
-
-    private void Write(int offset, ReadOnlySpan<byte> bytes)
-    {
-        foreach (byte value in bytes)
+        for (int index = 0; index < name.Length; index++)
         {
-            _ram.WriteByte(offset++, value);
+            ram.WriteByte(0x12CEB4 + digimon * 52 + index, name[index]);
         }
     }
 }

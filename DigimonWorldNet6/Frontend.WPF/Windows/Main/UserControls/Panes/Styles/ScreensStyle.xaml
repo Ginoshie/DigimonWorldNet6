@@ -11,7 +11,7 @@
         <Setter Property="ItemsPanel">
             <Setter.Value>
                 <ItemsPanelTemplate>
-                    <panes:AreaOverviewPanel Connections="{Binding DigiMap.PlaceConnections}" />
+                    <panes:AreaOverviewPanel Connections="{Binding DigiRadar.PlaceConnections}" />
                 </ItemsPanelTemplate>
             </Setter.Value>
         </Setter>

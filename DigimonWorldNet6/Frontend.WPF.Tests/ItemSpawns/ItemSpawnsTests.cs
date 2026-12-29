@@ -1,7 +1,7 @@
-using System.Text;
 using Frontend.WPF.Tests.MemoryValues;
 using MemoryAccess.MemoryValues.World;
 using NUnit.Framework;
+using Shared.Services.Events;
 using Shouldly;
 using SpawnReader = MemoryAccess.MemoryValues.World.ItemSpawns;
 
@@ -12,10 +12,6 @@ public sealed class ItemSpawnsTests
 {
     private const byte SCREEN = 109;
     private const byte SCRIPT = 105;
-
-    // The item that the script below places.
-    private const int PLACED_ITEM = 0x1B9ED8 + 27;
-    private const double CHANCE = 0.03;
 
     private readonly Item _steak = new(40, "Steak");
     private readonly Item _happymushrm = new(69, "Happymushrm");
@@ -30,12 +26,8 @@ public sealed class ItemSpawnsTests
         _ram.WriteByte(0x134DA8, SCREEN);
         _ram.WriteInt16(0x134FC0, SCRIPT);
         _ram.WriteInt16(0x134FC2, SCRIPT);
-        Write(0x1292D4 + SCREEN * 16 + 15, [2]);
-        _ram.WriteInt32(0x1291BC + 2 * 4, 0x80128A34);
-        Write(0x128A34, Encoding.ASCII.GetBytes("      Native Forest     \0"));
         Write(0x1269DC + 40 * 32, "Steak\0"u8);
         Write(0x1269DC + 69 * 32, "Happymushrm\0"u8);
-        Write(0x1B9ED8, [0, 0, 0xFE, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x24, 0, 110, 99, 0x19, 0, 0x0B, 0, 110, 2, 0x18, 0, 32, 0, 0x19, 0, 0x74, 69, 61, 0, 64, 0, 0xFE, 0]);
 
         for (int slot = 0; slot < 11; slot++)
         {
@@ -48,74 +40,16 @@ public sealed class ItemSpawnsTests
     [TearDown]
     public void TearDown() => _sut.Dispose();
 
-    [Test]
-    public void UpdateData_ShouldGiveTheAreaAndItsPossibleItems_WhenThePlayerIsOnAScreen()
-    {
-        // Act
-        _sut.UpdateData();
-
-        // Assert
-        _sut.AreaName.ShouldBe("Native Forest");
-        _sut.PossibleSpots.ShouldBe([new ItemSpot(_happymushrm, 61, 64, CHANCE)]);
-        _sut.PossibleItems.ShouldBe([new PossibleItem(_happymushrm, CHANCE)]);
-    }
-
-    [Test]
-    public void UpdateData_ShouldWaitForTheScript_WhenThePlayerEntersAnotherArea()
-    {
-        // Arrange
-        _ram.WriteInt16(0x134FC2, SCRIPT + 1);
-
-        // Act & Assert
-        _sut.UpdateData();
-        _sut.PossibleItems.ShouldBeEmpty();
-
-        _ram.WriteInt16(0x134FC2, SCRIPT);
-        _sut.UpdateData();
-        _sut.PossibleItems.ShouldHaveSingleItem();
-    }
-
-    [Test]
-    public void UpdateData_ShouldCorrectTheItems_WhenTheScriptWasStillLoading()
-    {
-        // Arrange
-        _ram.WriteByte(PLACED_ITEM, 40);
-        _sut.UpdateData();
-        _ram.WriteByte(PLACED_ITEM, 69);
-
-        // Act
-        _sut.UpdateData();
-
-        // Assert
-        _sut.PossibleSpots.ShouldBe([new ItemSpot(_happymushrm, 61, 64, CHANCE)]);
-    }
-
-    [Test]
-    public void UpdateData_ShouldKeepTheItemsUntilTheNextScreen_WhenTheyAreRead()
-    {
-        // Arrange
-        _sut.UpdateData();
-        _sut.UpdateData();
-        _ram.WriteByte(PLACED_ITEM, 40);
-
-        // Act & Assert
-        _sut.UpdateData();
-        _sut.PossibleSpots.ShouldBe([new ItemSpot(_happymushrm, 61, 64, CHANCE)]);
-
-        _ram.WriteByte(0x134DA8, SCREEN + 1);
-        _sut.UpdateData();
-        _sut.PossibleSpots.ShouldBe([new ItemSpot(_steak, 61, 64, CHANCE)]);
-    }
-
     [TestCase(10000)]
     [TestCase(90000)]
-    public void UpdateData_ShouldReadTheItemsAgain_WhenThePlayerLoadsASaveStateOnTheSameScreen(int playtime)
+    public void UpdateData_ShouldTellThatTheScreenIsNew_WhenThePlayerLoadsASaveStateOnTheSameScreen(int playtime)
     {
         // Arrange
         _ram.WriteInt32(0x134F00, 50000);
         _sut.UpdateData();
         _sut.UpdateData();
-        _ram.WriteByte(PLACED_ITEM, 40);
+        int updates = 0;
+        using IDisposable subscription = EmulatorLinkEventHub.ItemSpawnsSynchronizedObservable.Subscribe(_ => updates++);
 
         // Act & Assert: normal play changes nothing, also during a battle.
         _ram.WriteInt32(0x134F00, 50200);
@@ -126,11 +60,11 @@ public sealed class ItemSpawnsTests
         _ram.WriteByte(0x134F0A, 0);
         _ram.WriteInt32(0x134F00, 51200);
         _sut.UpdateData();
-        _sut.PossibleSpots[0].Item.ShouldBe(_happymushrm);
+        updates.ShouldBe(0);
 
         _ram.WriteInt32(0x134F00, playtime);
         _sut.UpdateData();
-        _sut.PossibleSpots[0].Item.ShouldBe(_steak);
+        updates.ShouldBe(1);
     }
 
     [Test]

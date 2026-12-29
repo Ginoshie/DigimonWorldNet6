@@ -4,7 +4,7 @@ using Shared.Services.Events;
 namespace MemoryAccess.MemoryValues.World;
 
 /// <summary>
-/// The items that lie on the screen the player is on, and the items that can appear there.
+/// The items that lie on the screen the player is on.
 /// </summary>
 public sealed class ItemSpawns(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBase
 {
@@ -26,15 +26,7 @@ public sealed class ItemSpawns(ProcessMemory mem, PsxRam ram) : MemoryValueSyncB
     /// <summary>The screen that the items belong to. Null until the first one is read.</summary>
     public byte? Screen { get; private set; }
 
-    public string AreaName { get; private set; } = string.Empty;
-
     public IReadOnlyList<ItemSpot> ItemsOnScreen { get; private set; } = [];
-
-    /// <summary>The most likely one first.</summary>
-    public IReadOnlyList<PossibleItem> PossibleItems { get; private set; } = [];
-
-    /// <summary>Every spot where an item can appear, the most likely one first.</summary>
-    public IReadOnlyList<ItemSpot> PossibleSpots { get; private set; } = [];
 
     protected override void OnUpdateData()
     {
@@ -45,7 +37,12 @@ public sealed class ItemSpawns(ProcessMemory mem, PsxRam ram) : MemoryValueSyncB
             return;
         }
 
-        UpdatePossibleItems();
+        if (_scripts.HasNewScreen())
+        {
+            Screen = _scripts.Screen;
+
+            EmulatorLinkEventHub.SignalItemSpawnsSynchronized();
+        }
 
         // While the game loads another screen, the items of the previous one stay.
         if (_scripts.Screen == Screen)
@@ -69,23 +66,6 @@ public sealed class ItemSpawns(ProcessMemory mem, PsxRam ram) : MemoryValueSyncB
         }
 
         ItemsOnScreen = items;
-
-        EmulatorLinkEventHub.SignalItemSpawnsSynchronized();
-    }
-
-    private void UpdatePossibleItems()
-    {
-        if (!_scripts.HasNewScreen())
-        {
-            return;
-        }
-
-        Screen = _scripts.Screen;
-        AreaName = AreaNames.Read(mem, ram, _scripts.Screen!.Value);
-
-        ScreenItems items = ScreenItems.Read(mem, ram, new ItemSpawnScript(_scripts.ReadScreenScript(), _scripts.ReadTriggers(), _scripts.ReadVariables()));
-        PossibleItems = items.Items;
-        PossibleSpots = items.Spots;
 
         EmulatorLinkEventHub.SignalItemSpawnsSynchronized();
     }

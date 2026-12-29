@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiMap;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using MemoryAccess.Disc;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;

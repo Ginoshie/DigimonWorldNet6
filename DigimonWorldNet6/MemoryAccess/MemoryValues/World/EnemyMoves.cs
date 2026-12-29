@@ -13,15 +13,6 @@ public static class EnemyMoves
 {
     private const int POINTER_MASK = 0x001FFFFF;
 
-    // Every Digimon that the map has, also the ones that are only there at another time. The ID is -1 for an empty place.
-    private const int MAP_DIGIMON_OFFSET = 0x0013CB50;
-    private const int MAP_DIGIMON_ENTRY_SIZE = 196;
-    private const int MAP_DIGIMON_COUNT = 8;
-
-    // The stats of the same Digimon, in the same order.
-    private const int USED_MOVES_OFFSET = 0x00155828 + 0x44;
-    private const int USED_MOVES_ENTRY_SIZE = 104;
-    private const int USED_MOVES_COUNT = 4;
     // The game stores the number of the animation. The first one belongs to the first move in the list of the Digimon.
     private const int FIRST_MOVE_ANIMATION = 46;
 
@@ -46,20 +37,6 @@ public static class EnemyMoves
     private const int CHANCES_OFFSET = 0x00125FA4;
 
     public static Partner ReadPartner(ProcessMemory mem, PsxRam ram) => new(mem.ReadByte(ram.A(PARTNER_OFFSET)), mem.ReadBytes(ram.A(LEARNED_OFFSET), LEARNED_SIZE));
-
-    public static List<EnemyMove> Read(ProcessMemory mem, PsxRam ram)
-    {
-        List<(int Digimon, IReadOnlyList<byte> Animations)> digimonOnScreen = [];
-
-        for (int index = 0; index < MAP_DIGIMON_COUNT; index++)
-        {
-            digimonOnScreen.Add((
-                mem.ReadInt16(ram.A(MAP_DIGIMON_OFFSET + index * MAP_DIGIMON_ENTRY_SIZE)),
-                mem.ReadBytes(ram.A(USED_MOVES_OFFSET + index * USED_MOVES_ENTRY_SIZE), USED_MOVES_COUNT)));
-        }
-
-        return Read(mem, ram, digimonOnScreen, ReadPartner(mem, ram));
-    }
 
     /// <param name="mem">Where the tables of the game are.</param>
     /// <param name="digimonOnScreen">The IDs with the animations of the moves they use.</param>

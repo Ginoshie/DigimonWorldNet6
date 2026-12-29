@@ -6,7 +6,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using DigimonWorld.Frontend.WPF.ViewModelComponents;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiMap;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator;
@@ -19,16 +18,15 @@ namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;
 public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposable
 {
     private const double PANEL_OPENED_X_OFFSET = 12;
-    private const double PANEL_CLOSED_X_OFFSET = 232;
+    private const double PANEL_CLOSED_X_OFFSET = 120;
 
-    // From top to bottom in the menu, first the column next to the page.
+    // From top to bottom in the menu.
     private const int EVOLUTION_CALCULATOR_POSITION = 0;
     private const int DIGI_WIKI_POSITION = 1;
     private const int TAMER_VISION_POSITION = 2;
     private const int EVO_TREE_HELPER_POSITION = 3;
     private const int DIGI_RADAR_POSITION = 4;
-    private const int DIGI_MAP_POSITION = 5;
-    private const int CHEAT_SHEET_POSITION = 6;
+    private const int CHEAT_SHEET_POSITION = 5;
 
     private readonly Action<UserControl> _setCurrentSelectedMainWindowContent;
     private readonly CompositeDisposable _disposable;
@@ -38,7 +36,6 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
     private readonly Lazy<TamerVisionUserControl> _tamerVisionUserControl = new();
     private readonly Lazy<EvoTreeHelperUserControl> _evoTreeHelperUserControl = new();
     private readonly Lazy<DigiRadarUserControl> _digiRadarUserControl = new();
-    private readonly Lazy<DigiMapUserControl> _digiMapUserControl = new();
     private readonly Lazy<CheatSheetUserControl> _cheatSheetUserControl = new();
 
     public NavigationLeftPaneViewModelComponent(Action<UserControl> setCurrentSelectedMainWindowContent)
@@ -56,8 +53,6 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
         ShowEvoTreeHelperCommand = new CommandHandler(ShowEvoTreeHelper);
         
         ShowDigiRadarCommand = new CommandHandler(ShowDigiRadar);
-
-        ShowDigiMapCommand = new CommandHandler(ShowDigiMap);
 
         ShowCheatSheetCommand = new CommandHandler(ShowCheatSheet);
 
@@ -84,8 +79,6 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
     public ICommand ShowDigiRadarCommand { get; }
 
-    public ICommand ShowDigiMapCommand { get; }
-
     public ICommand ShowCheatSheetCommand { get; }
 
     public UserControl InitialContent => _evolutionCalculatorUserControl.Value;
@@ -103,7 +96,6 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
             OnPropertyChanged(nameof(TamerVisionIsSelected));
             OnPropertyChanged(nameof(EvoTreeHelperIsSelected));
             OnPropertyChanged(nameof(DigiRadarIsSelected));
-            OnPropertyChanged(nameof(DigiMapIsSelected));
             OnPropertyChanged(nameof(CheatSheetIsSelected));
         }
     }
@@ -113,16 +105,15 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
     public bool TamerVisionIsSelected => SelectedPosition == TAMER_VISION_POSITION;
     public bool EvoTreeHelperIsSelected => SelectedPosition == EVO_TREE_HELPER_POSITION;
     public bool DigiRadarIsSelected => SelectedPosition == DIGI_RADAR_POSITION;
-    public bool DigiMapIsSelected => SelectedPosition == DIGI_MAP_POSITION;
     public bool CheatSheetIsSelected => SelectedPosition == CHEAT_SHEET_POSITION;
 
     /// <summary>These pages show which evolution the Digimon gets, and that depends on the ones the player had before.</summary>
     public bool UsesHistoricEvolutions => EvolutionCalculatorIsSelected || TamerVisionIsSelected || EvoTreeHelperIsSelected;
 
-    /// <summary>Makes the page of the Digi-Map before the user opens it, because the first time takes long: it reads the game file and has the most controls.</summary>
-    public DigiMapUserControl PrepareDigiMap()
+    /// <summary>Makes the page of the Digi-Radar before the user opens it, because the first time takes long: it reads the game file and has the most controls.</summary>
+    public DigiRadarUserControl PrepareDigiRadar()
     {
-        DigiMapUserControl page = _digiMapUserControl.Value;
+        DigiRadarUserControl page = _digiRadarUserControl.Value;
         page.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         page.Arrange(new Rect(page.DesiredSize));
 
@@ -138,8 +129,6 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
     private void ShowEvoTreeHelper() => Show(EVO_TREE_HELPER_POSITION, _evoTreeHelperUserControl.Value);
 
     private void ShowDigiRadar() => Show(DIGI_RADAR_POSITION, _digiRadarUserControl.Value);
-
-    private void ShowDigiMap() => Show(DIGI_MAP_POSITION, _digiMapUserControl.Value);
 
     private void ShowCheatSheet() => Show(CHEAT_SHEET_POSITION, _cheatSheetUserControl.Value);
 

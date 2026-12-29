@@ -73,7 +73,6 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
 
                                         <Button Grid.Row="0"
@@ -131,13 +130,6 @@
                                                 Content="DIGI-RADAR"
                                                 Command="{Binding ShowDigiRadarConfigurationSectionCommand}"
                                                 Tag="{Binding DigiRadarConfigurationSectionIsSelected}" />
-
-                                        <Button Grid.Row="8"
-                                                Style="{StaticResource DefaultOptionPickerButtonStyle}"
-                                                Padding="10"
-                                                Content="DIGI-MAP"
-                                                Command="{Binding ShowDigiMapConfigurationSectionCommand}"
-                                                Tag="{Binding DigiMapConfigurationSectionIsSelected}" />
                                     </Grid>
                                 </Border>
                             </Border>

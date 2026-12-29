@@ -13,7 +13,7 @@
         <ResourceDictionary>
 
             <GridLength x:Key="PanelLabelThickness">45</GridLength>
-            <GridLength x:Key="LeftPanelWidth">232</GridLength>
+            <GridLength x:Key="LeftPanelWidth">120</GridLength>
 
             <BitmapImage x:Key="ClosedLeftPaneImage" UriSource="pack://application:,,,/Frontend.WPF;component/Images/ComponentLabels/label-left-no-focus.png" />
             <BitmapImage x:Key="OpenLeftPaneImage" UriSource="pack://application:,,,/Frontend.WPF;component/Images/ComponentLabels/label-left-focus.png" />

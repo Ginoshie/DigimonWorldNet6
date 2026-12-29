@@ -1,8 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiMap;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;
-using Frontend.WPF.Tests.DigiMap;
+using Frontend.WPF.Tests.DigiRadar;
 using MemoryAccess.Disc;
 using NUnit.Framework;
 using Shouldly;

@@ -17,9 +17,6 @@ public sealed record ScreenItems(IReadOnlyList<PossibleItem> Items, IReadOnlyLis
     public static ScreenItems Empty { get; } = new([], []);
 
     /// <param name="mem">Where the names of the items are.</param>
-    public static ScreenItems Read(ProcessMemory mem, PsxRam ram, ItemSpawnScript script) => Read(mem, ram, script.GetSpawns(), script.GetChance);
-
-    /// <param name="mem">Where the names of the items are.</param>
     /// <param name="getChance">The chance that an item is anywhere on the screen.</param>
     internal static ScreenItems Read(ProcessMemory mem, PsxRam ram, IEnumerable<(byte Item, double Chance, short TileX, short TileY)> spawns, Func<byte, double> getChance)
     {

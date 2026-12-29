@@ -8,7 +8,6 @@ using DigimonWorld.Frontend.WPF.Services;
 using Frontend.WPF.Tests.Emulator;
 using Frontend.WPF.Tests.MusicPlayer;
 using NUnit.Framework;
-using Shared.Configuration;
 using Shared.Enums;
 using Shared.Services;
 
@@ -28,13 +27,8 @@ public sealed class TestSetup
         UserConfigurationManager.TamerVisionConfig.ShowEvo = false;
         UserConfigurationManager.ChangeDigiRadarConfig(config =>
         {
-            ShowEverything(config);
-            config.ShowChargeAreas = true;
-        });
-        UserConfigurationManager.ChangeDigiMapConfig(config =>
-        {
-            ShowEverything(config);
-            config.ShowUnrecruitedResidents = config.ShowRoutes = true;
+            config.ShowPlayer = config.ShowItems = config.ShowRecruits = config.ShowResidents = config.ShowUnrecruitedResidents = config.ShowEnemies = config.ShowRoutes = true;
+            config.ShowItemLabels = config.ShowRecruitLabels = config.ShowResidentLabels = config.ShowEnemyLabels = config.ShowPercentages = config.ShowLearnableMoves = config.ShowUnlearnableMoves = true;
             config.DiscPath = null;
             config.UsesDiscOfEmulator = false;
             config.SyncScreen = false;
@@ -58,12 +52,6 @@ public sealed class TestSetup
         typeof(Application).GetField("_resourceAssembly", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, typeof(App).Assembly);
 
         StartApp();
-
-        static void ShowEverything(ScreenConfig config)
-        {
-            config.ShowPlayer = config.ShowItems = config.ShowRecruits = config.ShowResidents = config.ShowEnemies = true;
-            config.ShowItemLabels = config.ShowRecruitLabels = config.ShowResidentLabels = config.ShowEnemyLabels = config.ShowPercentages = config.ShowLearnableMoves = config.ShowUnlearnableMoves = true;
-        }
     }
 
     /// <summary>

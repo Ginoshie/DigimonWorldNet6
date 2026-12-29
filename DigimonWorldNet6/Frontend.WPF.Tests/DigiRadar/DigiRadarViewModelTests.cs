@@ -1,384 +1,381 @@
-using System.Windows.Media;
+using System.Windows;
+using System.Windows.Media.Imaging;
 using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
-using Frontend.WPF.Tests.Emulator;
 using MemoryAccess.MemoryValues.World;
 using NUnit.Framework;
+using Shared.Configuration;
 using Shared.Services;
+using Shared.Services.Events;
+
 using Shouldly;
 
 namespace Frontend.WPF.Tests.DigiRadar;
 
 [TestFixture]
-[Category("Emulator")]
-public sealed class DigiRadarViewModelTests : ConnectedEmulatorTestBase
+[Apartment(ApartmentState.STA)]
+public sealed class DigiRadarViewModelTests
 {
+    private FakeDisc _disc = null!;
+    private DigiRadarViewModel _sut = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        UiThread.Initialize();
+        _disc = new FakeDisc();
+        _sut = new DigiRadarViewModel();
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        ChangeConfig(config =>
+        {
+            config.ShowItems = config.ShowRecruits = config.ShowEnemies = config.ShowRoutes = true;
+            config.ShowItemLabels = config.ShowRecruitLabels = config.ShowResidentLabels = config.ShowEnemyLabels = config.ShowPercentages = config.ShowLearnableMoves = config.ShowUnlearnableMoves = true;
+        });
+        _sut.Dispose();
+        _disc.Dispose();
+        SynchronizationContext.SetSynchronizationContext(null);
+    }
+
     [Test]
-    public void Items_ShouldFollowTheGame_WhenThePlayerEntersAScreenAndPicksUpAnItem()
+    public void Andromon_ShouldAskForTheGame_WhenThereIsNoDisc()
+    {
+        // Assert
+        _sut.HasDisc.ShouldBeFalse();
+        _sut.Andromon.IsShown.ShouldBeTrue();
+        _sut.Andromon.FullText.ShouldBe(AndromonMapNarratorText.NOT_CONNECTED_TEXT);
+        _sut.Map.ShouldBeNull();
+    }
+
+    [Test]
+    public void OpenDisc_ShouldTellWhy_WhenTheFileIsOfAnotherVersion()
     {
         // Arrange
-        for (int slot = 0; slot < 11; slot++)
-        {
-            WriteGroundItem(slot, 255);
-        }
-
-        using DigiRadarViewModel sut = new();
-        UiThread.WaitUntil(() => sut.Items.All(item => !item.IsHere), "the ground is empty");
-        sut.ItemsHeader.ShouldBeEmpty();
-
-        Write(0x1269DC + 40 * 32, "Steak\0"u8);
-        Write(0x1269DC + 69 * 32, "Happymushrm\0"u8);
-        // A mushroom at 50%, then a steak that is always there.
-        Write(0x1B9ED8, [0, 0, 0xFE, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x24, 0, 110, 99, 0x19, 0, 0x0B, 0, 110, 49, 0x18, 0, 32, 0, 0x19, 0, 0x74, 69, 61, 0, 64, 0, 0x74, 40, 1, 0, 1, 0, 0xFE, 0]);
-        WriteGroundItem(0, 69);
-        Emulator.WriteByte(0x134DA8, 1);
+        using FakeDisc europe = new(programName: "SLES_029.14");
 
         // Act & Assert
-        UiThread.WaitUntil(() => sut.Items.Count == 2 && sut.Items[0].IsHere, "the items are shown");
-        sut.Items.Select(item => item.Name).ShouldBe(["1x Happymushrm", "Steak"]);
-        sut.Items.Select(item => item.Chance).ShouldBe(["50%", "100%"]);
-        sut.Items.Select(item => item.IsHere).ShouldBe([true, false]);
-        sut.ItemsHeader.ShouldBe("Items");
-        sut.Message.ShouldBeEmpty();
-
-        WriteGroundItem(1, 69);
-        UiThread.WaitUntil(() => sut.Items[0].Name == "2x Happymushrm", "there is a second one");
-
-        // The game never places this one here.
-        Write(0x1269DC + 41 * 32, "Meat\0"u8);
-        WriteGroundItem(1, 41);
-        UiThread.WaitUntil(() => sut.Items.Count == 3, "there is another item");
-        sut.Items[1].Name.ShouldBe("1x Meat");
-        sut.Items[1].Chance.ShouldBeEmpty();
-        WriteGroundItem(1, 255);
-
-        WriteGroundItem(0, 255);
-        UiThread.WaitUntil(() => sut.Items.Count == 2 && !sut.Items[0].IsHere, "the item is picked up");
-        sut.Items.Select(item => item.Name).ShouldBe(["Steak", "Happymushrm"]);
+        _sut.OpenDisc(europe.Path).ShouldBeFalse();
+        _sut.HasDisc.ShouldBeFalse();
+        _sut.Andromon.FullText.ShouldBe("This is the PAL version.\n\n" + AndromonMapNarratorText.WRONG_FILE_TEXT);
+        _sut.Map.ShouldBeNull();
+        _sut.Enemies.ShouldBeEmpty();
+        _sut.OpenDisc(_disc.Path + ".missing").ShouldBeFalse();
+        _sut.Andromon.FullText.ShouldBe(AndromonMapNarratorText.CANNOT_OPEN_TEXT);
     }
 
     [Test]
-    public void Map_ShouldShowTheItems_WhenTheGameHasLoadedThePicture()
+    public void OpenDisc_ShouldKeepTheLoadedFile_WhenAnotherOneCannotBeUsed()
     {
-        // Arrange: a picture of one part, seen from straight above, with one pixel per tile. A mushroom on tile 50,50 and a steak on tile 60,40.
-        for (int slot = 0; slot < 11; slot++)
-        {
-            WriteGroundItem(slot, 255);
-        }
+        // Arrange
+        using FakeDisc europe = new(programName: "SLES_029.14");
+        _sut.OpenDisc(_disc.Path);
 
-        using DigiRadarViewModel sut = new();
-        UiThread.WaitUntil(() => sut.Items.All(item => !item.IsHere), "the ground is empty");
-        sut.Map.ShouldBeNull();
+        // Act
+        bool isLoaded = _sut.OpenDisc(europe.Path);
 
-        Write(0x1269DC + 40 * 32, "Steak\0"u8);
-        Write(0x1269DC + 69 * 32, "Happymushrm\0"u8);
-        Write(0x1B9ED8, [0, 0, 0xFE, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x74, 69, 50, 0, 50, 0, 0x74, 40, 60, 0, 40, 0, 0xFE, 0]);
-        WriteMap();
-        Write(0x12F344, [0x6C, 0x57, 0x15, 0x80, 0, 0, 0, 0, 0x28, 0x58, 0x15, 0x80, 0x90, 0x58, 0x15, 0x80]);
-        Write(0x12CEB4 + 74 * 52, "Dokunemon\0"u8);
-        WriteDigimon(0x155828, 0x1E, 1050);
-        WriteDigimon(0x155890, 0x1F, 30000);
-        Emulator.WriteInt16(0x13CB50 + 0xA8, 1050);
-        Emulator.WriteInt16(0x13CB50 + 196 + 0xA8, 30000);
-        Emulator.WriteByte(0x134DA8, 2);
-
-        // Act & Assert: the picture is made 450 / 128 times as large.
-        UiThread.WaitUntil(() => sut.Map != null && sut.PossibleMarkers.Count == 2 && sut.PossibleMarkers[0].Names == "Happymushrm (100%)", "the map is shown");
-        sut.MapWidth.ShouldBe(450);
-        sut.MapHeight.ShouldBe(450);
-        sut.PossibleMarkers.Select(marker => marker.Names).ShouldBe(["Happymushrm (100%)", "Steak (100%)"]);
-        sut.PossibleMarkers.Select(marker => marker.Left).ShouldBe([64.5 * 450 / 128, 74.5 * 450 / 128], 0.001);
-        sut.PossibleMarkers.Select(marker => marker.Top).ShouldBe([64.5 * 450 / 128, 54.5 * 450 / 128], 0.001);
-
-        Emulator.WriteInt16(0x13D4EC, 60);
-        Emulator.WriteInt16(0x13D4EE, 40);
-        WriteGroundItem(0, 40);
-        UiThread.WaitUntil(() => sut.MarkersOnScreen.Count == 1 && sut.PossibleMarkers.Count == 1, "the steak lies on its spot");
-        IReadOnlyList<MapMarker> markers = sut.MarkersOnScreen;
-        sut.MarkersOnScreen[0].Names.ShouldBe("Steak");
-        sut.PossibleMarkers[0].Names.ShouldBe("Happymushrm (100%)");
-
-        Write(0x155770, [0, 0, 2, 0x80]);
-        Emulator.WriteInt16(0x20078, 1050);
-        UiThread.WaitUntil(() => Math.Abs(sut.Player.Left - 74.5 * 450 / 128) < 0.001, "the player walks");
-        sut.Player.Top.ShouldBe(225);
-        // The second one is outside the picture.
-        sut.DigimonMarkers.ShouldHaveSingleItem().Label.Text.ShouldBe("Dokunemon");
-        sut.DigimonMarkers[0].IconPath.ShouldBe("/Frontend.WPF;component/Images/Icons/Digimon/Wild/dokunemon-icon.png");
-        sut.DigimonMarkers[0].Left.ShouldBe(74.5 * 450 / 128, 0.001);
-        sut.MarkersOnScreen.ShouldBeSameAs(markers);
-
-        IReadOnlyList<DigimonMarker> digimonMarkers = sut.DigimonMarkers;
-        Emulator.WriteInt16((0x1E << 16) + 0x78, 50);
-        UiThread.WaitUntil(() => Math.Abs(sut.DigimonMarkers[0].Left - 64.5 * 450 / 128) < 0.001, "Dokunemon walks");
-        sut.DigimonMarkers.ShouldBeSameAs(digimonMarkers);
-
-        // A defeated one is half transparent in the place where the game put it, until the player leaves.
-        Emulator.WriteByte(0x155828 + 0x34, 0);
-        UiThread.WaitUntil(() => sut.DigimonMarkers is [{ Label.Opacity: 0.5 }], "Dokunemon is defeated");
-        sut.DigimonMarkers[0].Label.Text.ShouldBe("Dokunemon");
-        Emulator.WriteByte(0x155828 + 0x34, 1);
-        UiThread.WaitUntil(() => sut.DigimonMarkers is [{ Label.Opacity: 1 }], "Dokunemon is back");
-
-        // The items of the next screen are there before its picture, which has a part without a place until then.
-        ImageSource previousMap = sut.Map!;
-        Write(0x14F084, [0, 0, 0, 0]);
-        Emulator.WriteByte(0x134DA8, 20);
-        UiThread.WaitUntil(() => sut.PossibleMarkers.Count == 0 && sut.MarkersOnScreen.Count == 0, "the items leave the previous picture");
-        sut.Map.ShouldBeSameAs(previousMap);
-        sut.Items.Count.ShouldBe(2);
-        Write(0x14F084, [8, 0, 2, 0x80]);
-        UiThread.WaitUntil(() => sut.PossibleMarkers.Count == 1 && sut.MarkersOnScreen.Count == 1, "the items are on the new picture");
-
-        Emulator.WriteByte(0x150C3C, 0);
-        Emulator.WriteByte(0x134DA8, 3);
-        UiThread.WaitUntil(() => sut.Map == null, "the next screen is loading");
-        sut.MarkersOnScreen.ShouldBeEmpty();
-        sut.PossibleMarkers.ShouldBeEmpty();
-        sut.DigimonMarkers.ShouldBeEmpty();
+        // Assert
+        isLoaded.ShouldBeFalse();
+        _sut.DiscPath.ShouldBe(_disc.Path);
+        _sut.DiscProblem.ShouldBe("This is the PAL version, choose a US version ROM.");
+        _sut.Andromon.FullText.ShouldBe(AndromonMapNarratorText.ROUTES_TEXT);
+        _sut.Enemies.Count.ShouldBe(2);
     }
 
     [Test]
-    public void Digimon_ShouldShowWhenTheyAreHereAndWhoCanBeRecruited_WhenThePlayerEntersAScreen()
+    public void SelectedArea_ShouldTellWhatToDo_WhenTheFileIsReplacedByADamagedOne()
     {
-        // Arrange: Kunemon from 7:00 on, and Dokunemon all day.
-        using DigiRadarViewModel sut = new();
-        Write(0x12CEB4 + 32 * 52, "Kunemon\0"u8);
-        Write(0x12CEB4 + 74 * 52, "Dokunemon\0"u8);
-        Write(0x1B1D30, [0, 0, 4, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x47, 74, 0, 1, 0x19, 0, 0x0A, 0, 107, 7, 0x18, 0, 30, 0, 0x19, 0, 0x47, 32, 1, 1, 0xFE, 0]);
-        Write(0x1B9ED8, [0, 0, 6, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x1C, 0, 232, 0, 0xFE, 0]);
-        Emulator.WriteByte(0x134DA8, 4);
+        // Arrange
+        _sut.OpenDisc(_disc.Path);
+        File.WriteAllBytes(_disc.Path, new byte[new FileInfo(_disc.Path).Length]);
+
+        // Act
+        _sut.SelectedArea = "Canyon";
+
+        // Assert
+        _sut.Map.ShouldBeNull();
+        _sut.Andromon.FullText.ShouldBe(AndromonMapNarratorText.CANNOT_OPEN_TEXT);
+
+        // Act & Assert: choosing the same file again does not keep the old one.
+        _sut.UseDisc(_disc.Path).ShouldBeFalse();
+        _sut.HasDisc.ShouldBeFalse();
+    }
+
+    [Test]
+    public void Lists_ShouldStayTheSame_WhenNothingOnTheScreenChanges()
+    {
+        // Arrange
+        _sut.OpenDisc(_disc.Path);
+        object?[] before = GetContent();
+
+        // Act
+        EmulatorLinkEventHub.SignalGameProgressSynchronized();
+        UiThread.ProcessQueue();
+
+        // Assert
+        GetContent().Zip(before).ShouldAllBe(pair => ReferenceEquals(pair.First, pair.Second));
+
+        object?[] GetContent() => [_sut.Map, _sut.Periods, _sut.SelectedPeriod, _sut.Items, _sut.Recruits, _sut.Enemies, _sut.ItemMarkers, _sut.DigimonMarkers];
+    }
+
+    [Test]
+    public void IsShown_ShouldPutOffTheUpdate_UntilTheUserComesBack()
+    {
+        // Arrange
+        _sut.OpenDisc(_disc.Path);
+        _sut.IsShown = false;
+
+        // Act
+        ChangeConfig(config => config.ShowEnemies = false);
+
+        // Assert
+        _sut.Enemies.Count.ShouldBe(2);
+        _sut.IsShown = true;
+        _sut.Enemies.ShouldBeEmpty();
+    }
+
+    [Test]
+    public void OpenDisc_ShouldShowTheFirstScreen_WhenThereIsNoConnection()
+    {
+        // Act
+        _sut.OpenDisc(_disc.Path).ShouldBeTrue();
+
+        // Assert
+        _sut.Areas.ShouldBe(["Forest", "Canyon"]);
+        _sut.SelectedArea.ShouldBe("Forest");
+        _sut.Screens.Select(screen => screen.Name).ShouldBe(["Screen 1", "Screen 2"]);
+        _sut.SelectedScreen.ShouldBe(_sut.Screens[0]);
+        _sut.Message.ShouldBeEmpty();
+        _sut.CanShowCurrentScreen.ShouldBeFalse();
+        _sut.Andromon.FullText.ShouldBe(AndromonMapNarratorText.ROUTES_TEXT);
+        _sut.Recruits.Select(recruit => (recruit.Name, recruit.Details)).ShouldBe([("* Agumon *", "Can be recruited")]);
+        _sut.Items.Select(item => (item.Name, item.Chance)).ShouldBe([("Steak", "100%")]);
+        _sut.Enemies.Select(enemy => enemy.Name).ShouldBe(["Weedmon", "Goburimon"], ignoreOrder: true);
+        _sut.Enemies.SelectMany(enemy => enemy.Moves).ShouldAllBe(move => move.Status == MoveStatus.Unknown);
+    }
+
+    [TestCase("WereGarurumon", "Panjyamon", "US version, no mod")]
+    [TestCase("Machinedramon", "WereGarurumon", "US version, Vice")]
+    [TestCase("Myotismon", "WereGarurumon", "US version, Vice with Myotismon patch")]
+    [TestCase("Machinedramon", "Panjyamon", "US version, Vice with Panjyamon patch")]
+    [TestCase("Myotismon", "Panjyamon", "US version, Vice with Myotismon and Panjyamon patches")]
+    [TestCase("Somemon", "Panjyamon", "US version, unknown mod")]
+    public void DiscVersion_ShouldTellTheMod_WhenTheGameIsLoaded(string digimon62, string digimon63, string expected)
+    {
+        // Arrange
+        using FakeDisc disc = new(digimon62: digimon62, digimon63: digimon63);
+        _sut.DiscVersion.ShouldBeEmpty();
+
+        // Act
+        _sut.OpenDisc(disc.Path);
+
+        // Assert
+        _sut.DiscVersion.ShouldBe(expected);
+        _sut.DiscPath.ShouldBe(disc.Path);
+    }
+
+    [Test]
+    public void Unload_ShouldForgetTheFile_WhenOneIsLoaded()
+    {
+        // Arrange
+        _sut.OpenDisc(_disc.Path);
+        UserConfigurationManager.DigiRadarConfig.DiscPath = _disc.Path;
+
+        // Act
+        _sut.UnloadDisc();
+
+        // Assert
+        UserConfigurationManager.GetConfiguration().DigiRadarConfig.DiscPath.ShouldBeNull();
+        _sut.HasDisc.ShouldBeFalse();
+        _sut.Andromon.IsShown.ShouldBeTrue();
+        _sut.Andromon.FullText.ShouldBe(AndromonMapNarratorText.NOT_CONNECTED_TEXT);
+        (_sut.DiscVersion, _sut.DiscPath).ShouldBe((string.Empty, string.Empty));
+        _sut.Map.ShouldBeNull();
+        _sut.Enemies.ShouldBeEmpty();
+    }
+
+    [Test]
+    public void Places_ShouldBeNextToEachOther_WhenADoorConnectsThem()
+    {
+        // Act
+        _sut.OpenDisc(_disc.Path);
+
+        // Assert
+        _sut.Places.Select(place => (place.Column, place.Row)).ShouldBe([(0, 0), (1, 0)]);
+        PlaceConnection connection = _sut.PlaceConnections.ShouldHaveSingleItem();
+        (connection.From, connection.To).ShouldBe((0, 1));
+        connection.FromExit!.X.ShouldBeGreaterThan(0);
+        connection.ToExit!.X.ShouldBeLessThan(0);
+    }
+
+    [Test]
+    public void SelectedArea_ShouldShowItsFirstScreen_WhenItChanges()
+    {
+        // Arrange
+        _sut.OpenDisc(_disc.Path);
+
+        // Act
+        _sut.SelectedArea = "Canyon";
+
+        // Assert
+        _sut.SelectedScreen!.Id.ShouldBe((byte)3);
+        _sut.Message.ShouldBe("No items or Digimon on this screen.");
+        _sut.Map.ShouldNotBeNull();
+        _sut.DigimonMarkers.ShouldBeEmpty();
+        _sut.Movements.ShouldBeEmpty();
+    }
+
+    [Test]
+    public void Screens_ShouldHaveAPicture_WhenTheGameIsLoaded()
+    {
+        // Act
+        _sut.OpenDisc(_disc.Path);
+
+        // Assert
+        BitmapSource picture = _sut.Screens[1].Picture.ShouldNotBeNull();
+        (picture.PixelWidth, picture.PixelHeight).ShouldBe((256, 128));
+        picture.IsFrozen.ShouldBeTrue();
+    }
+
+    [Test]
+    public void Places_ShouldHaveEveryScreenOnce_WhenThereAreVersions()
+    {
+        // Arrange
+        using FakeDisc disc = new(hasVersions: true);
+
+        // Act
+        _sut.OpenDisc(disc.Path);
+
+        // Assert
+        PlaceOption place = _sut.Places.ShouldHaveSingleItem();
+        (place.Name, place.VersionCount).ShouldBe(("Screen 1", "2 variants"));
+        _sut.Screens.Select(screen => screen.Name).ShouldBe(["Screen 1A", "Screen 1B"]);
+        _sut.Versions.ShouldBe(_sut.Screens);
+        _sut.VersionsHeader.ShouldNotBeEmpty();
+
+        _sut.SelectedVersion = _sut.Versions[1];
+        _sut.SelectedScreen!.Id.ShouldBe((byte)2);
+        _sut.SelectedPlace.ShouldBe(place);
+
+        _sut.SelectedArea = "Canyon";
+        _sut.Versions.ShouldBeEmpty();
+        _sut.VersionsHeader.ShouldBeEmpty();
+        _sut.SelectedPlace!.VersionCount.ShouldBeEmpty();
+    }
+
+    [Test]
+    public void Screens_ShouldHaveNoPicture_WhenTheGameFileIsGone()
+    {
+        // Arrange
+        FakeDisc disc = new();
+        _sut.OpenDisc(disc.Path);
+        disc.Dispose();
 
         // Act & Assert
-        UiThread.WaitUntil(() => sut.Enemies.Count == 1 && sut.Recruits.Count == 1, "the Digimon are shown");
-        sut.EnemiesHeader.ShouldBe("Enemies");
-        sut.Enemies[0].ShouldBe(new DigimonRow("Dokunemon", "/Frontend.WPF;component/Images/Icons/Digimon/Wild/dokunemon-icon.png", "All day", false, []));
-        sut.RecruitsHeader.ShouldBe("Recruits");
-        sut.Recruits[0].Name.ShouldBe("* Kunemon *");
-        sut.Recruits[0].IconPath.ShouldBe("/Frontend.WPF;component/Images/Icons/Digimon/kunemon-icon.png");
-        sut.Recruits[0].Details.ShouldBe("7:00 - 0:00");
-
-        Emulator.WriteByte(0x1BDFCD + 232 / 8, 1 << 232 % 8);
-        UiThread.WaitUntil(() => sut.Recruits[0].Details == "Recruited", "Kunemon joins");
-
-        // Act: on the next screen Kunemon appears in 1 of 4 cases, and Dokunemon only when it does not.
-        Emulator.WriteByte(0x1BDFCD + 232 / 8, 0);
-        Write(0x1B1D30, [0, 0, 7, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x24, 0, 100, 3, 0x19, 0, 0x08, 0, 100, 0, 0x18, 0, 32, 0, 0x19, 0, 0x47, 32, 1, 1, 0xFE, 0, 0x47, 74, 0, 1, 0xFE, 0]);
-        Emulator.WriteByte(0x134DA8, 7);
-
-        // Assert
-        UiThread.WaitUntil(() => sut.Recruits[0].Details == "25% chance", "the chance of Kunemon is shown");
-        sut.Enemies[0].Details.ShouldBe("75% chance");
-
-        // Act: Dokunemon has a move, and later the partner knows it.
-        Write(0x124C00, "Poison Claw\0"u8);
-        Write(0x126054 + 37 * 4, [0, 0x4C, 0x12, 0x80]);
-        Emulator.WriteByte(0x12CEB4 + 74 * 52 + 35, 37);
-        Emulator.WriteByte(0x13CB50, 74);
-        Emulator.WriteByte(0x15586C, 46);
-
-        // Assert
-        UiThread.WaitUntil(() => sut.Enemies[0].Moves.Count == 1, "the move is shown");
-        sut.Enemies[0].Moves[0].ShouldBe(new EnemyMove("Dokunemon", "Poison Claw", MoveStatus.CannotLearn, 0));
-        sut.Recruits[0].Moves.ShouldBeEmpty();
-        Emulator.WriteByte(0x155800 + 37 / 8, 1 << 37 % 8);
-        UiThread.WaitUntil(() => sut.Enemies[0].Moves[0].Status == MoveStatus.Learned, "the partner learns it");
-        Emulator.WriteByte(0x155800 + 37 / 8, 0);
+        _sut.Screens[1].Picture.ShouldBeNull();
     }
 
     [Test]
-    public void Digimon_ShouldFollowTheGame_WhenTheyAreReplacedOnTheSameScreen()
+    public void SelectedPeriod_ShouldChangeTheMap_WhenOtherDigimonAreThereAtNight()
     {
-        // Arrange: Dokunemon at night, ModokiBetamon by day.
-        using DigiRadarViewModel sut = new();
-        Write(0x12CEB4 + 74 * 52, "Dokunemon\0"u8);
-        Write(0x12CEB4 + 83 * 52, "ModokiBetamon\0"u8);
-        Write(0x1B1D30, [0, 0, 5, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x47, 74, 0, 1, 0x47, 83, 1, 1, 0xFE, 0]);
-        WriteMap();
-        Write(0x12F34C, [0x28, 0x58, 0x15, 0x80]);
-        WriteDigimon(0x155828, 0x1E, 1050);
-        Emulator.WriteByte(0x134DA8, 5);
-        UiThread.WaitUntil(() => sut.Enemies.Count == 2 && sut.Enemies[0].IsHere, "Dokunemon is here");
+        // Arrange
+        _sut.OpenDisc(_disc.Path);
+        _sut.Periods.Count.ShouldBe(2);
+        _sut.SelectedPeriod!.Hours.ShouldContain(12);
+        _sut.DigimonMarkers.Select(marker => marker.Label.Text).ShouldBe(["Goburimon", "* Agumon *"]);
 
-        // Act: the player sleeps.
-        Emulator.WriteByte(0x155828, 83);
+        // Act
+        _sut.SelectedPeriod = _sut.Periods.Single(period => period.Hours.Contains(0));
 
-        // Assert
-        UiThread.WaitUntil(() => !sut.Enemies[0].IsHere && sut.Enemies[1].IsHere, "ModokiBetamon took its place");
-
-        // Act: Kunemon can be recruited here.
-        Write(0x12CEB4 + 32 * 52, "Kunemon\0"u8);
-        Write(0x1B9ED8, [0, 0, 6, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x1C, 0, 232, 0, 0xFE, 0]);
-        Emulator.WriteByte(0x155828, 32);
-        Emulator.WriteByte(0x134DA8, 6);
-
-        // Assert
-        UiThread.WaitUntil(() => sut.DigimonMarkers.Count == 1 && sut.DigimonMarkers[0].Label.Text == "* Kunemon *", "the recruit has stars");
-
-        // The other tests start without a map.
-        Emulator.WriteByte(0x150C3C, 0);
-        Emulator.WriteByte(0x134DA8, 3);
-        UiThread.WaitUntil(() => sut.Map == null, "the next screen is loading");
+        // Assert: the lists have the whole day.
+        _sut.DigimonMarkers.Select(marker => marker.Label.Text).ShouldBe(["Weedmon", "* Agumon *"]);
+        _sut.Movements.ShouldHaveSingleItem().Color.ShouldBe(_sut.DigimonMarkers[1].Label.Color);
+        _sut.Andromon.IsShown.ShouldBeTrue();
+        _sut.Enemies.Count.ShouldBe(2);
+        _sut.Enemies.Single(enemy => enemy.IsHere).Name.ShouldBe("Weedmon");
     }
 
     [Test]
-    public void Residents_ShouldShowWhoCanBeHere_WhenThePlayerIsInTheCity()
+    public void Movements_ShouldStartAtTheDigimon_WhenItWalksAndCharges()
     {
-        // Arrange: Whamon all day, Andromon in 1 of 4 cases, and Betamon only when it is recruited.
-        using DigiRadarViewModel sut = new();
-        Write(0x12CEB4 + 146 * 52, "Whamon\0"u8);
-        Write(0x12CEB4 + 160 * 52, "Andromon\0"u8);
-        Write(0x12CEB4 + 4 * 52, "Betamon\0"u8);
-        Write(0x1B1D30, [0, 0, 168, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x47, 146, 0, 0, 0x24, 0, 110, 3, 0x19, 0, 0x08, 0, 110, 0, 0x18, 0, 34, 0, 0x19, 0, 0x47, 160, 1, 0, 0x19, 0, 0, 0, 204, 0, 0x18, 0, 50, 0, 0x19, 0, 0x47, 4, 2, 0, 0xFE, 0]);
-        Emulator.WriteByte(0x134DA8, 168);
+        // Act
+        _sut.OpenDisc(_disc.Path);
+
+        // Assert: Goburimon is in the middle of the map, and walks to the right and then to the back.
+        Point place = new(_sut.DigimonMarkers[0].Left, _sut.DigimonMarkers[0].Top);
+        place.X.ShouldBe(_sut.MapWidth / 2, 1);
+        place.Y.ShouldBe(_sut.MapHeight / 2, 1);
+        _sut.Movements.Count.ShouldBe(2);
+        DigimonMovement movement = _sut.Movements[0];
+        _sut.DigimonMarkers.Select(marker => marker.Label.Color).ShouldBe(_sut.Movements.Select(shown => shown.Color));
+        movement.Route.Count.ShouldBe(4);
+        (movement.Route[0] - place).Length.ShouldBeLessThan(1);
+        movement.Route[1].X.ShouldBeGreaterThan(place.X + 50);
+        movement.Route[1].Y.ShouldBe(place.Y, 1);
+        movement.Route[2].Y.ShouldBeLessThan(place.Y - 10);
+        movement.Route[3].ShouldBe(movement.Route[1]);
+        new Rect(movement.ChargeArea[0], movement.ChargeArea[2]).Contains(place).ShouldBeTrue();
+
+        // Agumon walks in a circle around its place.
+        DigimonMovement circle = _sut.Movements[1];
+        circle.ChargeArea.ShouldBeEmpty();
+        circle.Route[0].ShouldBe(circle.Route[^1]);
+        circle.Route.Take(circle.Route.Count - 1).Average(point => point.X).ShouldBe(_sut.DigimonMarkers[1].Left, 3);
+    }
+
+    [Test]
+    public void Map_ShouldLeaveOut_WhatTheUserHides()
+    {
+        // Arrange
+        _sut.OpenDisc(_disc.Path);
+        _sut.ItemMarkers.Count.ShouldBe(1);
 
         // Act & Assert
-        UiThread.WaitUntil(() => sut.Residents.Count == 2, "the residents are shown");
-        sut.ResidentsHeader.ShouldBe("Residents");
-        sut.Residents.Select(resident => resident.Name).ShouldBe(["Andromon", "Whamon"]);
-        sut.Residents.Select(resident => resident.Details).ShouldBe(["25% chance", "All day"]);
-        sut.Enemies.ShouldBeEmpty();
+        ChangeConfig(config => config.ShowRoutes = false);
+        _sut.DigimonMarkers.ShouldAllBe(marker => marker.Label.Color == null);
+        _sut.Andromon.IsShown.ShouldBeFalse();
+        _sut.Movements.ShouldBeEmpty();
+        _sut.DigimonMarkers.Count.ShouldBe(2);
 
-        // Act: Whamon is on the map, and the user hides the residents.
-        WriteMap();
-        Write(0x12F34C, [0x28, 0x58, 0x15, 0x80, 0, 0, 0, 0]);
-        WriteDigimon(0x155828, 0x1E, 1050);
-        Emulator.WriteByte(0x155828, 146);
-        Emulator.WriteByte(0x134DA8, 169);
-        Emulator.WriteByte(0x1B1D32, 169);
-        UiThread.WaitUntil(() => sut.DigimonMarkers.Count == 1 && sut.DigimonMarkers[0].Label.Text == "Whamon" && sut.Residents.Count == 2, "Whamon is on the map");
-
-        try
-        {
-            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowResidents = false);
-
-            // Assert
-            UiThread.WaitUntil(() => sut.Residents.Count == 0, "the residents are hidden");
-            sut.ResidentsHeader.ShouldBeEmpty();
-            sut.DigimonMarkers.ShouldBeEmpty();
-            sut.Message.ShouldBeEmpty();
-        } finally
-        {
-            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowResidents = true);
-        }
-
-        UiThread.WaitUntil(() => sut.Residents.Count == 2, "the residents are back");
-        Emulator.WriteByte(0x150C3C, 0);
-        Emulator.WriteByte(0x134DA8, 3);
-        UiThread.WaitUntil(() => sut.Residents.Count == 0 && sut.Map == null, "the player leaves the city");
-        sut.ResidentsHeader.ShouldBeEmpty();
+        ChangeConfig(config => config.ShowItems = config.ShowEnemies = false);
+        _sut.ItemMarkers.ShouldBeEmpty();
+        _sut.Items.ShouldBeEmpty();
+        _sut.Enemies.ShouldBeEmpty();
+        _sut.DigimonMarkers.ShouldHaveSingleItem().Label.Text.ShouldBe("* Agumon *");
     }
 
     [Test]
-    public void Settings_ShouldHideTheirPartOfThePage_WhenTheUserTurnsThemOff()
+    public void Lists_ShouldLeaveOut_WhatTheUserHides()
     {
-        // Arrange: a mushroom at 50%, Dokunemon with a move as an enemy in 3 of 4 cases, and Kunemon as a recruit. Both Digimon are on the map.
-        for (int slot = 0; slot < 11; slot++)
-        {
-            WriteGroundItem(slot, 255);
-        }
+        // Arrange
+        _sut.OpenDisc(_disc.Path);
+        _sut.Labels.Labels.ShouldAllBe(label => label.IsShown);
+        _sut.Items[0].Chance.ShouldNotBeEmpty();
+        _sut.Enemies.SelectMany(enemy => enemy.Moves).ShouldNotBeEmpty();
+        _sut.RecruitsHeader.ShouldBe("Recruits");
 
-        using DigiRadarViewModel sut = new();
-        Write(0x1269DC + 69 * 32, "Happymushrm\0"u8);
-        Write(0x12CEB4 + 32 * 52, "Kunemon\0"u8);
-        Write(0x12CEB4 + 74 * 52, "Dokunemon\0"u8);
-        Write(0x124C00, "Poison Claw\0"u8);
-        Write(0x126054 + 37 * 4, [0, 0x4C, 0x12, 0x80]);
-        Emulator.WriteByte(0x12CEB4 + 74 * 52 + 35, 37);
-        Emulator.WriteByte(0x13CB50, 74);
-        Emulator.WriteByte(0x15586C, 46);
-        Emulator.WriteByte(0x155800 + 37 / 8, 0);
-        Write(0x1B1D30, [0, 0, 8, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x24, 0, 100, 3, 0x19, 0, 0x08, 0, 100, 0, 0x18, 0, 32, 0, 0x19, 0, 0x47, 32, 1, 1, 0xFE, 0, 0x47, 74, 0, 1, 0xFE, 0]);
-        Write(0x1B9ED8, [0, 0, 0xFE, 0, 10, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0x24, 0, 110, 99, 0x19, 0, 0x0B, 0, 110, 49, 0x18, 0, 32, 0, 0x19, 0, 0x74, 69, 50, 0, 50, 0, 0x1C, 0, 232, 0, 0xFE, 0]);
-        WriteMap();
-        Write(0x12F34C, [0x28, 0x58, 0x15, 0x80, 0x90, 0x58, 0x15, 0x80]);
-        Emulator.WriteInt16(0x13CB50 + 0xA8, 0);
-        WriteDigimon(0x155828, 0x1E, 1050);
-        WriteDigimon(0x155890, 0x1F, 1050);
-        Emulator.WriteByte(0x155890, 32);
-        Emulator.WriteByte(0x134DA8, 8);
+        // Act & Assert
+        ChangeConfig(config => config.ShowItemLabels = config.ShowRecruitLabels = config.ShowResidentLabels = config.ShowEnemyLabels = false);
+        _sut.Labels.Labels.ShouldNotBeEmpty();
+        _sut.Labels.Labels.ShouldAllBe(label => !label.IsShown);
 
-        try
-        {
-            UiThread.WaitUntil(() => sut.PossibleMarkers.Count == 1 && sut.DigimonMarkers.Count == 2 && sut.Recruits.Count == 1 && sut.Enemies.Count == 1 && sut.Enemies[0].Moves.Count == 1, "everything is shown");
-            sut.PossibleMarkers[0].Names.ShouldBe("Happymushrm (50%)");
-            sut.Enemies[0].Details.ShouldBe("75% chance");
+        ChangeConfig(config => config.ShowPercentages = false);
+        _sut.Items[0].Chance.ShouldBeEmpty();
 
-            // Dokunemon charges from one tile around its place, in the middle of the picture. It is still there when Dokunemon walks.
-            sut.ChargeAreas.ShouldBeEmpty();
-            sut.Andromon.IsShown.ShouldBeTrue();
-            Emulator.WriteInt16(0x13CBF8 + 12, 100);
-            Emulator.WriteByte(0x13CBF8 + 20, 3);
-            UiThread.WaitUntil(() => sut.ChargeAreas.Count == 1, "the area is shown");
-            sut.ChargeAreas[0].ChargeArea.Select(corner => corner.X).ShouldBe([63 * 450 / 128d, 65 * 450 / 128d, 65 * 450 / 128d, 63 * 450 / 128d], 0.001);
-            sut.DigimonMarkers.Single(marker => marker.Label.Color != null).Label.Color.ShouldBe(sut.ChargeAreas[0].Color);
-            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowChargeAreas = false);
-            UiThread.WaitUntil(() => sut.ChargeAreas.Count == 0, "the area is hidden");
-            sut.DigimonMarkers.ShouldAllBe(marker => marker.Label.Color == null);
-            sut.Andromon.IsShown.ShouldBeFalse();
-            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowChargeAreas = true);
-            UiThread.WaitUntil(() => sut.ChargeAreas.Count == 1, "the area is back");
-            UiThread.WaitUntil(() => sut.Andromon.Text == AndromonMapNarratorText.DIGI_RADAR_TEXT, "Andromon has explained the map");
+        ChangeConfig(config => config.ShowLearnableMoves = config.ShowUnlearnableMoves = false);
+        _sut.Enemies.SelectMany(enemy => enemy.Moves).ShouldBeEmpty();
 
-            // Both stand on the same spot as the mushroom, which has its name right below it. So one name is above them, and the other below the name of the mushroom.
-            sut.DigimonMarkers[0].Label.Top.ShouldBe(sut.DigimonMarkers[0].Top - 34, 0.001);
-            sut.DigimonMarkers[1].Label.Top.ShouldBe(sut.Labels.Labels.Single(label => label.Key == "Happymushrm").Top + 17, 0.001);
-            Write(0x155770, [0, 0, 2, 0x80]);
-            Emulator.WriteInt16(0x20078, 1050);
-            UiThread.WaitUntil(() => sut.Player.Opacity < 1, "the player stands in front of them");
-            Emulator.WriteInt16(0x20078, -1050);
-            UiThread.WaitUntil(() => sut.Player.Opacity == 1, "the player walks away");
-
-            // Act & Assert
-            sut.Player.IsShown.ShouldBeTrue();
-            sut.Labels.Labels.ShouldAllBe(label => label.IsShown);
-            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowPlayer = false);
-            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowItemLabels = config.ShowRecruitLabels = config.ShowEnemyLabels = config.ShowResidentLabels = false);
-            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowPercentages = false);
-            UiThread.WaitUntil(() => sut.Items[0].Chance.Length == 0, "the percentages are hidden");
-            sut.Player.IsShown.ShouldBeFalse();
-            sut.Labels.Labels.ShouldAllBe(label => !label.IsShown);
-            sut.DigimonMarkers.Count.ShouldBe(2);
-            sut.PossibleMarkers[0].Names.ShouldBe("Happymushrm");
-            sut.Enemies[0].Details.ShouldBe("Not always here");
-            sut.Recruits[0].Details.ShouldBe("Not always here");
-
-            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowLearnableMoves = false);
-            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowItems = false);
-            UiThread.WaitUntil(() => sut.Items.Count == 0, "the items are hidden");
-            sut.ItemsHeader.ShouldBeEmpty();
-            sut.PossibleMarkers.ShouldBeEmpty();
-            sut.Enemies[0].Moves.Count.ShouldBe(1);
-
-            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowUnlearnableMoves = false);
-            UiThread.WaitUntil(() => sut.Enemies[0].Moves.Count == 0, "the moves are hidden");
-
-            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowEnemies = false);
-            UiThread.WaitUntil(() => sut.Enemies.Count == 0, "the enemies are hidden");
-            sut.EnemiesHeader.ShouldBeEmpty();
-            sut.DigimonMarkers.ShouldHaveSingleItem().Label.Text.ShouldBe("* Kunemon *");
-            sut.ChargeAreas.ShouldBeEmpty();
-
-            UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowRecruits = false);
-            UiThread.WaitUntil(() => sut.Recruits.Count == 0, "the recruits are hidden");
-            sut.RecruitsHeader.ShouldBeEmpty();
-            sut.DigimonMarkers.ShouldBeEmpty();
-            sut.Message.ShouldBeEmpty();
-        } finally
-        {
-            UserConfigurationManager.ChangeDigiRadarConfig(config =>
-            {
-                config.ShowPlayer = config.ShowItems = config.ShowRecruits = config.ShowEnemies = config.ShowChargeAreas = true;
-                config.ShowItemLabels = config.ShowRecruitLabels = config.ShowEnemyLabels = config.ShowResidentLabels = config.ShowPercentages = config.ShowLearnableMoves = config.ShowUnlearnableMoves = true;
-            });
-            Emulator.WriteByte(0x13CBF8 + 20, 0);
-        }
-
-        // The other tests start without a map.
-        Emulator.WriteByte(0x150C3C, 0);
-        Emulator.WriteByte(0x134DA8, 3);
-        UiThread.WaitUntil(() => sut.Map == null, "the next screen is loading");
+        ChangeConfig(config => config.ShowRecruits = false);
+        _sut.Recruits.ShouldBeEmpty();
+        _sut.RecruitsHeader.ShouldBeEmpty();
+        _sut.DigimonMarkers.ShouldNotContain(marker => marker.Label.Text == "* Agumon *");
     }
 
-    /// <summary>A picture of one part, seen from straight above.</summary>}
+    private static void ChangeConfig(Action<DigiRadarConfig> change)
+    {
+        UserConfigurationManager.ChangeDigiRadarConfig(change);
+        UiThread.ProcessQueue();
+    }
 }

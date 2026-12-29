@@ -1,0 +1,40 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:dialogs="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar.Dialogs">
+
+    <Style x:Key="FileEntryIconStyle" TargetType="ContentControl">
+        <Setter Property="Width" Value="26" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Viewbox>
+                        <Path Data="M1,4 H10 L13,7 H25 V22 H1 Z M1,10 H25" Fill="#CDBD18" Stroke="#14130A" StrokeThickness="2" StrokeLineJoin="Round" />
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Kind, Mode=OneWay}" Value="{x:Static dialogs:FileEntryKind.Drive}">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ContentControl">
+                            <Image Source="/Images/Icons/Items/ById/4.png" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Kind, Mode=OneWay}" Value="{x:Static dialogs:FileEntryKind.GameFile}">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ContentControl">
+                            <Image Source="/Images/Icons/Items/Misc/Omni Disk.png" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

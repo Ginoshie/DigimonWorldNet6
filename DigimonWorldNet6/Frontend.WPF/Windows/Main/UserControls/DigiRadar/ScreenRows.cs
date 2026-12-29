@@ -9,13 +9,10 @@ using Shared.Configuration;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 
-/// <summary>
-/// Makes the lists of what is on a screen. The Digi-Radar has them for the screen the player is on, the Digi-Map for any screen.
-/// </summary>
+/// <summary>Makes the lists of what is on a screen.</summary>
 /// <param name="namesOnScreen">The Digimon that are there right now.</param>
 /// <param name="config">The settings of the page.</param>
-/// <param name="hasEverything">Whether the rows have what can ever be there. Otherwise a recruit that has joined is gone, so its time and moves are left out.</param>
-public sealed class ScreenRows(IReadOnlyList<DigimonSpawn> spawns, IReadOnlyList<Recruit> recruits, IReadOnlyList<DigimonSpawn> residents, IReadOnlyList<EnemyMove> moves, IReadOnlySet<string> namesOnScreen, ScreenConfig config, bool hasEverything = false)
+public sealed class ScreenRows(IReadOnlyList<DigimonSpawn> spawns, IReadOnlyList<Recruit> recruits, IReadOnlyList<DigimonSpawn> residents, IReadOnlyList<EnemyMove> moves, IReadOnlySet<string> namesOnScreen, DigiRadarConfig config)
 {
     public const double DIGIMON_ICON_SIZE = 34;
     public const double ITEM_ICON_SIZE = 26;
@@ -31,12 +28,12 @@ public sealed class ScreenRows(IReadOnlyList<DigimonSpawn> spawns, IReadOnlyList
 
     public List<DigimonRow> CreateRecruits() => recruits
         .Where(_ => config.ShowRecruits)
-        .Select(recruit => CreateRow(recruit.Name, GetDetails(recruit), recruit.Fights && (hasEverything || recruit.IsRecruited != true) || IsEnemy(recruit.Name)) with { Name = ToRecruitName(recruit.Name) })
+        .Select(recruit => CreateRow(recruit.Name, GetDetails(recruit), recruit.Fights || IsEnemy(recruit.Name)) with { Name = ToRecruitName(recruit.Name) })
         .ToList();
 
     public List<DigimonRow> CreateEnemies() => spawns
         .Where(spawn => config.ShowEnemies && spawn.IsEnemy && !IsRecruit(spawn.Name))
-        // The script gives another order for the possible progress than for that of the player, so by name it is the same on both pages.
+        // The script gives another order for the possible progress than for that of the player, so by name it stays the same.
         .OrderBy(spawn => spawn.Name, StringComparer.Ordinal)
         .Select(spawn => CreateRow(spawn.Name, ToTimeText(spawn), true))
         .ToList();
@@ -48,7 +45,7 @@ public sealed class ScreenRows(IReadOnlyList<DigimonSpawn> spawns, IReadOnlyList
         .ToList();
 
     /// <summary>The items that are here now, followed by the ones that can only appear.</summary>
-    public static List<ItemRow> CreateItems(IReadOnlyList<ItemSpot> itemsOnScreen, IReadOnlyList<PossibleItem> possibleItems, ScreenConfig config)
+    public static List<ItemRow> CreateItems(IReadOnlyList<ItemSpot> itemsOnScreen, IReadOnlyList<PossibleItem> possibleItems, DigiRadarConfig config)
     {
         Dictionary<Item, string> chances = possibleItems.ToDictionary(item => item.Item, item => ToItemChance(item.Chance, config));
         List<ItemRow> itemsHere = itemsOnScreen
@@ -137,7 +134,7 @@ public sealed class ScreenRows(IReadOnlyList<DigimonSpawn> spawns, IReadOnlyList
     /// <summary>Moves an icon that is over the edge of the map, or just outside it, so it is completely on the map.</summary>
     public static double KeepOnMap(double middle, double iconSize, double mapSize) => Math.Clamp(middle, iconSize / 2, Math.Max(iconSize / 2, mapSize - iconSize / 2));
 
-    public static string ToItemChance(double chance, ScreenConfig config) => config.ShowPercentages ? ToPercentage(chance) : string.Empty;
+    public static string ToItemChance(double chance, DigiRadarConfig config) => config.ShowPercentages ? ToPercentage(chance) : string.Empty;
 
     public static string ToPercentage(double chance) => chance < 0.01 ? "<1%" : $"{Math.Round(chance * 100)}%";
 
@@ -171,7 +168,7 @@ public sealed class ScreenRows(IReadOnlyList<DigimonSpawn> spawns, IReadOnlyList
 
         return recruit.IsRecruited switch
         {
-            true => hasEverything && time != null ? $"Recruited, {time}" : "Recruited",
+            true => time != null ? $"Recruited, {time}" : "Recruited",
             false when !recruit.IsAvailable => "Not available now",
             false => time ?? "Not recruited",
             null => time ?? "Can be recruited"
