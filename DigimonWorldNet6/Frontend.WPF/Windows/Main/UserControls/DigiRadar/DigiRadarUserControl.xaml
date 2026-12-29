@@ -87,7 +87,7 @@
                         <Button DockPanel.Dock="Right" Width="110" Height="{StaticResource DefaultTextBoxHeight}" Style="{StaticResource DefaultSmallButtonStyle}" Command="{Binding ShowGameFileCommand}">
                             <TextBlock Text="Change ROM" />
                         </Button>
-                        <CheckBox DockPanel.Dock="Right" Margin="0,0,10,0" Width="Auto" VerticalAlignment="Center" Style="{StaticResource ConfigurationTickBoxStyle}" Content="Sync screen" IsChecked="{Binding SyncScreen}" Visibility="{Binding IsConnected, Converter={StaticResource TrueToVisibility}}">
+                        <CheckBox DockPanel.Dock="Right" Margin="0,0,10,0" Width="Auto" VerticalAlignment="Center" Style="{StaticResource ConfigurationTickBoxStyle}" Content="Sync screen" IsChecked="{Binding SyncScreen}" Visibility="{Binding ShowsLiveGame, Converter={StaticResource TrueToVisibility}}">
                             <CheckBox.ToolTip>
                                 <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Show your screen each time you enter another one in the game" />
                             </CheckBox.ToolTip>

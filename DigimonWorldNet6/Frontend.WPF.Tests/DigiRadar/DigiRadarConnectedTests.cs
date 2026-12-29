@@ -69,6 +69,19 @@ public sealed class DigiRadarConnectedTests : ConnectedEmulatorTestBase
         UiThread.ProcessQueue();
         next.DiscPath.ShouldBe(chosen.Path);
 
+        // Act & Assert: then the page does not use the connection.
+        Emulator.WriteByte(CURRENT_SCREEN_OFFSET, FakeDisc.FIRST_SCREEN);
+        UiThread.WaitUntil(() => LiveMemoryReader.Instance.ItemSpawns.Screen == FakeDisc.FIRST_SCREEN, "the player is on the first screen");
+        next.SyncScreen = true;
+        next.SelectedArea = "Canyon";
+        next.ShowCurrentScreenCommand.Execute(null);
+        next.SelectedArea.ShouldBe("Canyon");
+        next.SelectedArea = "Forest";
+        (next.IsConnected, next.ShowsLiveGame, next.CanShowCurrentScreen).ShouldBe((true, false, false));
+        next.Periods.ShouldNotContain(option => option.IsNow);
+        next.Recruits.Single().Details.ShouldBe("Can be recruited");
+        next.SyncScreen = false;
+
         // Act & Assert: the emulator has nothing open.
         sut.UnloadDisc();
         Emulator.CloseDisc();
@@ -85,7 +98,7 @@ public sealed class DigiRadarConnectedTests : ConnectedEmulatorTestBase
         // Arrange
         using FakeDisc disc = new();
         using DigiRadarViewModel sut = new();
-        sut.OpenDisc(disc.Path);
+        sut.UseDisc(disc.Path, true);
         SetScreen(FakeDisc.FIRST_SCREEN);
         UiThread.WaitUntil(() => LiveMemoryReader.Instance.ItemSpawns.Screen == FakeDisc.FIRST_SCREEN, "the player is on the first screen");
         sut.SelectedArea = "Canyon";
@@ -144,7 +157,7 @@ public sealed class DigiRadarConnectedTests : ConnectedEmulatorTestBase
         LeaveScreens();
         using FakeDisc disc = new();
         using DigiRadarViewModel sut = new();
-        sut.OpenDisc(disc.Path);
+        sut.UseDisc(disc.Path, true);
         sut.Periods.ShouldNotContain(option => option.IsNow);
 
         for (int slot = 0; slot < 11; slot++)
@@ -235,7 +248,7 @@ public sealed class DigiRadarConnectedTests : ConnectedEmulatorTestBase
         LeaveScreens();
         using FakeDisc disc = new();
         using DigiRadarViewModel sut = new();
-        sut.OpenDisc(disc.Path);
+        sut.UseDisc(disc.Path, true);
         UiThread.WaitUntil(() => sut.Recruits.Single().Details == "Not recruited", "the recruit is shown");
         sut.DigimonMarkers.ShouldAllBe(marker => marker.Label.Opacity == 1);
 

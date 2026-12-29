@@ -133,11 +133,15 @@ public sealed class DigiRadarViewModel : BaseViewModel, INarratedPage, IDisposab
         private set
         {
             SetField(ref field, value);
+            OnPropertyChanged(nameof(ShowsLiveGame));
             OnPropertyChanged(nameof(CanShowCurrentScreen));
             OnPropertyChanged(nameof(EmulatorChoiceText));
             OnPropertyChanged(nameof(EmulatorChoiceButton));
         }
     } = LiveMemoryReader.Instance.Connected;
+
+    /// <summary>A file that the user chose can be of another game than the one in the emulator, so then the page does not use the connection.</summary>
+    public bool ShowsLiveGame => IsConnected && Config.UsesDiscOfEmulator;
 
     public string EmulatorChoiceText => IsConnected ? "Read the map data from the ROM\nthat is open in your emulator." : "Load your save, and your ROM\nis found automatically.";
 
@@ -152,6 +156,8 @@ public sealed class DigiRadarViewModel : BaseViewModel, INarratedPage, IDisposab
 
             OnPropertyChanged(nameof(DiscVersion));
             OnPropertyChanged(nameof(DiscPath));
+            OnPropertyChanged(nameof(ShowsLiveGame));
+            OnPropertyChanged(nameof(CanShowCurrentScreen));
         }
     }
 
@@ -191,7 +197,7 @@ public sealed class DigiRadarViewModel : BaseViewModel, INarratedPage, IDisposab
         }
     }
 
-    public bool CanShowCurrentScreen => IsConnected && !SyncScreen;
+    public bool CanShowCurrentScreen => ShowsLiveGame && !SyncScreen;
 
     public IReadOnlyList<string> Areas
     {
@@ -421,7 +427,10 @@ public sealed class DigiRadarViewModel : BaseViewModel, INarratedPage, IDisposab
 
     public MapPlayerViewModelComponent Player { get; } = new();
 
-    private bool IsPlayerHere => LiveMemoryReader.Instance.Connected && _details?.Picture.Width > 0 && LiveMemoryReader.Instance.ItemSpawns.Screen == SelectedScreen?.Id;
+    // The connection can already be gone before the page knows it.
+    private static bool ReadsLiveGame => LiveMemoryReader.Instance.Connected && Config.UsesDiscOfEmulator;
+
+    private bool IsPlayerHere => ReadsLiveGame && _details?.Picture.Width > 0 && LiveMemoryReader.Instance.ItemSpawns.Screen == SelectedScreen?.Id;
 
     private bool IsLoaded => LiveMemoryReader.Instance.ScreenMap.Picture is { Width: > 0 } picture && picture.Screen == SelectedScreen?.Id;
 
@@ -446,7 +455,7 @@ public sealed class DigiRadarViewModel : BaseViewModel, INarratedPage, IDisposab
         }
 
         // Another version of the game has the same screens.
-        byte? screenId = SelectedScreen?.Id ?? (LiveMemoryReader.Instance.Connected ? LiveMemoryReader.Instance.ItemSpawns.Screen : null);
+        byte? screenId = SelectedScreen?.Id ?? (ReadsLiveGame ? LiveMemoryReader.Instance.ItemSpawns.Screen : null);
         HasDisc = true;
         Areas = _disc.Screens.Select(screen => screen.Area).Distinct().ToList();
         DiscScreen screen = _disc.Screens.FirstOrDefault(screen => screen.Id == screenId) ?? _disc.Screens[0];
@@ -474,7 +483,7 @@ public sealed class DigiRadarViewModel : BaseViewModel, INarratedPage, IDisposab
     private void ShowCurrentScreen()
     {
         // Before a save is loaded, the player is not on a screen.
-        if (LiveMemoryReader.Instance.Connected && _disc?.Screens.FirstOrDefault(screen => screen.Id == LiveMemoryReader.Instance.ItemSpawns.Screen) is { } screen && screen.Id != SelectedScreen?.Id)
+        if (ReadsLiveGame && _disc?.Screens.FirstOrDefault(screen => screen.Id == LiveMemoryReader.Instance.ItemSpawns.Screen) is { } screen && screen.Id != SelectedScreen?.Id)
         {
             SelectScreen(screen);
         }
@@ -482,7 +491,7 @@ public sealed class DigiRadarViewModel : BaseViewModel, INarratedPage, IDisposab
 
     private void FollowPlayer()
     {
-        if (!SyncScreen || !LiveMemoryReader.Instance.Connected)
+        if (!SyncScreen || !ReadsLiveGame)
         {
             _followedScreen = null;
         } else if (IsShown && _disc != null && LiveMemoryReader.Instance.ItemSpawns.Screen != _followedScreen)
@@ -554,13 +563,18 @@ public sealed class DigiRadarViewModel : BaseViewModel, INarratedPage, IDisposab
     /// <returns>Whether the file can be used.</returns>
     internal bool UseDisc(string path, bool isOfEmulator = false)
     {
+        // Opening it already reads the first screen, with or without the connection.
+        bool usedDiscOfEmulator = Config.UsesDiscOfEmulator;
+        Config.UsesDiscOfEmulator = isOfEmulator;
+
         if (!OpenDisc(path))
         {
+            Config.UsesDiscOfEmulator = usedDiscOfEmulator;
+
             return false;
         }
 
         Config.DiscPath = path;
-        Config.UsesDiscOfEmulator = isOfEmulator;
         UserConfigurationManager.SaveConfiguration();
 
         return true;
@@ -776,7 +790,7 @@ public sealed class DigiRadarViewModel : BaseViewModel, INarratedPage, IDisposab
             try
             {
                 // The reader can still have the old progress when it has just lost the connection.
-                _details = HideResidents(_disc.ReadScreen(SelectedScreen.Id, LiveMemoryReader.Instance.Connected ? LiveMemoryReader.Instance.GameProgress.Progress : null));
+                _details = HideResidents(_disc.ReadScreen(SelectedScreen.Id, ReadsLiveGame ? LiveMemoryReader.Instance.GameProgress.Progress : null));
             }
             catch (IOException)
             {
