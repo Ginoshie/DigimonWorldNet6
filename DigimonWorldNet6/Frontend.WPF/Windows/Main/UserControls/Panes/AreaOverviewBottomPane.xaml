@@ -57,7 +57,7 @@
                 </b:EventTrigger>
             </b:Interaction.Triggers>
             <Image Style="{StaticResource BottomPaneLabelStyle}" Margin="0,-2,0,0" />
-            <TextBlock Text="Area Overview" Style="{StaticResource BottomPaneLabelTextStyle}" />
+            <TextBlock Text="Digi-Map" Style="{StaticResource BottomPaneLabelTextStyle}" />
         </Grid>
     </StackPanel>
 </UserControl>
