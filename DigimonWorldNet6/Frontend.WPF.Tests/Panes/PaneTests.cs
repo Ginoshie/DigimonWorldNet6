@@ -249,17 +249,28 @@ public sealed class PaneTests
     public void ClosedBottomPane_ShouldTakeNoSpace_ExceptForItsLabel()
     {
         // Arrange
+        const double SMALL_SCREEN_HEIGHT = 768;
         MainWindow window = new() { Left = -8000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false };
         HistoricEvolutionsBottomPaneViewModelComponent pane = ((MainWindowViewModel)window.DataContext).BottomPaneViewModelComponent;
 
         // Act & Assert
+        window.MaxHeight = SMALL_SCREEN_HEIGHT;
         window.Show();
-        double openHeight = window.ActualHeight;
-        UiThread.WaitUntil(() => window.ActualHeight < openHeight - 474, "the closed pane takes no space");
-        double closedHeight = window.ActualHeight;
+        double openHeight = GetHeight();
+        UiThread.WaitUntil(() => GetHeight() < openHeight - 474, "the closed pane takes no space");
+        double closedHeight = GetHeight();
         pane.ToggleBottomPaneCommand.Execute(null);
-        UiThread.WaitUntil(() => window.ActualHeight > closedHeight + 474, "the pane has space to open");
+        UiThread.WaitUntil(() => GetHeight() > closedHeight + 474, "the pane has space to open");
         window.Close();
+
+        // Windows makes the window itself never higher than a small screen, such as the one of the server that runs the tests.
+        double GetHeight()
+        {
+            UIElement content = (UIElement)window.Content;
+            content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+
+            return content.DesiredSize.Height;
+        }
     }
 
     [Test]
@@ -297,6 +308,8 @@ public sealed class PaneTests
     [Test]
     public void BottomPane_ShouldWaitForThePage_WhenAnotherPageIsStillSliding()
     {
+        Assume.That(SystemParameters.ClientAreaAnimation, "Windows shows animations");
+
         // Arrange
         MainWindow window = new() { Left = -8000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false };
         MainWindowViewModel viewModel = (MainWindowViewModel)window.DataContext;
