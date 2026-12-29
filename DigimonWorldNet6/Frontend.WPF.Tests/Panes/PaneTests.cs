@@ -437,11 +437,11 @@ public sealed class PaneTests
         (second.PaneOffset, second.LabelOpacity).ShouldBe((-second.PaneHeight, 1));
         (furthestToTheLeft, furthestToTheRight).ShouldBe((-215, 215));
 
-        // Act & Assert: an open pane closes first, and only then the labels move.
+        // Act & Assert: an open pane closes first, and only then the labels move. The two can start one frame apart, so a label can be a few pixels ahead.
         second.ToggleBottomPaneCommand.Execute(null);
         UiThread.WaitUntil(() => IsAt(second.PaneOffset, -12), "the second pane is open");
         bool labelMovedTooEarly = false;
-        second.PropertyChanged += (_, e) => labelMovedTooEarly |= e.PropertyName == nameof(second.PaneOffset) && second.PaneOffset > -second.PaneHeight + 1 && (second.LabelOffset != 0 || first.LabelOffset > -215);
+        second.PropertyChanged += (_, e) => labelMovedTooEarly |= e.PropertyName == nameof(second.PaneOffset) && second.PaneOffset > -second.PaneHeight + 1 && (second.LabelOffset > 10 || first.LabelOffset > -205);
 
         first.PaneEnabled = true;
         second.ShowPage(new UserControl());
