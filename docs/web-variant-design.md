@@ -135,7 +135,7 @@ This cannot be solved in the code, because the traffic arrives at Cloudflare and
 
 | Workflow | Starts | Does |
 | --- | --- | --- |
-| `web-ci.yml` "Website CI" | Push to `main` or a pull request that touches the website or anything it uses | Tests the shared code and the website, publishes it, fills in the security policy, checks the files, and keeps the result for 7 days |
+| `web-ci.yml` "Website CI" | By hand, or by "Website CD" | Tests the shared code and the website, publishes it, fills in the security policy, checks the files, and keeps the result for 7 days |
 | `web-release.yml` "Website CD" | By hand, from the Actions tab | Runs the CI workflow and puts that exact result online, with the server code of the same commit |
 
 `release.yml` releases the desktop app only.

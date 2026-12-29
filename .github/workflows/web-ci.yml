@@ -1,34 +1,8 @@
 name: Website CI
 
-# Tests and builds the website on every change that can affect it. "Website CD" runs it too, and puts the result online.
+# Tests and builds the website. "Website CD" runs it before it puts the result online. Start it by hand from the Actions tab to only test.
 on:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/web-*.yml
-      - DigimonWorldNet6/Frontend.Web/**
-      - DigimonWorldNet6/Frontend.Web.Tests/**
-      - DigimonWorldNet6/Frontend.Common/**
-      - DigimonWorldNet6/Frontend.Common.Tests/**
-      - DigimonWorldNet6/Evolution.Calculator.Core/**
-      - DigimonWorldNet6/Evolution.Calculator.Tests/**
-      - DigimonWorldNet6/Domain/**
-      - DigimonWorldNet6/MemoryAccess/**
-      - DigimonWorldNet6/Shared/**
-      - DigimonWorldNet6/Shared.Tests/**
-  pull_request:
-    paths:
-      - .github/workflows/web-*.yml
-      - DigimonWorldNet6/Frontend.Web/**
-      - DigimonWorldNet6/Frontend.Web.Tests/**
-      - DigimonWorldNet6/Frontend.Common/**
-      - DigimonWorldNet6/Frontend.Common.Tests/**
-      - DigimonWorldNet6/Evolution.Calculator.Core/**
-      - DigimonWorldNet6/Evolution.Calculator.Tests/**
-      - DigimonWorldNet6/Domain/**
-      - DigimonWorldNet6/MemoryAccess/**
-      - DigimonWorldNet6/Shared/**
-      - DigimonWorldNet6/Shared.Tests/**
+  workflow_dispatch:
   workflow_call:
 
 permissions:
