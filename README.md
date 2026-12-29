@@ -26,6 +26,7 @@ What you get in the app and on the website:
 | Digi-Wiki | ✅ | ✅ |
 | Tamer Vision | ✅ | ❌ |
 | Digi-Radar | ✅ | ❌ |
+| Digi-Map | ✅ | ❌ |
 | Cheat Sheet | ✅ | ❌ |
 | Giromon's Jukebox | ✅ | ❌ |
 | Emulator link | ✅ | ❌ |

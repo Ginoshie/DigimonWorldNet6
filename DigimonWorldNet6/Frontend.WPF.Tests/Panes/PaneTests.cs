@@ -4,9 +4,11 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using DigimonWorld.Frontend.WPF.Windows.Main;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiMap;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Navigation;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;
+using Frontend.WPF.Tests.DigiMap;
 using NUnit.Framework;
 using Shared.Enums;
 using Shared.Services;
@@ -50,14 +52,14 @@ public sealed class PaneTests
     {
         // Arrange
         NavigationLeftPaneViewModelComponent sut = Track(new NavigationLeftPaneViewModelComponent(_ => { }));
-        sut.PaneOffset.ShouldBe(120);
+        sut.PaneOffset.ShouldBe(232);
 
         // Act & Assert
         sut.ToggleLeftPaneCommand.Execute(null);
         UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 12), "the pane is open");
 
         sut.ToggleLeftPaneCommand.Execute(null);
-        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 120), "the pane is closed");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 232), "the pane is closed");
     }
 
     [Test]
@@ -78,7 +80,7 @@ public sealed class PaneTests
 
         // Act
         sut.ToggleLeftPaneCommand.Execute(null);
-        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 120), "the pane is closed");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 232), "the pane is closed");
 
         // Assert
         offsets.ShouldBeInOrder();
@@ -95,6 +97,7 @@ public sealed class PaneTests
             (sut.ShowTamerVisionCommand, "TamerVisionUserControl"),
             (sut.ShowEvoTreeHelperCommand, "EvoTreeHelperUserControl"),
             (sut.ShowDigiRadarCommand, "DigiRadarUserControl"),
+            (sut.ShowDigiMapCommand, "DigiMapUserControl"),
             (sut.ShowCheatSheetCommand, "CheatSheetUserControl"),
             (sut.ShowEvolutionCalculatorCommand, "EvolutionCalculatorUserControl")
         ];
@@ -149,12 +152,12 @@ public sealed class PaneTests
         MainWindow window = new() { Left = -8000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false };
         NavigationLeftPaneViewModelComponent pane = ((MainWindowViewModel)window.DataContext).LeftPaneViewModelComponent;
         NavigationUserControl menu = new() { DataContext = window.DataContext };
-        List<ContentControl> buttons = ((StackPanel)((Grid)menu.Content).Children[0]).Children.OfType<ContentControl>().ToList();
+        List<ContentControl> buttons = ((StackPanel)((Grid)menu.Content).Children[0]).Children.OfType<StackPanel>().SelectMany(column => column.Children.OfType<ContentControl>()).ToList();
         window.Content = menu;
         window.Show();
         ICommand[] commands =
         [
-            pane.ShowDigiWikiCommand, pane.ShowTamerVisionCommand, pane.ShowEvoTreeHelperCommand, pane.ShowDigiRadarCommand, pane.ShowCheatSheetCommand, pane.ShowEvolutionCalculatorCommand
+            pane.ShowDigiWikiCommand, pane.ShowTamerVisionCommand, pane.ShowEvoTreeHelperCommand, pane.ShowDigiRadarCommand, pane.ShowDigiMapCommand, pane.ShowCheatSheetCommand, pane.ShowEvolutionCalculatorCommand
         ];
 
         // Act & Assert
@@ -269,7 +272,7 @@ public sealed class PaneTests
         UiThread.ProcessQueue();
 
         // Act & Assert
-        foreach (ICommand command in new[] { menu.ShowDigiWikiCommand, menu.ShowDigiRadarCommand, menu.ShowCheatSheetCommand })
+        foreach (ICommand command in new[] { menu.ShowDigiWikiCommand, menu.ShowDigiRadarCommand, menu.ShowDigiMapCommand, menu.ShowCheatSheetCommand })
         {
             command.Execute(null);
             UiThread.WaitUntil(() => !pane.PaneEnabled, "the page without the pane is shown");

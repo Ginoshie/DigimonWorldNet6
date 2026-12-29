@@ -15,25 +15,32 @@
     </UserControl.Resources>
 
     <Grid Background="Transparent">
-        <StackPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
-            <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.EvolutionCalculatorIsSelected}">
-                <userControls:EvolutionCalculatorNavigationButton Margin="-5,-3" />
-            </ContentControl>
-            <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.DigiWikiIsSelected}">
-                <userControls:DigiWikiNavigationButton Margin="-5,-3" />
-            </ContentControl>
-            <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.TamerVisionIsSelected}">
-                <userControls:TamerVisionNavigationButton Margin="-5,-3" />
-            </ContentControl>
-            <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.EvoTreeHelperIsSelected}">
-                <userControls:EvoTreeHelperNavigationButton Margin="-5,-3" />
-            </ContentControl>
-            <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.DigiRadarIsSelected}">
-                <userControls:DigiRadarNavigationButton Margin="-5,-3" />
-            </ContentControl>
-            <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.CheatSheetIsSelected}">
-                <userControls:CheatSheetNavigationButton Margin="-5,-3" />
-            </ContentControl>
+        <StackPanel Orientation="Horizontal" FlowDirection="RightToLeft" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <StackPanel FlowDirection="LeftToRight">
+                <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.EvolutionCalculatorIsSelected}">
+                    <userControls:EvolutionCalculatorNavigationButton Margin="-5,-3" />
+                </ContentControl>
+                <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.DigiWikiIsSelected}">
+                    <userControls:DigiWikiNavigationButton Margin="-5,-3" />
+                </ContentControl>
+                <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.TamerVisionIsSelected}">
+                    <userControls:TamerVisionNavigationButton Margin="-5,-3" />
+                </ContentControl>
+                <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.EvoTreeHelperIsSelected}">
+                    <userControls:EvoTreeHelperNavigationButton Margin="-5,-3" />
+                </ContentControl>
+                <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.DigiRadarIsSelected}">
+                    <userControls:DigiRadarNavigationButton Margin="-5,-3" />
+                </ContentControl>
+                <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.DigiMapIsSelected}">
+                    <userControls:DigiMapNavigationButton Margin="-5,-3" />
+                </ContentControl>
+            </StackPanel>
+            <StackPanel FlowDirection="LeftToRight">
+                <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.CheatSheetIsSelected}">
+                    <userControls:CheatSheetNavigationButton Margin="-5,-3" />
+                </ContentControl>
+            </StackPanel>
         </StackPanel>
     </Grid>
 </UserControl>

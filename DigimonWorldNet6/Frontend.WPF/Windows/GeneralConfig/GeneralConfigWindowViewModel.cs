@@ -30,6 +30,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     private readonly EmulatorLinkConfigurationSection _emulatorLinkConfigurationSection = new();
     private readonly TamerVisionConfigurationSection _tamerVisionConfigurationSection = new();
     private readonly DigiRadarConfigurationSection _digiRadarConfigurationSection = new();
+    private readonly DigiMapConfigurationSection _digiMapConfigurationSection = new();
 
     private GameVariant _gameVariant;
     private UserControl _currentSelectedSettingCategoryUserControl;
@@ -49,6 +50,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
         ShowEmulatorLinkConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _emulatorLinkConfigurationSection);
         ShowTamerVisionConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _tamerVisionConfigurationSection);
         ShowDigiRadarConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _digiRadarConfigurationSection);
+        ShowDigiMapConfigurationSectionCommand = new CommandHandler(() => CurrentSelectedSettingCategoryUserControl = _digiMapConfigurationSection);
 
         SetSlideSpeedSlowCommand = new CommandHandler(() => SlideSpeed = SlideSpeed.Slow);
         SetSlideSpeedMediumCommand = new CommandHandler(() => SlideSpeed = SlideSpeed.Medium);
@@ -98,6 +100,15 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
             new ShowHideOption("Charge areas:", digiRadarConfig.ShowChargeAreas, isShown => digiRadarConfig.ShowChargeAreas = isShown)
         ];
 
+        DigiMapConfig digiMapConfig = UserConfigurationManager.DigiMapConfig;
+        DigiMapOptions =
+        [
+            .. CreateScreenOptions(digiMapConfig),
+            new ShowHideOption("Missing residents:", digiMapConfig.ShowUnrecruitedResidents, isShown => digiMapConfig.ShowUnrecruitedResidents = isShown),
+            new ShowHideOption("Walking routes:", digiMapConfig.ShowRoutes, isShown => digiMapConfig.ShowRoutes = isShown),
+            new ShowHideOption("Sync screen:", digiMapConfig.SyncScreen, isOn => digiMapConfig.SyncScreen = isOn, "ON", "OFF")
+        ];
+
         _currentSelectedSettingCategoryUserControl = _homeConfigurationSection;
 
         _disposables = new CompositeDisposable(
@@ -121,6 +132,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     public bool EmulatorLinkConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(EmulatorLinkConfigurationSection);
     public bool TamerVisionConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(TamerVisionConfigurationSection);
     public bool DigiRadarConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(DigiRadarConfigurationSection);
+    public bool DigiMapConfigurationSectionIsSelected => CurrentSelectedSettingCategoryUserControl.GetType() == typeof(DigiMapConfigurationSection);
 
     #endregion
 
@@ -282,6 +294,12 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
 
     #endregion
 
+    #region Digi-Map Properties
+
+    public IReadOnlyList<IConfigurationOption> DigiMapOptions { get; }
+
+    #endregion
+
     #region Current UserControl
 
     public UserControl CurrentSelectedSettingCategoryUserControl
@@ -300,6 +318,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
             OnPropertyChanged(nameof(EmulatorLinkConfigurationSectionIsSelected));
             OnPropertyChanged(nameof(TamerVisionConfigurationSectionIsSelected));
             OnPropertyChanged(nameof(DigiRadarConfigurationSectionIsSelected));
+            OnPropertyChanged(nameof(DigiMapConfigurationSectionIsSelected));
         }
     }
 
@@ -317,6 +336,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     public ICommand ShowEmulatorLinkConfigurationSectionCommand { get; }
     public ICommand ShowTamerVisionConfigurationSectionCommand { get; }
     public ICommand ShowDigiRadarConfigurationSectionCommand { get; }
+    public ICommand ShowDigiMapConfigurationSectionCommand { get; }
     public ICommand SetSlideSpeedSlowCommand { get; }
     public ICommand SetSlideSpeedMediumCommand { get; }
     public ICommand SetSlideSpeedFastCommand { get; }
@@ -498,6 +518,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
             EvoResultMask.None);
 
         UserConfigurationManager.ChangeDigiRadarConfig(_ => Apply(DigiRadarOptions));
+        UserConfigurationManager.ChangeDigiMapConfig(_ => Apply(DigiMapOptions));
 
         UserConfigurationManager.SaveConfiguration();
 

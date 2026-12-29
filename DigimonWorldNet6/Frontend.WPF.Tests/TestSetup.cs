@@ -31,6 +31,13 @@ public sealed class TestSetup
             ShowEverything(config);
             config.ShowChargeAreas = true;
         });
+        UserConfigurationManager.ChangeDigiMapConfig(config =>
+        {
+            ShowEverything(config);
+            config.ShowUnrecruitedResidents = config.ShowRoutes = true;
+            config.DiscPath = null;
+            config.SyncScreen = false;
+        });
 
         // Never attach to the developer's own emulator.
         UserConfigurationManager.EmulatorLinkConfig.SelectedProcessName = FakeEmulatorProcess.PROCESS_NAME;

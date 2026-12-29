@@ -52,6 +52,7 @@ public sealed class GeneralConfigWindowViewModelTests
             (_sut.ShowEmulatorLinkConfigurationSectionCommand, () => _sut.EmulatorLinkConfigurationSectionIsSelected),
             (_sut.ShowTamerVisionConfigurationSectionCommand, () => _sut.TamerVisionConfigurationSectionIsSelected),
             (_sut.ShowDigiRadarConfigurationSectionCommand, () => _sut.DigiRadarConfigurationSectionIsSelected),
+            (_sut.ShowDigiMapConfigurationSectionCommand, () => _sut.DigiMapConfigurationSectionIsSelected),
             (_sut.ShowHomeConfigurationSectionCommand, () => _sut.HomeConfigurationSectionIsSelected)
         ];
 
@@ -80,7 +81,7 @@ public sealed class GeneralConfigWindowViewModelTests
         ICommand[] sections =
         [
             _sut.ShowHomeConfigurationSectionCommand, _sut.ShowGeneralConfigurationSectionCommand, _sut.ShowMusicPlayerConfigurationSectionCommand, _sut.ShowNarrationConfigurationSectionCommand, _sut.ShowEvolutionConfigurationSectionCommand,
-            _sut.ShowEmulatorLinkConfigurationSectionCommand, _sut.ShowTamerVisionConfigurationSectionCommand, _sut.ShowDigiRadarConfigurationSectionCommand
+            _sut.ShowEmulatorLinkConfigurationSectionCommand, _sut.ShowTamerVisionConfigurationSectionCommand, _sut.ShowDigiRadarConfigurationSectionCommand, _sut.ShowDigiMapConfigurationSectionCommand
         ];
 
         foreach (ICommand section in sections)
@@ -187,14 +188,21 @@ public sealed class GeneralConfigWindowViewModelTests
     [Test]
     public void ScreenOptions_ShouldEachChangeTheirOwnSetting_WhenHidden()
     {
-        // Arrange.
+        // Arrange: the Digi-Radar and the Digi-Map have the same names, but never change each other.
         DigiRadarConfig radar = UserConfigurationManager.DigiRadarConfig;
+        DigiMapConfig map = UserConfigurationManager.DigiMapConfig;
         (string Name, Func<bool> IsShown)[] radarSettings = [.. GetSettings(radar), ("Charge areas:", () => radar.ShowChargeAreas)];
-        (string Name, Func<bool> IsShown)[] settings = radarSettings;
+        (string Name, Func<bool> IsShown)[] mapSettings = [.. GetSettings(map), ("Missing residents:", () => map.ShowUnrecruitedResidents), ("Walking routes:", () => map.ShowRoutes), ("Sync screen:", () => map.SyncScreen)];
+        (string Name, Func<bool> IsShown)[] settings = [.. radarSettings, .. mapSettings];
 
         _sut.DigiRadarOptions.OfType<ShowHideOption>().Select(option => option.Name).ShouldBe(radarSettings.Select(setting => setting.Name));
+        _sut.DigiMapOptions.OfType<ShowHideOption>().Select(option => option.Name).ShouldBe(mapSettings.Select(setting => setting.Name));
 
-        foreach ((ShowHideOption option, (string _, Func<bool> isShown)) in _sut.DigiRadarOptions.OfType<ShowHideOption>().Zip(settings))
+        // The sync is the only one that is off by default.
+        ((ShowHideOption)_sut.DigiMapOptions[^1]).ShowCommand.Execute(null);
+        _sut.SaveCommand.Execute(null);
+
+        foreach ((ShowHideOption option, (string _, Func<bool> isShown)) in _sut.DigiRadarOptions.Concat(_sut.DigiMapOptions).OfType<ShowHideOption>().Zip(settings))
         {
             // Act & Assert
             option.IsShown.ShouldBeTrue();
@@ -228,8 +236,8 @@ public sealed class GeneralConfigWindowViewModelTests
     public void Labels_ShouldEachChangeTheirOwnSetting_WhenTheBoxIsCleared()
     {
         // Arrange
-        ScreenConfig[] configs = [UserConfigurationManager.DigiRadarConfig];
-        TickBoxesOption[] options = [_sut.DigiRadarOptions.OfType<TickBoxesOption>().Single()];
+        ScreenConfig[] configs = [UserConfigurationManager.DigiRadarConfig, UserConfigurationManager.DigiMapConfig];
+        TickBoxesOption[] options = [_sut.DigiRadarOptions.OfType<TickBoxesOption>().Single(), _sut.DigiMapOptions.OfType<TickBoxesOption>().Single()];
         bool[] all = GetAll();
 
         foreach ((TickBoxOption box, int index) in options.SelectMany(option => option.Boxes).Select((box, index) => (box, index)))
@@ -268,6 +276,7 @@ public sealed class GeneralConfigWindowViewModelTests
         _sut.SetTamerVisionShowEvoCommand.Execute(null);
         _sut.SetTamerVisionEvoResultMaskDigiGuessCommand.Execute(null);
         ((ShowHideOption)_sut.DigiRadarOptions[0]).HideCommand.Execute(null);
+        ((ShowHideOption)_sut.DigiMapOptions[1]).HideCommand.Execute(null);
 
         // Act
         _sut.SaveCommand.Execute(null);
@@ -288,6 +297,8 @@ public sealed class GeneralConfigWindowViewModelTests
         saved.TamerVisionConfig.EvoResultMask.ShouldBe(EvoResultMask.DigiGuess);
         saved.DigiRadarConfig.ShowPlayer.ShouldBeFalse();
         saved.DigiRadarConfig.ShowItems.ShouldBeTrue();
+        saved.DigiMapConfig.ShowItems.ShouldBeFalse();
+        saved.DigiMapConfig.ShowRoutes.ShouldBeTrue();
     }
 
     [Test]
@@ -302,6 +313,7 @@ public sealed class GeneralConfigWindowViewModelTests
             UserConfigurationManager.CurrentEvolutionCalculatorConfig.Skip(1).Subscribe(changes.Add),
             UserConfigurationManager.CurrentTamerVisionConfig.Skip(1).Subscribe(changes.Add),
             UserConfigurationManager.CurrentDigiRadarConfig.Skip(1).Subscribe(changes.Add),
+            UserConfigurationManager.CurrentDigiMapConfig.Skip(1).Subscribe(changes.Add),
             EmulatorLinkEventHub.EmulatorLinkSyncModeChangedObservable.Subscribe(mode => changes.Add(mode)));
 
         // Act
@@ -319,6 +331,7 @@ public sealed class GeneralConfigWindowViewModelTests
         _sut.SetTamerVisionShowEvoCommand.Execute(null);
         _sut.SetTamerVisionEvoResultMaskBlurredCommand.Execute(null);
         ((ShowHideOption)_sut.DigiRadarOptions[0]).HideCommand.Execute(null);
+        ((ShowHideOption)_sut.DigiMapOptions[1]).HideCommand.Execute(null);
 
         // Assert
         changes.ShouldBeEmpty();
@@ -525,5 +538,6 @@ public sealed class GeneralConfigWindowViewModelTests
         UserConfigurationManager.SetTamerVisionShowEvo(false);
         UserConfigurationManager.SetTamerVisionEvoResultMask(EvoResultMask.None);
         UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowPlayer = true);
+        UserConfigurationManager.ChangeDigiMapConfig(config => config.ShowItems = true);
     }
 }

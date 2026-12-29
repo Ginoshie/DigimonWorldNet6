@@ -15,4 +15,6 @@ public class UserConfiguration
     public TamerVisionConfig TamerVisionConfig { get; init; } = new();
 
     public DigiRadarConfig DigiRadarConfig { get; init; } = new();
+
+    public DigiMapConfig DigiMapConfig { get; init; } = new();
 }
