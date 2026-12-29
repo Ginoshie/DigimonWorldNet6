@@ -178,7 +178,8 @@ public sealed class DigiRadarConnectedTests : ConnectedEmulatorTestBase
 
 
         // Act & Assert: the page chooses it once, because another time also stays selected.
-        UiThread.WaitUntil(() => sut.SelectedPeriod!.IsNow && sut.DigimonMarkers.Count == 2, "the page shows the game");
+        // Until the game has loaded the screen, everyone is half transparent and the player is not shown.
+        UiThread.WaitUntil(() => sut.SelectedPeriod!.IsNow && sut.DigimonMarkers.Count == 2 && sut.Player.IsShown, "the page shows the game");
         // Agumon should be there too, but the game did not place it.
         sut.DigimonMarkers.Select(marker => (marker.Label.Text, marker.Label.Opacity)).ShouldBe([("Goburimon", 1), ("* Agumon *", 0.5)]);
         sut.DigimonMarkers[0].Left.ShouldBe(sut.MapWidth * 74.5 / 128, 0.001);
@@ -227,7 +228,10 @@ public sealed class DigiRadarConnectedTests : ConnectedEmulatorTestBase
         };
         sut.SyncScreen = true;
         Emulator.WriteByte(0x150C3C, 0);
+        // An update from before the player left still waits when the new screen is already read.
+        EmulatorLinkEventHub.SignalScreenMapSynchronized();
         Emulator.WriteByte(CURRENT_SCREEN_OFFSET, SECOND_SCREEN);
+        SpinWait.SpinUntil(() => LiveMemoryReader.Instance.ItemSpawns.Screen == SECOND_SCREEN, TimeSpan.FromSeconds(5)).ShouldBeTrue();
         UiThread.WaitUntil(() => sut.SelectedScreen!.Id == SECOND_SCREEN, "the page follows the player");
         Emulator.WriteByte(CURRENT_SCREEN_OFFSET, FakeDisc.FIRST_SCREEN);
         UiThread.WaitUntil(() => sut.SelectedScreen!.Id == FakeDisc.FIRST_SCREEN, "the page follows the player back");

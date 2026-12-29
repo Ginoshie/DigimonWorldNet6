@@ -754,6 +754,7 @@ public sealed class DigiRadarViewModel : BaseViewModel, INarratedPage, IDisposab
     {
         if (IsShown)
         {
+            FollowPlayer();
             ReadScreen();
         } else
         {
@@ -855,6 +856,9 @@ public sealed class DigiRadarViewModel : BaseViewModel, INarratedPage, IDisposab
         {
             return;
         }
+
+        // The player can already be on another screen, and then the old one must not be shown at another time first.
+        FollowPlayer();
 
         if (IsPlayerHere != Periods.Any(option => option.IsNow))
         {
