@@ -102,12 +102,12 @@ jobs:
           vpk upload github
           --repoUrl ${{ env.REPO_URL }}
           --tag ${{ env.VERSION }}
-          --releaseName ${{ env.VERSION }}
+          --releaseName "DW1 Tool ${{ env.VERSION }}"
           --token ${{ secrets.GITHUB_TOKEN }}
           --outputDir releases
           --publish
 
-      # Creating the discussion works on an existing release: GitHub adds it when a category is given.
+      # Creating the discussion works on an existing release: GitHub adds it when a category is given, with the name of the release as its title.
       - name: Set the release notes and create the discussion
         shell: pwsh
         env:

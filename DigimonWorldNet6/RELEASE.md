@@ -4,7 +4,7 @@
 
 Write the notes for the release in `RELEASE_NOTES.md` (first line `# <version>`, which the workflow checks against `Version.props`; the "Comments and suggestions" footer is added automatically), set `AppVersion` in `Version.props` and push. Then start the workflow by hand: GitHub, Actions tab, "WPF CD", "Run workflow" on main (or `gh workflow run release.yml`). It never starts by itself, and the release creates the tag. If the version is already released, or lower than the latest release, the run stops (so a forgotten version bump is caught); tick "Overwrite" to skip that check, delete an existing release of that version and its tag first, and release anyway (its old discussion stays, a new one is made).
 
-`.github/workflows/release.yml` takes the version from `Version.props`, runs the tests, publishes, downloads the previous release (for delta packages), packs with Velopack and publishes the GitHub release, sets its notes from `RELEASE_NOTES.md` and creates its discussion (category General). It uses the built-in `GITHUB_TOKEN`, so no token is needed. The manual steps below do the same by hand.
+`.github/workflows/release.yml` takes the version from `Version.props`, runs the tests, publishes, downloads the previous release (for delta packages), packs with Velopack and publishes the GitHub release (named `DW1 Tool <version>`, with only the version as its tag), sets its notes from `RELEASE_NOTES.md` and creates its discussion (category General, with the same name). It uses the built-in `GITHUB_TOKEN`, so no token is needed. The manual steps below do the same by hand.
 
 ## Manual
 
@@ -50,7 +50,7 @@ This generates files in the `Releases` folder:
 **Option A: Create a new release and upload automatically**
 
 ```powershell
-vpk upload github --repoUrl https://github.com/Ginoshie/DigimonWorldNet6 --tag 1.4.0 --token YOUR_GITHUB_TOKEN --outputDir "C:\DW1Tool-Releases"
+vpk upload github --repoUrl https://github.com/Ginoshie/DigimonWorldNet6 --tag 1.4.0 --releaseName "DW1 Tool 1.4.0" --token YOUR_GITHUB_TOKEN --outputDir "C:\DW1Tool-Releases"
 ```
 
 **Option B: Upload to an existing release**
