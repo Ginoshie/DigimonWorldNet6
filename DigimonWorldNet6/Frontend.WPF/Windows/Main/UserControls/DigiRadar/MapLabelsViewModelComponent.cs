@@ -18,6 +18,10 @@ public sealed class MapLabelsViewModelComponent : BaseViewModel
     private const double SPACE_TO_RETURN = 60;
     // Without this, two labels right above each other can still count as overlapping, and the search never ends.
     private const double ROUNDING = 0.01;
+    // The empty edge of an icon, which a label may cover.
+    private const double ICON_EDGE = 2;
+    // How far apart the places are that are tried next to an icon.
+    private const double SEARCH_STEP = 2;
 
     private List<MapLabel> _itemLabels = [];
     private string? _highlightedKey;
@@ -76,7 +80,7 @@ public sealed class MapLabelsViewModelComponent : BaseViewModel
         UpdateHighlight();
 
         // What a label may not cover: the icons of what stands still, and the labels that already have a place.
-        List<Rect> taken = _itemLabels.Concat(digimon.Where(marker => marker.StandsStill).Select(marker => marker.Label)).Select(label => new Rect(label.IconLeft - label.IconSize / 2, label.IconTop - label.IconSize / 2, label.IconSize, label.IconSize))
+        List<Rect> taken = _itemLabels.Concat(digimon.Where(marker => marker.StandsStill).Select(marker => marker.Label)).Select(label => new Rect(label.IconLeft - label.IconSize / 2 + ICON_EDGE, label.IconTop - label.IconSize / 2 + ICON_EDGE, label.IconSize - ICON_EDGE * 2, label.IconSize - ICON_EDGE * 2))
             .Concat((spots ?? []).Select(spot => new Rect(spot.Position.X - SPOT_SIZE / 2, spot.Position.Y - SPOT_SIZE / 2, SPOT_SIZE, SPOT_SIZE)))
             .Distinct()
             .ToList();
@@ -95,9 +99,9 @@ public sealed class MapLabelsViewModelComponent : BaseViewModel
             label.Offset = FindOffset(label);
             double top = label.IconTop + label.Offset.Value;
 
-            if (standing.Contains(label) && !IsNextToIcon(label, label.Offset.Value) && FindPlaceBeside(label) is { } offsetBeside)
+            if (standing.Contains(label) && !IsNextToIcon(label, label.Offset.Value) && (FindPlaceBeside(label) ?? FindPlaceNearby(label, label.Offset.Value)) is { } offsetNearby)
             {
-                top = label.IconTop + offsetBeside;
+                top = label.IconTop + offsetNearby;
             }
 
             label.Left = left;
@@ -146,15 +150,18 @@ public sealed class MapLabelsViewModelComponent : BaseViewModel
             double distance = (label.IconSize + label.Width) / 2;
             double usual = left;
 
-            foreach (double offset in (double[])[-LABEL_HEIGHT / 2, -LABEL_HEIGHT, 0])
+            for (double shift = 0; shift <= LABEL_HEIGHT / 2; shift += SEARCH_STEP)
             {
-                foreach (double place in (double[])[label.IconLeft + distance, label.IconLeft - distance])
+                foreach (double offset in (double[])[-LABEL_HEIGHT / 2 - shift, -LABEL_HEIGHT / 2 + shift])
                 {
-                    left = place;
-
-                    if (place - label.Width / 2 >= EDGE_MARGIN && place + label.Width / 2 <= mapWidth - EDGE_MARGIN && IsFree(label, offset, 0))
+                    foreach (double place in (double[])[label.IconLeft + distance, label.IconLeft - distance])
                     {
-                        return offset;
+                        left = place;
+
+                        if (IsInside(label) && IsFree(label, offset, 0))
+                        {
+                            return offset;
+                        }
                     }
                 }
             }
@@ -163,6 +170,40 @@ public sealed class MapLabelsViewModelComponent : BaseViewModel
 
             return null;
         }
+
+        // Below or above its icon, but moved to the side until it is free. When it can't touch the icon, it goes further away, but not as far as its usual place.
+        double? FindPlaceNearby(MapLabel label, double usualOffset)
+        {
+            double usual = left;
+            double below = label.IconSize / 2;
+            double above = -below - LABEL_HEIGHT;
+            double usualGap = usualOffset > 0 ? usualOffset - below : above - usualOffset;
+
+            for (double gap = -ICON_EDGE; gap < usualGap; gap += SEARCH_STEP)
+            {
+                for (double shift = 0; shift <= below + label.Width / 2 + gap; shift += SEARCH_STEP)
+                {
+                    foreach (double offset in (double[])[below + gap, above - gap])
+                    {
+                        foreach (double place in (double[])[label.IconLeft + shift, label.IconLeft - shift])
+                        {
+                            left = place;
+
+                            if (IsInside(label) && IsFree(label, offset, 0))
+                            {
+                                return offset;
+                            }
+                        }
+                    }
+                }
+            }
+
+            left = usual;
+
+            return null;
+        }
+
+        bool IsInside(MapLabel label) => left - label.Width / 2 >= EDGE_MARGIN && left + label.Width / 2 <= mapWidth - EDGE_MARGIN;
 
         bool IsFree(MapLabel label, double offset, double space)
         {
