@@ -187,7 +187,7 @@ public static class JijimonEvolutionCalculatorNarratorText
                                    "*whispers* . . . Perhaps be a bit more careful next time?  *chuckles*",
             DigimonName.Tyrannomon => $"Oh look it's going to evolve!\n {ShowEvolutionResultKeyWord} " +
                                       "\n" +
-                                      $"Nice work, lets see. It's . . . {evolutionDigimonName}\n" +
+                                      $"Nice work, let's see. It's . . . {evolutionDigimonName}\n" +
                                       "\n" +
                                       "*mumbles* . . . Better stock up on meat you must . . . ",
             _ => $"Great work!\n {ShowEvolutionResultKeyWord} " +
@@ -216,7 +216,7 @@ public static class JijimonEvolutionCalculatorNarratorText
                                    $"You gave your Digimon long life and you are rewarded with a {evolutionDigimonName}." +
                                    "\n" +
                                    "Thank you for taking great care of your Digimon.  *smiles",
-            DigimonName.Phoenixmon => $"Great it is evolving, lets see what it will become.\n {ShowEvolutionResultKeyWord} " +
+            DigimonName.Phoenixmon => $"Great it is evolving, let's see what it will become.\n {ShowEvolutionResultKeyWord} " +
                                       "\n" +
                                       $"Oh . . . behold the grace and beauty of {evolutionDigimonName}.\n" +
                                       "\n" +

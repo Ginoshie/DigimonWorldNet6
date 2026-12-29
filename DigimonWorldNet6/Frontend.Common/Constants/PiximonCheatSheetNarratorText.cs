@@ -2,7 +2,7 @@ namespace DigimonWorld.Frontend.Common.Constants;
 
 public static class PiximonCheatSheetNarratorText
 {
-    public const string INTRO_TEXT = "Hey! Im Piximon, your guide to this cheat sheet!\n" +
+    public const string INTRO_TEXT = "Hey! I'm Piximon, your guide to this cheat sheet!\n" +
                                     "\n" +
                                     "Tick the boxes and adjust the values to your liking. Like magic things will change, sure beats my training manual huh!?\n" +
                                     "\n" +
