@@ -10,6 +10,8 @@
              Width="1093"
              UseLayoutRounding="True"
              SnapsToDevicePixels="True"
+             KeyboardNavigation.TabNavigation="None"
+             KeyboardNavigation.ControlTabNavigation="None"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=digiRadar:DigiRadarViewModel, IsDesignTimeCreatable=True}">
 
