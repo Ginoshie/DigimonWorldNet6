@@ -468,7 +468,8 @@ public class TamerVisionViewModel : BaseViewModel, INarratedPage, IDisposable
 
         Active = activeType is ActiveTime.Baby1 or ActiveTime.Baby2
             ? $"Active until {awakeTillHour} o'clock and again after {awakeFromHour} o'clock ({activeType})"
-            : $"Active from {awakeFromHour} o'clock till {awakeTillHour} o'clock ({activeType?.ToString() ?? "Unknown"})";
+            // Without a name when the hours are not those of a known schedule.
+            : $"Active from {awakeFromHour} o'clock till {awakeTillHour} o'clock{(activeType == null ? "" : $" ({activeType})")}";
     }
 
     // Parameter

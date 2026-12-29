@@ -97,7 +97,7 @@ public sealed class TamerVisionViewModelTests : ConnectedEmulatorTestBase
 
         // Assert
         UiThread.TryWaitUntil(() => _sut.Hp == 3000, timeoutSeconds: 4).ShouldBeTrue();
-        UiThread.TryWaitUntil(() => _sut.Active == "Active from 4 o'clock till 5 o'clock (Unknown)").ShouldBeTrue();
+        UiThread.TryWaitUntil(() => _sut.Active == "Active from 4 o'clock till 5 o'clock").ShouldBeTrue();
     }
 
     [Test]
