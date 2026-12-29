@@ -60,6 +60,9 @@ public class MainWindowViewModel : BaseWindowViewModel, IDisposable
 
         BottomPaneViewModelComponent = new HistoricEvolutionsBottomPaneViewModelComponent();
 
+        AreaOverviewPaneViewModelComponent = new AreaOverviewBottomPaneViewModelComponent { OtherPane = BottomPaneViewModelComponent };
+        BottomPaneViewModelComponent.OtherPane = AreaOverviewPaneViewModelComponent;
+
         RightPaneViewModelComponent = new EmulatorLinkRightPaneViewModelComponent();
 
         CheckForUpdateOnStartup();
@@ -67,6 +70,7 @@ public class MainWindowViewModel : BaseWindowViewModel, IDisposable
 
     public NavigationLeftPaneViewModelComponent LeftPaneViewModelComponent { get; private set; }
     public HistoricEvolutionsBottomPaneViewModelComponent BottomPaneViewModelComponent { get; private set; }
+    public AreaOverviewBottomPaneViewModelComponent AreaOverviewPaneViewModelComponent { get; private set; }
     public EmulatorLinkRightPaneViewModelComponent RightPaneViewModelComponent { get; private set; }
 
     public string ClockTime
@@ -111,8 +115,14 @@ public class MainWindowViewModel : BaseWindowViewModel, IDisposable
         private set => SetField(ref field, value);
     } = CLOCK_HIDDEN_OFFSET;
 
-    /// <summary>Shows the pane that the page uses. It moves together with the page, so this is for the moment it starts to slide in.</summary>
-    public void ShowPanes() => BottomPaneViewModelComponent.PaneEnabled = LeftPaneViewModelComponent.UsesHistoricEvolutions;
+    public void PrepareDigiMap() => AreaOverviewPaneViewModelComponent.Prepare(LeftPaneViewModelComponent.PrepareDigiMap());
+
+    /// <summary>Shows the panes that the page uses. They move together with the page, so this is for the moment it starts to slide in.</summary>
+    public void ShowPanes(UserControl page)
+    {
+        BottomPaneViewModelComponent.PaneEnabled = LeftPaneViewModelComponent.UsesHistoricEvolutions;
+        AreaOverviewPaneViewModelComponent.ShowPage(page);
+    }
 
     private void AnimateClockOffset(double target)
     {

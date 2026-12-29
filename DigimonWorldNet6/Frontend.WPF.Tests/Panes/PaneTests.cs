@@ -40,6 +40,11 @@ public sealed class PaneTests
 
     private static bool IsAt(double offset, double target) => Math.Abs(offset - target) < 0.001;
 
+    private static T? FindChild<T>(DependencyObject parent, Func<T, bool> isMatch) where T : DependencyObject => Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(parent))
+        .Select(index => VisualTreeHelper.GetChild(parent, index))
+        .Select(child => child is T match && isMatch(match) ? match : FindChild(child, isMatch))
+        .FirstOrDefault(child => child is not null);
+
     private T Track<T>(T disposable) where T : IDisposable
     {
         _disposables.Add(disposable);
@@ -311,6 +316,89 @@ public sealed class PaneTests
     }
 
     [Test]
+    public void AreaOverview_ShouldOnlyBeThere_WhenTheDigiMapHasAGameFile()
+    {
+        // Arrange
+        using FakeDisc disc = new();
+        using DigiMapViewModel digiMap = new();
+        DigiMapUserControl page = new() { DataContext = digiMap };
+        AreaOverviewBottomPaneViewModelComponent sut = Track(new AreaOverviewBottomPaneViewModelComponent());
+
+        // Act & Assert
+        sut.ShowPage(page);
+        sut.PaneEnabled.ShouldBeFalse();
+
+        digiMap.OpenDisc(disc.Path);
+        sut.PaneEnabled.ShouldBeTrue();
+
+        sut.ShowPage(new UserControl());
+        sut.PaneEnabled.ShouldBeFalse();
+        sut.DigiMap.ShouldBeSameAs(digiMap);
+
+        sut.ShowPage(page);
+        sut.PaneEnabled.ShouldBeTrue();
+        digiMap.UnloadDisc();
+        sut.PaneEnabled.ShouldBeFalse();
+    }
+
+    [Test]
+    public void AreaOverview_ShouldOpenTheScreen_WhenItsPictureIsSelected()
+    {
+        // Arrange
+        using FakeDisc disc = new();
+        using DigiMapViewModel digiMap = new();
+        AreaOverviewBottomPaneViewModelComponent pane = Track(new AreaOverviewBottomPaneViewModelComponent());
+        digiMap.OpenDisc(disc.Path);
+        pane.ShowPage(new DigiMapUserControl { DataContext = digiMap });
+        AreaOverviewBottomPane view = new() { DataContext = pane };
+        view.Measure(new Size(2000, 2000));
+        view.Arrange(new Rect(0, 0, 2000, 2000));
+        UiThread.ProcessQueue();
+        ListBox screens = FindChild<ListBox>(view, list => list.ItemsSource == digiMap.Places)!;
+        screens.SelectedIndex.ShouldBe(0);
+
+        // Act & Assert
+        screens.SelectedIndex = 1;
+        digiMap.SelectedScreen.ShouldBe(digiMap.Screens[1]);
+
+        digiMap.SelectedArea = "Canyon";
+        screens.Items.Count.ShouldBe(1);
+        screens.SelectedItem.ShouldBe(digiMap.SelectedPlace);
+        digiMap.SelectedScreen.ShouldNotBeNull();
+    }
+
+    [Test]
+    public void AreaOverview_ShouldKeepTheSelection_WhenAnotherVersionIsSelected()
+    {
+        // Arrange
+        using FakeDisc disc = new(hasVersions: true);
+        using DigiMapViewModel digiMap = new();
+        AreaOverviewBottomPaneViewModelComponent pane = Track(new AreaOverviewBottomPaneViewModelComponent());
+        digiMap.OpenDisc(disc.Path);
+        pane.ShowPage(new DigiMapUserControl { DataContext = digiMap });
+        AreaOverviewBottomPane view = new() { DataContext = pane };
+        view.Measure(new Size(2000, 2000));
+        view.Arrange(new Rect(0, 0, 2000, 2000));
+        UiThread.ProcessQueue();
+        ListBox versions = FindChild<ListBox>(view, list => list.ItemsSource == digiMap.Versions)!;
+        versions.SelectedIndex.ShouldBe(0);
+
+        // Act & Assert
+        versions.SelectedIndex = 1;
+        digiMap.SelectedScreen.ShouldBe(digiMap.Screens[1]);
+
+        digiMap.SelectedArea = "Canyon";
+        digiMap.SelectedScreen.ShouldBe(digiMap.Screens[0]);
+        versions.Items.Count.ShouldBe(0);
+
+        digiMap.SelectedArea = "Forest";
+        digiMap.SelectedScreen.ShouldBe(digiMap.Screens[0]);
+        versions.SelectedItem.ShouldBe(digiMap.SelectedScreen);
+        view.UpdateLayout();
+        ((ListBoxItem)versions.ItemContainerGenerator.ContainerFromIndex(0)).IsSelected.ShouldBeTrue();
+    }
+
+    [Test]
     public void OpenBottomPane_ShouldComeBackClosed_WhenItWasHidden()
     {
         // Arrange
@@ -324,6 +412,44 @@ public sealed class PaneTests
         sut.PaneEnabled = true;
         UiThread.WaitUntil(() => IsAt(sut.PaneOffset, -475), "only the label is shown");
         sut.PaneIsOpen.ShouldBeFalse();
+    }
+
+    [Test]
+    public void BottomPane_ShouldPushTheOtherLabelAway_WhenItComesIntoView()
+    {
+        // Arrange
+        using FakeDisc disc = new();
+        using DigiMapViewModel digiMap = new();
+        digiMap.OpenDisc(disc.Path);
+        HistoricEvolutionsBottomPaneViewModelComponent first = Track(new HistoricEvolutionsBottomPaneViewModelComponent());
+        AreaOverviewBottomPaneViewModelComponent second = Track(new AreaOverviewBottomPaneViewModelComponent { OtherPane = first });
+        first.OtherPane = second;
+        UiThread.WaitUntil(() => first.PaneIsClosed, "the first pane is closed");
+        double furthestToTheLeft = 0;
+        double furthestToTheRight = 0;
+        first.PropertyChanged += (_, _) => furthestToTheLeft = Math.Min(furthestToTheLeft, first.LabelOffset);
+        second.PropertyChanged += (_, _) => furthestToTheRight = Math.Max(furthestToTheRight, second.LabelOffset);
+
+        // Act & Assert
+        first.PaneEnabled = false;
+        second.ShowPage(new DigiMapUserControl { DataContext = digiMap });
+        UiThread.WaitUntil(() => first.PaneIsHidden && IsAt(second.LabelOffset, 0), "the second label took the place of the first one");
+        (second.PaneOffset, second.LabelOpacity).ShouldBe((-second.PaneHeight, 1));
+        (furthestToTheLeft, furthestToTheRight).ShouldBe((-215, 215));
+
+        // Act & Assert: an open pane closes first, and only then the labels move.
+        second.ToggleBottomPaneCommand.Execute(null);
+        UiThread.WaitUntil(() => IsAt(second.PaneOffset, -12), "the second pane is open");
+        bool labelMovedTooEarly = false;
+        second.PropertyChanged += (_, e) => labelMovedTooEarly |= e.PropertyName == nameof(second.PaneOffset) && second.PaneOffset > -second.PaneHeight + 1 && (second.LabelOffset != 0 || first.LabelOffset > -215);
+
+        first.PaneEnabled = true;
+        second.ShowPage(new UserControl());
+        UiThread.WaitUntil(() => second.PaneIsHidden && IsAt(first.LabelOffset, 0), "the first label is back");
+        (first.PaneOffset, first.LabelOpacity).ShouldBe((-475, 1));
+        labelMovedTooEarly.ShouldBeFalse();
+        second.LabelOffset.ShouldBe(0);
+        furthestToTheRight.ShouldBe(215);
     }
 
     [Test]

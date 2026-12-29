@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:panes="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Windows/Main/UserControls/Panes/Styles/ScreenStyle.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="ScreensStyle" TargetType="ListBox">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource ScreenStyle}" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <panes:AreaOverviewPanel Connections="{Binding DigiMap.PlaceConnections}" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <ItemsPresenter />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

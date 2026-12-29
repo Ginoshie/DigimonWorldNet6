@@ -22,6 +22,7 @@ public sealed class MainWindowViewModelTests : ConnectedEmulatorTestBase
     {
         _sut.LeftPaneViewModelComponent.Dispose();
         _sut.BottomPaneViewModelComponent.Dispose();
+        _sut.AreaOverviewPaneViewModelComponent.Dispose();
         _sut.RightPaneViewModelComponent.Dispose();
         (_sut.CurrentSelectedMainWindowContent.DataContext as IDisposable)?.Dispose();
         _sut.Dispose();

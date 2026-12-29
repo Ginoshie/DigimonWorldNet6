@@ -422,6 +422,8 @@
 
         <panes:HistoricEvolutionsBottomPane Grid.Row="3" Grid.Column="1" />
 
+        <panes:AreaOverviewBottomPane Grid.Row="3" Grid.Column="1" DataContext="{Binding AreaOverviewPaneViewModelComponent}" />
+
         <panes:EmulatorLinkRightPane Grid.Row="2" Grid.Column="3" />
     </Grid>
 </Window>

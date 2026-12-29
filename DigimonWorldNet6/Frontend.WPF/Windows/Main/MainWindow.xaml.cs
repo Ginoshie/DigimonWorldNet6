@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Windows.Controls;
 using System.Windows.Threading;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main;
@@ -15,12 +16,12 @@ public partial class MainWindow
 
         DataContext = _viewModel;
 
-        SlidingPage.PageShown += _ => _viewModel.ShowPanes();
+        SlidingPage.PageShown += page => _viewModel.ShowPanes((UserControl)page!);
 
         WindowTransparency.Apply(
             this,
             OuterBorderWindow,
-            [_viewModel, _viewModel.LeftPaneViewModelComponent, _viewModel.RightPaneViewModelComponent, _viewModel.BottomPaneViewModelComponent],
+            [_viewModel, _viewModel.LeftPaneViewModelComponent, _viewModel.RightPaneViewModelComponent, _viewModel.BottomPaneViewModelComponent, _viewModel.AreaOverviewPaneViewModelComponent],
             [nameof(MainWindowViewModel.ClockTime), nameof(MainWindowViewModel.ClockRotationAngle)]);
 
         ContentRendered += MainWindow_ContentRendered;
@@ -28,7 +29,7 @@ public partial class MainWindow
     }
 
     // The window is on the screen first, so this does not make the start slower.
-    private void MainWindow_ContentRendered(object? sender, EventArgs e) => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => _viewModel.LeftPaneViewModelComponent.PrepareDigiMap());
+    private void MainWindow_ContentRendered(object? sender, EventArgs e) => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, _viewModel.PrepareDigiMap);
 
     private void MainWindow_Closed(object? sender, EventArgs e)
     {
