@@ -1,30 +1,28 @@
-# 1.8.0
+# 1.9.0
 
 # Changes
 
-## Digi-Radar
-A new page with a live map of the screen you are on. It needs the emulator link and also works with the Vice mod.
-- **Map:** you, the other Digimon and the items. Half transparent items can appear there, but are not there now.
-- **Items:** what can appear, with the chance.
-- **Recruits and residents:** who you can recruit here, and who can be around in File City.
-- **Enemies:** who is there at what time, and their moves. Green moves can be learned by your Digimon, with the chance. A check mark means it already knows the move.
-- You can hide anything you don't need in the settings.
+## Digi-Map
+A new page with everything that can be on any screen of the game: items, recruits, residents and enemies. It reads this from your game, either from the ROM that is open in your emulator or from a ROM you choose. That can be a BIN, IMG or ISO file of the US version, with or without the Vice mod. CHD files don't work.
+- **Map:** where everyone and everything can be, for each part of the day.
+- **Lines and areas:** a line shows where a Digimon walks, and an area where it charges at you. Each Digimon has its own color.
+- **Area Overview:** a panel below the page with a picture of every screen in the area and how they are connected. Click one to open it.
+- **While connected:** see who you have recruited, who can't be there yet, and which moves your Digimon can learn. On the screen you are on, "Now" shows where everyone is at that moment.
+- **Sync screen:** shows your screen each time you enter another one in the game.
 
-## Settings
-- Every page has the same layout.
-- Changes only apply when you press Save, which also closes the window.
+## Digi-Radar
+- Everything on the map has a name. Point at a row in the lists to make its names light up.
+- You can see the areas where Digimon charge at you.
+- Defeated Digimon stay on the map, half transparent.
+- You can choose which names are shown in the settings.
 
 ## Look
-- The app is now called DW1 Tool everywhere. It had three slightly different names.
-- Titles are yellow text, like in the game.
-- The menu icons are animated when you point at them, and the buttons are a bit smaller.
-- All scrollbars have the style of the app.
-- Tamer Vision: "Evo result mask" is now called "Display mode", and "None" is called "Normal".
-
-## Number fields
-- A number field empties when you click it, so you can type right away. If you leave it empty or enter something invalid, the old value comes back.
+- The pages slide in and out. You can set the speed, or turn it off, with "Page sliding" in the general settings.
+- The menu shows which page is open.
+- The panels move more smoothly, and the one with the historic evolutions is only there on the pages that use it.
+- The window for choosing the emulator has a new style.
 
 ## Fixes
-- Jijimon now says that an Ultimate cannot evolve, instead of telling you to try other stats.
-- Six care values in Tamer Vision showed the wrong tooltip.
-- Corrected several tooltips and typos in the Digi-Wiki.
+- The Digimon on a page speaks again when you come back to it, and the narrator mode now also works in dialogs.
+- Tamer Vision no longer shows "(Unknown)" behind the active hours of your Digimon.
+- Corrected typos in the texts of Jijimon and Piximon.
