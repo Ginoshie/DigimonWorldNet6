@@ -18,7 +18,9 @@
                 <controls:StatRow Label="Digimon" Value="{Binding DigimonType}" />
                 <controls:StatRow Label="Type" Value="{Binding Type.Type}" />
                 <controls:StatRow Label="Age" Value="{Binding Age}" />
-                <controls:StatRow Label="" Value="{Binding Active}" />
+                <Border Classes="box" Margin="1" Padding="6,3">
+                    <TextBlock Text="{Binding Active}" Foreground="White" TextWrapping="Wrap" />
+                </Border>
                 <controls:StatRow Label="Weight" Value="{Binding Weight}" />
                     <ItemsControl ItemsSource="{Binding SpecialIcons}" Margin="2">
                         <ItemsControl.ItemsPanel>

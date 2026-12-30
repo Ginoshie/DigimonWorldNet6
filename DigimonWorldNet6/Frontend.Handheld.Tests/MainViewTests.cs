@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DigimonWorld.Frontend.Common.Models;
+using DigimonWorld.Frontend.Common.TamerVision;
 using DigimonWorld.Frontend.Handheld.Inputs;
 using DigimonWorld.Frontend.Handheld.Pages;
 using DigimonWorld.Frontend.Handheld.Setup;
@@ -90,6 +91,26 @@ public sealed class MainViewTests
             page.Sections.Single(other => other.IsSelected).ShouldBe(section);
             (page.Groups == first).ShouldBe(section == page.Sections[0]);
         }
+    }
+
+    [AvaloniaTest]
+    [TestCase("Active from 4 o'clock till 19 o'clock (Day)")]
+    [TestCase("Active until 19 o'clock and again after 10 o'clock (Baby1)")]
+    public void TamerVision_ShouldShowTheWholeActiveTime(string text)
+    {
+        // Arrange
+        UserConfigurationManager.GeneralConfig.StartPage = StartPage.TamerVision;
+        Show();
+
+        // Act
+        ((TamerVisionViewModel)_sut.Page!).Active = text;
+        Dispatcher.UIThread.RunJobs();
+
+        // Assert
+        TextBlock active = _window.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == text);
+        active.TextLayout.TextLines.ShouldAllBe(line => !line.HasCollapsed && !line.HasOverflowed);
+        active.Bounds.Height.ShouldBeGreaterThanOrEqualTo(active.TextLayout.Height);
+        Close();
     }
 
     [AvaloniaTest]
