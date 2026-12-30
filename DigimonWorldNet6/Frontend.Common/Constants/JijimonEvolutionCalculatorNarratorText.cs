@@ -10,7 +10,7 @@ public static class JijimonEvolutionCalculatorNarratorText
                                     "\n" +
                                     "If you wish to calculate an evolution result then choose the Digimon and fill out the stats.\n" +
                                     "\n" +
-                                    "Once you've done that, open the 'Historic Evolutions' pane and select each evolution you've achieved in this save.\n" +
+                                    "Once you've done that, open 'Historic Evolutions' and select each evolution you've achieved in this save.\n" +
                                     "\n" +
                                     $"When done, press the \"{UiText.CALCULATE_BUTTON_TEXT}\" button to see the result.";
 

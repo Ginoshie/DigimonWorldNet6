@@ -5,6 +5,7 @@
              xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
              xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
              xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             ClipToBounds="False"
              x:DataType="pages:CheatSheetPageViewModel">
 
     <Grid RowDefinitions="Auto,*">
@@ -16,7 +17,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="inputs:Choice">
-                    <Button Command="{Binding SelectCommand}" Classes.selected="{Binding IsSelected}" Padding="2,0"><TextBlock Text="{Binding Text}" /></Button>
+                    <Button Classes="value" Command="{Binding SelectCommand}" Classes.selected="{Binding IsSelected}" Padding="2,0"><TextBlock Text="{Binding Text}" /></Button>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>

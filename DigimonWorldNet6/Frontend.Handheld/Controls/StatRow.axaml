@@ -8,11 +8,11 @@
              x:DataType="x:Object"
              x:Name="Row">
 
-    <Border Classes="box" Margin="1" Padding="6,3">
+    <ContentControl Classes="box" Margin="1" Padding="6,4,6,1">
         <Grid ColumnDefinitions="Auto,*">
             <TextBlock Text="{Binding #Row.Label}" />
             <TextBlock Grid.Column="1" Text="{Binding #Row.Value}" Foreground="White" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
         </Grid>
-    </Border>
+    </ContentControl>
 
 </UserControl>

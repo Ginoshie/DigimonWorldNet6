@@ -5,6 +5,7 @@
              xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
              xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
              xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             ClipToBounds="False"
              x:DataType="pages:SettingsViewModel">
 
     <DockPanel>

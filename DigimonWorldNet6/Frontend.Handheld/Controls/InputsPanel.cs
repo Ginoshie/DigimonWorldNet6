@@ -5,9 +5,15 @@ using DigimonWorld.Frontend.Handheld.Inputs;
 
 namespace DigimonWorld.Frontend.Handheld.Controls;
 
-/// <summary>Two inputs next to each other. Buttons and settings get a row of their own.</summary>
+/// <summary>Two inputs next to each other, or as many as the page chooses. Buttons and settings get a row of their own.</summary>
 public sealed class InputsPanel : Panel
 {
+    public static readonly AttachedProperty<int> ColumnsProperty = AvaloniaProperty.RegisterAttached<InputsPanel, Control, int>("Columns", 2, inherits: true);
+
+    public static int GetColumns(Control control) => control.GetValue(ColumnsProperty);
+
+    public static void SetColumns(Control control, int value) => control.SetValue(ColumnsProperty, value);
+
     protected override Size MeasureOverride(Size availableSize) => new(availableSize.Width, Place(availableSize.Width, (child, area) => child.Measure(area.Size), measuresFirst: true));
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -23,13 +29,14 @@ public sealed class InputsPanel : Panel
         double top = 0;
         double rowHeight = 0;
         int column = 0;
+        int columns = GetColumns(this);
 
         foreach (Control child in Children)
         {
             bool isWide = child.DataContext is ActionsInput or ChoiceInput;
-            double childWidth = isWide ? width : width / 2;
+            double childWidth = isWide ? width : width / columns;
 
-            if (column == 2 || (isWide && column > 0))
+            if (column == columns || (isWide && column > 0))
             {
                 NextRow();
             }
@@ -43,7 +50,7 @@ public sealed class InputsPanel : Panel
             }
 
             rowHeight = Math.Max(rowHeight, child.DesiredSize.Height);
-            column += isWide ? 2 : 1;
+            column += isWide ? columns : 1;
         }
 
         return top + rowHeight;

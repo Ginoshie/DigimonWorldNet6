@@ -7,11 +7,12 @@
              xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
              xmlns:radar="using:DigimonWorld.Frontend.Common.DigiRadar"
              xmlns:world="using:MemoryAccess.MemoryValues.World"
+             ClipToBounds="False"
              x:DataType="pages:DigiRadarPageViewModel">
 
     <UserControl.DataTemplates>
         <DataTemplate DataType="radar:DigimonRow">
-            <Border Classes="box">
+            <ContentControl Classes="box">
                 <Grid ColumnDefinitions="36,150,*">
                     <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" Width="30" Height="30" Opacity="{Binding IsHere, Converter={x:Static c:Convert.HereOpacity}}" HorizontalAlignment="Left" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -31,40 +32,50 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </Grid>
-            </Border>
+            </ContentControl>
         </DataTemplate>
         <DataTemplate DataType="radar:ItemRow">
-            <Border Classes="box">
+            <ContentControl Classes="box">
                 <Grid ColumnDefinitions="36,*,Auto">
                     <Image Source="{Binding Item, Converter={x:Static c:Convert.ItemIcon}}" Width="26" Height="26" Opacity="{Binding IsHere, Converter={x:Static c:Convert.HereOpacity}}" HorizontalAlignment="Left" />
-                    <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="{Binding Chance}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="centered" Text="{Binding Name}" />
+                    <TextBlock Grid.Column="2" Classes="centered" Text="{Binding Chance}" />
                 </Grid>
-            </Border>
+            </ContentControl>
         </DataTemplate>
     </UserControl.DataTemplates>
 
     <Panel>
-        <Border Classes="frame" VerticalAlignment="Center" Margin="30,0" IsVisible="{Binding AsksForFile}">
-            <StackPanel Spacing="12">
-                <TextBlock Classes="title" Text="Choose your ROM" />
-                <TextBlock Classes="wrap" Text="The Digi-Radar shows the items, recruits and enemies on every screen in the game." />
-                <TextBlock Classes="wrap" Text="Choose the same BIN or ISO file that you play in RetroArch. It must be the US version, with or without the Vice mod." />
-                <TextBlock Classes="wrap" Text="{Binding FileProblem}" Foreground="#FF7A6B" IsVisible="{Binding FileProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <Button Command="{Binding ShowGameFileCommand}"><TextBlock Text="Choose ROM" /></Button>
-            </StackPanel>
-        </Border>
+        <StackPanel VerticalAlignment="Center" Spacing="8" IsVisible="{Binding AsksForFile}">
+            <controls:Narrator Height="150" Digimon="Andromon" Picture="Images/Digimon/Andromon.webp" Speech="The Digi-Radar shows the items, recruits and enemies on every screen in the game. It reads them from your ROM.&#10;&#10;Choose the same BIN or ISO file that you play in RetroArch. It must be the US version, with or without the Vice mod." />
+            <TextBlock Classes="wrap problem" TextAlignment="Center" Text="{Binding FileProblem}" IsVisible="{Binding FileProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <Button Command="{Binding ShowGameFileCommand}"><TextBlock Text="Choose ROM" /></Button>
+        </StackPanel>
         <Grid RowDefinitions="Auto,Auto,Auto,*" IsVisible="{Binding HasDisc}">
             <Grid ColumnDefinitions="*,*,132">
-                <ComboBox ItemsSource="{Binding Areas}" SelectedItem="{Binding SelectedArea}" />
-                <ComboBox Grid.Column="1" ItemsSource="{Binding Screens}" SelectedItem="{Binding SelectedScreen}" />
-                <ComboBox Grid.Column="2" ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}" />
+                <StackPanel>
+                    <TextBlock Classes="title" Margin="2,0,0,0" Text="Area" />
+                    <ComboBox ItemsSource="{Binding Areas}" SelectedItem="{Binding SelectedArea}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Classes="title" Margin="2,0,0,0" Text="Screen" />
+                    <ComboBox ItemsSource="{Binding Screens}" SelectedItem="{Binding SelectedScreen}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Classes="title" Margin="2,0,0,0" Text="Time" />
+                    <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}" />
+                </StackPanel>
             </Grid>
             <UniformGrid Grid.Row="1" Rows="1">
-                <Button Command="{Binding ShowMapCommand}" Classes.selected="{Binding MapIsShown}" Padding="2,0"><TextBlock Text="Map" /></Button>
-                <Button Command="{Binding ShowListsCommand}" Classes.selected="{Binding ListsAreShown}" Padding="2,0"><TextBlock Text="Lists" /></Button>
-                <Button Command="{Binding ShowScreensCommand}" Classes.selected="{Binding ScreensAreShown}" Padding="2,0"><TextBlock Text="Digi-Map" /></Button>
-                <Button Classes.selected="{Binding SyncScreen}" Click="OnSyncClick" Padding="2,0" IsVisible="{Binding ShowsLiveGame}"><TextBlock Text="Sync" /></Button>
+                <Button Classes="value" Command="{Binding ShowMapCommand}" Classes.selected="{Binding MapIsShown}" Padding="2,0"><TextBlock Text="Screen" /></Button>
+                <Button Classes="value" Command="{Binding ShowListsCommand}" Classes.selected="{Binding ListsAreShown}" Padding="2,0"><TextBlock Text="Lists" /></Button>
+                <Button Classes="value" Command="{Binding ShowScreensCommand}" Classes.selected="{Binding ScreensAreShown}" Padding="2,0"><TextBlock Text="Digi-Map" /></Button>
+                <Button Classes="value" Click="OnSyncClick" Padding="2,0" IsVisible="{Binding ShowsLiveGame}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Classes="tickBox"><Rectangle IsVisible="{Binding SyncScreen}" /></Border>
+                        <TextBlock Text="Sync" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <Button Command="{Binding ShowGameFileCommand}" Padding="2,0"><TextBlock Text="Change ROM" /></Button>
             </UniformGrid>
             <TextBlock Grid.Row="2" Classes="wrap" Margin="4" Text="{Binding FileProblem}" Foreground="#FF7A6B" IsVisible="{Binding FileProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -134,8 +145,8 @@
                     </ItemsControl>
                 </Panel>
             </Viewbox>
-            <ScrollViewer Grid.Row="3" IsVisible="{Binding ListsAreShown}">
-                <StackPanel>
+            <ScrollViewer Grid.Row="3" IsVisible="{Binding ListsAreShown}" Margin="0,0,-6,0">
+                <StackPanel Margin="0,0,6,0">
                     <TextBlock Classes="wrap" Text="{Binding Message}" Margin="4" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                     <TextBlock Classes="title" Text="{Binding RecruitsHeader}" IsVisible="{Binding RecruitsHeader, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="2,4,0,0" />
                     <ItemsControl ItemsSource="{Binding Recruits}" />

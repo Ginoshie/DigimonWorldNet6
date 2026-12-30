@@ -4,7 +4,7 @@ using DigimonWorld.Frontend.Common.ViewModelComponents;
 
 namespace DigimonWorld.Frontend.Handheld.Setup;
 
-/// <summary>Something the user has to do once. Only the first one that is not done is open.</summary>
+/// <summary>Something the user has to do once. The first one that is not done opens by itself.</summary>
 public sealed class SetupStep(string title, string text, string buttonText, Action act) : BaseViewModel
 {
     public string Title { get; } = title;
@@ -24,6 +24,13 @@ public sealed class SetupStep(string title, string text, string buttonText, Acti
     public ICommand ActCommand { get; } = new CommandHandler(act);
 
     public bool IsDone
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    /// <summary>The first one that is not done. The others have to wait for it.</summary>
+    public bool IsCurrent
     {
         get;
         set => SetField(ref field, value);

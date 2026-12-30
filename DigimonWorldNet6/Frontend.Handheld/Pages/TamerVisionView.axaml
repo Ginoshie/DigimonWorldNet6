@@ -7,41 +7,55 @@
              xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
              xmlns:models="using:DigimonWorld.Frontend.Common.Models"
              xmlns:tamerVision="using:DigimonWorld.Frontend.Common.TamerVision"
+             ClipToBounds="False"
              x:DataType="tamerVision:TamerVisionViewModel">
 
-    <ScrollViewer>
-        <StackPanel>
-            <Grid ColumnDefinitions="*,270">
+    <ScrollViewer Margin="0,0,-6,0">
+        <StackPanel Margin="0,0,6,0">
+            <Grid ColumnDefinitions="*,240">
                 <StackPanel Margin="0,0,6,0">
                     <TextBlock Classes="title" Text="Profile" Margin="4,0" />
                 <controls:StatRow Label="Name" Value="{Binding DigimonName}" />
                 <controls:StatRow Label="Digimon" Value="{Binding DigimonType}" />
                 <controls:StatRow Label="Type" Value="{Binding Type.Type}" />
                 <controls:StatRow Label="Age" Value="{Binding Age}" />
-                <Border Classes="box" Margin="1" Padding="6,3">
+                <controls:StatRow Label="Evo age">
+                    <controls:StatRow.Value>
+                        <MultiBinding StringFormat="{}{0}/{1}">
+                            <Binding Path="EvoAge" />
+                            <Binding Path="EvoReadyAge" TargetNullValue="-" />
+                        </MultiBinding>
+                    </controls:StatRow.Value>
+                </controls:StatRow>
+                <ContentControl Classes="box" Margin="1" Padding="6,4,6,1">
                     <TextBlock Text="{Binding Active}" Foreground="White" TextWrapping="Wrap" />
-                </Border>
+                </ContentControl>
                 <controls:StatRow Label="Weight" Value="{Binding Weight}" />
-                    <ItemsControl ItemsSource="{Binding SpecialIcons}" Margin="2">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="models:SpecialIcon">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
-                                    <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" Width="26" Height="26" />
-                                    <TextBlock Text="{Binding Special}" VerticalAlignment="Center" Margin="4,0" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                <ContentControl Classes="box" Margin="1" Padding="6,4,6,1">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock Text="Type(s)" VerticalAlignment="Center" />
+                        <ItemsControl Grid.Column="1" ItemsSource="{Binding SpecialIcons}" HorizontalAlignment="Right">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="models:SpecialIcon">
+                                    <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
+                                        <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" Width="20" Height="20" />
+                                        <TextBlock Text="{Binding Special}" Foreground="White" VerticalAlignment="Center" Margin="4,0,0,0" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </ContentControl>
                 </StackPanel>
                 <StackPanel Grid.Column="1">
                     <TextBlock Classes="title" Text="Evolution" Margin="4,0" />
                     <Grid ColumnDefinitions="Auto,*">
-                        <Border Classes="box" Padding="0" Width="138" Height="138" ClipToBounds="True">
+                        <ContentControl Classes="box" Padding="0" Width="138" Height="138" ClipToBounds="True">
                             <Panel>
                                 <Image Source="{Binding EvoResultBackground, Converter={x:Static c:Convert.Image}}" Stretch="UniformToFill" />
                                 <Image Classes="evolution" Classes.blurred="{Binding EvoResultBlurredIsShown}" Classes.guess="{Binding EvoResultDigiGuessIsShown}" Source="{Binding EvoResultImage, Converter={x:Static c:Convert.Image}}">
@@ -55,19 +69,17 @@
                                     </Image.Styles>
                                 </Image>
                             </Panel>
-                        </Border>
+                        </ContentControl>
                         <StackPanel Grid.Column="1">
-                            <Button Command="{Binding SetShowEvoCommand}" Classes.selected="{Binding ShowEvo}"><TextBlock Text="Show" /></Button>
-                            <Button Command="{Binding SetHideEvoCommand}" Classes.selected="{Binding HideEvo}"><TextBlock Text="Hide" /></Button>
-                            <TextBlock Text="{Binding EvoAge, StringFormat='Evo age: {0}'}" Margin="4,6,0,0" />
-                            <TextBlock Text="{Binding EvoReadyAge, StringFormat='Ready at: {0}'}" Margin="4,4,0,0" />
+                            <Button Classes="value" Command="{Binding SetShowEvoCommand}" Classes.selected="{Binding ShowEvo}"><TextBlock Text="Show" /></Button>
+                            <Button Classes="value" Command="{Binding SetHideEvoCommand}" Classes.selected="{Binding HideEvo}"><TextBlock Text="Hide" /></Button>
                         </StackPanel>
                     </Grid>
                     <UniformGrid Columns="2">
-                        <Button Command="{Binding SetEvoResultMaskNoneCommand}" Classes.selected="{Binding EvoResultMaskNoneIsSelected}"><TextBlock Text="Normal" /></Button>
-                        <Button Command="{Binding SetEvoResultMaskBlurredCommand}" Classes.selected="{Binding EvoResultMaskBlurredIsSelected}"><TextBlock Text="Blurred" /></Button>
-                        <Button Command="{Binding SetEvoResultMaskDigiGuessCommand}" Classes.selected="{Binding EvoResultMaskDigiGuessIsSelected}"><TextBlock Text="DigiGuess" /></Button>
-                        <Button Command="{Binding SetEvoResultMaskAnonymousCommand}" Classes.selected="{Binding EvoResultMaskAnonymousIsSelected}"><TextBlock Text="Anonymous" /></Button>
+                        <Button Classes="value" Command="{Binding SetEvoResultMaskNoneCommand}" Classes.selected="{Binding EvoResultMaskNoneIsSelected}"><TextBlock Text="Normal" /></Button>
+                        <Button Classes="value" Command="{Binding SetEvoResultMaskBlurredCommand}" Classes.selected="{Binding EvoResultMaskBlurredIsSelected}"><TextBlock Text="Blurred" /></Button>
+                        <Button Classes="value" Command="{Binding SetEvoResultMaskDigiGuessCommand}" Classes.selected="{Binding EvoResultMaskDigiGuessIsSelected}"><TextBlock Text="DigiGuess" /></Button>
+                        <Button Classes="value" Command="{Binding SetEvoResultMaskAnonymousCommand}" Classes.selected="{Binding EvoResultMaskAnonymousIsSelected}"><TextBlock Text="Anonymous" /></Button>
                     </UniformGrid>
                 </StackPanel>
             </Grid>

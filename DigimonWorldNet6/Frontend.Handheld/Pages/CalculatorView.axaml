@@ -8,27 +8,19 @@
              xmlns:constants="using:DigimonWorld.Frontend.Common.Constants"
              x:DataType="pages:CalculatorPageViewModel">
 
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
         <Grid ColumnDefinitions="Auto,*,Auto">
-            <TextBlock Classes="title" Text="{x:Static constants:UiText.YOUR_DIGIMON}" VerticalAlignment="Center" Margin="4,0,8,0" />
+            <TextBlock Classes="title" Text="{x:Static constants:UiText.YOUR_DIGIMON}" Padding="0,2,0,0" VerticalAlignment="Center" Margin="4,0,8,0" />
             <ComboBox Grid.Column="1" ItemsSource="{Binding Calculator.AvailableDigimonTypes}" SelectedItem="{Binding Calculator.PlayerDigimonType}" />
             <Button Grid.Column="2" Command="{Binding $parent[pages:MainView].((pages:MainViewModel)DataContext).ShowHistoricEvolutionsCommand}"><TextBlock Text="{x:Static constants:UiText.HISTORIC_EVOLUTIONS}" /></Button>
         </Grid>
-        <controls:InputGroups Grid.Row="1" Groups="{Binding Groups}" />
-        <Grid Grid.Row="2" ColumnDefinitions="*,126">
-            <StackPanel>
-                <Button Command="{Binding Calculator.SetEvolutionResult}"><TextBlock Text="{x:Static constants:UiText.CALCULATE_BUTTON_TEXT}" /></Button>
-                <Button Classes="plain" HorizontalContentAlignment="Stretch" Command="{Binding Calculator.InstantDisplayCommand}">
-                    <Border Classes="box" Height="80">
-                        <ScrollViewer>
-                            <TextBlock Classes="wrap" Text="{Binding Calculator.JijimonText}" />
-                        </ScrollViewer>
-                    </Border>
-                </Button>
-            </StackPanel>
-            <Border Grid.Column="1" Classes="box" Padding="0" Height="124">
+        <controls:InputGroups Grid.Row="1" controls:InputsPanel.Columns="3" Groups="{Binding Groups}" />
+        <Button Grid.Row="2" Margin="2,-6,2,2" Command="{Binding Calculator.SetEvolutionResult}"><TextBlock Text="{x:Static constants:UiText.CALCULATE_BUTTON_TEXT}" /></Button>
+        <Grid Grid.Row="3" ColumnDefinitions="*,180">
+            <controls:Narrator PortraitWidth="106" Margin="0,-2,0,-3" Digimon="Jijimon" Picture="Images/Digimon/jijimon-narrator-left.webp" IsFlipped="True" Text="{Binding Calculator.JijimonText}" TapCommand="{Binding Calculator.InstantDisplayCommand}" />
+            <ContentControl Grid.Column="1" Classes="box" Padding="0">
                 <Image Source="{Binding Calculator.EvolutionResult, Converter={x:Static c:Convert.EvolutionArt}}" />
-            </Border>
+            </ContentControl>
         </Grid>
     </Grid>
 

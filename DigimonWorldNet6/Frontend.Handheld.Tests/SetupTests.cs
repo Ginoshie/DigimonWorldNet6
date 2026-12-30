@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using DigimonWorld.Frontend.Handheld.Pages;
 using DigimonWorld.Frontend.Handheld.Setup;
 using Frontend.WPF.Tests.DigiRadar;
@@ -67,6 +68,26 @@ public sealed class SetupTests
     }
 
     [AvaloniaTest]
+    public void Toggle_ShouldOpenOneStepAtATime()
+    {
+        // Arrange
+        SetupViewModel sut = Create();
+
+        // Act & Assert
+        sut.ToggleCommand.Execute(sut.Steps[2]);
+        sut.Steps.Where(step => step.IsOpen).ShouldBe([sut.Steps[2]]);
+
+        sut.Refresh();
+        sut.Steps[2].IsOpen.ShouldBeTrue();
+
+        sut.ToggleCommand.Execute(sut.Steps[2]);
+        Open(sut).ShouldBeNull();
+
+        sut.Show();
+        Open(sut).ShouldBe("Install RetroArch");
+    }
+
+    [AvaloniaTest]
     public void EveryText_ShouldFit([Values] RetroArchState state, [Values] bool isReady)
     {
         // Arrange
@@ -81,6 +102,26 @@ public sealed class SetupTests
 
         // Assert
         LayoutCheck.FindProblems(window).ShouldBeEmpty();
+        ShouldNotScroll(window);
+        window.Close();
+    }
+
+    [AvaloniaTest]
+    public void EveryStep_ShouldFitWithoutScrolling([Values(0, 1, 2, 3)] int step)
+    {
+        // Arrange
+        SetupViewModel sut = Create();
+        sut.ToggleCommand.Execute(sut.Steps[step]);
+        sut.Steps[step].IsOpen = true;
+        Window window = new() { Width = 560, Height = 488, Content = new SetupView { DataContext = sut } };
+
+        // Act
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        // Assert
+        LayoutCheck.FindProblems(window).ShouldBeEmpty();
+        ShouldNotScroll(window);
         window.Close();
     }
 
@@ -266,6 +307,12 @@ public sealed class SetupTests
         UserConfigurationManager.EmulatorLinkConfig.GamePath = "/sdcard/dw1.chd";
 
         return Create();
+    }
+
+    private static void ShouldNotScroll(Window window)
+    {
+        ScrollViewer viewer = window.GetVisualDescendants().OfType<ScrollViewer>().First();
+        viewer.Extent.Height.ShouldBeLessThanOrEqualTo(viewer.Viewport.Height);
     }
 
     private static string? Open(SetupViewModel sut) => sut.Steps.FirstOrDefault(step => step.IsOpen)?.Title;

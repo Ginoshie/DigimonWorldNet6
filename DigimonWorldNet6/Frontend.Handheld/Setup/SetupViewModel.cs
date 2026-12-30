@@ -44,6 +44,7 @@ public sealed class SetupViewModel : BaseViewModel
     private bool _isAnswering = UserConfigurationManager.EmulatorLinkConfig.RetroArchIsSetUp;
     private bool _hasCore = UserConfigurationManager.EmulatorLinkConfig.RetroArchIsSetUp;
     private bool _isAsking;
+    private SetupStep? _current;
 
     /// <param name="showHelp">Opens the steps to do everything by hand.</param>
     public SetupViewModel(RetroArchDevice device, RetroArchCommands commands, Action showHelp)
@@ -57,6 +58,7 @@ public sealed class SetupViewModel : BaseViewModel
         _core = new SetupStep("Install the PlayStation core", CORE_TEXT, "Install", InstallCore);
         Steps = [_install, _access, _network, _core];
 
+        ToggleCommand = new RelayCommand<SetupStep>(step => Open(step.IsOpen ? null : step));
         ChooseGameCommand = new CommandHandler(ChooseGame);
         StartCommand = new CommandHandler(Start);
         HideCommand = new CommandHandler(() => IsShown = false);
@@ -67,6 +69,9 @@ public sealed class SetupViewModel : BaseViewModel
     }
 
     public IReadOnlyList<SetupStep> Steps { get; }
+
+    /// <summary>Opens a step, or closes it when it is open.</summary>
+    public ICommand ToggleCommand { get; }
 
     public ICommand ChooseGameCommand { get; }
 
@@ -116,6 +121,7 @@ public sealed class SetupViewModel : BaseViewModel
     public void Show()
     {
         ShowSteps();
+        Open(_current);
         IsShown = true;
     }
 
@@ -177,16 +183,31 @@ public sealed class SetupViewModel : BaseViewModel
         _network.IsDone = _install.IsDone && _isAnswering;
         _core.IsDone = _install.IsDone && _hasCore;
 
-        SetupStep? open = Steps.FirstOrDefault(step => !step.IsDone);
+        SetupStep? current = Steps.FirstOrDefault(step => !step.IsDone);
+
+        // The user can have opened another step, so that one only closes when there is something new to do.
+        if (current != _current)
+        {
+            _current = current;
+            Open(current);
+        }
 
         foreach (SetupStep step in Steps)
         {
-            step.IsOpen = step == open;
+            step.IsCurrent = step == current;
         }
 
         OnPropertyChanged(nameof(IsReady));
         OnPropertyChanged(nameof(HasGame));
         OnPropertyChanged(nameof(GameName));
+    }
+
+    private void Open(SetupStep? open)
+    {
+        foreach (SetupStep step in Steps)
+        {
+            step.IsOpen = step == open;
+        }
     }
 
     /// <summary>No answer says nothing: RetroArch can be closed.</summary>

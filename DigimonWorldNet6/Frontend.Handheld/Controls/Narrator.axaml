@@ -1,0 +1,25 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Controls.Narrator"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             x:Name="Root"
+             x:DataType="controls:Narrator">
+
+    <Grid ColumnDefinitions="Auto,*" Background="Transparent" DataContext="{Binding #Root}">
+        <Image Name="Portrait" Width="{Binding PortraitWidth}" Margin="2,2,6,2" Source="{Binding Picture, Converter={x:Static c:Convert.Image}}" />
+        <Border Grid.Column="1" Classes="speechEdge">
+            <Border Classes="speechFrame">
+                <Border Classes="speech">
+                    <DockPanel>
+                        <TextBlock Classes="strong" DockPanel.Dock="Top" Text="{Binding Digimon}" Foreground="{StaticResource TitleColor}" Margin="0,0,0,3" />
+                        <ScrollViewer>
+                            <StackPanel Name="Paragraphs" Spacing="7" />
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Border>
+        </Border>
+    </Grid>
+
+</UserControl>

@@ -1,10 +1,14 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <Style Selector="UniformGrid">
+        <Setter Property="UseLayoutRounding" Value="False" />
+    </Style>
+
     <Style Selector="Button">
         <Setter Property="Background" Value="{StaticResource ButtonBackground}" />
         <Setter Property="Padding" Value="10,0" />
-        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="MinHeight" Value="34" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="Margin" Value="2" />
         <Setter Property="Focusable" Value="False" />
@@ -29,8 +33,8 @@
         <Setter Property="BorderBrush" Value="{StaticResource BlueEdge}" />
     </Style>
 
-    <Style Selector="Button.selected TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource FrameColor}" />
+    <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter, Button:pressed /template/ ContentPresenter#PART_ContentPresenter, Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
     </Style>
 
     <Style Selector="Button:disabled">
@@ -48,6 +52,22 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+    </Style>
+
+    <Style Selector="Button.bar">
+        <Setter Property="Background" Value="{StaticResource BoxBackground}" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Margin" Value="0,2" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector="Path.arrow">
+        <Setter Property="Data" Value="M1,0 L6,5 L1,10" />
+        <Setter Property="Stroke" Value="{StaticResource FrameColor}" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="Margin" Value="0,0,10,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
 </Styles>

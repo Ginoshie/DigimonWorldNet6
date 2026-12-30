@@ -2,16 +2,24 @@ using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Collections.Generic;
+using System.Reactive.Linq;
+using System.Threading;
 using System.Windows.Input;
 using DigimonWorld.Evolution.Calculator.Core.EvolutionPaths;
 using DigimonWorld.Frontend.Common.EvolutionTree;
 using DigimonWorld.Frontend.Common.ViewModelComponents;
+using MemoryAccess;
+using Shared.Services.Events;
 
 namespace DigimonWorld.Frontend.Handheld.Pages;
 
 /// <summary>The tree and the requirements do not fit next to each other, so there is a button for each.</summary>
-public sealed class EvoTreePageViewModel : BaseViewModel, INarratedPage, IDisposable
+public sealed class EvoTreePageViewModel : BaseViewModel, IDisposable
 {
+    private readonly IDisposable _connection;
+
+    private bool _isConnected = LiveMemoryReader.Instance.Connected;
+
     public EvoTreePageViewModel()
     {
         ShowTreeCommand = new CommandHandler(() => TreeIsShown = true);
@@ -19,6 +27,12 @@ public sealed class EvoTreePageViewModel : BaseViewModel, INarratedPage, IDispos
         ExplainCommand = new RelayCommand<SpecialEvolutionInfo>(evolution => Explained = Explained == evolution ? null : evolution);
 
         Tree.PropertyChanged += OnTreeChanged;
+
+        _connection = EmulatorLinkEventHub.EmulatorConnectedObservable.ObserveOn(SynchronizationContext.Current!).Subscribe(isConnected =>
+        {
+            _isConnected = isConnected;
+            OnPropertyChanged(nameof(GabumonText));
+        });
     }
 
     public EvoTreeHelperViewModel Tree { get; } = new();
@@ -48,12 +62,22 @@ public sealed class EvoTreePageViewModel : BaseViewModel, INarratedPage, IDispos
     public SpecialEvolutionInfo? Explained
     {
         get;
-        private set => SetField(ref field, value);
+        private set
+        {
+            SetField(ref field, value);
+            OnPropertyChanged(nameof(GabumonText));
+        }
     }
 
-    public void SpeakAgain() => Tree.SpeakAgain();
+    public string GabumonText => Explained is { } evolution ? $"{evolution.Name}: {evolution.Description}"
+        : _isConnected ? "Here you can see what your Digimon can evolve into. Go to Requirements to see which one you'll get.\n\nWant to know how to get a special evolution? Tap its picture on the right."
+        : "Here you can see what a Digimon can evolve into. I'm the example, until you connect to your game.\n\nWant to know how to get a special evolution? Tap its picture on the right.";
 
-    public void Dispose() => Tree.Dispose();
+    public void Dispose()
+    {
+        _connection.Dispose();
+        Tree.Dispose();
+    }
 
     private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)
     {

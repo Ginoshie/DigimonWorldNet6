@@ -1,8 +1,11 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless.NUnit;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DigimonWorld.Evolution.Calculator.Core.EvolutionPaths;
+using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.Common.DigiRadar;
 using DigimonWorld.Frontend.Common.TamerVision;
 using DigimonWorld.Frontend.Handheld.Inputs;
@@ -100,11 +103,35 @@ public sealed class LayoutTests(int width, int height)
     }
 
     [AvaloniaTest]
+    public void Button_ShouldHaveOneBackground_InEveryState([Values(":disabled", ":pressed", ":pointerover")] string state)
+    {
+        // Arrange
+        Button button = new() { Content = new TextBlock { Text = "Vice" } };
+        Window window = new() { Content = button };
+        window.Show();
+
+        // Act
+        ((IPseudoClasses)button.Classes).Set(state, true);
+        Dispatcher.UIThread.RunJobs();
+
+        // Assert
+        IBrush? background = button.GetVisualDescendants().OfType<ContentPresenter>().First().Background;
+        (background is null or ISolidColorBrush { Color.A: 0 }).ShouldBeTrue();
+        window.Close();
+    }
+
+    [AvaloniaTest]
     public void Calculator_ShouldFit()
     {
         Show(StartPage.EvolutionCalculator);
         CalculatorPageViewModel page = (CalculatorPageViewModel)_main.Page!;
         CheckInputs("Calculator", page.Groups);
+
+        foreach (EvolutionResult result in Enum.GetValues<EvolutionResult>())
+        {
+            page.Calculator.JijimonText = JijimonEvolutionCalculatorNarratorText.EvolutionResultCalculated(result).Replace(JijimonEvolutionCalculatorNarratorText.ShowEvolutionResultKeyWord, string.Empty);
+            Check($"Result {result}");
+        }
 
         _main.ShowHistoricEvolutionsCommand.Execute(null);
         Check("Historic evolutions");

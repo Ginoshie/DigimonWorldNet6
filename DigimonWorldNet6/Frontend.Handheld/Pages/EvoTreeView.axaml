@@ -12,12 +12,13 @@
 
     <Grid RowDefinitions="Auto,*">
         <UniformGrid Rows="1">
-            <Button Command="{Binding ShowTreeCommand}" Classes.selected="{Binding TreeIsShown}"><TextBlock Text="Tree" /></Button>
-            <Button Command="{Binding ShowRequirementsCommand}" Classes.selected="{Binding RequirementsAreShown}"><TextBlock Text="Requirements" /></Button>
+            <Button Classes="value" Command="{Binding ShowTreeCommand}" Classes.selected="{Binding TreeIsShown}"><TextBlock Text="Tree" /></Button>
+            <Button Classes="value" Command="{Binding ShowRequirementsCommand}" Classes.selected="{Binding RequirementsAreShown}"><TextBlock Text="Requirements" /></Button>
             <Button Command="{Binding $parent[pages:MainView].((pages:MainViewModel)DataContext).ShowHistoricEvolutionsCommand}"><TextBlock Text="{x:Static constants:UiText.HISTORIC_EVOLUTIONS}" /></Button>
         </UniformGrid>
-        <Grid Grid.Row="1" ColumnDefinitions="*,150" IsVisible="{Binding TreeIsShown}">
-            <Viewbox>
+        <Grid Grid.Row="1" RowDefinitions="Auto,*" ColumnDefinitions="*,150" IsVisible="{Binding TreeIsShown}">
+            <controls:Narrator Grid.ColumnSpan="2" Height="132" Digimon="Gabumon" Picture="Images/Digimon/Gabumon-narrator.webp" Speech="{Binding GabumonText}" />
+            <Viewbox Grid.Row="1">
                 <Panel Width="{Binding Tree.CanvasWidth}" Height="{Binding Tree.CanvasHeight}">
                     <ItemsControl ItemsSource="{Binding Tree.Connections}">
                         <ItemsControl.ItemsPanel>
@@ -56,7 +57,7 @@
                     </ItemsControl>
                 </Panel>
             </Viewbox>
-            <DockPanel Grid.Column="1" Margin="4,4,0,0">
+            <DockPanel Grid.Row="1" Grid.Column="1" Margin="4,4,0,0">
                 <TextBlock DockPanel.Dock="Top" Classes="title" Text="Special evo" />
                 <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Tree.SpecialEvolutions}">
                     <ItemsControl.ItemsPanel>
@@ -72,11 +73,6 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <StackPanel DockPanel.Dock="Top" IsVisible="{Binding Explained, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,6">
-                    <TextBlock Classes="title" Text="{Binding Explained.Name, FallbackValue=''}" />
-                    <TextBlock Classes="wrap" Text="{Binding Explained.Description, FallbackValue=''}" />
-                </StackPanel>
-                <TextBlock Classes="wrap small" Text="{Binding Tree.GabumonText}" Margin="0,8,0,0" VerticalAlignment="Top" />
             </DockPanel>
         </Grid>
         <ScrollViewer Grid.Row="1" IsVisible="{Binding RequirementsAreShown}">

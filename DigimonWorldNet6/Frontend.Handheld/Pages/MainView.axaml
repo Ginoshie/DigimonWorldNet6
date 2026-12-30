@@ -8,14 +8,14 @@
              xmlns:setup="using:DigimonWorld.Frontend.Handheld.Setup"
              x:DataType="pages:MainViewModel">
 
-    <controls:ScaledView>
+    <controls:ScaledView TextOptions.TextHintingMode="None">
         <Panel Background="{StaticResource PageBackground}">
             <Grid RowDefinitions="Auto,*,Auto">
                 <Button Classes="plain" Background="#7A3B32" MinHeight="32" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}">
                     <TextBlock Classes="wrap" Text="{Binding ConnectionText}" TextAlignment="Center" VerticalAlignment="Center" />
                 </Button>
-                <ContentControl Grid.Row="1" Margin="6,4" Content="{Binding Page}" />
-                <ItemsControl Grid.Row="2" ItemsSource="{Binding Tabs}" Background="#1F272E">
+                <ContentControl Grid.Row="1" Margin="6,4" ClipToBounds="False" Content="{Binding Page}" />
+                <ItemsControl Grid.Row="2" ItemsSource="{Binding Tabs}" Margin="-1,0,-1,-1" Background="#1F272E">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <UniformGrid Rows="1" />
@@ -23,10 +23,10 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="pages:PageTab">
-                            <Button Command="{Binding SelectCommand}" Classes.selected="{Binding IsSelected}" Padding="0,2" Margin="1">
-                                <StackPanel>
-                                    <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" Height="28" />
-                                    <TextBlock Classes="small" Text="{Binding Name}" HorizontalAlignment="Center" />
+                            <Button Classes="value" Command="{Binding SelectCommand}" Classes.selected="{Binding IsSelected}" Padding="0,4,0,2" Margin="1">
+                                <StackPanel Spacing="3">
+                                    <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" Height="22" />
+                                    <TextBlock FontSize="11" Padding="0" Text="{Binding Name}" HorizontalAlignment="Center" />
                                 </StackPanel>
                             </Button>
                         </DataTemplate>

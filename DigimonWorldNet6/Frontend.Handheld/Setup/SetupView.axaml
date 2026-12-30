@@ -1,6 +1,8 @@
 <UserControl x:Class="DigimonWorld.Frontend.Handheld.Setup.SetupView"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
              xmlns:setup="using:DigimonWorld.Frontend.Handheld.Setup"
              x:DataType="setup:SetupViewModel">
 
@@ -12,21 +14,32 @@
                     <Button Command="{Binding HideCommand}"><TextBlock Text="Close" /></Button>
                 </UniformGrid>
                 <ScrollViewer>
-                    <StackPanel Spacing="8" Margin="4">
+                    <StackPanel Spacing="6" Margin="4,0">
                         <TextBlock Classes="title" Text="Connect to RetroArch" />
                         <ItemsControl ItemsSource="{Binding Steps}" IsEnabled="{Binding IsIdle}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="setup:SetupStep">
-                                    <Border Classes="box" Padding="8">
-                                        <StackPanel Spacing="8">
-                                            <DockPanel>
-                                                <TextBlock DockPanel.Dock="Right" Text="Done" Foreground="#7ED957" IsVisible="{Binding IsDone}" />
-                                                <TextBlock Text="{Binding Title}" />
-                                            </DockPanel>
-                                            <TextBlock Classes="wrap" Text="{Binding Text}" IsVisible="{Binding IsOpen}" />
-                                            <Button Command="{Binding ActCommand}" IsVisible="{Binding IsOpen}"><TextBlock Text="{Binding ButtonText}" /></Button>
-                                        </StackPanel>
-                                    </Border>
+                                    <StackPanel>
+                                        <Button Classes="bar" ZIndex="1" Command="{Binding $parent[UserControl].((setup:SetupViewModel)DataContext).ToggleCommand}" CommandParameter="{Binding}">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <Path Classes="arrow" RenderTransform="{Binding #Slide.Progress, Converter={x:Static c:Convert.ArrowTurn}}" />
+                                                <TextBlock Classes="strong" Grid.Column="1" Text="{Binding Title}" Foreground="{StaticResource FrameColor}" />
+                                                <TextBlock Classes="strong" Grid.Column="2" Text="Done" Foreground="#7ED957" IsVisible="{Binding IsDone}" />
+                                            </Grid>
+                                        </Button>
+                                        <controls:SlidingContent Name="Slide" IsOpen="{Binding IsOpen}" Margin="12,-10,12,0">
+                                            <Border Classes="speechEdge" Margin="0,0,0,2">
+                                                <Border Classes="speechFrame">
+                                                    <Border Classes="speech" Padding="8,8,8,4">
+                                                        <StackPanel Classes="afterSlide" Classes.open="{Binding IsOpen}" Spacing="4">
+                                                            <TextBlock Classes="wrap" Text="{Binding Text}" />
+                                                            <Button Command="{Binding ActCommand}" IsVisible="{Binding !IsDone}" IsEnabled="{Binding IsCurrent}"><TextBlock Text="{Binding ButtonText}" /></Button>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Border>
+                                            </Border>
+                                        </controls:SlidingContent>
+                                    </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -36,9 +49,9 @@
                             <Button Grid.Column="1" Command="{Binding ChooseGameCommand}" IsEnabled="{Binding IsIdle}"><TextBlock Text="Choose ROM" /></Button>
                         </Grid>
                         <StackPanel IsVisible="{Binding IsReady}" IsEnabled="{Binding IsIdle}">
-                            <Button Command="{Binding StartCommand}" IsEnabled="{Binding HasGame}" MinHeight="52"><TextBlock Classes="title" Text="Start game" /></Button>
+                            <Button Command="{Binding StartCommand}" IsEnabled="{Binding HasGame}"><TextBlock Classes="title" Text="Start game" /></Button>
                         </StackPanel>
-                        <TextBlock Classes="wrap" Classes.problem="{Binding HasProblem}" Text="{Binding Status}" />
+                        <TextBlock Classes="wrap" Classes.problem="{Binding HasProblem}" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>

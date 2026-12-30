@@ -24,6 +24,7 @@
     <ItemGroup>
         <AvaloniaResource Include="..\Frontend.Common\Fonts\*" Link="Fonts\%(Filename)%(Extension)" />
         <AvaloniaResource Include="..\Frontend.Common\Images\Handheld\**" Link="Images\%(RecursiveDir)%(Filename)%(Extension)" />
+        <AvaloniaResource Include="..\Frontend.Common\Images\Web\Digimon\Gabumon-narrator.webp;..\Frontend.Common\Images\Web\Digimon\jijimon-narrator-left.webp" Link="Images\Digimon\%(Filename)%(Extension)" />
         <AvaloniaResource Include="..\Frontend.Common\Images\Icons\Digimon\**" Link="Images\Icons\Digimon\%(RecursiveDir)%(Filename)%(Extension)" />
         <AvaloniaResource Include="..\Frontend.Common\Images\Icons\Items\ById\*" Link="Images\Icons\Items\ById\%(Filename)%(Extension)" />
         <AvaloniaResource Include="..\Frontend.Common\Images\Icons\Map\*" Link="Images\Icons\Map\%(Filename)%(Extension)" />

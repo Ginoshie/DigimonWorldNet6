@@ -6,31 +6,32 @@
              xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
              xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
              xmlns:cheats="using:DigimonWorld.Frontend.Common.CheatSheet"
+             ClipToBounds="False"
              x:DataType="x:Object"
              x:Name="Root">
 
     <UserControl.DataTemplates>
         <DataTemplate DataType="inputs:NumberInput">
             <Grid ColumnDefinitions="*,Auto">
-                <Button Click="OnNumberClick" HorizontalContentAlignment="Stretch" Padding="8,0">
+                <Button Classes="value" Click="OnNumberClick" HorizontalContentAlignment="Stretch" Padding="8,0">
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Text="{Binding Label}" Margin="0,0,6,0" TextTrimming="CharacterEllipsis" />
                         <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="White" />
                     </Grid>
                 </Button>
-                <Button Grid.Column="1" Width="50" Padding="0" Margin="0,2,2,2" IsVisible="{Binding CanBeLocked}" Classes.selected="{Binding IsLocked}" Click="OnLockClick">
+                <Button Classes="value" Grid.Column="1" Width="50" Padding="0" Margin="0,2,2,2" IsVisible="{Binding CanBeLocked}" Classes.selected="{Binding IsLocked}" Click="OnLockClick">
                     <Path Width="14" Height="18" Stretch="Uniform" Fill="{StaticResource TextColor}" Data="F0 M4,8 V5 A4,4 0 0 1 12,5 V8 H14 V18 H2 V8 Z M6,8 H10 V5 A2,2 0 0 0 6,5 Z" />
                 </Button>
             </Grid>
         </DataTemplate>
         <DataTemplate DataType="cheats:MemoryValueViewModel">
-            <Button Classes.selected="{Binding Value}" Click="OnFlagClick" Padding="4,0">
+            <Button Classes="value" Classes.selected="{Binding Value}" Click="OnFlagClick" Padding="4,0">
                 <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
             </Button>
         </DataTemplate>
         <DataTemplate DataType="inputs:ListInput">
             <Grid ColumnDefinitions="Auto,*">
-                <TextBlock Text="{Binding Label}" Margin="6,0" VerticalAlignment="Center" />
+                <TextBlock Classes="centered" Text="{Binding Label}" Margin="6,0" />
                 <ComboBox Grid.Column="1" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" />
             </Grid>
         </DataTemplate>
@@ -52,7 +53,7 @@
         </DataTemplate>
         <DataTemplate DataType="inputs:ChoiceInput">
             <Grid ColumnDefinitions="152,*" IsEnabled="{Binding IsEnabled}">
-                <TextBlock Text="{Binding Label}" Margin="6,0" VerticalAlignment="Center" />
+                <TextBlock Classes="centered" Text="{Binding Label}" Margin="6,0" />
                 <ItemsControl Grid.Column="1" ItemsSource="{Binding Choices}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -61,7 +62,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="inputs:Choice">
-                            <Button Command="{Binding SelectCommand}" Classes.selected="{Binding IsSelected}" Padding="2,0">
+                            <Button Classes="value" Command="{Binding SelectCommand}" Classes.selected="{Binding IsSelected}" Padding="2,0">
                                 <TextBlock Text="{Binding Text}" />
                             </Button>
                         </DataTemplate>
@@ -71,8 +72,8 @@
         </DataTemplate>
     </UserControl.DataTemplates>
 
-    <ScrollViewer>
-        <ItemsControl ItemsSource="{Binding #Root.Groups}">
+    <ScrollViewer Margin="0,0,-6,0">
+        <ItemsControl Margin="0,0,6,0" ItemsSource="{Binding #Root.Groups}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="inputs:InputGroup">
                     <StackPanel Margin="0,0,0,8">

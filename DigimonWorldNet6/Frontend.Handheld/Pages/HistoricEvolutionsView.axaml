@@ -31,7 +31,7 @@
                 <Button DockPanel.Dock="Bottom" Command="{Binding HideHistoricEvolutionsCommand}"><TextBlock Text="Close" /></Button>
                 <ScrollViewer>
                     <StackPanel>
-                        <TextBlock Classes="wrap" Text="Choose the Digimon you have raised before. The game prefers an evolution that is new to you." Margin="0,0,0,6" />
+                        <controls:Narrator Height="90" Margin="0,0,0,6" Digimon="Jijimon" Picture="Images/Digimon/jijimon-narrator-left.webp" IsFlipped="True" Text="Choose the Digimon you have raised before. The game prefers an evolution that is new to you." />
                         <TextBlock Classes="title" Text="Fresh" />
                         <ItemsControl ItemsSource="{Binding HistoricEvolutions.FreshStageIcons}" />
                         <TextBlock Classes="title" Text="In-Training" />

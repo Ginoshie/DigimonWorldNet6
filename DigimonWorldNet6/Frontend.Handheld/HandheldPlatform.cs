@@ -69,7 +69,7 @@ public static class HandheldPlatform
 
     private static double MeasureText(string text, double fontSize)
     {
-        Typeface typeface = new((FontFamily)Application.Current!.Resources["Dw1Font"]!, weight: FontWeight.Bold);
+        Typeface typeface = new((FontFamily)Application.Current!.Resources["Dw1Font"]!);
 
         return new FormattedText(text, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, fontSize, Brushes.White).Width;
     }

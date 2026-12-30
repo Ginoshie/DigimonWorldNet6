@@ -31,7 +31,8 @@ public sealed class EvolutionCalculatorViewModel : BaseViewModel, INarratedPage,
     private bool _emulatorIsConnected;
     private EmulatorLinkSyncMode _emulatorSyncMode;
 
-    public EvolutionCalculatorViewModel()
+    /// <param name="introText">What Jijimon says first. It must fit in the text box of the frontend.</param>
+    public EvolutionCalculatorViewModel(string introText = JijimonEvolutionCalculatorNarratorText.INTRO_TEXT)
     {
         _uiSynchronizationContext = SynchronizationContext.Current!;
         _speakingSimulator = new SpeakingSimulator();
@@ -88,7 +89,7 @@ public sealed class EvolutionCalculatorViewModel : BaseViewModel, INarratedPage,
         SyncAllFromCurrentMemoryState();
 
         _ = _speakingSimulator.SpeakAsync(
-            JijimonEvolutionCalculatorNarratorText.INTRO_TEXT,
+            introText,
             textOutput => JijimonText = textOutput,
             initialDelay);
     }

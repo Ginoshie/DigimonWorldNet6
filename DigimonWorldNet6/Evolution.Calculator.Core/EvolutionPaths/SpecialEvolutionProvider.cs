@@ -159,10 +159,10 @@ public static class SpecialEvolutionProvider
         {
             specials.Add(new SpecialEvolutionInfo(
                 DigimonName.MetalMamemon,
-                "Talk to Guardromon in Factorial Town (top room, left wall) for 2000 bits.\n- MetalMamemon:\n\nNote: 5/11 chance\n- Giromon:\n\nNote: 1/11 chance\n- Fail:\n\nNote: 5/11 chance"));
+                "Talk to Guardromon in Factorial Town (top room, left wall) for 2000 bits.\n\nNote: 5/11 chance for MetalMamemon, 1/11 for Giromon, 5/11 that it fails"));
             specials.Add(new SpecialEvolutionInfo(
                 DigimonName.Giromon,
-                "Talk to Guardromon in Factorial Town (top room, left wall) for 2000 bits.\n- MetalMamemon:\n\nNote: 5/11 chance\n- Giromon:\n\nNote: 1/11 chance\n- Fail:\n\nNote: 5/11 chance"));
+                "Talk to Guardromon in Factorial Town (top room, left wall) for 2000 bits.\n\nNote: 5/11 chance for MetalMamemon, 1/11 for Giromon, 5/11 that it fails"));
         }
 
         return specials;

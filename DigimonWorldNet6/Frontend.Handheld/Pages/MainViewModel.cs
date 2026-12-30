@@ -31,7 +31,7 @@ public sealed class MainViewModel : BaseViewModel, IDisposable
             new PageTab("Evo Tree", "Images/Icons/Menu/evo-tree-helper-menu.png", () => new EvoTreePageViewModel(), Select),
             new PageTab("Digi-Radar", "Images/Icons/Menu/digi-radar-menu.png", () => new DigiRadarPageViewModel(), Select),
             new PageTab("Cheat Sheet", "Images/Icons/Menu/cheat-engine-menu.png", () => new CheatSheetPageViewModel(), Select),
-            new PageTab("Settings", "Images/Icons/Menu/tamer-menu1.png", () => new SettingsViewModel(), Select)
+            new PageTab("Settings", "Images/Icons/Menu/settings-menu.png", () => new SettingsViewModel(), Select)
         ];
 
         Setup = RetroArchDevice.Current is { } device ? new SetupViewModel(device, new RetroArchCommands(), () => HelpIsShown = true) : null;

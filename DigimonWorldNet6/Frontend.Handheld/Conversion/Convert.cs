@@ -37,6 +37,9 @@ public static class Convert
 
     public static FuncValueConverter<bool, double> HereOpacity { get; } = new(isHere => isHere ? 1 : ScreenRows.NOT_HERE_OPACITY);
 
+    /// <summary>The arrow of a bar turns along with what slides out from under it.</summary>
+    public static FuncValueConverter<double, ITransform?> ArrowTurn { get; } = new(progress => new RotateTransform(90 * progress));
+
     /// <summary>The frame of a screen on the Digi-Map, from that screen and the selected one.</summary>
     public static FuncMultiValueConverter<object?, IBrush> PlaceFrame { get; } = new(places => places.Distinct().Count() == 1 ? Brushes.Yellow : _darkEdge);
 
