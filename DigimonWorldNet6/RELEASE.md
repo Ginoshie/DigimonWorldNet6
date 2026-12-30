@@ -8,7 +8,7 @@ Write the notes for the release in `RELEASE_NOTES.md` (first line `# <version>`,
 
 ## Android app
 
-The Android app has its own version and its own releases. Set `ApplicationDisplayVersion` in `Frontend.Android/Frontend.Android.csproj`, write `Frontend.Android/RELEASE_NOTES.md` (first line `# <version>`), push, and start the workflow "Android CD" by hand (or `gh workflow run android-release.yml`). It runs the tests, builds and signs the APK, and publishes the release `DW1 Tool for Android <version>` with the tag `android-<version>` and the file `DW1Tool-Android.apk`. "Overwrite" replaces the release of the same version.
+The Android app has its own version and its own releases. Set `ApplicationDisplayVersion` in `Frontend.Android/Frontend.Android.csproj`, write `Frontend.Android/RELEASE_NOTES.md` (first line `# <version>`), push, and start the workflow "Android CD" by hand (or `gh workflow run android-release.yml`). It runs the tests and builds and signs the APK at the same time, and when both succeed it publishes the release `DW1 Tool for Android <version>` with the tag `android-<version>` and the file `DW1Tool-Android.apk`. "Overwrite" replaces the release of the same version.
 
 These releases are never the "latest" one, because the download links of the desktop app use that. The desktop app looks for its updates in the newest 10 releases, so do not make 10 Android releases in a row without one of the desktop app.
 

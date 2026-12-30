@@ -10,17 +10,33 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency: android-release
 
+env:
+  PROJECT: DigimonWorldNet6/Frontend.Android/Frontend.Android.csproj
+  NOTES: DigimonWorldNet6/Frontend.Android/RELEASE_NOTES.md
+
+# The tests and the build run at the same time. Nothing is released unless both succeed.
 jobs:
-  release:
+  test:
     # Windows, because the solution also has the tests of the desktop app, and those have the tests of the link with RetroArch.
     runs-on: windows-latest
-    env:
-      PROJECT: DigimonWorldNet6/Frontend.Android/Frontend.Android.csproj
-      NOTES: DigimonWorldNet6/Frontend.Android/RELEASE_NOTES.md
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test DigimonWorldNet6/DigimonWorld.sln --filter "TestCategory!=Emulator"
+
+  build:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Check the signing secrets are there
         shell: pwsh
@@ -34,7 +50,7 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      # The app needs .NET 11, the tests run on .NET 10.
+      # The app needs .NET 11, the projects it uses are for .NET 10.
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
@@ -42,6 +58,7 @@ jobs:
             11.0.x
 
       - name: Read the version and check the release notes
+        id: version
         shell: pwsh
         run: |
           $version = ([xml](Get-Content $env:PROJECT)).SelectSingleNode("//ApplicationDisplayVersion").InnerText
@@ -49,7 +66,7 @@ jobs:
             throw "The first line of $env:NOTES must be '# $version' (ApplicationDisplayVersion in $env:PROJECT)."
           }
           "VERSION=$version" >> $env:GITHUB_ENV
-          "TAG=android-$version" >> $env:GITHUB_ENV
+          "version=$version" >> $env:GITHUB_OUTPUT
 
       - name: Check the version is new
         shell: pwsh
@@ -64,9 +81,6 @@ jobs:
               }
             }
           }
-
-      - name: Test
-        run: dotnet test DigimonWorldNet6/DigimonWorld.sln --filter "TestCategory!=Emulator"
 
       - name: Install the Android tools
         shell: pwsh
@@ -88,6 +102,28 @@ jobs:
           Remove-Item $keystore
           if ($exitCode -ne 0) { exit $exitCode }
           Move-Item apk/com.ginoshie.dw1tool-Signed.apk DW1Tool-Android.apk
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app
+          path: DW1Tool-Android.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      TAG: android-${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: app
 
       # Never the "latest" release: the download links and the updates of the desktop app use that one.
       - name: Release

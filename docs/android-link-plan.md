@@ -112,8 +112,6 @@ What is possible for its users:
 - Try it on a real Thor for half an hour of playing, also after the device was asleep. **Do not release before this passes.**
 - When there is a RetroArch release after 1.22.2, let the setup screen install that one instead of a nightly build.
 - A page on the website with the download button and the steps to install the app. The app does the rest.
-- Make the signing key and run "Android CD" for the first time. The steps are in `DigimonWorldNet6/RELEASE.md`. Who has a test version signed with another key must remove it first.
-- Update the README and the release notes.
 
 ## Security
 
