@@ -15,14 +15,14 @@
 Choose your version to read more and to get it:
 
 <a href="DigimonWorldNet6/Frontend.WPF/README.md"><img src="docs/readme/theme-button-windows.png" alt="Windows app" width="210" /></a>
-<a href="DigimonWorldNet6/Frontend.Android/README.md"><img src="docs/readme/theme-button-android.png" alt="Android app" width="210" /></a>
+<a href="https://github.com/Ginoshie/DW1Tool-Android"><img src="docs/readme/theme-button-android.png" alt="Android app" width="210" /></a>
 <a href="DigimonWorldNet6/Frontend.Web/README.md"><img src="docs/readme/theme-button-web.png" alt="Website" width="210" /></a>
 
 **Windows app:** for your PC, reads your game in DuckStation.<br />
 **Android app:** for handhelds with two screens, like the AYN Thor. Reads your game in RetroArch.<br />
 **Website:** for any device with a browser, without a link to your game.
 
-| Feature | [PC](DigimonWorldNet6/Frontend.WPF/README.md) | [Android](DigimonWorldNet6/Frontend.Android/README.md) | [Web](DigimonWorldNet6/Frontend.Web/README.md) |
+| Feature | [PC](DigimonWorldNet6/Frontend.WPF/README.md) | [Android](https://github.com/Ginoshie/DW1Tool-Android) | [Web](DigimonWorldNet6/Frontend.Web/README.md) |
 |---|:---:|:---:|:---:|
 | Evolution Calculator | ✅ | ✅ | ✅ |
 | Evo Tree Helper | ✅ | ✅ | ✅ |
