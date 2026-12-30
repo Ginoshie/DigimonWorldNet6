@@ -51,7 +51,7 @@
             </ItemsControl>
         </DataTemplate>
         <DataTemplate DataType="inputs:ChoiceInput">
-            <Grid ColumnDefinitions="140,*" IsEnabled="{Binding IsEnabled}">
+            <Grid ColumnDefinitions="152,*" IsEnabled="{Binding IsEnabled}">
                 <TextBlock Text="{Binding Label}" Margin="6,0" VerticalAlignment="Center" />
                 <ItemsControl Grid.Column="1" ItemsSource="{Binding Choices}">
                     <ItemsControl.ItemsPanel>

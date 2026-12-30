@@ -12,7 +12,7 @@
         <Panel Background="{StaticResource PageBackground}">
             <Grid RowDefinitions="Auto,*,Auto">
                 <Button Classes="plain" Background="#7A3B32" MinHeight="32" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}">
-                    <TextBlock Text="{Binding ConnectionText}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <TextBlock Classes="wrap" Text="{Binding ConnectionText}" TextAlignment="Center" VerticalAlignment="Center" />
                 </Button>
                 <ContentControl Grid.Row="1" Margin="6,4" Content="{Binding Page}" />
                 <ItemsControl Grid.Row="2" ItemsSource="{Binding Tabs}" Background="#1F272E">

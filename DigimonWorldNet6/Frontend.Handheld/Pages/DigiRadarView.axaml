@@ -149,7 +149,7 @@
             </ScrollViewer>
             <ScrollViewer Grid.Row="3" IsVisible="{Binding ScreensAreShown}" HorizontalScrollBarVisibility="Auto">
                 <Panel HorizontalAlignment="Center">
-                    <controls:PlaceLines Places="{Binding Places}" Connections="{Binding PlaceConnections}" />
+                    <controls:PlaceLines Places="{Binding Places}" Connections="{Binding PlaceConnections}" Selected="{Binding SelectedPlace}" />
                     <ItemsControl ItemsSource="{Binding Places}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -158,10 +158,22 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="radar:PlaceOption">
-                                <Button Margin="8,6" Padding="1" Command="{Binding $parent[UserControl].((pages:DigiRadarPageViewModel)DataContext).SelectPlaceCommand}" CommandParameter="{Binding}">
+                                <Button Classes="plain" Margin="4" VerticalAlignment="Top" Command="{Binding $parent[UserControl].((pages:DigiRadarPageViewModel)DataContext).SelectPlaceCommand}" CommandParameter="{Binding}">
                                     <StackPanel>
-                                        <Image Height="66" Source="{Binding Versions[0].Picture}" />
-                                        <TextBlock Classes="small" Text="{Binding Name}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <Panel Height="{x:Static controls:PlacesPanel.PICTURE_HEIGHT}">
+                                            <Border Classes="place">
+                                                <Border.BorderBrush>
+                                                    <MultiBinding Converter="{x:Static c:Convert.PlaceFrame}">
+                                                        <Binding />
+                                                        <Binding Path="$parent[UserControl].((pages:DigiRadarPageViewModel)DataContext).SelectedPlace" />
+                                                    </MultiBinding>
+                                                </Border.BorderBrush>
+                                                <Image Source="{Binding Versions[0].Picture}" />
+                                            </Border>
+                                        </Panel>
+                                        <Border Background="{StaticResource PageBackground}" HorizontalAlignment="Center" Padding="2,3,2,0">
+                                            <TextBlock Classes="wrap small" Text="{Binding Name}" TextAlignment="Center" />
+                                        </Border>
                                     </StackPanel>
                                 </Button>
                             </DataTemplate>

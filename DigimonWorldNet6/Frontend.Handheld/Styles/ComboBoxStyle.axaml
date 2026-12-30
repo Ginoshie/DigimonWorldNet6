@@ -14,6 +14,12 @@
         <Setter Property="MaxDropDownHeight" Value="330" />
         <Setter Property="Margin" Value="2" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="10,2,0,2" />
+        <Setter Property="ItemTemplate">
+            <DataTemplate x:DataType="x:Object">
+                <TextBlock Classes="wrap" Text="{Binding}" VerticalAlignment="Center" />
+            </DataTemplate>
+        </Setter>
     </Style>
 
     <Style Selector="ComboBoxItem">

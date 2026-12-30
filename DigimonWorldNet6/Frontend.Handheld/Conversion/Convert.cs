@@ -17,6 +17,7 @@ public static class Convert
 {
     private static readonly IBrush _met = Brush.Parse("#7CFC00");
     private static readonly IBrush _notMet = Brush.Parse("#FF7A6B");
+    private static readonly IBrush _darkEdge = Brush.Parse("#060100");
     private static readonly IBrush _text = Brush.Parse("#D6D6D8");
 
     public static FuncValueConverter<string?, Bitmap?> Image { get; } = new(path => string.IsNullOrEmpty(path) ? null : HandheldPlatform.GetImage(path));
@@ -35,6 +36,9 @@ public static class Convert
     public static FuncValueConverter<string?, Geometry?> PathData { get; } = new(data => string.IsNullOrEmpty(data) ? null : StreamGeometry.Parse(data!));
 
     public static FuncValueConverter<bool, double> HereOpacity { get; } = new(isHere => isHere ? 1 : ScreenRows.NOT_HERE_OPACITY);
+
+    /// <summary>The frame of a screen on the Digi-Map, from that screen and the selected one.</summary>
+    public static FuncMultiValueConverter<object?, IBrush> PlaceFrame { get; } = new(places => places.Distinct().Count() == 1 ? Brushes.Yellow : _darkEdge);
 
     /// <summary>The color of a requirement. Null when the evolution does not have it.</summary>
     public static FuncValueConverter<bool?, IBrush> Requirement { get; } = new(isMet => isMet switch { true => _met, false => _notMet, null => _text });

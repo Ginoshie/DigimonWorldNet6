@@ -80,7 +80,7 @@
             </DockPanel>
         </Grid>
         <ScrollViewer Grid.Row="1" IsVisible="{Binding RequirementsAreShown}">
-            <Grid ColumnDefinitions="62,58,*" Margin="0,4">
+            <Grid ColumnDefinitions="70,50,*" Margin="0,4">
                 <StackPanel Margin="4,44,0,0">
                     <TextBlock Height="21" Text="Score:" />
                     <TextBlock Height="21" Text="HP:" />

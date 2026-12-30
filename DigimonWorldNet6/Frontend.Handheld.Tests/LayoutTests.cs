@@ -1,0 +1,230 @@
+using Avalonia.Controls;
+using Avalonia.Headless.NUnit;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using DigimonWorld.Evolution.Calculator.Core.EvolutionPaths;
+using DigimonWorld.Frontend.Common.DigiRadar;
+using DigimonWorld.Frontend.Common.TamerVision;
+using DigimonWorld.Frontend.Handheld.Inputs;
+using DigimonWorld.Frontend.Handheld.Pages;
+using Domain;
+using Frontend.WPF.Tests.DigiRadar;
+using NUnit.Framework;
+using Shared.Enums;
+using Shared.Services;
+using Shared.Services.Events;
+using Shouldly;
+
+namespace Frontend.Handheld.Tests;
+
+/// <summary>The user must be able to read every text completely, also with the longest names and the highest numbers.</summary>
+[TestFixture(1080, 1240)]
+[TestFixture(1240, 1080)]
+public sealed class LayoutTests(int width, int height)
+{
+    private readonly SortedSet<string> _problems = [];
+
+    private MainViewModel _main = null!;
+    private Window _window = null!;
+
+    [TearDown]
+    public void TearDown()
+    {
+        UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Original);
+        UserConfigurationManager.GeneralConfig.StartPage = StartPage.EvolutionCalculator;
+        UserConfigurationManager.DigiRadarConfig.DiscPath = null;
+        UserDigimon.Instance.Set(DigimonName.Gabumon, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    }
+
+    [AvaloniaTest]
+    public void TamerVision_ShouldFit()
+    {
+        // Arrange
+        Show(StartPage.TamerVision);
+        TamerVisionViewModel page = (TamerVisionViewModel)_main.Page!;
+
+        // Act
+        page.CurrentHp = page.Hp = page.CurrentMp = page.Mp = 9999;
+        page.Offense = page.Defence = page.Speed = page.Brains = 999;
+        page.Happiness = page.Discipline = page.PoopingTimer = page.StarvationTimer = page.HungryTimer = -100;
+        page.CareMistakes = page.Battles = page.EnergyLevel = page.Tiredness = page.TechniqueCount = 255;
+        page.EvoAge = page.Age = 999;
+        page.EvoReadyAge = 999;
+
+        foreach (string active in (string[])["Active from 11 o'clock till 22 o'clock (Sunrise)", "Active until 19 o'clock and again after 10 o'clock (Baby1)"])
+        {
+            page.Active = active;
+
+            foreach (DigimonName digimon in Enum.GetValues<DigimonName>().Where(name => name != DigimonName.None))
+            {
+                page.DigimonName = page.DigimonType = digimon.ToString();
+                Check($"Tamer Vision {digimon}");
+            }
+        }
+
+        Check("Tamer Vision");
+        Finish();
+    }
+
+    [AvaloniaTest]
+    [TestCase(GameVariant.Original)]
+    [TestCase(GameVariant.Vice | GameVariant.MyotismonPatch | GameVariant.PanjyamonPatch)]
+    public void EvoTree_ShouldFit(GameVariant variant)
+    {
+        // Arrange
+        UserConfigurationManager.SetEvolutionCalculatorMode(variant);
+        Show(StartPage.EvoTree);
+        EvoTreePageViewModel page = (EvoTreePageViewModel)_main.Page!;
+
+        // Act
+        foreach (DigimonName digimon in Enum.GetValues<DigimonName>().Where(name => name != DigimonName.None))
+        {
+            UserDigimon.Instance.Set(digimon, 9999, 9999, 999, 999, 999, 999, 255, 99, -100, 100, 999, 58);
+            UserDigimonEventHub.SignalProfileStatsSynchronized();
+            UserDigimonEventHub.SignalParameterStatsSynchronized();
+            UserDigimonEventHub.SignalConditionStatsSynchronized();
+            page.ShowTreeCommand.Execute(null);
+            Check($"Tree {digimon}");
+
+            foreach (SpecialEvolutionInfo evolution in page.Tree.SpecialEvolutions.ToList())
+            {
+                page.ExplainCommand.Execute(evolution);
+                Check($"Special {digimon} {evolution.Name}");
+            }
+
+            page.ShowRequirementsCommand.Execute(null);
+            Check($"Requirements {digimon}");
+        }
+
+        Finish();
+    }
+
+    [AvaloniaTest]
+    public void Calculator_ShouldFit()
+    {
+        Show(StartPage.EvolutionCalculator);
+        CalculatorPageViewModel page = (CalculatorPageViewModel)_main.Page!;
+        CheckInputs("Calculator", page.Groups);
+
+        _main.ShowHistoricEvolutionsCommand.Execute(null);
+        Check("Historic evolutions");
+        Finish();
+    }
+
+    [AvaloniaTest]
+    public void CheatSheet_ShouldFit()
+    {
+        Show(StartPage.CheatSheet);
+        CheatSheetPageViewModel page = (CheatSheetPageViewModel)_main.Page!;
+
+        foreach (Choice section in page.Sections)
+        {
+            section.SelectCommand.Execute(null);
+            CheckInputs($"Cheat Sheet {section.Text}", page.Groups);
+
+            // The lists of the inventory all have the same items.
+            foreach (ComboBox list in _window.GetVisualDescendants().OfType<ComboBox>().Where(list => list.IsEffectivelyVisible).Take(2).ToList())
+            {
+                foreach (object? option in list.Items.ToList())
+                {
+                    list.SelectedItem = option;
+                    Check($"{section.Text} list");
+                }
+            }
+        }
+
+        Finish();
+    }
+
+    [AvaloniaTest]
+    public void OtherScreens_ShouldFit()
+    {
+        Show(StartPage.EvolutionCalculator);
+        Check("Not connected");
+        EmulatorLinkEventHub.SignalEmulatorInvalidRomDetected();
+        Check("Wrong game");
+        _main.Tabs.Single(tab => tab.Name == "Digi-Radar").SelectCommand.Execute(null);
+        Check("Digi-Radar without a file");
+        _main.Tabs.Single(tab => tab.Name == "Settings").SelectCommand.Execute(null);
+        Check("Settings");
+        _main.ConnectCommand.Execute(null);
+        Check("Help");
+        Finish();
+    }
+
+    [AvaloniaTest]
+    public void DigiRadar_ShouldFit()
+    {
+        using FakeDisc disc = new();
+        UserConfigurationManager.DigiRadarConfig.DiscPath = disc.Path;
+        Show(StartPage.DigiRadar);
+        DigiRadarPageViewModel page = (DigiRadarPageViewModel)_main.Page!;
+        SpinWait.SpinUntil(() =>
+        {
+            Dispatcher.UIThread.RunJobs();
+
+            return !page.IsReading;
+        }, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+        page.HasDisc.ShouldBeTrue();
+
+        foreach (string area in page.Areas.ToList())
+        {
+            page.SelectedArea = area;
+            page.ShowScreensCommand.Execute(null);
+            Check($"Digi-Map {area}");
+
+            foreach (ScreenOption screen in page.Screens.ToList())
+            {
+                page.SelectedScreen = screen;
+                page.ShowListsCommand.Execute(null);
+                Check($"Lists {area} {screen}");
+            }
+        }
+
+        Finish();
+    }
+
+    private void CheckInputs(string name, IReadOnlyList<InputGroup> groups)
+    {
+        foreach (NumberInput input in groups.SelectMany(group => group.Inputs).OfType<NumberInput>())
+        {
+            input.Value = input.Maximum;
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Check(name);
+
+        foreach (NumberInput input in groups.SelectMany(group => group.Inputs).OfType<NumberInput>())
+        {
+            _main.NumberPad.Open(input);
+            Check($"Number pad {input.Label}");
+            _main.NumberPad.CancelCommand.Execute(null);
+        }
+    }
+
+    private void Check(string name)
+    {
+        Dispatcher.UIThread.RunJobs();
+
+        foreach (string problem in LayoutCheck.FindProblems(_window))
+        {
+            _problems.Add($"{name}: {problem}");
+        }
+    }
+
+    private void Show(StartPage page)
+    {
+        _problems.Clear();
+        UserConfigurationManager.GeneralConfig.StartPage = page;
+        _main = new MainViewModel();
+        _window = new Window { Width = width / 2.0, Height = height / 2.0, Content = new MainView { DataContext = _main } };
+        _window.Show();
+    }
+
+    private void Finish()
+    {
+        _window.Close();
+        _main.Dispose();
+        _problems.ShouldBeEmpty(string.Join(Environment.NewLine, _problems.Prepend("")));
+    }
+}

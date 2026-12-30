@@ -67,6 +67,24 @@ public sealed class SetupTests
     }
 
     [AvaloniaTest]
+    public void EveryText_ShouldFit([Values] RetroArchState state, [Values] bool isReady)
+    {
+        // Arrange
+        SetupViewModel sut = isReady ? CreateReady() : Create();
+        _device.CurrentState = state;
+        sut.Show();
+        Window window = new() { Width = 560, Height = 488, Content = new SetupView { DataContext = sut } };
+
+        // Act
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        // Assert
+        LayoutCheck.FindProblems(window).ShouldBeEmpty();
+        window.Close();
+    }
+
+    [AvaloniaTest]
     public void Install_ShouldSayThatItIsABetaVersion()
     {
         // Arrange
