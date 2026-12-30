@@ -264,7 +264,7 @@
                                                     Width="{StaticResource ButtonDimension}"
                                                     Margin="0, 10, 0,10">
                                                 <Button.ToolTip>
-                                                    <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Mute/Unmute the musicplayer." />
+                                                    <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Mute/Unmute the music player." />
                                                 </Button.ToolTip>
                                             </Button>
                                         </Grid>
@@ -325,7 +325,7 @@
                                             Tag="{Binding ShuffleEnabled}">
                                         <Button.ToolTip>
                                             <ToolTip Style="{StaticResource DefaultToolTipRightStyle}"
-                                                     Content="Shuffle the playlist&#xD;&#xA;- ON: Play songs in a random order\&#xD;&#xA;- OFF: Play songs in consecutive order" />
+                                                     Content="Shuffle the playlist&#xD;&#xA;- ON: Play songs in a random order&#xD;&#xA;- OFF: Play songs in consecutive order" />
                                         </Button.ToolTip>
                                     </Button>
 

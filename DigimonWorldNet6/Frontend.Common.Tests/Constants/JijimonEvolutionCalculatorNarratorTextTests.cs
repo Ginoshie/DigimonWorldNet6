@@ -42,6 +42,15 @@ public sealed class JijimonEvolutionCalculatorNarratorTextTests
         result.ShouldContain("ultimate");
     }
 
+    [TestCase(EvolutionResult.Elecmon, "an Elecmon")]
+    [TestCase(EvolutionResult.Betamon, "a Betamon")]
+    public void EvolutionResultCalculated_ShouldUseTheRightArticle(EvolutionResult evolutionResult, string expected)
+    {
+        string result = JijimonEvolutionCalculatorNarratorText.EvolutionResultCalculated(evolutionResult);
+
+        result.ShouldContain(expected);
+    }
+
     // --- InTraining results ---
 
     [TestCase(EvolutionResult.Koromon)]

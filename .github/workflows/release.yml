@@ -118,7 +118,7 @@ jobs:
           ## Comments and suggestions
           Feel free to post comments about this release in the discussion of this release.
 
-          If you have any suggestions or idea's please post them on this [ideas discussion](https://github.com/Ginoshie/DigimonWorldNet6/discussions/4)
+          If you have any suggestions or ideas, please post them in this [ideas discussion](https://github.com/Ginoshie/DigimonWorldNet6/discussions/4)
           '@
           # The first line is the version heading; the release title already shows it.
           $body = (Get-Content DigimonWorldNet6/RELEASE_NOTES.md | Select-Object -Skip 1) -join "`n"

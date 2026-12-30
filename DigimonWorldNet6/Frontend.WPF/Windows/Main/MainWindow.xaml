@@ -155,7 +155,7 @@
 
                 <Button Grid.Column="3" Width="60" Height="50" Background="Transparent" BorderBrush="Transparent" Command="{Binding OpenMusicPlayerWindowCommand}" IsTabStop="False">
                     <Button.ToolTip>
-                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Open the musicplayer  window" />
+                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Open the music player window" />
                     </Button.ToolTip>
                     <Button.Template>
                         <ControlTemplate TargetType="Button">

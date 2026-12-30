@@ -188,7 +188,7 @@
                                     Margin="0, 6,6, 6">
                                 <Button.ToolTip>
                                     <ToolTip Style="{StaticResource DefaultToolTipRightStyle}"
-                                             Content="Sync ultimate stage  historic evolutions" />
+                                             Content="Sync ultimate stage historic evolutions" />
                                 </Button.ToolTip>
                                 <Image Source="/Frontend.WPF;component/Images/Icons/Emotions/Evolution/evo5.png"
                                        Stretch="Uniform"

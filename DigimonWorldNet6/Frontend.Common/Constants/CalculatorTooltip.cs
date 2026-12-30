@@ -5,7 +5,7 @@ namespace DigimonWorld.Frontend.Common.Constants;
 /// </summary>
 public static class CalculatorTooltip
 {
-    public const string DIGIMON = "The digimon type of your Digimon.";
+    public const string DIGIMON = "The Digimon type of your Digimon.";
 
     public const string HP = "The 'HP' stat value of your Digimon.";
 
@@ -30,18 +30,18 @@ public static class CalculatorTooltip
 
     public const string HAPPINESS = "The happiness value of your Digimon.\n\n" +
                                     "A full blue bar with a red angry face icon is -100.\n" +
-                                    "A blue slither but mostly full pink bar with a yellow smiling face icon is 0.\n" +
-                                    "A full blue bar with yellow smiling face icon is 100.";
+                                    "A blue sliver but mostly full pink bar with a yellow smiling face icon is 0.\n" +
+                                    "A full blue bar with a yellow smiling face icon is 100.";
 
     public const string DISCIPLINE = "The discipline value of your Digimon.\n\n" +
                                      "A full blue bar with a blue face icon with sunglasses is 0.\n" +
-                                     "A blue slither but mostly full pink bar with a yellow face icon with glasses is 50.\n" +
-                                     "A full blue bar with yellow face icon with glasses icon is 100.";
+                                     "A blue sliver but mostly full pink bar with a yellow face icon with glasses is 50.\n" +
+                                     "A full blue bar with a yellow face icon with glasses is 100.";
 
     public const string BATTLES = "The battle count of your Digimon.\n\n" +
                                   "This number is reset upon evolution and death.";
 
     public const string TECHNIQUES = "The number of total known techniques.\n\n" +
-                                     "You can find this in the 'Tech' of the Digimon window.\n\n" +
+                                     "You can find this in the 'Tech' tab of the Digimon menu.\n\n" +
                                      "Count all the available techniques, not just those that your Digimon can use.";
 }

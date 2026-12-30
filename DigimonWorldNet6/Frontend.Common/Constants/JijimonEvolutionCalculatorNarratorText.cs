@@ -60,7 +60,7 @@ public static class JijimonEvolutionCalculatorNarratorText
 
         return evolutionDigimonName switch
         {
-            DigimonName.Penguinmon => "Evolution time? Hmm somethings fishy about this one . . . \n" +
+            DigimonName.Penguinmon => "Evolution time? Hmm something's fishy about this one . . . \n" +
                                       "\n" +
                                       $"Ah! No wonder, it's a {evolutionDigimonName}.  *laughs*\n" +
                                       "\n" +
@@ -74,7 +74,7 @@ public static class JijimonEvolutionCalculatorNarratorText
                                    "\n" +
                                    $"Oh look at that, it's a {evolutionDigimonName}!\n" +
                                    "\n" +
-                                   "A long time ago a player enjoyed this little guys presence a lot." +
+                                   "A long time ago a player enjoyed this little guy's presence a lot." +
                                    "\n" +
                                    "Great memories . . .  *smiles widely*",
             _ => $"Very nice, it's going to become {AOrAn(evolutionDigimonName)} {evolutionDigimonName}.\n" +
@@ -100,7 +100,7 @@ public static class JijimonEvolutionCalculatorNarratorText
                                     $"{DigimonName.Tyrannomon} will be very happy.  *chuckles*",
             DigimonName.Sukamon => $"Hmm this is going to be special . . . \n {ShowEvolutionResultKeyWord} " +
                                    "\n" +
-                                   "In a . . . good . . . way ofcourse.\n" +
+                                   "In a . . . good . . . way of course.\n" +
                                    "\n" +
                                    $"It'll become a {evolutionDigimonName}.\n" +
                                    "\n" +
@@ -124,7 +124,7 @@ public static class JijimonEvolutionCalculatorNarratorText
                                    "*yelps* Don't burn my house!",
             DigimonName.Leomon => $"It's evolving, with such fierce power . . . \n {ShowEvolutionResultKeyWord} " +
                                   "\n" +
-                                  $"No wonder I could sense it's power. It's a {evolutionDigimonName}\n" +
+                                  $"No wonder I could sense its power. It's a {evolutionDigimonName}\n" +
                                   $"*starts humming the {evolutionDigimonName} theme*",
             DigimonName.Kokatorimon => $"It's evolving, let's wait for the result\n {ShowEvolutionResultKeyWord} " +
                                        "\n" +
@@ -150,10 +150,10 @@ public static class JijimonEvolutionCalculatorNarratorText
                                     $"*shivers* Brrr, so chilly with {evolutionDigimonName} in the room",
             DigimonName.Drimogemon => "*strange noise* Giin giin . . . Giin giin . . . \n" +
                                       "\n" +
-                                      $"Whats this sound I hear . . . \n {ShowEvolutionResultKeyWord} " +
+                                      $"What's this sound I hear . . . \n {ShowEvolutionResultKeyWord} " +
                                       "\n" +
                                       $"Oh that explains it, {evolutionDigimonName}'s horn drill.",
-            DigimonName.Devimon => $"Lets see what cheeky bugger it'll become this time.\n {ShowEvolutionResultKeyWord} " +
+            DigimonName.Devimon => $"Let's see what cheeky bugger it'll become this time.\n {ShowEvolutionResultKeyWord} " +
                                    "\n" +
                                    "Speak of the devil . . . \n" +
                                    $"\n It's going to become a {evolutionDigimonName}.",
@@ -215,7 +215,7 @@ public static class JijimonEvolutionCalculatorNarratorText
                                    "\n" +
                                    $"You gave your Digimon long life and you are rewarded with a {evolutionDigimonName}." +
                                    "\n" +
-                                   "Thank you for taking great care of your Digimon.  *smiles",
+                                   "Thank you for taking great care of your Digimon.  *smiles*",
             DigimonName.Phoenixmon => $"Great it is evolving, let's see what it will become.\n {ShowEvolutionResultKeyWord} " +
                                       "\n" +
                                       $"Oh . . . behold the grace and beauty of {evolutionDigimonName}.\n" +
@@ -237,7 +237,7 @@ public static class JijimonEvolutionCalculatorNarratorText
                                     "\n" +
                                     $"Oh it's an {evolutionDigimonName}.\n" +
                                     "\n" +
-                                    "Whats the officer problem?  *chuckles*",
+                                    "What's the problem, officer?  *chuckles*",
             DigimonName.Digitamamon => $"Oh goody, it's evolving . . . \n {ShowEvolutionResultKeyWord} " +
                                        "\n" +
                                        $"Great, it's a {evolutionDigimonName}.\n" +
@@ -257,7 +257,7 @@ public static class JijimonEvolutionCalculatorNarratorText
                                    "The trash metal lover of the city, or 'crash metal' for our NTSC friends.",
             _ => "Amazing, it's evolving to the ultimate stage.\n" +
                  "\n" +
-                 $"Lets see. The final form is . . . {ShowEvolutionResultKeyWord} \n" +
+                 $"Let's see. The final form is . . . {ShowEvolutionResultKeyWord} \n" +
                  "\n" +
                  $"{evolutionDigimonName}, congratulations!\n" +
                  "\n" +
@@ -269,7 +269,7 @@ public static class JijimonEvolutionCalculatorNarratorText
     {
         char[] vowelSoundingVowels = ['a', 'e', 'i', 'o'];
         string digimonTypeString = digimonName.ToString();
-        char firstLetter = digimonTypeString[0];
+        char firstLetter = char.ToLowerInvariant(digimonTypeString[0]);
 
         return vowelSoundingVowels.Contains(firstLetter) ? "an" : "a";
     }

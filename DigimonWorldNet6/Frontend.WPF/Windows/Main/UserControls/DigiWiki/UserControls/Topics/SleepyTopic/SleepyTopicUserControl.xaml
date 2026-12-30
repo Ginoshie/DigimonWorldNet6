@@ -71,7 +71,7 @@
                                             Content="📖"
                                             Command="{Binding SpeakWikiTextCommand}">
                                         <Button.ToolTip>
-                                            <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Ask shellmon to explain the sleepy condition again" />
+                                            <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Ask Shellmon to explain the sleepy condition again" />
                                         </Button.ToolTip>
                                     </Button>
                                 </Grid>

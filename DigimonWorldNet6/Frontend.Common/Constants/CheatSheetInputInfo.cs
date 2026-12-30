@@ -153,7 +153,7 @@ public static class CheatSheetInputInfo
 
     public static readonly string ItemTypeTooltip = "Item held in this slot.\n\nReopen the inventory to have the name update after changing this value.";
     public static readonly string ItemAmountTooltip = $"Quantity held in this slot.\n\nAllowed range {ITEM_AMOUNT_MIN}–{ITEM_AMOUNT_MAX}.";
-    public static readonly string InventorySizeTooltip = $"Number of inventory slots in use.\n\n- No upgrade: 10\n\n-First upgrade: 20\n\n- Second Upgrade: 30\n\nValues lower than 10 causes the name of the items to become glitched.\n\nAllowed range {INVENTORY_SIZE_MIN}–{INVENTORY_SIZE_MAX}.";
+    public static readonly string InventorySizeTooltip = $"Number of inventory slots in use.\n\n- No upgrade: 10\n\n- First upgrade: 20\n\n- Second upgrade: 30\n\nValues lower than 10 cause the names of the items to become glitched.\n\nAllowed range {INVENTORY_SIZE_MIN}–{INVENTORY_SIZE_MAX}.";
 
     public static readonly string WeightTooltip = $"Weight of your Digimon.\n\nAllowed range {WEIGHT_MIN}–{WEIGHT_MAX}.";
     public static readonly string LivesTooltip = $"Lives your Digimon has left.\n\nAllowed range {LIVES_MIN}–{LIVES_MAX}.";

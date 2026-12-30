@@ -40,7 +40,7 @@ public static class GiromonMusicPlayerNarratorText
     public static string RepeatCurrent =>
         "Repeat this song . . . \n" +
         "\n" +
-        "Untill infinity! *chuckles*";
+        "Until infinity! *chuckles*";
 
     public static string PlayAllSongs =>
         "Play all songs!\n" +

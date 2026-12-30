@@ -100,7 +100,7 @@
                                              Text="{Binding DigimonName}">
                                         <TextBox.ToolTip>
                                             <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                                                <TextBlock Text="The name of your digimon." />
+                                                <TextBlock Text="The name of your Digimon." />
                                             </ToolTip>
                                         </TextBox.ToolTip>
                                     </TextBox>
@@ -117,7 +117,7 @@
                                              Text="{Binding DigimonType}">
                                         <TextBox.ToolTip>
                                             <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                                                <TextBlock Text="The digimon type of your digimon." />
+                                                <TextBlock Text="The Digimon type of your Digimon." />
                                             </ToolTip>
                                         </TextBox.ToolTip>
                                     </TextBox>
@@ -189,7 +189,7 @@
                                              Text="{Binding Active}">
                                         <TextBox.ToolTip>
                                             <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                                                <TextBlock Text="The time period(s) your digimon is active. It wants to sleep during the remaining hours." />
+                                                <TextBlock Text="The time period(s) your Digimon is active. It wants to sleep during the remaining hours." />
                                             </ToolTip>
                                         </TextBox.ToolTip>
                                     </TextBox>

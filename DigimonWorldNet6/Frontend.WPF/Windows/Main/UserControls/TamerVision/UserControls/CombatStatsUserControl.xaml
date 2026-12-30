@@ -47,7 +47,7 @@
             <Label Grid.Column="0" Grid.Row="0" Style="{StaticResource DefaultLabelStyle}" Content="HP:">
                 <Label.ToolTip>
                     <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
-                        <TextBlock Text="The max and current HP of your digimon." />
+                        <TextBlock Text="The max and current HP of your Digimon." />
                     </ToolTip>
                 </Label.ToolTip>
             </Label>
@@ -59,7 +59,7 @@
                      Text="{Binding CurrentHp}">
                 <TextBox.ToolTip>
                     <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                        <TextBlock Text="The current HP of your digimon." />
+                        <TextBlock Text="The current HP of your Digimon." />
                     </ToolTip>
                 </TextBox.ToolTip>
             </TextBox>
@@ -72,7 +72,7 @@
                      Text="{Binding Hp}">
                 <TextBox.ToolTip>
                     <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                        <TextBlock Text="The max HP of your digimon." />
+                        <TextBlock Text="The max HP of your Digimon." />
                     </ToolTip>
                 </TextBox.ToolTip>
             </TextBox>
@@ -88,7 +88,7 @@
             <Label Grid.Column="0" Grid.Row="0" Style="{StaticResource DefaultLabelStyle}" Content="MP:">
                 <Label.ToolTip>
                     <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
-                        <TextBlock Text="The max and current MP of your digimon." />
+                        <TextBlock Text="The max and current MP of your Digimon." />
                     </ToolTip>
                 </Label.ToolTip>
             </Label>
@@ -100,7 +100,7 @@
                      Text="{Binding CurrentMp}">
                 <TextBox.ToolTip>
                     <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                        <TextBlock Text="The current MP of your digimon." />
+                        <TextBlock Text="The current MP of your Digimon." />
                     </ToolTip>
                 </TextBox.ToolTip>
             </TextBox>
@@ -113,7 +113,7 @@
                      Text="{Binding Mp}">
                 <TextBox.ToolTip>
                     <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                        <TextBlock Text="The max MP of your digimon." />
+                        <TextBlock Text="The max MP of your Digimon." />
                     </ToolTip>
                 </TextBox.ToolTip>
             </TextBox>
@@ -153,7 +153,7 @@
             <Label Grid.Column="0" Grid.Row="0" Style="{StaticResource DefaultLabelStyle}" Content="Def:">
                 <Label.ToolTip>
                     <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
-                        <TextBlock Text="The defence of your Digimon." />
+                        <TextBlock Text="The defense of your Digimon." />
                     </ToolTip>
                 </Label.ToolTip>
             </Label>
@@ -165,7 +165,7 @@
                      Text="{Binding Defence}">
                 <TextBox.ToolTip>
                     <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                        <TextBlock Text="The defence of your Digimon." />
+                        <TextBlock Text="The defense of your Digimon." />
                     </ToolTip>
                 </TextBox.ToolTip>
             </TextBox>

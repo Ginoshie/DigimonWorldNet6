@@ -71,7 +71,7 @@
                                             Content="📖"
                                             Command="{Binding SpeakWikiTextCommand}">
                                         <Button.ToolTip>
-                                            <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Ask shellmon to explain poop again" />
+                                            <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Ask Shellmon to explain poop again" />
                                         </Button.ToolTip>
                                     </Button>
                                 </Grid>
@@ -119,7 +119,7 @@
                                         Content="{x:Static c:WikiLabel.YT_DISC_AND_POOPING}"
                                         Command="{Binding OpenYoutubeDiscAndPoopingClipCommand}">
                                     <Button.ToolTip>
-                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the Discipline and pooping youtube clip" />
+                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the Discipline and pooping YouTube clip" />
                                     </Button.ToolTip>
                                 </Button>
                             </StackPanel>

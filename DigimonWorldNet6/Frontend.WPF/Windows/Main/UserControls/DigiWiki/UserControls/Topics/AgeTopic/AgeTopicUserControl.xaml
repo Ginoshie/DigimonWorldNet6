@@ -71,7 +71,7 @@
                                             Content="📖"
                                             Command="{Binding SpeakWikiTextCommand}">
                                         <Button.ToolTip>
-                                            <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Ask shellmon to explain age again" />
+                                            <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Ask Shellmon to explain age again" />
                                         </Button.ToolTip>
                                     </Button>
                                 </Grid>
@@ -119,7 +119,7 @@
                                         Content="{x:Static c:WikiLabel.YT_LIFESPAN_PART_1}"
                                         Command="{Binding OpenYoutubeLifespanPartOneClipCommand}">
                                     <Button.ToolTip>
-                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the lifespan part 1 youtube clip" />
+                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the lifespan part 1 YouTube clip" />
                                     </Button.ToolTip>
                                 </Button>
 
@@ -130,7 +130,7 @@
                                         Content="{x:Static c:WikiLabel.YT_LIFESPAN_PART_2}"
                                         Command="{Binding OpenYoutubeLifespanPartTwoClipCommand}">
                                     <Button.ToolTip>
-                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the lifespan part 2 youtube clip" />
+                                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}" Content="Opens the lifespan part 2 YouTube clip" />
                                     </Button.ToolTip>
                                 </Button>
                             </StackPanel>

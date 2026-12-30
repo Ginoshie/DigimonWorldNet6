@@ -44,7 +44,7 @@
             <Label Grid.Row="0" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Evo age:" Margin="0,0,5,0">
                 <Label.ToolTip>
                     <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
-                        <TextBlock Text="The time in hours of your digimon in this form used for evolution." />
+                        <TextBlock Text="The time in hours of your Digimon in this form used for evolution." />
                     </ToolTip>
                 </Label.ToolTip>
             </Label>
@@ -57,14 +57,14 @@
                      Text="{Binding EvoAge}">
                 <TextBox.ToolTip>
                     <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                        <TextBlock Text="The time in hours of your digimon in this form used for evolution." />
+                        <TextBlock Text="The time in hours of your Digimon in this form used for evolution." />
                     </ToolTip>
                 </TextBox.ToolTip>
             </TextBox>
             <Label Grid.Row="1" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Evo ready age:" Margin="0,0,5,0">
                 <Label.ToolTip>
                     <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
-                        <TextBlock Text="The time in hours of your digimon in this form used for evolution." />
+                        <TextBlock Text="The time in hours of your Digimon in this form used for evolution." />
                     </ToolTip>
                 </Label.ToolTip>
             </Label>
@@ -77,7 +77,7 @@
                      Text="{Binding EvoReadyAge}">
                 <TextBox.ToolTip>
                     <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
-                        <TextBlock Text="The time in hours of your digimon in this form used for evolution." />
+                        <TextBlock Text="The time in hours of your Digimon in this form used for evolution." />
                     </ToolTip>
                 </TextBox.ToolTip>
             </TextBox>

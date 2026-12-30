@@ -13,7 +13,7 @@ public static class AboutText
     public const string CONTACT_LABEL = "Contact:";
     public const string YOUTUBE_LABEL = "Youtube:";
     public const string VERSION_LABEL = "Version:";
-    public const string GO_TO_YOUTUBE = "Go to youtube";
+    public const string GO_TO_YOUTUBE = "Go to YouTube";
     public const string EVOLUTION_CRITERIA_LABEL = "Evolution criteria:";
     public const string EVOLUTION_CRITERIA = "Harceru";
     public const string EVOLUTION_SPRITES_LABEL = "Evolution sprites:";
