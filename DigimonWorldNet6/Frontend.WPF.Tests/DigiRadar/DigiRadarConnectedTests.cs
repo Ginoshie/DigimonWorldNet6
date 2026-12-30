@@ -21,6 +21,14 @@ public sealed class DigiRadarConnectedTests : ConnectedEmulatorTestBase
 
     private const byte SECOND_SCREEN = 2;
 
+    [OneTimeTearDown]
+    public void ForgetDisc()
+    {
+        UserConfigurationManager.DigiRadarConfig.DiscPath = null;
+        UserConfigurationManager.DigiRadarConfig.UsesDiscOfEmulator = false;
+        UserConfigurationManager.SaveConfiguration();
+    }
+
     // The last test closes the emulator.
     [Test]
     [Order(1)]
