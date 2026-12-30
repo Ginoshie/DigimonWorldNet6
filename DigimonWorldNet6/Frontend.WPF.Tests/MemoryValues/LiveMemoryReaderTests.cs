@@ -1,4 +1,4 @@
-using System.Reflection;
+using MemoryAccess.Core;
 using MemoryAccess;
 using NUnit.Framework;
 using Shared.Services;
@@ -22,7 +22,7 @@ public sealed class LiveMemoryReaderTests
             using LiveMemoryReader sut = (LiveMemoryReader)Activator.CreateInstance(typeof(LiveMemoryReader), nonPublic: true)!;
 
             // Assert
-            typeof(LiveMemoryReader).GetField("_emulatorProcessName", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(sut).ShouldBe("my-duckstation");
+            sut.Source.ShouldBeOfType<WindowsEmulatorSource>().ProcessName.ShouldBe("my-duckstation");
         }
         finally
         {

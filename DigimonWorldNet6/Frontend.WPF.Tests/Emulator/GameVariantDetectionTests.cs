@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.EvolutionCalculator;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator;
 using Domain;
 using Frontend.WPF.Tests.MemoryValues;

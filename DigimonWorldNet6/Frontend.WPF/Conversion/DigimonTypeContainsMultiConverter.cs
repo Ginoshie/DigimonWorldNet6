@@ -1,8 +1,8 @@
+using DigimonWorld.Frontend.Common.Models;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Windows.Data;
-using DigimonWorld.Frontend.WPF.Models;
 using Shared.Enums;
 using Type = System.Type;
 

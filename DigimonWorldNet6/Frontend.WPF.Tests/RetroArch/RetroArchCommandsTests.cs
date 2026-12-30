@@ -1,0 +1,99 @@
+using MemoryAccess.Core;
+using NUnit.Framework;
+using Shouldly;
+
+namespace Frontend.WPF.Tests.RetroArch;
+
+[TestFixture]
+public sealed class RetroArchCommandsTests
+{
+    private FakeRetroArch _retroArch = null!;
+    private RetroArchCommands _sut = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _retroArch = new FakeRetroArch { Game = null };
+        _sut = new RetroArchCommands(_retroArch.Port);
+    }
+
+    [TearDown]
+    public void TearDown() => _retroArch.Dispose();
+
+    [Test]
+    public void IsPlaying_ShouldTellWhetherAGameRuns()
+    {
+        // Act & Assert
+        _sut.IsPlaying().ShouldBe(false);
+        _retroArch.Game = "playstation,dw1";
+        _sut.IsPlaying().ShouldBe(true);
+        _retroArch.IsFrozen = true;
+        _sut.IsPlaying().ShouldBeNull();
+    }
+
+    [Test]
+    public void InstallCore_ShouldFindTheCoreInTheMenu_WhenAnotherMenuIsOpen()
+    {
+        // Arrange
+        _retroArch.Menu.AddRange(["Load Content", "sdcard"]);
+
+        // Act
+        bool result = _sut.InstallCore();
+
+        // Assert
+        result.ShouldBeTrue();
+        _retroArch.HasCore.ShouldBeTrue();
+        _retroArch.Menu.ShouldBe(["Main Menu", "Load Core", "Core Downloader", "Sony - PlayStation"]);
+    }
+
+    [TestCase(0)]
+    [TestCase(2)]
+    public void InstallCore_ShouldFindTheCore_InTheMenuOfOtherVersions(int groups)
+    {
+        // Arrange
+        _retroArch.Groups = groups;
+
+        // Act & Assert
+        _sut.InstallCore().ShouldBeTrue();
+        _retroArch.HasCore.ShouldBeTrue();
+    }
+
+    [TestCase("Laad core", "Een Core Downloaden")]
+    [TestCase("Lataa ydin", "Lataa ydin")]
+    [TestCase("コアをロード", "コアをダウンロード...")]
+    public void InstallCore_ShouldFindTheCore_InOtherLanguages(string loadCore, string downloadCore)
+    {
+        // Arrange
+        _retroArch.LoadCoreText = loadCore;
+        _retroArch.DownloadCoreText = downloadCore;
+        _retroArch.Menu.Add(loadCore);
+
+        // Act & Assert
+        _sut.InstallCore().ShouldBeTrue();
+        _retroArch.HasCore.ShouldBeTrue();
+    }
+
+    [Test]
+    public void InstallCore_ShouldLeaveTheMenuAlone_WhenTheCoreIsThere()
+    {
+        // Arrange
+        _retroArch.HasCore = true;
+
+        // Act
+        bool result = _sut.InstallCore();
+
+        // Assert
+        result.ShouldBeTrue();
+        _retroArch.Commands.ShouldBe(["LIST_CORES"]);
+    }
+
+    [Test]
+    public void InstallCore_ShouldFail_WhenTheMenuIsDifferent()
+    {
+        // Arrange
+        _retroArch.IsFrozen = true;
+
+        // Act & Assert
+        _sut.InstallCore().ShouldBeFalse();
+    }
+}

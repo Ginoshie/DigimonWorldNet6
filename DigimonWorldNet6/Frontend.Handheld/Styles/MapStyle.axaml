@@ -1,0 +1,43 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:radar="using:DigimonWorld.Frontend.Common.DigiRadar">
+
+    <Style Selector="ItemsControl.map">
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <Canvas />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
+    <Style Selector="ItemsControl.items > ContentPresenter" x:DataType="radar:MapMarker">
+        <Setter Property="Canvas.Left" Value="{Binding Left}" />
+        <Setter Property="Canvas.Top" Value="{Binding Top}" />
+    </Style>
+
+    <Style Selector="ItemsControl.digimon > ContentPresenter" x:DataType="radar:DigimonMarker">
+        <Setter Property="Canvas.Left" Value="{Binding Left}" />
+        <Setter Property="Canvas.Top" Value="{Binding Top}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Canvas.Left" Duration="0:0:0.06" />
+                <DoubleTransition Property="Canvas.Top" Duration="0:0:0.06" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+    <Style Selector="ItemsControl.labels > ContentPresenter" x:DataType="radar:MapLabel">
+        <Setter Property="Canvas.Left" Value="{Binding Left}" />
+        <Setter Property="Canvas.Top" Value="{Binding Top}" />
+        <Setter Property="IsVisible" Value="{Binding IsShown}" />
+        <Setter Property="Opacity" Value="{Binding Opacity}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Canvas.Left" Duration="0:0:0.06" />
+                <DoubleTransition Property="Canvas.Top" Duration="0:0:0.06" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+</Styles>

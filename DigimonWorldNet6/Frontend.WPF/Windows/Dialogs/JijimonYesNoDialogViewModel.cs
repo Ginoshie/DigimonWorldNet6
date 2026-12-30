@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;

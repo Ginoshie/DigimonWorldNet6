@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 using System;
 using System.Globalization;
 using System.Reactive.Concurrency;
@@ -58,10 +59,11 @@ public class MainWindowViewModel : BaseWindowViewModel, IDisposable
 
         CurrentSelectedMainWindowContent = LeftPaneViewModelComponent.InitialContent;
 
-        BottomPaneViewModelComponent = new HistoricEvolutionsBottomPaneViewModelComponent();
+        BottomPaneViewModelComponent = new HistoricEvolutionsBottomPaneViewModelComponent(LeftPaneViewModelComponent.UsesHistoricEvolutions);
 
         AreaOverviewPaneViewModelComponent = new AreaOverviewBottomPaneViewModelComponent { OtherPane = BottomPaneViewModelComponent };
         BottomPaneViewModelComponent.OtherPane = AreaOverviewPaneViewModelComponent;
+        ShowPanes(CurrentSelectedMainWindowContent);
 
         RightPaneViewModelComponent = new EmulatorLinkRightPaneViewModelComponent();
 
@@ -115,7 +117,14 @@ public class MainWindowViewModel : BaseWindowViewModel, IDisposable
         private set => SetField(ref field, value);
     } = CLOCK_HIDDEN_OFFSET;
 
-    public void PrepareDigiRadar() => AreaOverviewPaneViewModelComponent.Prepare(LeftPaneViewModelComponent.PrepareDigiRadar());
+    public void PrepareDigiRadar()
+    {
+        // As the start page it is there already.
+        if (!LeftPaneViewModelComponent.DigiRadarIsSelected)
+        {
+            AreaOverviewPaneViewModelComponent.Prepare(LeftPaneViewModelComponent.PrepareDigiRadar());
+        }
+    }
 
     /// <summary>Shows the panes that the page uses. They move together with the page, so this is for the moment it starts to slide in.</summary>
     public void ShowPanes(UserControl page)

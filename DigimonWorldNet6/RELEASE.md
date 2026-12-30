@@ -6,6 +6,34 @@ Write the notes for the release in `RELEASE_NOTES.md` (first line `# <version>`,
 
 `.github/workflows/release.yml` takes the version from `Version.props`, runs the tests, publishes, downloads the previous release (for delta packages), packs with Velopack and publishes the GitHub release (named `DW1 Tool <version>`, with only the version as its tag), sets its notes from `RELEASE_NOTES.md` and creates its discussion (category General, with the same name). It uses the built-in `GITHUB_TOKEN`, so no token is needed. The manual steps below do the same by hand.
 
+## Android app
+
+The Android app has its own version and its own releases. Set `ApplicationDisplayVersion` in `Frontend.Android/Frontend.Android.csproj`, write `Frontend.Android/RELEASE_NOTES.md` (first line `# <version>`), push, and start the workflow "Android CD" by hand (or `gh workflow run android-release.yml`). It runs the tests, builds and signs the APK, and publishes the release `DW1 Tool for Android <version>` with the tag `android-<version>` and the file `DW1Tool-Android.apk`. "Overwrite" replaces the release of the same version.
+
+These releases are never the "latest" one, because the download links of the desktop app use that. The desktop app looks for its updates in the newest 10 releases, so do not make 10 Android releases in a row without one of the desktop app.
+
+### Signing key (only once)
+
+Android only installs an update when it is signed with the same key. **Without this key and its password, players must remove the app before they can install a new version**, so keep a copy of both in a safe place, and never in the repository.
+
+Make the key. It asks for a password:
+
+```powershell
+& "C:\Program Files\Android\openjdk\jdk-21.0.13.1\bin\keytool.exe" -genkeypair -keystore "$HOME\dw1tool.keystore" -alias dw1tool -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=DW1 Tool"
+```
+
+Put the key in the repository secrets:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\dw1tool.keystore")) | gh secret set ANDROID_KEYSTORE --repo Ginoshie/DigimonWorldNet6
+```
+
+And the password, which it asks for:
+
+```powershell
+gh secret set ANDROID_KEYSTORE_PASSWORD --repo Ginoshie/DigimonWorldNet6
+```
+
 ## Manual
 
 ## Prerequisites

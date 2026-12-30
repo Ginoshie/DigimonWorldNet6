@@ -1,0 +1,35 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Pages.CalculatorView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
+             xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             xmlns:constants="using:DigimonWorld.Frontend.Common.Constants"
+             x:DataType="pages:CalculatorPageViewModel">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+            <TextBlock Classes="title" Text="{x:Static constants:UiText.YOUR_DIGIMON}" VerticalAlignment="Center" Margin="4,0,8,0" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Calculator.AvailableDigimonTypes}" SelectedItem="{Binding Calculator.PlayerDigimonType}" />
+            <Button Grid.Column="2" Command="{Binding $parent[pages:MainView].((pages:MainViewModel)DataContext).ShowHistoricEvolutionsCommand}"><TextBlock Text="{x:Static constants:UiText.HISTORIC_EVOLUTIONS}" /></Button>
+        </Grid>
+        <controls:InputGroups Grid.Row="1" Groups="{Binding Groups}" />
+        <Grid Grid.Row="2" ColumnDefinitions="*,126">
+            <StackPanel>
+                <Button Command="{Binding Calculator.SetEvolutionResult}"><TextBlock Text="{x:Static constants:UiText.CALCULATE_BUTTON_TEXT}" /></Button>
+                <Button Classes="plain" HorizontalContentAlignment="Stretch" Command="{Binding Calculator.InstantDisplayCommand}">
+                    <Border Classes="box" Height="80">
+                        <ScrollViewer>
+                            <TextBlock Classes="wrap" Text="{Binding Calculator.JijimonText}" />
+                        </ScrollViewer>
+                    </Border>
+                </Button>
+            </StackPanel>
+            <Border Grid.Column="1" Classes="box" Padding="0" Height="124">
+                <Image Source="{Binding Calculator.EvolutionResult, Converter={x:Static c:Convert.EvolutionArt}}" />
+            </Border>
+        </Grid>
+    </Grid>
+
+</UserControl>

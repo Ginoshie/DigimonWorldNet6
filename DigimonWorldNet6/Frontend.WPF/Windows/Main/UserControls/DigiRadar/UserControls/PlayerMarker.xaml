@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:behaviors="clr-namespace:DigimonWorld.Frontend.WPF.Behaviors"
-             xmlns:digiRadar="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar"
+             xmlns:digiRadar="clr-namespace:DigimonWorld.Frontend.Common.DigiRadar;assembly=Frontend.Common"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=digiRadar:MapPlayerViewModelComponent}">
 

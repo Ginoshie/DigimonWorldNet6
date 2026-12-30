@@ -1,0 +1,51 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Pages.HistoricEvolutionsView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
+             xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             xmlns:models="using:DigimonWorld.Frontend.Common.Models"
+             x:DataType="pages:MainViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="ItemsControl">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </Setter>
+        </Style>
+    </UserControl.Styles>
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="models:DigimonIcon">
+            <Button Classes="historic" Width="48" MinHeight="48" Padding="0" Margin="1" Click="OnIconClick">
+                <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" Width="40" Height="40" />
+            </Button>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Border Classes="cover">
+        <Border Classes="frame">
+            <DockPanel>
+                <Button DockPanel.Dock="Bottom" Command="{Binding HideHistoricEvolutionsCommand}"><TextBlock Text="Close" /></Button>
+                <ScrollViewer>
+                    <StackPanel>
+                        <TextBlock Classes="wrap" Text="Choose the Digimon you have raised before. The game prefers an evolution that is new to you." Margin="0,0,0,6" />
+                        <TextBlock Classes="title" Text="Fresh" />
+                        <ItemsControl ItemsSource="{Binding HistoricEvolutions.FreshStageIcons}" />
+                        <TextBlock Classes="title" Text="In-Training" />
+                        <ItemsControl ItemsSource="{Binding HistoricEvolutions.InTrainingStageIcons}" />
+                        <TextBlock Classes="title" Text="Rookie" />
+                        <ItemsControl ItemsSource="{Binding HistoricEvolutions.RookieStageIcons}" />
+                        <TextBlock Classes="title" Text="Champion" />
+                        <ItemsControl ItemsSource="{Binding HistoricEvolutions.ChampionStageIcons}" />
+                        <TextBlock Classes="title" Text="Ultimate" />
+                        <ItemsControl ItemsSource="{Binding HistoricEvolutions.UltimateStageIcons}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Border>
+
+</UserControl>

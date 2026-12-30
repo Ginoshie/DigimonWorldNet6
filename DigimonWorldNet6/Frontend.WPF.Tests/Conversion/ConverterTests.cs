@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.Services;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;

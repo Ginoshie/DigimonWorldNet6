@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
-             xmlns:tamerVision="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.TamerVision"
+             xmlns:tamerVision="clr-namespace:DigimonWorld.Frontend.Common.TamerVision;assembly=Frontend.Common"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=tamerVision:TamerVisionViewModel}">
 
     <Border CornerRadius="8" BorderBrush="Black" BorderThickness="3" Margin="0, 15,0, 15" Padding="0" Background="Black">

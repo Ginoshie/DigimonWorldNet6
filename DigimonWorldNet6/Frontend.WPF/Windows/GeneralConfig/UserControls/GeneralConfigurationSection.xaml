@@ -21,6 +21,41 @@
 
     <StackPanel>
         <StackPanel Style="{StaticResource ConfigurationRowStyle}">
+            <Label Style="{StaticResource ConfigurationLabelStyle}" Content="Start page:" />
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource ConfigurationOptionButtonStyle}"
+                            Content="Calculator"
+                            Command="{Binding SetStartPageEvolutionCalculatorCommand}"
+                            Tag="{Binding StartPageIsEvolutionCalculator}" />
+                    <Button Style="{StaticResource ConfigurationOptionButtonStyle}"
+                            Content="Digi-Wiki"
+                            Command="{Binding SetStartPageDigiWikiCommand}"
+                            Tag="{Binding StartPageIsDigiWiki}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource ConfigurationOptionButtonStyle}"
+                            Content="Tamer Vision"
+                            Command="{Binding SetStartPageTamerVisionCommand}"
+                            Tag="{Binding StartPageIsTamerVision}" />
+                    <Button Style="{StaticResource ConfigurationOptionButtonStyle}"
+                            Content="Evo Tree"
+                            Command="{Binding SetStartPageEvoTreeCommand}"
+                            Tag="{Binding StartPageIsEvoTree}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource ConfigurationOptionButtonStyle}"
+                            Content="Digi-Radar"
+                            Command="{Binding SetStartPageDigiRadarCommand}"
+                            Tag="{Binding StartPageIsDigiRadar}" />
+                    <Button Style="{StaticResource ConfigurationOptionButtonStyle}"
+                            Content="Cheat Sheet"
+                            Command="{Binding SetStartPageCheatSheetCommand}"
+                            Tag="{Binding StartPageIsCheatSheet}" />
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+        <StackPanel Style="{StaticResource ConfigurationRowStyle}">
             <Label Style="{StaticResource ConfigurationLabelStyle}" Content="Page sliding:" />
             <StackPanel>
                 <StackPanel Orientation="Horizontal">

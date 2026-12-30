@@ -1,0 +1,18 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Controls.StatRow"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
+             xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             x:DataType="x:Object"
+             x:Name="Row">
+
+    <Border Classes="box" Margin="1" Padding="6,3">
+        <Grid ColumnDefinitions="Auto,*">
+            <TextBlock Text="{Binding #Row.Label}" />
+            <TextBlock Grid.Column="1" Text="{Binding #Row.Value}" Foreground="White" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+        </Grid>
+    </Border>
+
+</UserControl>

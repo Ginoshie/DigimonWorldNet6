@@ -1,5 +1,4 @@
-using System.Windows;
-using System.Windows.Media;
+using DigimonWorld.Frontend.Common.DigiRadar;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using NUnit.Framework;
 using Shouldly;
@@ -18,7 +17,7 @@ public sealed class RouteLineTests
     public void Create_ShouldStartAtTheDigimon_WhenItIsNotOnItsRoute(string place, string route, int first, string expected)
     {
         // Act & Assert
-        RouteLine.Create(Point.Parse(place), PointCollection.Parse(route).ToList(), first, 1, 0).ShouldBe(PointCollection.Parse(expected));
+        RouteLine.Create(Parse(place)[0], Parse(route), first, 1, 0).ShouldBe(Parse(expected));
     }
 
     [TestCase("0,0 90,0", 0, "0,-4 90,-4 0,-4", "0,4 90,4 0,4")]
@@ -28,17 +27,22 @@ public sealed class RouteLineTests
     public void Create_ShouldPutLinesNextToEachOther_WhenTwoDigimonShareARoute(string route, int first, string expectedLine, string expectedOther)
     {
         // Arrange
-        List<Point> points = PointCollection.Parse(route).ToList();
+        List<MapPoint> points = Parse(route);
 
         // Act & Assert
         ShouldBeClose(RouteLine.Create(points[first], points, first, 2, 0), expectedLine);
         ShouldBeClose(RouteLine.Create(points[first], points, first, 2, 1), expectedOther);
     }
 
-    private static void ShouldBeClose(IReadOnlyList<Point> line, string expected)
+    private static void ShouldBeClose(IReadOnlyList<MapPoint> line, string expected)
     {
-        PointCollection points = PointCollection.Parse(expected);
+        List<MapPoint> points = Parse(expected);
         line.Count.ShouldBe(points.Count);
         line.Zip(points).ShouldAllBe(pair => (pair.First - pair.Second).Length < 0.01);
     }
+
+    private static List<MapPoint> Parse(string points) => points.Split(' ')
+        .Select(point => point.Split(',').Select(double.Parse).ToArray())
+        .Select(point => new MapPoint(point[0], point[1]))
+        .ToList();
 }

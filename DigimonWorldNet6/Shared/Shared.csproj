@@ -23,6 +23,7 @@
       <InternalsVisibleTo Include="Shared.Tests" />
       <InternalsVisibleTo Include="Frontend.Common.Tests" />
       <InternalsVisibleTo Include="Frontend.WPF.Tests" />
+      <InternalsVisibleTo Include="Frontend.Handheld.Tests" />
     </ItemGroup>
 
     <ItemGroup>

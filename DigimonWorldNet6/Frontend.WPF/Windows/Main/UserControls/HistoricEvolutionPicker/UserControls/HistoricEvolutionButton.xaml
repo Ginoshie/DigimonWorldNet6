@@ -5,8 +5,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:system="clr-namespace:System;assembly=System.Runtime"
              xmlns:conversion="clr-namespace:DigimonWorld.Frontend.WPF.Conversion"
-             xmlns:historicEvolutionPicker="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.HistoricEvolutionPicker"
-             xmlns:models="clr-namespace:DigimonWorld.Frontend.WPF.Models"
+             xmlns:historicEvolutionPicker="clr-namespace:DigimonWorld.Frontend.Common.HistoricEvolutionPicker;assembly=Frontend.Common"
+             xmlns:models="clr-namespace:DigimonWorld.Frontend.Common.Models;assembly=Frontend.Common"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=historicEvolutionPicker:HistoricEvolutionPickerViewModel, IsDesignTimeCreatable=True}">
 

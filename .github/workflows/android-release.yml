@@ -1,0 +1,109 @@
+name: Android CD
+
+# Start it by hand from the Actions tab. It releases the version in Frontend.Android.csproj, and the release creates the tag "android-<version>".
+on:
+  workflow_dispatch:
+    inputs:
+      overwrite:
+        description: Replace the release if this version is already released
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: android-release
+
+jobs:
+  release:
+    # Windows, because the solution also has the tests of the desktop app, and those have the tests of the link with RetroArch.
+    runs-on: windows-latest
+    env:
+      PROJECT: DigimonWorldNet6/Frontend.Android/Frontend.Android.csproj
+      NOTES: DigimonWorldNet6/Frontend.Android/RELEASE_NOTES.md
+    steps:
+      - name: Check the signing secrets are there
+        shell: pwsh
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if (-not $env:KEYSTORE -or -not $env:KEYSTORE_PASSWORD) {
+            throw "Add the repository secrets ANDROID_KEYSTORE and ANDROID_KEYSTORE_PASSWORD. See 'Android app' in DigimonWorldNet6/RELEASE.md."
+          }
+
+      - uses: actions/checkout@v7
+
+      # The app needs .NET 11, the tests run on .NET 10.
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Read the version and check the release notes
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content $env:PROJECT)).SelectSingleNode("//ApplicationDisplayVersion").InnerText
+          if ((Get-Content $env:NOTES)[0].Trim() -ne "# $version") {
+            throw "The first line of $env:NOTES must be '# $version' (ApplicationDisplayVersion in $env:PROJECT)."
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
+          "TAG=android-$version" >> $env:GITHUB_ENV
+
+      - name: Check the version is new
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tags = @(gh release list --repo ${{ github.repository }} --exclude-drafts --limit 100 --json tagName --jq '.[].tagName | select(startswith("android-"))')
+          if ("${{ inputs.overwrite }}" -ne "true") {
+            foreach ($tag in $tags) {
+              if ([version]$env:VERSION -le [version]$tag.Substring("android-".Length)) {
+                throw "Release $tag already exists. Raise ApplicationDisplayVersion in $env:PROJECT, or tick Overwrite to replace the release of the same version."
+              }
+            }
+          }
+
+      - name: Test
+        run: dotnet test DigimonWorldNet6/DigimonWorld.sln --filter "TestCategory!=Emulator"
+
+      - name: Install the Android tools
+        shell: pwsh
+        run: |
+          dotnet workload install android
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build $env:PROJECT -t:InstallAndroidDependencies -p:AcceptAndroidSDKLicenses=true "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME_21_X64"
+
+      - name: Build and sign
+        shell: pwsh
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          $keystore = "$env:RUNNER_TEMP/dw1tool.keystore"
+          [IO.File]::WriteAllBytes($keystore, [Convert]::FromBase64String($env:KEYSTORE))
+          dotnet build $env:PROJECT -c Release -r android-arm64 -o apk "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME_21_X64" -p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$keystore" -p:AndroidSigningKeyAlias=dw1tool -p:AndroidSigningStorePass=env:KEYSTORE_PASSWORD -p:AndroidSigningKeyPass=env:KEYSTORE_PASSWORD
+          $exitCode = $LASTEXITCODE
+          Remove-Item $keystore
+          if ($exitCode -ne 0) { exit $exitCode }
+          Move-Item apk/com.ginoshie.dw1tool-Signed.apk DW1Tool-Android.apk
+
+      # Never the "latest" release: the download links and the updates of the desktop app use that one.
+      - name: Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $repo = "${{ github.repository }}"
+          if ("${{ inputs.overwrite }}" -eq "true") {
+            gh release view $env:TAG --repo $repo *> $null
+            if ($LASTEXITCODE -eq 0) {
+              # Also remove the tag, so the new release tags the current commit.
+              gh release delete $env:TAG --repo $repo --yes --cleanup-tag
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          }
+          # The first line is the version heading; the release title already shows it.
+          Set-Content notes.md ((Get-Content $env:NOTES | Select-Object -Skip 1) -join "`n").Trim() -Encoding utf8
+          gh release create $env:TAG DW1Tool-Android.apk --repo $repo --target $env:GITHUB_SHA --title "DW1 Tool for Android $env:VERSION" --notes-file notes.md --latest=false

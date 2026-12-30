@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.EvolutionCalculator;
 using System;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator;

@@ -1,0 +1,29 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Pages.HelpView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
+             xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             x:DataType="pages:MainViewModel">
+
+    <Border Classes="cover">
+        <Border Classes="frame">
+            <DockPanel>
+                <Button DockPanel.Dock="Bottom" Command="{Binding HideHelpCommand}"><TextBlock Text="Close" /></Button>
+                <ScrollViewer>
+                    <StackPanel Spacing="10" Margin="4">
+                        <TextBlock Classes="title" Text="Connect to RetroArch" />
+                        <TextBlock Classes="wrap" Text="1. Install RetroArch from its website. You need a beta version (nightly build), or a version later than 1 . 22 . 2. The version in the Play Store does not work." />
+                        <TextBlock Classes="wrap" Text="2. In RetroArch, open Load Core, then Download a Core, and choose Sony - PlayStation (PCSX ReARMed)." />
+                        <TextBlock Classes="wrap" Text="3. Open Settings, Network, and turn on Network Commands, almost at the bottom. Leave the port on 55355. Then choose Quit in the main menu and open RetroArch again. Only play on a network you trust, because other devices on it can then control RetroArch too." />
+                        <TextBlock Classes="wrap" Text="4. Start the US version of Digimon World, with or without the Vice mod, and load your save." />
+                        <TextBlock Classes="wrap" Text="Put RetroArch on one screen and this app on the other. The connection is made within a few seconds." />
+                        <TextBlock Classes="wrap" Text="Has the game stopped? Tap its screen once." />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Border>
+
+</UserControl>

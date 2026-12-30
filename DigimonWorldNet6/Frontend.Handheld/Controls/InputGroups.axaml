@@ -1,0 +1,93 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Controls.InputGroups"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
+             xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             xmlns:cheats="using:DigimonWorld.Frontend.Common.CheatSheet"
+             x:DataType="x:Object"
+             x:Name="Root">
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="inputs:NumberInput">
+            <Grid ColumnDefinitions="*,Auto">
+                <Button Click="OnNumberClick" HorizontalContentAlignment="Stretch" Padding="8,0">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Label}" Margin="0,0,6,0" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="White" />
+                    </Grid>
+                </Button>
+                <Button Grid.Column="1" Width="50" Padding="0" Margin="0,2,2,2" IsVisible="{Binding CanBeLocked}" Classes.selected="{Binding IsLocked}" Click="OnLockClick">
+                    <Path Width="14" Height="18" Stretch="Uniform" Fill="{StaticResource TextColor}" Data="F0 M4,8 V5 A4,4 0 0 1 12,5 V8 H14 V18 H2 V8 Z M6,8 H10 V5 A2,2 0 0 0 6,5 Z" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate DataType="cheats:MemoryValueViewModel">
+            <Button Classes.selected="{Binding Value}" Click="OnFlagClick" Padding="4,0">
+                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+            </Button>
+        </DataTemplate>
+        <DataTemplate DataType="inputs:ListInput">
+            <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Text="{Binding Label}" Margin="6,0" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate DataType="inputs:ActionsInput">
+            <ItemsControl ItemsSource="{Binding Buttons}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="inputs:ActionButton">
+                        <Button Command="{Binding Command}" CommandParameter="{Binding Parameter}" Padding="2,0">
+                            <TextBlock Text="{Binding Text}" />
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+        <DataTemplate DataType="inputs:ChoiceInput">
+            <Grid ColumnDefinitions="140,*" IsEnabled="{Binding IsEnabled}">
+                <TextBlock Text="{Binding Label}" Margin="6,0" VerticalAlignment="Center" />
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Choices}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="inputs:Choice">
+                            <Button Command="{Binding SelectCommand}" Classes.selected="{Binding IsSelected}" Padding="2,0">
+                                <TextBlock Text="{Binding Text}" />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding #Root.Groups}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="inputs:InputGroup">
+                    <StackPanel Margin="0,0,0,8">
+                        <TextBlock Classes="title" Text="{Binding Title}" Margin="4,2" IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <ItemsControl ItemsSource="{Binding Inputs}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <controls:InputsPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </ScrollViewer>
+
+</UserControl>

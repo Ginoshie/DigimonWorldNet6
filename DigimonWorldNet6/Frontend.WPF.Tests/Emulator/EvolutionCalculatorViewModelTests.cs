@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.EvolutionCalculator;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator;
 using NUnit.Framework;
 using Shared.Enums;

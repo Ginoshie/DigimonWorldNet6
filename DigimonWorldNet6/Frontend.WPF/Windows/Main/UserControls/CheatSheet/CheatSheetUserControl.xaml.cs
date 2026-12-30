@@ -1,5 +1,5 @@
+using DigimonWorld.Frontend.Common.CheatSheet;
 using System;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.Models;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet;
 

@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 using System;
 using System.Diagnostics;
 using System.Reactive.Linq;

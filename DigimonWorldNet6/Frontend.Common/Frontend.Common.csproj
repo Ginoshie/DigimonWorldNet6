@@ -12,6 +12,13 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="Frontend.Handheld" />
+        <InternalsVisibleTo Include="Frontend.Handheld.Tests" />
+        <InternalsVisibleTo Include="Frontend.WPF" />
+        <InternalsVisibleTo Include="Frontend.WPF.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\Evolution.Calculator.Core\Evolution.Calculator.Core.csproj" />
     </ItemGroup>
 

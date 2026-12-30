@@ -31,6 +31,7 @@ public sealed class PaneTests
     public void TearDown()
     {
         UserConfigurationManager.SetNarratorMode(NarratorMode.Speech);
+        UserConfigurationManager.GeneralConfig.StartPage = StartPage.EvolutionCalculator;
         _disposables.ForEach(disposable => disposable.Dispose());
         _disposables.Clear();
         UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Auto);
@@ -124,6 +125,28 @@ public sealed class PaneTests
             command.Execute(null);
             (_shown!.DataContext as IDisposable)?.Dispose();
         }
+    }
+
+    [TestCase(StartPage.EvolutionCalculator, "EvolutionCalculatorUserControl", true)]
+    [TestCase(StartPage.DigiWiki, "DigiWikiUserControl", false)]
+    [TestCase(StartPage.TamerVision, "TamerVisionUserControl", true)]
+    [TestCase(StartPage.EvoTree, "EvoTreeHelperUserControl", true)]
+    [TestCase(StartPage.DigiRadar, "DigiRadarUserControl", false)]
+    [TestCase(StartPage.CheatSheet, "CheatSheetUserControl", false)]
+    public void MainWindow_ShouldOpenTheStartPageWithItsPane_WhenStarted(StartPage startPage, string view, bool usesHistoricEvolutions)
+    {
+        // Arrange
+        UserConfigurationManager.GeneralConfig.StartPage = startPage;
+
+        // Act
+        MainWindowViewModel sut = Track(new MainWindowViewModel(new Window()));
+
+        // Assert
+        sut.CurrentSelectedMainWindowContent.GetType().Name.ShouldBe(view);
+        sut.BottomPaneViewModelComponent.PaneEnabled.ShouldBe(usesHistoricEvolutions);
+        sut.BottomPaneViewModelComponent.PaneIsHidden.ShouldBe(!usesHistoricEvolutions);
+        sut.AreaOverviewPaneViewModelComponent.DigiRadarIsShown.ShouldBe(startPage == StartPage.DigiRadar);
+        (sut.CurrentSelectedMainWindowContent.DataContext as IDisposable)?.Dispose();
     }
 
     [Test]

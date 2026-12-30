@@ -4,8 +4,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:system="clr-namespace:System;assembly=System.Runtime"
-             xmlns:models="clr-namespace:DigimonWorld.Frontend.WPF.Models"
-             xmlns:tamerVision="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.TamerVision"
+             xmlns:models="clr-namespace:DigimonWorld.Frontend.Common.Models;assembly=Frontend.Common"
+             xmlns:tamerVision="clr-namespace:DigimonWorld.Frontend.Common.TamerVision;assembly=Frontend.Common"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=tamerVision:TamerVisionViewModel, IsDesignTimeCreatable=True}">
     

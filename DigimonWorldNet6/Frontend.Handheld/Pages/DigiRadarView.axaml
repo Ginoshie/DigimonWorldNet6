@@ -1,0 +1,178 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Pages.DigiRadarView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
+             xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             xmlns:radar="using:DigimonWorld.Frontend.Common.DigiRadar"
+             xmlns:world="using:MemoryAccess.MemoryValues.World"
+             x:DataType="pages:DigiRadarPageViewModel">
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="radar:DigimonRow">
+            <Border Classes="box">
+                <Grid ColumnDefinitions="36,150,*">
+                    <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" Width="30" Height="30" Opacity="{Binding IsHere, Converter={x:Static c:Convert.HereOpacity}}" HorizontalAlignment="Left" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Classes="wrap" Text="{Binding Name}" />
+                        <TextBlock Classes="wrap small" Text="{Binding Details}" IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                    <ItemsControl Grid.Column="2" ItemsSource="{Binding Moves}" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="world:EnemyMove">
+                                <TextBlock Classes="small" Margin="0,2,12,2" Text="{Binding Converter={x:Static c:Convert.MoveText}}" Foreground="{Binding Status, Converter={x:Static c:Convert.MoveColor}}" Opacity="{Binding Status, Converter={x:Static c:Convert.MoveOpacity}}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+        </DataTemplate>
+        <DataTemplate DataType="radar:ItemRow">
+            <Border Classes="box">
+                <Grid ColumnDefinitions="36,*,Auto">
+                    <Image Source="{Binding Item, Converter={x:Static c:Convert.ItemIcon}}" Width="26" Height="26" Opacity="{Binding IsHere, Converter={x:Static c:Convert.HereOpacity}}" HorizontalAlignment="Left" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding Chance}" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Panel>
+        <Border Classes="frame" VerticalAlignment="Center" Margin="30,0" IsVisible="{Binding AsksForFile}">
+            <StackPanel Spacing="12">
+                <TextBlock Classes="title" Text="Choose your ROM" />
+                <TextBlock Classes="wrap" Text="The Digi-Radar shows the items, recruits and enemies on every screen in the game." />
+                <TextBlock Classes="wrap" Text="Choose the same BIN or ISO file that you play in RetroArch. It must be the US version, with or without the Vice mod." />
+                <TextBlock Classes="wrap" Text="{Binding FileProblem}" Foreground="#FF7A6B" IsVisible="{Binding FileProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <Button Command="{Binding ShowGameFileCommand}"><TextBlock Text="Choose ROM" /></Button>
+            </StackPanel>
+        </Border>
+        <Grid RowDefinitions="Auto,Auto,Auto,*" IsVisible="{Binding HasDisc}">
+            <Grid ColumnDefinitions="*,*,132">
+                <ComboBox ItemsSource="{Binding Areas}" SelectedItem="{Binding SelectedArea}" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Screens}" SelectedItem="{Binding SelectedScreen}" />
+                <ComboBox Grid.Column="2" ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}" />
+            </Grid>
+            <UniformGrid Grid.Row="1" Rows="1">
+                <Button Command="{Binding ShowMapCommand}" Classes.selected="{Binding MapIsShown}" Padding="2,0"><TextBlock Text="Map" /></Button>
+                <Button Command="{Binding ShowListsCommand}" Classes.selected="{Binding ListsAreShown}" Padding="2,0"><TextBlock Text="Lists" /></Button>
+                <Button Command="{Binding ShowScreensCommand}" Classes.selected="{Binding ScreensAreShown}" Padding="2,0"><TextBlock Text="Digi-Map" /></Button>
+                <Button Classes.selected="{Binding SyncScreen}" Click="OnSyncClick" Padding="2,0" IsVisible="{Binding ShowsLiveGame}"><TextBlock Text="Sync" /></Button>
+                <Button Command="{Binding ShowGameFileCommand}" Padding="2,0"><TextBlock Text="Change ROM" /></Button>
+            </UniformGrid>
+            <TextBlock Grid.Row="2" Classes="wrap" Margin="4" Text="{Binding FileProblem}" Foreground="#FF7A6B" IsVisible="{Binding FileProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <Viewbox Grid.Row="3" StretchDirection="DownOnly" IsVisible="{Binding MapIsShown}">
+                <Panel Width="{Binding MapWidth}" Height="{Binding MapHeight}" ClipToBounds="True">
+                    <Image Source="{Binding Map}" Stretch="Fill" />
+                    <ItemsControl Classes="map" ItemsSource="{Binding Movements}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="radar:DigimonMovement">
+                                <Canvas>
+                                    <Polygon Points="{Binding ChargeArea, Converter={x:Static c:Convert.Points}}" Fill="{Binding Color, Converter={x:Static c:Convert.Color}}" Opacity="0.15" />
+                                    <Polygon Points="{Binding ChargeArea, Converter={x:Static c:Convert.Points}}" Stroke="{Binding Color, Converter={x:Static c:Convert.Color}}" StrokeThickness="1" Opacity="0.6" />
+                                    <Polyline Points="{Binding Route, Converter={x:Static c:Convert.Points}}" Stroke="#060100" StrokeThickness="5" StrokeJoin="Round" StrokeLineCap="Round" Opacity="0.6" />
+                                    <Polyline Points="{Binding Route, Converter={x:Static c:Convert.Points}}" Stroke="{Binding Color, Converter={x:Static c:Convert.Color}}" StrokeThickness="2.5" StrokeJoin="Round" StrokeLineCap="Round" />
+                                </Canvas>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl Classes="map items" ItemsSource="{Binding ItemMarkers}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="radar:MapMarker">
+                                <Image Width="26" Height="26" Margin="-13,-13,0,0" Opacity="{Binding Opacity}" Source="{Binding Item, Converter={x:Static c:Convert.ItemIcon}}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl Classes="map" ItemsSource="{Binding Spots}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="radar:SharedSpot">
+                                <Canvas>
+                                    <Path Data="{Binding FadedLines, Converter={x:Static c:Convert.PathData}}" Stroke="#90D9FA" StrokeThickness="2" Opacity="{x:Static radar:ScreenRows.NOT_HERE_OPACITY}" />
+                                    <Path Data="{Binding Lines, Converter={x:Static c:Convert.PathData}}" Stroke="#90D9FA" StrokeThickness="2" />
+                                    <Ellipse Canvas.Left="{Binding Position.X}" Canvas.Top="{Binding Position.Y}" Width="8" Height="8" Margin="-4,-4,0,0" Fill="#90D9FA" Opacity="{Binding DotOpacity}" />
+                                </Canvas>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl Classes="map digimon" ItemsSource="{Binding DigimonMarkers}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="radar:DigimonMarker">
+                                <Panel Width="34" Height="34" Margin="-17,-17,0,0" Opacity="{Binding Label.Opacity}">
+                                    <Ellipse Width="18" Height="18" Fill="#D03030" Stroke="#060100" StrokeThickness="3" IsVisible="{Binding IconPath, Converter={x:Static ObjectConverters.IsNull}}" />
+                                    <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" />
+                                </Panel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Canvas IsHitTestVisible="False" DataContext="{Binding Player}">
+                        <Image Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}" Width="34" Height="34" Margin="-17,-17,0,0" Opacity="{Binding Opacity}" IsVisible="{Binding IsShown}" Source="{Binding Converter={x:Static c:Convert.Image}, Source=Images/Icons/Map/tamer-icon.png}">
+                            <Image.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Canvas.Left" Duration="0:0:0.06" />
+                                    <DoubleTransition Property="Canvas.Top" Duration="0:0:0.06" />
+                                </Transitions>
+                            </Image.Transitions>
+                        </Image>
+                    </Canvas>
+                    <ItemsControl Classes="map labels" ItemsSource="{Binding Labels.Labels}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="radar:MapLabel">
+                                <Panel Width="240" Margin="-120,0,0,0">
+                                    <Border HorizontalAlignment="Center" Padding="5,2" CornerRadius="4" Background="{StaticResource PageBackground}">
+                                        <TextBlock Classes="small" Text="{Binding Text}" Foreground="{Binding Color, Converter={x:Static c:Convert.Color}}" />
+                                    </Border>
+                                </Panel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Panel>
+            </Viewbox>
+            <ScrollViewer Grid.Row="3" IsVisible="{Binding ListsAreShown}">
+                <StackPanel>
+                    <TextBlock Classes="wrap" Text="{Binding Message}" Margin="4" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Classes="title" Text="{Binding RecruitsHeader}" IsVisible="{Binding RecruitsHeader, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="2,4,0,0" />
+                    <ItemsControl ItemsSource="{Binding Recruits}" />
+                    <TextBlock Classes="title" Text="{Binding ResidentsHeader}" IsVisible="{Binding ResidentsHeader, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="2,4,0,0" />
+                    <ItemsControl ItemsSource="{Binding Residents}" />
+                    <TextBlock Classes="title" Text="{Binding ItemsHeader}" IsVisible="{Binding ItemsHeader, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="2,4,0,0" />
+                    <ItemsControl ItemsSource="{Binding Items}" />
+                    <TextBlock Classes="title" Text="{Binding EnemiesHeader}" IsVisible="{Binding EnemiesHeader, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="2,4,0,0" />
+                    <ItemsControl ItemsSource="{Binding Enemies}" />
+                </StackPanel>
+            </ScrollViewer>
+            <ScrollViewer Grid.Row="3" IsVisible="{Binding ScreensAreShown}" HorizontalScrollBarVisibility="Auto">
+                <Panel HorizontalAlignment="Center">
+                    <controls:PlaceLines Places="{Binding Places}" Connections="{Binding PlaceConnections}" />
+                    <ItemsControl ItemsSource="{Binding Places}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <controls:PlacesPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="radar:PlaceOption">
+                                <Button Margin="8,6" Padding="1" Command="{Binding $parent[UserControl].((pages:DigiRadarPageViewModel)DataContext).SelectPlaceCommand}" CommandParameter="{Binding}">
+                                    <StackPanel>
+                                        <Image Height="66" Source="{Binding Versions[0].Picture}" />
+                                        <TextBlock Classes="small" Text="{Binding Name}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Panel>
+            </ScrollViewer>
+        </Grid>
+        <Border Classes="frame" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsReading}">
+            <TextBlock Text="Reading your ROM..." />
+        </Border>
+    </Panel>
+
+</UserControl>

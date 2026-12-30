@@ -1,4 +1,6 @@
+using DigimonWorld.Frontend.Common.DigiRadar;
 using System.Windows;
+using System.Windows.Media;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using NUnit.Framework;
 using Shouldly;
@@ -14,10 +16,10 @@ public sealed class SharedSpotsTests
     public void Spread_ShouldPutIconsInACircle_WhenTheyShareASpot()
     {
         // Arrange
-        Point spot = new(200, 200);
+        MapPoint spot = new(200, 200);
 
         // Act
-        (List<Point> icons, List<SharedSpot> spots) = SharedSpots.Spread(Enumerable.Repeat((spot, false), 6).ToList(), MAP_SIZE, MAP_SIZE);
+        (List<MapPoint> icons, List<SharedSpot> spots) = SharedSpots.Spread(Enumerable.Repeat((spot, false), 6).ToList(), MAP_SIZE, MAP_SIZE);
 
         // Assert
         spots.Single().Position.ShouldBe(spot);
@@ -29,10 +31,10 @@ public sealed class SharedSpotsTests
     public void Spread_ShouldKeepTheCircleOnTheMap_WhenTheSpotIsInACorner()
     {
         // Arrange
-        Point spot = new(390, 390);
+        MapPoint spot = new(390, 390);
 
         // Act
-        (List<Point> icons, List<SharedSpot> spots) = SharedSpots.Spread(Enumerable.Repeat((spot, false), 3).ToList(), MAP_SIZE, MAP_SIZE);
+        (List<MapPoint> icons, List<SharedSpot> spots) = SharedSpots.Spread(Enumerable.Repeat((spot, false), 3).ToList(), MAP_SIZE, MAP_SIZE);
 
         // Assert: the marker stays at the real place.
         spots.Single().Position.ShouldBe(spot);
@@ -44,11 +46,11 @@ public sealed class SharedSpotsTests
     public void Spread_ShouldOnlyPushIconsApart_WhenTheyPartlyOverlap()
     {
         // Act
-        (List<Point> icons, List<SharedSpot> spots) = SharedSpots.Spread([(new Point(100, 100), false), (new Point(120, 100), false), (new Point(300, 300), false)], MAP_SIZE, MAP_SIZE);
+        (List<MapPoint> icons, List<SharedSpot> spots) = SharedSpots.Spread([(new MapPoint(100, 100), false), (new MapPoint(120, 100), false), (new MapPoint(300, 300), false)], MAP_SIZE, MAP_SIZE);
 
         // Assert
         spots.ShouldBeEmpty();
-        icons.ShouldBe([new Point(93, 100), new Point(127, 100), new Point(300, 300)]);
+        icons.ShouldBe([new MapPoint(93, 100), new MapPoint(127, 100), new MapPoint(300, 300)]);
     }
 
     [TestCase(true, 0.5)]
@@ -56,21 +58,22 @@ public sealed class SharedSpotsTests
     public void Spread_ShouldFadeWhatBelongsToWhoIsNotThere_WhenTheyShareASpot(bool isOtherGone, double expectedDot)
     {
         // Arrange
-        Point position = new(200, 200);
+        MapPoint position = new(200, 200);
 
         // Act
         SharedSpot spot = SharedSpots.Spread([(position, true), (position, isOtherGone)], MAP_SIZE, MAP_SIZE).Spots.Single();
 
         // Assert: the first one is on the left, and its line stops just before the icon.
         spot.DotOpacity.ShouldBe(expectedDot);
-        spot.Lines.IsEmpty().ShouldBe(isOtherGone);
-        spot.FadedLines.Bounds.Contains(position).ShouldBe(isOtherGone);
-        spot.FadedLines.Bounds.Left.ShouldBe(position.X - 32 + ScreenRows.DIGIMON_ICON_SIZE / 2 + 3, 0.1);
+        (spot.Lines.Length == 0).ShouldBe(isOtherGone);
+        Rect fadedLines = Geometry.Parse(spot.FadedLines).Bounds;
+        fadedLines.Contains(new Point(position.X, position.Y)).ShouldBe(isOtherGone);
+        fadedLines.Left.ShouldBe(position.X - 32 + ScreenRows.DIGIMON_ICON_SIZE / 2 + 3, 0.1);
     }
 
-    private static void ShouldNotOverlap(List<Point> icons)
+    private static void ShouldNotOverlap(List<MapPoint> icons)
     {
-        foreach ((int index, Point icon) in icons.Index())
+        foreach ((int index, MapPoint icon) in icons.Index())
         {
             icons.Skip(index + 1).ShouldAllBe(other => (other - icon).Length > ScreenRows.DIGIMON_ICON_SIZE - 1);
         }

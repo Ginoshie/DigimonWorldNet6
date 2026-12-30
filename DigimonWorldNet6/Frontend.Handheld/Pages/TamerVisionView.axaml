@@ -1,0 +1,110 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Pages.TamerVisionView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
+             xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             xmlns:models="using:DigimonWorld.Frontend.Common.Models"
+             xmlns:tamerVision="using:DigimonWorld.Frontend.Common.TamerVision"
+             x:DataType="tamerVision:TamerVisionViewModel">
+
+    <ScrollViewer>
+        <StackPanel>
+            <Grid ColumnDefinitions="*,270">
+                <StackPanel Margin="0,0,6,0">
+                    <TextBlock Classes="title" Text="Profile" Margin="4,0" />
+                <controls:StatRow Label="Name" Value="{Binding DigimonName}" />
+                <controls:StatRow Label="Digimon" Value="{Binding DigimonType}" />
+                <controls:StatRow Label="Type" Value="{Binding Type.Type}" />
+                <controls:StatRow Label="Age" Value="{Binding Age}" />
+                <controls:StatRow Label="" Value="{Binding Active}" />
+                <controls:StatRow Label="Weight" Value="{Binding Weight}" />
+                    <ItemsControl ItemsSource="{Binding SpecialIcons}" Margin="2">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="models:SpecialIcon">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                    <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" Width="26" Height="26" />
+                                    <TextBlock Text="{Binding Special}" VerticalAlignment="Center" Margin="4,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Classes="title" Text="Evolution" Margin="4,0" />
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Classes="box" Padding="0" Width="138" Height="138" ClipToBounds="True">
+                            <Panel>
+                                <Image Source="{Binding EvoResultBackground, Converter={x:Static c:Convert.Image}}" Stretch="UniformToFill" />
+                                <Image Classes="evolution" Classes.blurred="{Binding EvoResultBlurredIsShown}" Classes.guess="{Binding EvoResultDigiGuessIsShown}" Source="{Binding EvoResultImage, Converter={x:Static c:Convert.Image}}">
+                                    <Image.Styles>
+                                        <Style Selector="Image.blurred">
+                                            <Setter Property="Effect" Value="blur(18)" />
+                                        </Style>
+                                        <Style Selector="Image.guess">
+                                            <Setter Property="RenderTransform" Value="scale(0.75)" />
+                                        </Style>
+                                    </Image.Styles>
+                                </Image>
+                            </Panel>
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <Button Command="{Binding SetShowEvoCommand}" Classes.selected="{Binding ShowEvo}"><TextBlock Text="Show" /></Button>
+                            <Button Command="{Binding SetHideEvoCommand}" Classes.selected="{Binding HideEvo}"><TextBlock Text="Hide" /></Button>
+                            <TextBlock Text="{Binding EvoAge, StringFormat='Evo age: {0}'}" Margin="4,6,0,0" />
+                            <TextBlock Text="{Binding EvoReadyAge, StringFormat='Ready at: {0}'}" Margin="4,4,0,0" />
+                        </StackPanel>
+                    </Grid>
+                    <UniformGrid Columns="2">
+                        <Button Command="{Binding SetEvoResultMaskNoneCommand}" Classes.selected="{Binding EvoResultMaskNoneIsSelected}"><TextBlock Text="Normal" /></Button>
+                        <Button Command="{Binding SetEvoResultMaskBlurredCommand}" Classes.selected="{Binding EvoResultMaskBlurredIsSelected}"><TextBlock Text="Blurred" /></Button>
+                        <Button Command="{Binding SetEvoResultMaskDigiGuessCommand}" Classes.selected="{Binding EvoResultMaskDigiGuessIsSelected}"><TextBlock Text="DigiGuess" /></Button>
+                        <Button Command="{Binding SetEvoResultMaskAnonymousCommand}" Classes.selected="{Binding EvoResultMaskAnonymousIsSelected}"><TextBlock Text="Anonymous" /></Button>
+                    </UniformGrid>
+                </StackPanel>
+            </Grid>
+            <TextBlock Classes="title" Text="Stats" Margin="4,2" />
+            <UniformGrid Columns="3">
+                <controls:StatRow Label="HP">
+                    <controls:StatRow.Value>
+                        <MultiBinding StringFormat="{}{0} / {1}">
+                            <Binding Path="CurrentHp" />
+                            <Binding Path="Hp" />
+                        </MultiBinding>
+                    </controls:StatRow.Value>
+                </controls:StatRow>
+                <controls:StatRow Label="MP">
+                    <controls:StatRow.Value>
+                        <MultiBinding StringFormat="{}{0} / {1}">
+                            <Binding Path="CurrentMp" />
+                            <Binding Path="Mp" />
+                        </MultiBinding>
+                    </controls:StatRow.Value>
+                </controls:StatRow>
+                <controls:StatRow Label="Offense" Value="{Binding Offense}" />
+                <controls:StatRow Label="Defense" Value="{Binding Defence}" />
+                <controls:StatRow Label="Speed" Value="{Binding Speed}" />
+                <controls:StatRow Label="Brains" Value="{Binding Brains}" />
+                <controls:StatRow Label="Happiness" Value="{Binding Happiness}" />
+                <controls:StatRow Label="Discipline" Value="{Binding Discipline}" />
+                <controls:StatRow Label="Mistakes" Value="{Binding CareMistakes}" />
+                <controls:StatRow Label="Battles" Value="{Binding Battles}" />
+                <controls:StatRow Label="Moves" Value="{Binding TechniqueCount}" />
+                <controls:StatRow Label="Virus" Value="{Binding Virus}" />
+                <controls:StatRow Label="Tiredness" Value="{Binding Tiredness}" />
+                <controls:StatRow Label="Energy" Value="{Binding EnergyLevel}" />
+                <controls:StatRow Label="Hunger" Value="{Binding HungryTimer}" />
+                <controls:StatRow Label="Starving" Value="{Binding StarvationTimer}" />
+                <controls:StatRow Label="Poop level" Value="{Binding PoopLevel}" />
+                <controls:StatRow Label="Poop timer" Value="{Binding PoopingTimer}" />
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

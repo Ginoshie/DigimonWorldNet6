@@ -1,0 +1,26 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Pages.CheatSheetView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
+             xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             x:DataType="pages:CheatSheetPageViewModel">
+
+    <Grid RowDefinitions="Auto,*">
+        <ItemsControl ItemsSource="{Binding Sections}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="4" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="inputs:Choice">
+                    <Button Command="{Binding SelectCommand}" Classes.selected="{Binding IsSelected}" Padding="2,0"><TextBlock Text="{Binding Text}" /></Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <controls:InputGroups Grid.Row="1" Margin="0,4,0,0" Groups="{Binding Groups}" IsEnabled="{Binding Cheats.IsConnected}" />
+    </Grid>
+
+</UserControl>

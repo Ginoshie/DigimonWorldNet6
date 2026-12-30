@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Reactive.Disposables;
 using MemoryAccess.Core;
 using MemoryAccess.MemoryValues.Digimon;
@@ -24,7 +23,6 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
     private readonly CompositeDisposable _disposables;
 
     private CancellationTokenSource? _cts;
-    private string _emulatorProcessName = UserConfigurationManager.EmulatorLinkConfig.SelectedProcessName;
     private ProcessMemory _emulator = ProcessMemory.Empty;
 
     private readonly SerialDisposable _parameterStats = new();
@@ -72,6 +70,9 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         _screenDigimon.Disposable = ScreenDigimon.Empty;
         _gameProgress.Disposable = GameProgress.Empty;
     }
+
+    /// <summary>Where the memory of the game comes from. Set it before <see cref="Start"/>.</summary>
+    public EmulatorSource Source { get; set; } = new WindowsEmulatorSource(UserConfigurationManager.EmulatorLinkConfig.SelectedProcessName);
 
     public ParameterStats ParameterStats
     {
@@ -196,7 +197,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
     }
 
     /// <returns>The paths of the files that the emulator has open, like the disc image of the game. Empty without a connection.</returns>
-    public IReadOnlyList<string> FindOpenFiles() => Connected && _emulator != ProcessMemory.Empty ? OpenFiles.Find(_emulator.Handle) : [];
+    public IReadOnlyList<string> FindOpenFiles() => Connected && Source is WindowsEmulatorSource && _emulator != ProcessMemory.Empty ? OpenFiles.Find(_emulator.Handle) : [];
 
     public void Start()
     {
@@ -209,19 +210,19 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
 
     private void OnEmulatorProcessNameChanged(string emulatorProcessName)
     {
-        if (_emulatorProcessName == emulatorProcessName)
+        if (Source is not WindowsEmulatorSource source || source.ProcessName == emulatorProcessName)
         {
             return;
         }
 
-        _emulatorProcessName = emulatorProcessName;
+        Source = new WindowsEmulatorSource(emulatorProcessName);
 
         Start();
     }
 
     private async Task MonitorEmulatorAsync(CancellationToken token)
     {
-        Process? attachedProcess = null;
+        object? attachedEmulator = null;
         bool isUsRom = false;
         int failedRomChecks = 0;
 
@@ -231,16 +232,15 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         {
             try
             {
-                Process? proc = Process.GetProcessesByName(_emulatorProcessName)
-                    .FirstOrDefault(p => !p.HasExited);
+                object? emulator = Source.Find();
 
-                if (proc == null)
+                if (emulator == null)
                 {
                     if (Connected)
                     {
                         Connected = false;
                         ResetMemorySyncs();
-                        attachedProcess = null;
+                        attachedEmulator = null;
                     }
 
                     failedRomChecks = 0;
@@ -249,12 +249,10 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
                     continue;
                 }
 
-                if (attachedProcess == null ||
-                    attachedProcess.HasExited ||
-                    attachedProcess.Id != proc.Id)
+                if (!emulator.Equals(attachedEmulator))
                 {
-                    isUsRom = Attach(proc);
-                    attachedProcess = proc;
+                    isUsRom = Attach(emulator);
+                    attachedEmulator = emulator;
                 }
 
                 // Before connecting, because consumers look up the Digimon of this version as soon as they are told about the connection.
@@ -269,7 +267,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
                     // Keep trying: the stats are 0 until a save is loaded.
                     Connected = false;
                     ResetMemorySyncs();
-                    attachedProcess = null;
+                    attachedEmulator = null;
 
                     failedRomChecks = isUsRom ? 0 : failedRomChecks + 1;
 
@@ -294,10 +292,9 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
     }
 
     /// <returns>Whether the US version of the game is loaded.</returns>
-    private bool Attach(Process proc)
+    private bool Attach(object emulator)
     {
-        ProcessMemory mem = new(proc);
-        PsxRam ram = new(mem);
+        (ProcessMemory mem, PsxRam ram) = Source.Open(emulator);
         _emulator = mem;
 
         ParameterStats = new ParameterStats(mem, ram);

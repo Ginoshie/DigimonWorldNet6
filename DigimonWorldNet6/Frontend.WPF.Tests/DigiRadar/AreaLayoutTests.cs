@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.DigiRadar;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using NUnit.Framework;
 using Shouldly;

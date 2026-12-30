@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 using System;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
@@ -12,6 +13,8 @@ using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.TamerVision;
 using ReactiveUI;
+using Shared.Enums;
+using Shared.Services;
 
 namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;
 
@@ -56,6 +59,16 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
         ShowCheatSheetCommand = new CommandHandler(ShowCheatSheet);
 
+        (SelectedPosition, InitialContent) = UserConfigurationManager.GeneralConfig.StartPage switch
+        {
+            StartPage.DigiWiki => (DIGI_WIKI_POSITION, (UserControl)_digiWikiUserControl.Value),
+            StartPage.TamerVision => (TAMER_VISION_POSITION, _tamerVisionUserControl.Value),
+            StartPage.EvoTree => (EVO_TREE_HELPER_POSITION, _evoTreeHelperUserControl.Value),
+            StartPage.DigiRadar => (DIGI_RADAR_POSITION, _digiRadarUserControl.Value),
+            StartPage.CheatSheet => (CHEAT_SHEET_POSITION, _cheatSheetUserControl.Value),
+            _ => (EVOLUTION_CALCULATOR_POSITION, _evolutionCalculatorUserControl.Value)
+        };
+
         PaneOffset = PaneIsOpen ? PANEL_OPENED_X_OFFSET : PANEL_CLOSED_X_OFFSET;
 
         _disposable = new CompositeDisposable(
@@ -81,7 +94,8 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
     public ICommand ShowCheatSheetCommand { get; }
 
-    public UserControl InitialContent => _evolutionCalculatorUserControl.Value;
+    /// <summary>The start page that the user chose in the settings.</summary>
+    public UserControl InitialContent { get; }
 
     /// <summary>The place of the button of the current page in the menu. The pages slide in that direction.</summary>
     public int SelectedPosition

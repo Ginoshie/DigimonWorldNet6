@@ -13,6 +13,9 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="Evolution.Calculator.Tests" />
+        <InternalsVisibleTo Include="Frontend.Common" />
+        <InternalsVisibleTo Include="Frontend.Handheld" />
+        <InternalsVisibleTo Include="Frontend.Handheld.Tests" />
         <InternalsVisibleTo Include="Frontend.WPF" />
         <InternalsVisibleTo Include="Frontend.WPF.Tests" />
     </ItemGroup>

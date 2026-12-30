@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.Models;
 namespace DigimonWorld.Frontend.Common.Services;
 
 /// <summary>

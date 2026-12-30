@@ -1,0 +1,156 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Pages.EvoTreeView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
+             xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             xmlns:constants="using:DigimonWorld.Frontend.Common.Constants"
+             xmlns:tree="using:DigimonWorld.Frontend.Common.EvolutionTree"
+             xmlns:paths="using:DigimonWorld.Evolution.Calculator.Core.EvolutionPaths"
+             x:DataType="pages:EvoTreePageViewModel">
+
+    <Grid RowDefinitions="Auto,*">
+        <UniformGrid Rows="1">
+            <Button Command="{Binding ShowTreeCommand}" Classes.selected="{Binding TreeIsShown}"><TextBlock Text="Tree" /></Button>
+            <Button Command="{Binding ShowRequirementsCommand}" Classes.selected="{Binding RequirementsAreShown}"><TextBlock Text="Requirements" /></Button>
+            <Button Command="{Binding $parent[pages:MainView].((pages:MainViewModel)DataContext).ShowHistoricEvolutionsCommand}"><TextBlock Text="{x:Static constants:UiText.HISTORIC_EVOLUTIONS}" /></Button>
+        </UniformGrid>
+        <Grid Grid.Row="1" ColumnDefinitions="*,150" IsVisible="{Binding TreeIsShown}">
+            <Viewbox>
+                <Panel Width="{Binding Tree.CanvasWidth}" Height="{Binding Tree.CanvasHeight}">
+                    <ItemsControl ItemsSource="{Binding Tree.Connections}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="tree:EvolutionTreeConnection">
+                                <Panel>
+                                    <Path Data="{Binding PathData, Converter={x:Static c:Convert.PathData}}" Stroke="{Binding DarkColor, Converter={x:Static c:Convert.Color}}" StrokeThickness="4" />
+                                    <Path Data="{Binding PathData, Converter={x:Static c:Convert.PathData}}" Stroke="{Binding Color, Converter={x:Static c:Convert.Color}}" StrokeThickness="2" />
+                                </Panel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding Tree.Nodes}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.Styles>
+                            <Style Selector="ItemsControl > ContentPresenter" x:DataType="tree:EvoTreeNode">
+                                <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                            </Style>
+                        </ItemsControl.Styles>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="tree:EvoTreeNode">
+                                <Border Width="{x:Static tree:EvolutionTreeLayout.NODE_SIZE}" Height="{x:Static tree:EvolutionTreeLayout.NODE_SIZE}" Background="{StaticResource ButtonBackground}" BorderBrush="{StaticResource LightEdge}" BorderThickness="2">
+                                    <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Panel>
+            </Viewbox>
+            <DockPanel Grid.Column="1" Margin="4,4,0,0">
+                <TextBlock DockPanel.Dock="Top" Classes="title" Text="Special evo" />
+                <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Tree.SpecialEvolutions}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="paths:SpecialEvolutionInfo">
+                            <Button Width="44" MinHeight="44" Padding="0" Command="{Binding $parent[UserControl].((pages:EvoTreePageViewModel)DataContext).ExplainCommand}" CommandParameter="{Binding}">
+                                <Image Source="{Binding Target, Converter={x:Static c:Convert.DigimonIcon}}" Width="36" Height="36" />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel DockPanel.Dock="Top" IsVisible="{Binding Explained, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,6">
+                    <TextBlock Classes="title" Text="{Binding Explained.Name, FallbackValue=''}" />
+                    <TextBlock Classes="wrap" Text="{Binding Explained.Description, FallbackValue=''}" />
+                </StackPanel>
+                <TextBlock Classes="wrap small" Text="{Binding Tree.GabumonText}" Margin="0,8,0,0" VerticalAlignment="Top" />
+            </DockPanel>
+        </Grid>
+        <ScrollViewer Grid.Row="1" IsVisible="{Binding RequirementsAreShown}">
+            <Grid ColumnDefinitions="62,58,*" Margin="0,4">
+                <StackPanel Margin="4,44,0,0">
+                    <TextBlock Height="21" Text="Score:" />
+                    <TextBlock Height="21" Text="HP:" />
+                    <TextBlock Height="21" Text="MP:" />
+                    <TextBlock Height="21" Text="Off:" />
+                    <TextBlock Height="21" Text="Def:" />
+                    <TextBlock Height="21" Text="Speed:" />
+                    <TextBlock Height="21" Text="Brains:" />
+                    <TextBlock Height="21" Text="Weight:" />
+                    <TextBlock Height="21" Text="CM:" />
+                    <TextBlock Height="21" Text="Happy:" />
+                    <TextBlock Height="21" Text="Disc:" />
+                    <TextBlock Height="21" Text="Battles:" />
+                    <TextBlock Height="21" Text="Techs:" />
+                    <TextBlock Height="21" Text="Digimon:" />
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <Image Height="40" Margin="0,0,0,4" Source="{Binding Tree.CurrentIconPath, Converter={x:Static c:Convert.Image}}" />
+                    <TextBlock Height="21" />
+                    <TextBlock Height="21" Text="{Binding Tree.CurrentHp}" Foreground="White" />
+                    <TextBlock Height="21" Text="{Binding Tree.CurrentMp}" Foreground="White" />
+                    <TextBlock Height="21" Text="{Binding Tree.CurrentOff}" Foreground="White" />
+                    <TextBlock Height="21" Text="{Binding Tree.CurrentDef}" Foreground="White" />
+                    <TextBlock Height="21" Text="{Binding Tree.CurrentSpeed}" Foreground="White" />
+                    <TextBlock Height="21" Text="{Binding Tree.CurrentBrains}" Foreground="White" />
+                    <TextBlock Height="21" Text="{Binding Tree.CurrentWeight}" Foreground="White" />
+                    <TextBlock Height="21" Text="{Binding Tree.CurrentCareMistakes}" Foreground="White" />
+                    <TextBlock Height="21" Text="{Binding Tree.CurrentHappiness}" Foreground="White" />
+                    <TextBlock Height="21" Text="{Binding Tree.CurrentDiscipline}" Foreground="White" />
+                    <TextBlock Height="21" Text="{Binding Tree.CurrentBattles}" Foreground="White" />
+                    <TextBlock Height="21" Text="{Binding Tree.CurrentTechniqueCount}" Foreground="White" />
+                    <TextBlock Height="21" />
+                </StackPanel>
+                <ItemsControl Grid.Column="2" ItemsSource="{Binding Evolutions}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="tree:CriteriaColumnViewModel">
+                            <Border Classes="criteria" Classes.winner="{Binding IsWinningEvolution}" Padding="2,0">
+                                <Border.Styles>
+                                    <Style Selector="Border.winner">
+                                        <Setter Property="Background" Value="#3F6B45" />
+                                    </Style>
+                                </Border.Styles>
+                                <StackPanel>
+                                <Image Height="40" Margin="0,0,0,4" Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding EvolutionScore}" Foreground="White" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding Hp}" Foreground="{Binding IsHpMet, Converter={x:Static c:Convert.Requirement}}" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding Mp}" Foreground="{Binding IsMpMet, Converter={x:Static c:Convert.Requirement}}" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding Off}" Foreground="{Binding IsOffMet, Converter={x:Static c:Convert.Requirement}}" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding Def}" Foreground="{Binding IsDefMet, Converter={x:Static c:Convert.Requirement}}" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding Speed}" Foreground="{Binding IsSpeedMet, Converter={x:Static c:Convert.Requirement}}" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding Brains}" Foreground="{Binding IsBrainsMet, Converter={x:Static c:Convert.Requirement}}" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding Weight}" Foreground="{Binding IsWeightMet, Converter={x:Static c:Convert.Requirement}}" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding CareMistakes}" Foreground="{Binding IsCareMistakesMet, Converter={x:Static c:Convert.Requirement}}" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding Happiness}" Foreground="{Binding IsHappinessMet, Converter={x:Static c:Convert.Requirement}}" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding Discipline}" Foreground="{Binding IsDisciplineMet, Converter={x:Static c:Convert.Requirement}}" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding Battles}" Foreground="{Binding IsBattlesMet, Converter={x:Static c:Convert.Requirement}}" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding TechniqueCount}" Foreground="{Binding IsTechniqueCountMet, Converter={x:Static c:Convert.Requirement}}" />
+                                <TextBlock Classes="small" Height="21" Text="{Binding Precursor}" Foreground="{Binding IsPrecursorMet, Converter={x:Static c:Convert.Requirement}}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+
+</UserControl>

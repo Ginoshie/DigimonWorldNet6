@@ -1,0 +1,26 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style Selector="ComboBox">
+        <Setter Property="FontFamily" Value="{StaticResource Dw1Font}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{StaticResource TextColor}" />
+        <Setter Property="Background" Value="{StaticResource BoxBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BlueEdge}" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MaxDropDownHeight" Value="330" />
+        <Setter Property="Margin" Value="2" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector="ComboBoxItem">
+        <Setter Property="FontFamily" Value="{StaticResource Dw1Font}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="MinHeight" Value="42" />
+    </Style>
+
+</Styles>

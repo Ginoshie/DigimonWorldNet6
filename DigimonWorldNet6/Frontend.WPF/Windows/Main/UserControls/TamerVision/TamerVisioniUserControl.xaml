@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:tamerVision="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.TamerVision"
+             xmlns:tamerVision="clr-namespace:DigimonWorld.Frontend.Common.TamerVision;assembly=Frontend.Common"
              xmlns:userControls="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.TamerVision.UserControls"
              xmlns:system="clr-namespace:System;assembly=System.Runtime"
              Height="565"

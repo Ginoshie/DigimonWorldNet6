@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Windows.Threading;
 using DigimonWorld.Evolution.Calculator.Core;
 using DigimonWorld.Frontend.Common.EvolutionTree;
@@ -40,6 +41,34 @@ public sealed class EvoTreeHelperViewModelTests
         Session.HistoricEvolutions.Clear();
         UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Original);
         SynchronizationContext.SetSynchronizationContext(_originalContext);
+    }
+
+    /// <summary>A new game is connected before the player has a partner.</summary>
+    [Test]
+    public void Tree_ShouldKeepItsDigimon_WhenThereIsNoPartnerYet()
+    {
+        // Arrange
+        FieldInfo name = typeof(UserDigimon).GetField("<DigimonName>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        object? original = name.GetValue(UserDigimon.Instance);
+        name.SetValue(UserDigimon.Instance, DigimonName.None);
+
+        try
+        {
+            // Act
+            UserDigimonEventHub.SignalProfileStatsSynchronized();
+            ProcessUiQueue();
+            UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Vice);
+            Action act = ProcessUiQueue;
+
+            // Assert
+            act.ShouldNotThrow();
+            _sut.CurrentDigimon.ShouldBe(DigimonName.Gabumon);
+            _sut.Nodes.ShouldNotBeEmpty();
+        }
+        finally
+        {
+            name.SetValue(UserDigimon.Instance, original);
+        }
     }
 
     [TestCase(GameVariant.Original)]

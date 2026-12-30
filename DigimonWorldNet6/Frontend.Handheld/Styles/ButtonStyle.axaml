@@ -1,0 +1,53 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style Selector="Button">
+        <Setter Property="Background" Value="{StaticResource ButtonBackground}" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Margin" Value="2" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Outer" BorderBrush="{StaticResource LightEdge}" BorderThickness="3,3,0,0" Background="{TemplateBinding Background}">
+                    <Border Name="Inner" BorderBrush="{StaticResource DarkEdge}" BorderThickness="0,0,3,3" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                    </Border>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="Button.selected /template/ Border#Outer, Button:pressed /template/ Border#Outer">
+        <Setter Property="BorderBrush" Value="{StaticResource DarkEdge}" />
+    </Style>
+
+    <Style Selector="Button.selected /template/ Border#Inner, Button:pressed /template/ Border#Inner">
+        <Setter Property="BorderBrush" Value="{StaticResource BlueEdge}" />
+    </Style>
+
+    <Style Selector="Button.selected TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource FrameColor}" />
+    </Style>
+
+    <Style Selector="Button:disabled">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+
+    <Style Selector="Button.plain">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+</Styles>

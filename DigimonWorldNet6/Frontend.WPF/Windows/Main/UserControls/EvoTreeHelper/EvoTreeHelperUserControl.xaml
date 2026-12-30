@@ -4,7 +4,7 @@
              xmlns:c="clr-namespace:DigimonWorld.Frontend.Common.Constants;assembly=Frontend.Common"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:evoTreeHelper="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper"
+             xmlns:evoTreeHelper="clr-namespace:DigimonWorld.Frontend.Common.EvolutionTree;assembly=Frontend.Common"
              xmlns:conversion="clr-namespace:DigimonWorld.Frontend.WPF.Conversion"
              xmlns:uc="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper.UserControls"
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
@@ -136,7 +136,6 @@
                                 <DataTemplate>
                                     <Button Width="{StaticResource NodeSize}" Height="{StaticResource NodeSize}"
                                             Style="{StaticResource SelectableStretchContentButtonStyle}"
-                                            Tag="{Binding IsSelected}"
                                             Focusable="False"
                                             ToolTipService.InitialShowDelay="{StaticResource DefaultTooltipDelay}"
                                             RenderOptions.BitmapScalingMode="HighQuality">

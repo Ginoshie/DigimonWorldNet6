@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.EvolutionCalculator;
 using System.Diagnostics;
 using System.Reflection;
 using System.Windows;

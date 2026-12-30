@@ -1,0 +1,48 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Setup.SetupView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:setup="using:DigimonWorld.Frontend.Handheld.Setup"
+             x:DataType="setup:SetupViewModel">
+
+    <Border Classes="cover">
+        <Border Classes="frame">
+            <DockPanel>
+                <UniformGrid DockPanel.Dock="Bottom" Rows="1">
+                    <Button Command="{Binding ShowHelpCommand}"><TextBlock Text="Set up by hand" /></Button>
+                    <Button Command="{Binding HideCommand}"><TextBlock Text="Close" /></Button>
+                </UniformGrid>
+                <ScrollViewer>
+                    <StackPanel Spacing="8" Margin="4">
+                        <TextBlock Classes="title" Text="Connect to RetroArch" />
+                        <ItemsControl ItemsSource="{Binding Steps}" IsEnabled="{Binding IsIdle}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="setup:SetupStep">
+                                    <Border Classes="box" Padding="8">
+                                        <StackPanel Spacing="8">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="Done" Foreground="#7ED957" IsVisible="{Binding IsDone}" />
+                                                <TextBlock Text="{Binding Title}" />
+                                            </DockPanel>
+                                            <TextBlock Classes="wrap" Text="{Binding Text}" IsVisible="{Binding IsOpen}" />
+                                            <Button Command="{Binding ActCommand}" IsVisible="{Binding IsOpen}"><TextBlock Text="{Binding ButtonText}" /></Button>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="wrap" IsVisible="{Binding IsReady}" Text="Everything is installed. Start Digimon World here, or in RetroArch with the core PCSX ReARMed. Load your save and the connection is made within a few seconds.&#10;&#10;No connection? Check in RetroArch that Network Commands is still on: open Settings, then Network." />
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsReady}">
+                            <TextBlock Text="{Binding GameName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="4,0" />
+                            <Button Grid.Column="1" Command="{Binding ChooseGameCommand}" IsEnabled="{Binding IsIdle}"><TextBlock Text="Choose ROM" /></Button>
+                        </Grid>
+                        <StackPanel IsVisible="{Binding IsReady}" IsEnabled="{Binding IsIdle}">
+                            <Button Command="{Binding StartCommand}" IsEnabled="{Binding HasGame}" MinHeight="52"><TextBlock Classes="title" Text="Start game" /></Button>
+                        </StackPanel>
+                        <TextBlock Classes="wrap" Classes.problem="{Binding HasProblem}" Text="{Binding Status}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Border>
+
+</UserControl>

@@ -1,4 +1,4 @@
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.Models;
+using DigimonWorld.Frontend.Common.CheatSheet;
 using NUnit.Framework;
 using Shared.Services.Events;
 using Shouldly;

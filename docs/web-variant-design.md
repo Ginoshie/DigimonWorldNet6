@@ -122,7 +122,7 @@ The button "Send e-mail" on `/about` opens it (`ContactForm.razor`). `functions/
 **In the code**
 
 - `wwwroot/_headers` makes Cloudflare send security headers with every file ([syntax](https://developers.cloudflare.com/pages/configuration/headers/)). The Content-Security-Policy only allows files of the site itself. Other sites cannot show the site in a frame or embed its images.
-- Blazor writes one inline script in `index.html` (the import map), which differs per build. `set-script-hash.sh` puts its hash in the policy after publishing. The CI workflow does this; a manual deploy without it gives a site that does not start.
+- Blazor writes one inline script in `index.html` (the import map), which differs per build. `set-script-hash.sh` puts its hash in the policy after publishing. "Website CD" does this; a manual deploy without it gives a site that does not start.
 - `dotnet run` does not send these headers. After a change that could be blocked, test a published build on a server that does.
 - `TamerStorage` repairs saved data that is out of range or damaged.
 - The workflows only have read access to the repo. The Cloudflare token is a repository secret and can only change Pages projects.
@@ -135,10 +135,9 @@ This cannot be solved in the code, because the traffic arrives at Cloudflare and
 
 | Workflow | Starts | Does |
 | --- | --- | --- |
-| `web-ci.yml` "Website CI" | By hand, or by "Website CD" | Tests the shared code and the website, publishes it, fills in the security policy, checks the files, and keeps the result for 7 days |
-| `web-release.yml` "Website CD" | By hand, from the Actions tab | Runs the CI workflow and puts that exact result online, with the server code of the same commit |
+| `web-release.yml` "Website CD" | By hand, from the Actions tab | Tests the shared code and the website, publishes it, fills in the security policy, checks the files, and puts the result online with the server code of the same commit |
 
-`release.yml` releases the desktop app only.
+There is no separate CI workflow. The desktop app (`release.yml`) and the Android app (`android-release.yml`) have their own.
 
 ## First release: steps for the owner
 
@@ -177,7 +176,7 @@ Be aware that the site shows Digimon art and guide links to everyone. The deskto
 | With `dotnet watch`, changed elements lose their style, or clicking them does nothing | Hot reload applied the change to a `.razor` file wrongly (seen with buttons in a `@foreach`, which lost all their attributes). Press Ctrl+R in the `dotnet watch` window and reload the page. |
 | The site stays on "Loading", the console mentions Content Security Policy | The hash of the import map is missing or wrong. Run `set-script-hash.sh` on the published `wwwroot`. |
 | After a release the site is still the old one | The service worker shows the stored version until the new one is downloaded and the visitor goes to another page. See Installing and offline use. |
-| The published site never works offline | `service-worker.js` is the one for development. The path in the `ServiceWorker` item of the `.csproj` must have a backslash, or the build silently skips it. `Website CI` checks this. |
+| The published site never works offline | `service-worker.js` is the one for development. The path in the `ServiceWorker` item of the `.csproj` must have a backslash, or the build silently skips it. `Website CD` checks this. |
 | Old files in the published folder | `dotnet publish` does not empty the output folder. Use a new one. |
 | A list does not change with the game version | Blazor skips a child component whose parameters did not change. That is why the version is a parameter of `TamerForm`, `DigimonSelect` and `HistoricEvolutionPicker`. |
 | Works in debug, fails when published | Trimming. Use the generated `TamerDataJsonContext` for JSON, no reflection. |

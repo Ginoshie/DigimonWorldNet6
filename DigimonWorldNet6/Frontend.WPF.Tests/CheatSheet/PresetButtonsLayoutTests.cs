@@ -1,9 +1,9 @@
+using DigimonWorld.Frontend.Common.CheatSheet;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using DigimonWorld.Frontend.WPF.Windows.Main;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet;
-using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.Models;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.CheatSheet.UserControls;
 using NUnit.Framework;
 using Shared.Services.Events;

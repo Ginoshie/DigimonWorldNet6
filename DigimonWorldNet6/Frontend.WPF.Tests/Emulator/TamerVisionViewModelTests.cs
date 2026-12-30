@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.TamerVision;
 using System.Globalization;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.TamerVision;
 using NUnit.Framework;

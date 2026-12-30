@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.Services;
 using System.Globalization;
 using DigimonWorld.Frontend.WPF.Conversion;
 using DigimonWorld.Frontend.WPF.Services;

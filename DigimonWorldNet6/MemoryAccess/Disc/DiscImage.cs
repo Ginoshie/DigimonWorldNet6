@@ -33,7 +33,7 @@ public sealed class DiscImage
     {
         _path = path;
 
-        using FileStream stream = Open();
+        using Stream stream = OpenFile(_path);
 
         // An image has only the data, or whole sectors as they are on the disc.
         (_sectorSize, _sectorHeaderSize) = new[] { (SECTOR_DATA_SIZE, 0), (RAW_SECTOR_SIZE, RAW_SECTOR_HEADER_SIZE) }
@@ -48,6 +48,9 @@ public sealed class DiscImage
         ReadFolder(stream, BitConverter.ToInt32(volume, ROOT_FOLDER_INDEX + ENTRY_SECTOR_INDEX), BitConverter.ToInt32(volume, ROOT_FOLDER_INDEX + ENTRY_SIZE_INDEX), []);
     }
 
+    /// <summary>Opens a file that can be read from any place. Android has files without a path.</summary>
+    public static Func<string, Stream> OpenFile { get; set; } = path => new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
     /// <param name="name">The name without its folder. The names on the disc of the game are unique.</param>
     public bool Contains(string name) => _files.ContainsKey(name);
 
@@ -58,14 +61,12 @@ public sealed class DiscImage
     public byte[] Read(string name)
     {
         (int sector, int size) = _files[name];
-        using FileStream stream = Open();
+        using Stream stream = OpenFile(_path);
 
         return ReadSectors(stream, sector, size);
     }
 
-    private FileStream Open() => new(_path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-
-    private static bool IsVolume(FileStream stream, int sectorSize, int sectorHeaderSize)
+    private static bool IsVolume(Stream stream, int sectorSize, int sectorHeaderSize)
     {
         byte[] name = new byte[5];
         stream.Position = (long)VOLUME_SECTOR * sectorSize + sectorHeaderSize + 1;
@@ -74,7 +75,7 @@ public sealed class DiscImage
     }
 
     /// <param name="folders">The sectors of the ones that are already read. In a damaged image a folder can be inside itself.</param>
-    private void ReadFolder(FileStream stream, int sector, int size, HashSet<int> folders)
+    private void ReadFolder(Stream stream, int sector, int size, HashSet<int> folders)
     {
         if (!folders.Add(sector))
         {
@@ -110,19 +111,35 @@ public sealed class DiscImage
         }
     }
 
-    private byte[] ReadSectors(FileStream stream, int sector, int size)
+    private byte[] ReadSectors(Stream stream, int sector, int size)
     {
         if (sector < 0 || size < 0 || (long)sector * _sectorSize + size > stream.Length)
         {
             throw new EndOfStreamException("The image does not have this part.");
         }
 
+        if (size == 0)
+        {
+            return [];
+        }
+
+        // All sectors at once, because many small reads are slow on Android.
+        int lastSector = (size - 1) / SECTOR_DATA_SIZE;
+        byte[] sectors = new byte[lastSector * _sectorSize + size - lastSector * SECTOR_DATA_SIZE];
+        stream.Position = (long)sector * _sectorSize + _sectorHeaderSize;
+        stream.ReadExactly(sectors);
+
+        if (_sectorSize == SECTOR_DATA_SIZE)
+        {
+            return sectors;
+        }
+
         byte[] data = new byte[size];
 
-        for (int position = 0; position < size; position += SECTOR_DATA_SIZE, sector++)
+        for (int i = 0; i <= lastSector; i++)
         {
-            stream.Position = (long)sector * _sectorSize + _sectorHeaderSize;
-            stream.ReadExactly(data, position, Math.Min(SECTOR_DATA_SIZE, size - position));
+            int position = i * SECTOR_DATA_SIZE;
+            sectors.AsSpan(i * _sectorSize, Math.Min(SECTOR_DATA_SIZE, size - position)).CopyTo(data.AsSpan(position));
         }
 
         return data;

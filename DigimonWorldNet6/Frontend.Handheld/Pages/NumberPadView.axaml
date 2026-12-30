@@ -1,0 +1,44 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Pages.NumberPadView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
+             xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             x:DataType="inputs:NumberPadViewModel">
+
+    <Border Classes="cover">
+        <Border Classes="frame" Width="480" VerticalAlignment="Center">
+            <Grid ColumnDefinitions="*,250">
+                <StackPanel Margin="4,4,12,4" Spacing="10">
+                    <TextBlock Classes="title" Text="{Binding Input.Label, FallbackValue=''}" />
+                    <Border Classes="box" Margin="0">
+                        <TextBlock Text="{Binding Text}" FontSize="24" Foreground="White" />
+                    </Border>
+                    <TextBlock Classes="wrap" Text="{Binding Input.Hint, FallbackValue=''}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <UniformGrid Columns="3">
+                        <Button MinHeight="54" Command="{Binding PressCommand}" CommandParameter="1"><TextBlock FontSize="22" Text="1" /></Button>
+                        <Button MinHeight="54" Command="{Binding PressCommand}" CommandParameter="2"><TextBlock FontSize="22" Text="2" /></Button>
+                        <Button MinHeight="54" Command="{Binding PressCommand}" CommandParameter="3"><TextBlock FontSize="22" Text="3" /></Button>
+                        <Button MinHeight="54" Command="{Binding PressCommand}" CommandParameter="4"><TextBlock FontSize="22" Text="4" /></Button>
+                        <Button MinHeight="54" Command="{Binding PressCommand}" CommandParameter="5"><TextBlock FontSize="22" Text="5" /></Button>
+                        <Button MinHeight="54" Command="{Binding PressCommand}" CommandParameter="6"><TextBlock FontSize="22" Text="6" /></Button>
+                        <Button MinHeight="54" Command="{Binding PressCommand}" CommandParameter="7"><TextBlock FontSize="22" Text="7" /></Button>
+                        <Button MinHeight="54" Command="{Binding PressCommand}" CommandParameter="8"><TextBlock FontSize="22" Text="8" /></Button>
+                        <Button MinHeight="54" Command="{Binding PressCommand}" CommandParameter="9"><TextBlock FontSize="22" Text="9" /></Button>
+                        <Button MinHeight="54" Command="{Binding PressCommand}" CommandParameter="minus" IsEnabled="{Binding AllowsNegative}"><TextBlock FontSize="22" Text="-" /></Button>
+                        <Button MinHeight="54" Command="{Binding PressCommand}" CommandParameter="0"><TextBlock FontSize="22" Text="0" /></Button>
+                        <Button MinHeight="54" Command="{Binding PressCommand}" CommandParameter="back"><TextBlock FontSize="22" Text="&#8592;" /></Button>
+                    </UniformGrid>
+                    <UniformGrid Columns="2">
+                        <Button MinHeight="50" Command="{Binding CancelCommand}"><TextBlock Text="Cancel" /></Button>
+                        <Button MinHeight="50" Command="{Binding SaveCommand}" IsEnabled="{Binding IsValid}"><TextBlock Text="Save" /></Button>
+                    </UniformGrid>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Border>
+
+</UserControl>

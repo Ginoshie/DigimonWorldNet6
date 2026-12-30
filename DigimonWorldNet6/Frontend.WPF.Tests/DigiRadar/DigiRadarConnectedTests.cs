@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.DigiRadar;
 using System.Reactive.Linq;
 using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;

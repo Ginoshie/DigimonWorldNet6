@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <LangVersion>default</LangVersion>
+        <RootNamespace>DigimonWorld.Frontend.Handheld</RootNamespace>
+        <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Frontend.Handheld.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia" Version="12.2.2" />
+        <PackageReference Include="Avalonia.Themes.Fluent2" Version="12.2.2" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Frontend.Common\Frontend.Common.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <AvaloniaResource Include="..\Frontend.Common\Fonts\*" Link="Fonts\%(Filename)%(Extension)" />
+        <AvaloniaResource Include="..\Frontend.Common\Images\Handheld\**" Link="Images\%(RecursiveDir)%(Filename)%(Extension)" />
+        <AvaloniaResource Include="..\Frontend.Common\Images\Icons\Digimon\**" Link="Images\Icons\Digimon\%(RecursiveDir)%(Filename)%(Extension)" />
+        <AvaloniaResource Include="..\Frontend.Common\Images\Icons\Items\ById\*" Link="Images\Icons\Items\ById\%(Filename)%(Extension)" />
+        <AvaloniaResource Include="..\Frontend.Common\Images\Icons\Map\*" Link="Images\Icons\Map\%(Filename)%(Extension)" />
+    </ItemGroup>
+
+</Project>

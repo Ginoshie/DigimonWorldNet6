@@ -4,7 +4,7 @@
              xmlns:validation="clr-namespace:DigimonWorld.Frontend.WPF.Validation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:evolutionCalculator="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator"
+             xmlns:evolutionCalculator="clr-namespace:DigimonWorld.Frontend.Common.EvolutionCalculator;assembly=Frontend.Common"
              xmlns:c="clr-namespace:DigimonWorld.Frontend.Common.Constants;assembly=Frontend.Common"
              xmlns:userControls="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator.UserControls"
              mc:Ignorable="d"

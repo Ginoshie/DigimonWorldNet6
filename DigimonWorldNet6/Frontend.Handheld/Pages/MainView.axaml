@@ -1,0 +1,43 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Pages.MainView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
+             xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             xmlns:setup="using:DigimonWorld.Frontend.Handheld.Setup"
+             x:DataType="pages:MainViewModel">
+
+    <controls:ScaledView>
+        <Panel Background="{StaticResource PageBackground}">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <Button Classes="plain" Background="#7A3B32" MinHeight="32" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}">
+                    <TextBlock Text="{Binding ConnectionText}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Button>
+                <ContentControl Grid.Row="1" Margin="6,4" Content="{Binding Page}" />
+                <ItemsControl Grid.Row="2" ItemsSource="{Binding Tabs}" Background="#1F272E">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="pages:PageTab">
+                            <Button Command="{Binding SelectCommand}" Classes.selected="{Binding IsSelected}" Padding="0,2" Margin="1">
+                                <StackPanel>
+                                    <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" Height="28" />
+                                    <TextBlock Classes="small" Text="{Binding Name}" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+            <pages:HistoricEvolutionsView IsVisible="{Binding HistoricEvolutionsAreShown}" />
+            <setup:SetupView DataContext="{Binding Setup}" IsVisible="{Binding IsShown, FallbackValue=False}" />
+            <pages:HelpView IsVisible="{Binding HelpIsShown}" />
+            <pages:NumberPadView DataContext="{Binding NumberPad}" IsVisible="{Binding IsShown}" />
+        </Panel>
+    </controls:ScaledView>
+
+</UserControl>

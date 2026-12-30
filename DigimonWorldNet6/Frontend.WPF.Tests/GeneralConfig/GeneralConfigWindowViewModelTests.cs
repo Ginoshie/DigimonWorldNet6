@@ -185,6 +185,32 @@ public sealed class GeneralConfigWindowViewModelTests
     }
 
     [Test]
+    public void StartPage_ShouldSelectExactlyOneOption_WhenChanged()
+    {
+        // Arrange
+        (ICommand Command, StartPage Page)[] options =
+        [
+            (_sut.SetStartPageDigiWikiCommand, StartPage.DigiWiki),
+            (_sut.SetStartPageTamerVisionCommand, StartPage.TamerVision),
+            (_sut.SetStartPageEvoTreeCommand, StartPage.EvoTree),
+            (_sut.SetStartPageDigiRadarCommand, StartPage.DigiRadar),
+            (_sut.SetStartPageCheatSheetCommand, StartPage.CheatSheet),
+            (_sut.SetStartPageEvolutionCalculatorCommand, StartPage.EvolutionCalculator)
+        ];
+
+        foreach ((ICommand command, StartPage page) in options)
+        {
+            // Act
+            command.Execute(null);
+
+            // Assert
+            _sut.SaveCommand.Execute(null);
+            UserConfigurationManager.GetConfiguration().GeneralConfig.StartPage.ShouldBe(page);
+            new[] { _sut.StartPageIsEvolutionCalculator, _sut.StartPageIsDigiWiki, _sut.StartPageIsTamerVision, _sut.StartPageIsEvoTree, _sut.StartPageIsDigiRadar, _sut.StartPageIsCheatSheet }.Count(isSelected => isSelected).ShouldBe(1);
+        }
+    }
+
+    [Test]
     public void ScreenOptions_ShouldEachChangeTheirOwnSetting_WhenHidden()
     {
         // Arrange

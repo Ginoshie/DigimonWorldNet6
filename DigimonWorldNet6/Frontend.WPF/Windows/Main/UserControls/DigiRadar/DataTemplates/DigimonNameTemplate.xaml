@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:digiRadar="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar">
+                    xmlns:digiRadar="clr-namespace:DigimonWorld.Frontend.Common.DigiRadar;assembly=Frontend.Common">
 
     <DataTemplate x:Key="DigimonNameTemplate" DataType="{x:Type digiRadar:DigimonRow}">
         <DockPanel>

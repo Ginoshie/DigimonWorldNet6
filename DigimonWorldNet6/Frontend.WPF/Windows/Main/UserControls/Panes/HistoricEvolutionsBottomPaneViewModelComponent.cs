@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.ViewModelComponents;
 using System;
 using System.Diagnostics;
 using System.Reactive.Disposables;
@@ -23,7 +24,8 @@ public class HistoricEvolutionsBottomPaneViewModelComponent : BottomPaneBaseView
 
     private readonly SynchronizationContext _uiSynchronizationContext;
 
-    public HistoricEvolutionsBottomPaneViewModelComponent() : base(true, PANE_HEIGHT, false)
+    /// <param name="isEnabled">Whether the start page uses the pane.</param>
+    public HistoricEvolutionsBottomPaneViewModelComponent(bool isEnabled = true) : base(isEnabled, PANE_HEIGHT, false)
     {
         _uiSynchronizationContext = SynchronizationContext.Current!;
 

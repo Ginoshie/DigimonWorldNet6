@@ -1,3 +1,4 @@
+using DigimonWorld.Frontend.Common.DigiRadar;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using DigimonWorld.Frontend.Common.Constants;
@@ -234,7 +235,7 @@ public sealed class DigiRadarViewModelTests
         _sut.OpenDisc(_disc.Path);
 
         // Assert
-        BitmapSource picture = _sut.Screens[1].Picture.ShouldNotBeNull();
+        BitmapSource picture = _sut.Screens[1].Picture.ShouldBeAssignableTo<BitmapSource>()!;
         (picture.PixelWidth, picture.PixelHeight).ShouldBe((256, 128));
         picture.IsFrozen.ShouldBeTrue();
     }
@@ -304,7 +305,7 @@ public sealed class DigiRadarViewModelTests
         _sut.OpenDisc(_disc.Path);
 
         // Assert: Goburimon is in the middle of the map, and walks to the right and then to the back.
-        Point place = new(_sut.DigimonMarkers[0].Left, _sut.DigimonMarkers[0].Top);
+        MapPoint place = new(_sut.DigimonMarkers[0].Left, _sut.DigimonMarkers[0].Top);
         place.X.ShouldBe(_sut.MapWidth / 2, 1);
         place.Y.ShouldBe(_sut.MapHeight / 2, 1);
         _sut.Movements.Count.ShouldBe(2);
@@ -316,7 +317,7 @@ public sealed class DigiRadarViewModelTests
         movement.Route[1].Y.ShouldBe(place.Y, 1);
         movement.Route[2].Y.ShouldBeLessThan(place.Y - 10);
         movement.Route[3].ShouldBe(movement.Route[1]);
-        new Rect(movement.ChargeArea[0], movement.ChargeArea[2]).Contains(place).ShouldBeTrue();
+        new Rect(ToPoint(movement.ChargeArea[0]), ToPoint(movement.ChargeArea[2])).Contains(ToPoint(place)).ShouldBeTrue();
 
         // Agumon walks in a circle around its place.
         DigimonMovement circle = _sut.Movements[1];
@@ -378,4 +379,6 @@ public sealed class DigiRadarViewModelTests
         UserConfigurationManager.ChangeDigiRadarConfig(change);
         UiThread.ProcessQueue();
     }
+
+    private static Point ToPoint(MapPoint point) => new(point.X, point.Y);
 }

@@ -55,6 +55,13 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
         SetSlideSpeedFastCommand = new CommandHandler(() => SlideSpeed = SlideSpeed.Fast);
         SetSlideSpeedInstantCommand = new CommandHandler(() => SlideSpeed = SlideSpeed.Instant);
 
+        SetStartPageEvolutionCalculatorCommand = new CommandHandler(() => StartPage = StartPage.EvolutionCalculator);
+        SetStartPageDigiWikiCommand = new CommandHandler(() => StartPage = StartPage.DigiWiki);
+        SetStartPageTamerVisionCommand = new CommandHandler(() => StartPage = StartPage.TamerVision);
+        SetStartPageEvoTreeCommand = new CommandHandler(() => StartPage = StartPage.EvoTree);
+        SetStartPageDigiRadarCommand = new CommandHandler(() => StartPage = StartPage.DigiRadar);
+        SetStartPageCheatSheetCommand = new CommandHandler(() => StartPage = StartPage.CheatSheet);
+
         SetNarratorModeSpeechCommand = new CommandHandler(() => SetNarratorMode(NarratorMode.Speech));
         SetNarratorModeInstantCommand = new CommandHandler(() => SetNarratorMode(NarratorMode.Instant));
 
@@ -160,6 +167,29 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     public bool SlideSpeedIsMedium => SlideSpeed == SlideSpeed.Medium;
     public bool SlideSpeedIsFast => SlideSpeed == SlideSpeed.Fast;
     public bool SlideSpeedIsInstant => SlideSpeed == SlideSpeed.Instant;
+
+    private StartPage StartPage
+    {
+        get;
+        set
+        {
+            SetField(ref field, value);
+
+            OnPropertyChanged(nameof(StartPageIsEvolutionCalculator));
+            OnPropertyChanged(nameof(StartPageIsDigiWiki));
+            OnPropertyChanged(nameof(StartPageIsTamerVision));
+            OnPropertyChanged(nameof(StartPageIsEvoTree));
+            OnPropertyChanged(nameof(StartPageIsDigiRadar));
+            OnPropertyChanged(nameof(StartPageIsCheatSheet));
+        }
+    }
+
+    public bool StartPageIsEvolutionCalculator => StartPage == StartPage.EvolutionCalculator;
+    public bool StartPageIsDigiWiki => StartPage == StartPage.DigiWiki;
+    public bool StartPageIsTamerVision => StartPage == StartPage.TamerVision;
+    public bool StartPageIsEvoTree => StartPage == StartPage.EvoTree;
+    public bool StartPageIsDigiRadar => StartPage == StartPage.DigiRadar;
+    public bool StartPageIsCheatSheet => StartPage == StartPage.CheatSheet;
 
     #endregion
 
@@ -337,6 +367,12 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     public ICommand SetSlideSpeedMediumCommand { get; }
     public ICommand SetSlideSpeedFastCommand { get; }
     public ICommand SetSlideSpeedInstantCommand { get; }
+    public ICommand SetStartPageEvolutionCalculatorCommand { get; }
+    public ICommand SetStartPageDigiWikiCommand { get; }
+    public ICommand SetStartPageTamerVisionCommand { get; }
+    public ICommand SetStartPageEvoTreeCommand { get; }
+    public ICommand SetStartPageDigiRadarCommand { get; }
+    public ICommand SetStartPageCheatSheetCommand { get; }
     public ICommand SetNarratorModeSpeechCommand { get; }
     public ICommand SetNarratorModeInstantCommand { get; }
     public ICommand SetMuteOnCommand { get; }
@@ -448,6 +484,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     private void LoadConfig()
     {
         SlideSpeed = UserConfigurationManager.GeneralConfig.SlideSpeed;
+        StartPage = UserConfigurationManager.GeneralConfig.StartPage;
 
         MusicPlayerConfig musicPlayerConfig = UserConfigurationManager.MusicPlayerConfig;
         Volume = musicPlayerConfig.Volume;
@@ -471,6 +508,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     private void SaveConfiguration()
     {
         UserConfigurationManager.GeneralConfig.SlideSpeed = SlideSpeed;
+        UserConfigurationManager.GeneralConfig.StartPage = StartPage;
 
         SaveMusicPlayerConfiguration();
 

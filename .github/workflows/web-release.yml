@@ -1,6 +1,6 @@
 name: Website CD
 
-# Start it by hand from the Actions tab. It puts the current state of the chosen branch online. The desktop app has its own release workflow.
+# Start it by hand from the Actions tab. It tests and builds the website, and puts the current state of the chosen branch online. The other apps have their own release workflows.
 on:
   workflow_dispatch:
 
@@ -10,41 +10,66 @@ permissions:
 concurrency: web-release
 
 jobs:
-  build:
-    uses: ./.github/workflows/web-ci.yml
-
-  deploy:
-    needs: build
+  release:
+    # Linux, like the web server: it notices a wrong upper or lower case in a file name.
     runs-on: ubuntu-latest
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - name: Check the Cloudflare secrets are there
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::error::Add the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. See 'First release' in docs/web-variant-design.md."
             exit 1
           fi
 
-      # For the server code. Wrangler looks for the folder "functions" where it runs.
       - uses: actions/checkout@v7
-        with:
-          sparse-checkout: DigimonWorldNet6/Frontend.Web/functions
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/setup-dotnet@v6
         with:
-          name: website
-          path: website
+          dotnet-version: 10.0.x
+
+      - name: Test
+        working-directory: DigimonWorldNet6
+        run: |
+          for project in Shared.Tests Evolution.Calculator.Tests Frontend.Common.Tests Frontend.Web.Tests; do
+            dotnet test "$project/$project.csproj"
+          done
+
+      - name: Publish
+        run: dotnet publish DigimonWorldNet6/Frontend.Web/Frontend.Web.csproj -c Release -o publish
+
+      # The security policy only allows the one inline script Blazor writes in index.html, by its hash. Without it the site does not start.
+      - name: Put the script hash in the security policy
+        run: bash DigimonWorldNet6/Frontend.Web/set-script-hash.sh publish/wwwroot
+
+      # One file of every group that is copied from Frontend.Common. A wrong path gives no build error.
+      - name: Check the published files
+        working-directory: publish/wwwroot
+        run: |
+          for file in index.html _headers robots.txt manifest.webmanifest service-worker.js service-worker-assets.js js/captcha.js js/drag.js js/focus.js js/offline.js js/scroll.js js/start.js Images/Web/AppIcons/icon-512.png css/app.css Fonts/DW1_US_Regular.ttf Images/Misc/app-icon.jpg \
+            Images/Icons/Digimon/agumon-icon.png Images/Icons/Items/Food/steak.png Images/Web/Digimon/MetalEtemon.webp Images/Icons/Labels/weight-label.png \
+            Images/Icons/Menu/menu.jpg Images/Web/Menu/calculator.png Images/Web/Menu/tamer.png Images/Wiki/AgeTopic/profile-section-screen.jpg Images/Wiki/PoopTopic/port.potty-shop.png; do
+            test -f "$file" || { echo "::error::Missing $file"; exit 1; }
+          done
+          # Without this line it is the worker for development, which does nothing.
+          grep -q "Manifest version" service-worker.js || { echo "::error::service-worker.js is not the published one"; exit 1; }
 
       # Only the first release makes it. The dashboard of Cloudflare hides how to make a Pages project without Git.
       - name: Create the Cloudflare project when it is not there
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if ! npx --yes wrangler@4 pages project list --json | grep -q '"dw1tool"'; then
             npx --yes wrangler@4 pages project create dw1tool --production-branch=main
           fi
 
-      # "main" is the production branch of the Cloudflare project. Any other name gives a preview at another address.
+      # Wrangler looks for the server code in the folder "functions" where it runs. "main" is the production branch of the Cloudflare project. Any other name gives a preview at another address.
       - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: DigimonWorldNet6/Frontend.Web
-        run: npx --yes wrangler@4 pages deploy "$GITHUB_WORKSPACE/website" --project-name=dw1tool --branch=main --commit-hash="$GITHUB_SHA"
+        run: npx --yes wrangler@4 pages deploy "$GITHUB_WORKSPACE/publish/wwwroot" --project-name=dw1tool --branch=main --commit-hash="$GITHUB_SHA"

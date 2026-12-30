@@ -1,0 +1,51 @@
+<Application x:Class="DigimonWorld.Frontend.Handheld.App"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             xmlns:tamerVision="using:DigimonWorld.Frontend.Common.TamerVision"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <FontFamily x:Key="Dw1Font">avares://Frontend.Handheld/Fonts/DW1_US_Regular.ttf#DW1 US</FontFamily>
+        <SolidColorBrush x:Key="PageBackground" Color="#2E3841" />
+        <SolidColorBrush x:Key="BoxBackground" Color="#354A5B" />
+        <SolidColorBrush x:Key="ButtonBackground" Color="#575C60" />
+        <SolidColorBrush x:Key="FrameColor" Color="#90D9FA" />
+        <SolidColorBrush x:Key="TextColor" Color="#D6D6D8" />
+        <SolidColorBrush x:Key="TitleColor" Color="#D4D604" />
+        <SolidColorBrush x:Key="DarkEdge" Color="#060100" />
+        <SolidColorBrush x:Key="LightEdge" Color="#B0B0B0" />
+        <SolidColorBrush x:Key="BlueEdge" Color="#6789A5" />
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Frontend.Handheld/Styles/TextStyle.axaml" />
+        <StyleInclude Source="avares://Frontend.Handheld/Styles/ButtonStyle.axaml" />
+        <StyleInclude Source="avares://Frontend.Handheld/Styles/ComboBoxStyle.axaml" />
+        <StyleInclude Source="avares://Frontend.Handheld/Styles/BoxStyle.axaml" />
+        <StyleInclude Source="avares://Frontend.Handheld/Styles/MapStyle.axaml" />
+    </Application.Styles>
+
+    <Application.DataTemplates>
+        <DataTemplate DataType="tamerVision:TamerVisionViewModel">
+            <pages:TamerVisionView />
+        </DataTemplate>
+        <DataTemplate DataType="pages:CalculatorPageViewModel">
+            <pages:CalculatorView />
+        </DataTemplate>
+        <DataTemplate DataType="pages:EvoTreePageViewModel">
+            <pages:EvoTreeView />
+        </DataTemplate>
+        <DataTemplate DataType="pages:DigiRadarPageViewModel">
+            <pages:DigiRadarView />
+        </DataTemplate>
+        <DataTemplate DataType="pages:CheatSheetPageViewModel">
+            <pages:CheatSheetView />
+        </DataTemplate>
+        <DataTemplate DataType="pages:SettingsViewModel">
+            <pages:SettingsView />
+        </DataTemplate>
+    </Application.DataTemplates>
+
+</Application>
