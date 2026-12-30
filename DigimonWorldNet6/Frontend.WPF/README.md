@@ -25,8 +25,6 @@ Also available: [Android app](https://github.com/Ginoshie/DW1Tool-Android) · [W
 <a href="#feedback"><img src="../../docs/readme/theme-nav-feedback.png" alt="Feedback" /></a>&nbsp;&nbsp;
 <a href="#license"><img src="../../docs/readme/theme-nav-license.png" alt="License" /></a>
 
-</div>
-
 <br /><br /><a name="installation"></a>
 
 <h3 align="center"><a name="image-theme-head-installation"><img src="../../docs/readme/theme-head-installation.png" alt="Installation" /></a></h3>
@@ -49,9 +47,11 @@ The app looks for updates when it starts. A button appears at the top when there
 
 <h3 align="center"><a name="image-theme-head-uninstallation"><img src="../../docs/readme/theme-head-uninstallation.png" alt="Uninstallation" /></a></h3>
 
-1. Open **Installed apps** in the Windows settings.
-2. Search for **DW1 Tool**.
-3. Click the three dots next to it and choose **Uninstall**.
+**1.** Open **Installed apps** in the Windows settings.
+
+**2.** Search for **DW1 Tool**.
+
+**3.** Click the three dots next to it and choose **Uninstall**.
 
 <br /><br /><a name="features"></a>
 
@@ -152,9 +152,11 @@ Listen to the music of the game, in order, shuffled or one song on repeat.
 
 The app can read the game while you play it in the [DuckStation](https://github.com/stenzek/duckstation) emulator.
 
-1. Start DuckStation and load your save in Digimon World.
-2. The light at the top of the app turns green when the link works, or yellow if you chose the manual sync mode.
-3. Does it stay red? Click the ⚙ button, go to **Emulator link** and select your emulator.
+**1.** Start DuckStation and load your save in Digimon World.
+
+**2.** The light at the top of the app turns green when the link works, or yellow if you chose the manual sync mode.
+
+**3.** Does it stay red? Click the ⚙ button, go to **EMULATOR LINK** and select your emulator.
 
 While the emulator is linked, the clock at the top of the app shows the time in the game.
 
@@ -181,13 +183,12 @@ Do you have an idea or a suggestion? Post it in the [ideas discussion](https://g
 
 © 2026 Ginoshie. All rights reserved.
 
-This project is licensed for **non-commercial use only**. You may use the application, but you may not:
-- Use it commercially
-- Modify or reuse the source code
-- Redistribute it
+This project is licensed for **non-commercial use only**. You may use the application, but you may not use it commercially, modify or reuse the source code, or redistribute it.
 
 See the [LICENSE](../../LICENSE) file for the full terms.
 
 <br />
 
 <p align="center"><a href="#readme-top"><img src="../../docs/readme/theme-back-to-top.png" alt="Back to top" /></a></p>
+
+</div>

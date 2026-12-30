@@ -21,8 +21,6 @@ Also available: [Windows app](../Frontend.WPF/README.md) · [Android app](https:
 <a href="#feedback"><img src="../../docs/readme/theme-nav-feedback.png" alt="Feedback" /></a>&nbsp;&nbsp;
 <a href="#license"><img src="../../docs/readme/theme-nav-license.png" alt="License" /></a>
 
-</div>
-
 <br /><br /><a name="installation"></a>
 
 <h3 align="center"><a name="image-theme-head-installation"><img src="../../docs/readme/theme-head-installation.png" alt="Installation" /></a></h3>
@@ -31,9 +29,9 @@ You don't have to install anything: open [**dw1tool.pages.dev**](https://dw1tool
 
 If you like, you can install the website as an app. It then has its own icon and also works without internet.
 
-- **Windows:** open the website in Edge or Chrome and click the install icon in the address bar.
-- **Android:** open the website in Chrome, open the menu and choose **Add to home screen** or **Install app**.
-- **iPhone and iPad:** open the website in Safari, tap the share button and choose **Add to Home Screen**.
+**Windows:** open the website in Edge or Chrome and click the install icon in the address bar.<br />
+**Android:** open the website in Chrome, open the menu and choose **Add to home screen** or **Install app**.<br />
+**iPhone and iPad:** open the website in Safari, tap the share button and choose **Add to Home Screen**.
 
 The website can't read your game. For that you need the [Windows app](../Frontend.WPF/README.md) or the [Android app](https://github.com/Ginoshie/DW1Tool-Android).
 
@@ -77,13 +75,12 @@ Do you have an idea or a suggestion? Post it in the [ideas discussion](https://g
 
 © 2026 Ginoshie. All rights reserved.
 
-This project is licensed for **non-commercial use only**. You may use the application, but you may not:
-- Use it commercially
-- Modify or reuse the source code
-- Redistribute it
+This project is licensed for **non-commercial use only**. You may use the application, but you may not use it commercially, modify or reuse the source code, or redistribute it.
 
 See the [LICENSE](../../LICENSE) file for the full terms.
 
 <br />
 
 <p align="center"><a href="#readme-top"><img src="../../docs/readme/theme-back-to-top.png" alt="Back to top" /></a></p>
+
+</div>
