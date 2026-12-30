@@ -43,8 +43,7 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             $exists = $true
           }
-          # The Android app has releases of its own.
-          $latest = gh release list --repo $repo --exclude-drafts --limit 100 --json tagName --jq '[.[].tagName | select(startswith("android-") | not)][0]'
+          $latest = gh release list --repo $repo --exclude-drafts --limit 1 --json tagName --jq ".[0].tagName"
           $global:LASTEXITCODE = 0
 
           if (-not $overwrite) {

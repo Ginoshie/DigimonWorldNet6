@@ -8,9 +8,9 @@ Write the notes for the release in `RELEASE_NOTES.md` (first line `# <version>`,
 
 ## Android app
 
-The Android app has its own version and its own releases. Set `ApplicationDisplayVersion` in `Frontend.Android/Frontend.Android.csproj`, write `Frontend.Android/RELEASE_NOTES.md` (first line `# <version>`), push, and start the workflow "Android CD" by hand (or `gh workflow run android-release.yml`). It runs the tests and builds and signs the APK at the same time, and when both succeed it publishes the release `DW1 Tool for Android <version>` with the tag `android-<version>` and the file `DW1Tool-Android.apk`. "Overwrite" replaces the release of the same version.
+The Android app has its own version, and its releases are in a repository of their own, [DW1Tool-Android](https://github.com/Ginoshie/DW1Tool-Android), because GitHub has only one list of releases per repository. The code stays here. That repository only has a short README and the workflow "Android CD", which builds the main branch of this one.
 
-These releases are never the "latest" one, because the download links of the desktop app use that. The desktop app looks for its updates in the newest 10 releases, so do not make 10 Android releases in a row without one of the desktop app.
+Set `ApplicationDisplayVersion` in `Frontend.Android/Frontend.Android.csproj`, write `Frontend.Android/RELEASE_NOTES.md` (first line `# <version>`), push, and start the workflow by hand (or `gh workflow run release.yml --repo Ginoshie/DW1Tool-Android`). It runs the tests and builds and signs the APK at the same time, and when both succeed it publishes the release `DW1 Tool for Android <version>` with the tag `<version>` and the file `DW1Tool-Android.apk`. "Overwrite" replaces the release of the same version.
 
 ### Signing key (only once)
 
@@ -22,16 +22,16 @@ Make the key. It asks for a password:
 & "C:\Program Files\Android\openjdk\jdk-21.0.13.1\bin\keytool.exe" -genkeypair -keystore "$HOME\dw1tool.keystore" -alias dw1tool -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=DW1 Tool"
 ```
 
-Put the key in the repository secrets:
+Put the key in the secrets of the repository with the releases:
 
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\dw1tool.keystore")) | gh secret set ANDROID_KEYSTORE --repo Ginoshie/DigimonWorldNet6
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\dw1tool.keystore")) | gh secret set ANDROID_KEYSTORE --repo Ginoshie/DW1Tool-Android
 ```
 
 And the password, which it asks for:
 
 ```powershell
-gh secret set ANDROID_KEYSTORE_PASSWORD --repo Ginoshie/DigimonWorldNet6
+gh secret set ANDROID_KEYSTORE_PASSWORD --repo Ginoshie/DW1Tool-Android
 ```
 
 ## Manual

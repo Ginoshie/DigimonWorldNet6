@@ -12,7 +12,7 @@
 
 <a name="image-platform"><img src="https://img.shields.io/badge/platform-Android-4A9FC5?style=flat-square&labelColor=2E3841" alt="Platform: Android" /></a>
 
-<a href="https://github.com/Ginoshie/DigimonWorldNet6/releases?q=android&expanded=true"><img src="../../docs/readme/theme-button-app.png" alt="Download the app" /></a>
+<a href="https://github.com/Ginoshie/DW1Tool-Android/releases/latest/download/DW1Tool-Android.apk"><img src="../../docs/readme/theme-button-app.png" alt="Download the app" /></a>
 
 Also available: [Windows app](../Frontend.WPF/README.md) · [Website](../Frontend.Web/README.md) · [All versions](../../README.md)
 
@@ -34,7 +34,7 @@ You need:
 - A handheld with two screens and Android 11 or newer. The app is made for the AYN Thor.
 - Your own ROM of Digimon World: the US version, with or without the Vice mod (2.1 or newer). The European and Japanese versions do not work.
 
-**1.** Open the [release page](https://github.com/Ginoshie/DigimonWorldNet6/releases?q=android&expanded=true) on your handheld and download **DW1Tool-Android.apk** from the newest version.
+**1.** Download [**DW1Tool-Android.apk**](https://github.com/Ginoshie/DW1Tool-Android/releases/latest/download/DW1Tool-Android.apk) on your handheld. Older versions are on the [release page](https://github.com/Ginoshie/DW1Tool-Android/releases).
 
 **2.** Open the file. Android may ask if your browser can install apps. Allow this and choose **Install**.
 

@@ -137,7 +137,7 @@ This cannot be solved in the code, because the traffic arrives at Cloudflare and
 | --- | --- | --- |
 | `web-release.yml` "Website CD" | By hand, from the Actions tab | Tests the shared code and the website, publishes it, fills in the security policy, checks the files, and puts the result online with the server code of the same commit |
 
-There is no separate CI workflow. The desktop app (`release.yml`) and the Android app (`android-release.yml`) have their own.
+There is no separate CI workflow. The desktop app (`release.yml`) and the Android app (in the repository `DW1Tool-Android`) have their own.
 
 ## First release: steps for the owner
 
