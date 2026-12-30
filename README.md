@@ -14,14 +14,16 @@
 
 Choose your version to read more and to get it:
 
-<a href="DigimonWorldNet6/Frontend.WPF/README.md"><img src="docs/readme/theme-button-windows.png" alt="Windows app" width="32%" /></a>
-<a href="DigimonWorldNet6/Frontend.Android/README.md"><img src="docs/readme/theme-button-android.png" alt="Android app" width="32%" /></a>
-<a href="DigimonWorldNet6/Frontend.Web/README.md"><img src="docs/readme/theme-button-web.png" alt="Website" width="32%" /></a>
+<a href="DigimonWorldNet6/Frontend.WPF/README.md"><img src="docs/readme/theme-button-windows.png" alt="Windows app" width="210" /></a>
+<a href="DigimonWorldNet6/Frontend.Android/README.md"><img src="docs/readme/theme-button-android.png" alt="Android app" width="210" /></a>
+<a href="DigimonWorldNet6/Frontend.Web/README.md"><img src="docs/readme/theme-button-web.png" alt="Website" width="210" /></a>
 
-| | [Windows app](DigimonWorldNet6/Frontend.WPF/README.md) | [Android app](DigimonWorldNet6/Frontend.Android/README.md) | [Website](DigimonWorldNet6/Frontend.Web/README.md) |
+**Windows app:** for your PC, reads your game in DuckStation.<br />
+**Android app:** for handhelds with two screens, like the AYN Thor. Reads your game in RetroArch.<br />
+**Website:** for any device with a browser, without a link to your game.
+
+| Feature | [PC](DigimonWorldNet6/Frontend.WPF/README.md) | [Android](DigimonWorldNet6/Frontend.Android/README.md) | [Web](DigimonWorldNet6/Frontend.Web/README.md) |
 |---|:---:|:---:|:---:|
-| **Made for** | Windows PC | Handhelds with two screens, like the AYN Thor | Any device with a browser |
-| **Reads your game in** | DuckStation | RetroArch | ❌ |
 | Evolution Calculator | ✅ | ✅ | ✅ |
 | Evo Tree Helper | ✅ | ✅ | ✅ |
 | Tamer Vision | ✅ | ✅ | ❌ |

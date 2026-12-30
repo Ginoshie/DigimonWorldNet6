@@ -58,14 +58,14 @@ The app looks for updates when it starts. A button appears at the top when there
 <h3 align="center"><a name="image-theme-head-features"><img src="../../docs/readme/theme-head-features.png" alt="Features" /></a></h3>
 
 <p align="center">
-<a href="#evolution-calculator"><img src="../../docs/readme/theme-tile-evolution-calculator.png" alt="Evolution Calculator: see which Digimon yours will evolve into. Emulator optional." width="32%" /></a>
-<a href="#evo-tree-helper"><img src="../../docs/readme/theme-tile-evo-tree-helper.png" alt="Evo Tree Helper: see every evolution and what it still needs. Needs the emulator." width="32%" /></a>
-<a href="#tamer-vision"><img src="../../docs/readme/theme-tile-tamer-vision.png" alt="Tamer Vision: see hidden stats and timers live. Needs the emulator." width="32%" /></a>
-<a href="#digi-radar"><img src="../../docs/readme/theme-tile-digi-radar.png" alt="Digi-Radar: see the items and Digimon on every screen. Emulator optional." width="32%" /></a>
-<a href="#cheat-sheet"><img src="../../docs/readme/theme-tile-cheat-sheet.png" alt="Cheat Sheet: change and lock values in the running game. Needs the emulator." width="32%" /></a>
-<a href="#digi-wiki"><img src="../../docs/readme/theme-tile-digi-wiki.png" alt="Digi-Wiki: read how the game's mechanics work. No emulator needed." width="32%" /></a>
-<a href="#giromons-jukebox"><img src="../../docs/readme/theme-tile-giromons-jukebox.png" alt="Giromon's Jukebox: listen to the music of the game. No emulator needed." width="32%" /></a>
-<a href="#emulator-link"><img src="../../docs/readme/theme-tile-emulator-link.png" alt="Emulator link: let the app read your game while you play. Needs the emulator." width="32%" /></a>
+<a href="#evolution-calculator"><img src="../../docs/readme/theme-tile-evolution-calculator.png" alt="Evolution Calculator: see which Digimon yours will evolve into. Emulator optional." width="266" /></a>
+<a href="#evo-tree-helper"><img src="../../docs/readme/theme-tile-evo-tree-helper.png" alt="Evo Tree Helper: see every evolution and what it still needs. Needs the emulator." width="266" /></a>
+<a href="#tamer-vision"><img src="../../docs/readme/theme-tile-tamer-vision.png" alt="Tamer Vision: see hidden stats and timers live. Needs the emulator." width="266" /></a>
+<a href="#digi-radar"><img src="../../docs/readme/theme-tile-digi-radar.png" alt="Digi-Radar: see the items and Digimon on every screen. Emulator optional." width="266" /></a>
+<a href="#cheat-sheet"><img src="../../docs/readme/theme-tile-cheat-sheet.png" alt="Cheat Sheet: change and lock values in the running game. Needs the emulator." width="266" /></a>
+<a href="#digi-wiki"><img src="../../docs/readme/theme-tile-digi-wiki.png" alt="Digi-Wiki: read how the game's mechanics work. No emulator needed." width="266" /></a>
+<a href="#giromons-jukebox"><img src="../../docs/readme/theme-tile-giromons-jukebox.png" alt="Giromon's Jukebox: listen to the music of the game. No emulator needed." width="266" /></a>
+<a href="#emulator-link"><img src="../../docs/readme/theme-tile-emulator-link.png" alt="Emulator link: let the app read your game while you play. Needs the emulator." width="266" /></a>
 </p>
 
 <br /><a name="evolution-calculator"></a>

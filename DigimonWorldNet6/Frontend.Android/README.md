@@ -71,11 +71,11 @@ Hold the icon of **DW1 Tool** and choose **Uninstall**. RetroArch, your saves an
 <h3 align="center"><a name="image-theme-head-features"><img src="../../docs/readme/theme-head-features.png" alt="Features" /></a></h3>
 
 <p align="center">
-<a href="#tamer-vision"><img src="../../docs/readme/theme-tile-tamer-vision.png" alt="Tamer Vision" width="32%" /></a>
-<a href="#digi-radar"><img src="../../docs/readme/theme-tile-digi-radar.png" alt="Digi-Radar" width="32%" /></a>
-<a href="#evo-tree-helper"><img src="../../docs/readme/theme-tile-evo-tree-helper.png" alt="Evo Tree Helper" width="32%" /></a>
-<a href="#evolution-calculator"><img src="../../docs/readme/theme-tile-evolution-calculator.png" alt="Evolution Calculator" width="32%" /></a>
-<a href="#cheat-sheet"><img src="../../docs/readme/theme-tile-cheat-sheet.png" alt="Cheat Sheet" width="32%" /></a>
+<a href="#tamer-vision"><img src="../../docs/readme/theme-tile-tamer-vision.png" alt="Tamer Vision" width="266" /></a>
+<a href="#digi-radar"><img src="../../docs/readme/theme-tile-digi-radar.png" alt="Digi-Radar" width="266" /></a>
+<a href="#evo-tree-helper"><img src="../../docs/readme/theme-tile-evo-tree-helper.png" alt="Evo Tree Helper" width="266" /></a>
+<a href="#evolution-calculator"><img src="../../docs/readme/theme-tile-evolution-calculator.png" alt="Evolution Calculator" width="266" /></a>
+<a href="#cheat-sheet"><img src="../../docs/readme/theme-tile-cheat-sheet.png" alt="Cheat Sheet" width="266" /></a>
 </p>
 
 <br /><a name="tamer-vision"></a>
@@ -97,8 +97,8 @@ A live map of the screen you are on, with the items, recruits, residents and ene
 The Digi-Radar reads this from your ROM: a BIN, IMG or ISO file. A CHD file does not work here.
 
 <p align="center">
-<a name="image-android-digi-radar"><img src="../../docs/readme/android-digi-radar.png" alt="The Digi-Radar shows the player and the Digimon in File City" width="48%" /></a>
-<a name="image-android-digi-map"><img src="../../docs/readme/android-digi-map.png" alt="The Digi-Map shows all screens of File City" width="48%" /></a>
+<a name="image-android-digi-radar"><img src="../../docs/readme/android-digi-radar.png" alt="The Digi-Radar shows the player and the Digimon in File City" width="320" /></a>
+<a name="image-android-digi-map"><img src="../../docs/readme/android-digi-map.png" alt="The Digi-Map shows all screens of File City" width="320" /></a>
 </p>
 
 <p align="center"><a href="#features"><img src="../../docs/readme/theme-back.png" alt="Back to features" /></a></p>
