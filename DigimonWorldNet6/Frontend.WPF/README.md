@@ -18,12 +18,11 @@
 
 Also available: [Android app](https://github.com/Ginoshie/DW1Tool-Android) · [Website](../Frontend.Web/README.md) · [All versions](../../README.md)
 
-<a href="#installation"><img src="../../docs/readme/theme-nav-installation.png" alt="Installation" /></a>&nbsp;&nbsp;
-<a href="#uninstallation"><img src="../../docs/readme/theme-nav-uninstallation.png" alt="Uninstallation" /></a>&nbsp;&nbsp;
-<a href="#features"><img src="../../docs/readme/theme-nav-features.png" alt="Features" /></a>
-
-<a href="#feedback"><img src="../../docs/readme/theme-nav-feedback.png" alt="Feedback" /></a>&nbsp;&nbsp;
-<a href="#license"><img src="../../docs/readme/theme-nav-license.png" alt="License" /></a>
+<a href="#installation"><img src="../../docs/readme/theme-nav-installation.png" alt="Installation" width="190" /></a>
+<a href="#uninstallation"><img src="../../docs/readme/theme-nav-uninstallation.png" alt="Uninstallation" width="190" /></a>
+<a href="#features"><img src="../../docs/readme/theme-nav-features.png" alt="Features" width="190" /></a><br />
+<a href="#feedback"><img src="../../docs/readme/theme-nav-feedback.png" alt="Feedback" width="190" /></a>
+<a href="#license"><img src="../../docs/readme/theme-nav-license.png" alt="License" width="190" /></a>
 
 <br /><br /><a name="installation"></a>
 

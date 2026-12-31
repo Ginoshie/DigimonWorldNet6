@@ -34,8 +34,8 @@ Choose your version to read more and to get it:
 
 <br />
 
-<a href="#feedback"><img src="docs/readme/theme-nav-feedback.png" alt="Feedback" /></a>&nbsp;&nbsp;
-<a href="#license"><img src="docs/readme/theme-nav-license.png" alt="License" /></a>
+<a href="#feedback"><img src="docs/readme/theme-nav-feedback.png" alt="Feedback" width="190" /></a>
+<a href="#license"><img src="docs/readme/theme-nav-license.png" alt="License" width="190" /></a>
 
 <br /><br /><a name="feedback"></a>
 
