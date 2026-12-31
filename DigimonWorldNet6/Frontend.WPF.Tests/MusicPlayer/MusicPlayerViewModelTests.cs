@@ -1,3 +1,4 @@
+using System.Reflection;
 using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.WPF.Windows.MusicPlayer;
 using NUnit.Framework;
@@ -107,7 +108,11 @@ public sealed class MusicPlayerViewModelTests
     [Test]
     public void SongLength_ShouldBeShownAsMinutesAndSeconds_WhenAnotherSongStarts()
     {
-        // Arrange
+        // Arrange: start at the first song, because most of the others are as long as the next one.
+        List<string> songs = (List<string>)typeof(Player).GetField("_activePlaylist", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+        typeof(Player).GetField("_currentTrackIndex", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null, songs.Count - 1);
+        Player.SetShuffleMode(ShuffleMode.Chronological);
+        _sut.NextSongCommand.Execute(null);
         double first = _sut.SongLength;
 
         // Act
