@@ -78,4 +78,24 @@ public sealed class SharedSpotsTests
             icons.Skip(index + 1).ShouldAllBe(other => (other - icon).Length > ScreenRows.DIGIMON_ICON_SIZE - 1);
         }
     }
+
+    // The first number of icons share the spot.
+    [TestCase(new double[] { 200, 150, 200, 150, 200, 150 }, new[] { 168, 150, 216, 122.3, 216, 177.7 }, TestName = "Spread_ShouldStartOnTheLeft_WhenThereIsRoom")]
+    [TestCase(new double[] { 200, 150, 200, 150, 200, 150, 60, 150 }, new[] { 168, 150, 216, 122.3, 216, 177.7, 60, 150 }, TestName = "Spread_ShouldStartOnTheLeft_WhenAnotherIconIsFarAway")]
+    [TestCase(new double[] { 200, 150, 200, 150, 200, 150, 150, 150 }, new[] { 184, 122.3, 232, 150, 184, 177.7, 150, 150 }, TestName = "Spread_ShouldTurnTheCircle_WhenAnotherIconIsClose")]
+    [TestCase(new double[] { 200, 150, 200, 150, 150, 150 }, new double[] { 176, 150, 232, 150, 142, 150 }, TestName = "Spread_ShouldNotTurnTwoIcons_WhenAnotherIconIsClose")]
+    [TestCase(new double[] { 5, 5, 5, 5 }, new double[] { 17, 17, 81, 17 }, TestName = "Spread_ShouldOnlyMoveTwoIconsToTheSide_WhenTheSpotIsInACorner")]
+    [TestCase(new double[] { 395, 295, 395, 295, 395, 295, 395, 295 }, new double[] { 299, 241, 341, 199, 383, 241, 341, 283 }, TestName = "Spread_ShouldMoveTheWholeCircle_WhenTheSpotIsInACorner")]
+    [TestCase(new double[] { 100, 100, 110, 100, 120, 100 }, new[] { 76.2, 100, 143.9, 100, 109.9, 100 }, TestName = "Spread_ShouldMakeRoom_WhenMoreIconsOverlap")]
+    [TestCase(new[] { 100, 100, 133.4, 100, 100, 200, 133.6, 200 }, new[] { 99.7, 100, 133.7, 100, 100, 200, 133.6, 200 }, TestName = "Spread_ShouldLeaveIconsInPlace_WhenTheyOverlapLessThanHalfAPixel")]
+    [TestCase(new[] { 100, 100.4, 100, 100.4, 100, 100.6 }, new[] { 66.3, 100.4, 133.9, 100.4, 99.9, 100.6 }, TestName = "Spread_ShouldKeepAnotherIconInTheMiddle_WhenItIsAlmostOnTheSpot")]
+    [TestCase(new[] { 100, 100.4, 100, 100.6 }, new[] { 100, 83.5, 100, 117.5 }, TestName = "Spread_ShouldPushIconsApartInTheirOwnDirection_WhenTheyAreAlmostOnOneSpot")]
+    public void Spread_ShouldGiveEveryIconItsPlace(double[] icons, double[] expected)
+    {
+        // Act
+        List<MapPoint> result = SharedSpots.Spread(icons.Chunk(2).Select(icon => (new MapPoint(icon[0], icon[1]), false)).ToList(), 400, 300).Icons;
+
+        // Assert
+        result.SelectMany(icon => new[] { icon.X, icon.Y }).ShouldBe(expected, 0.06);
+    }
 }

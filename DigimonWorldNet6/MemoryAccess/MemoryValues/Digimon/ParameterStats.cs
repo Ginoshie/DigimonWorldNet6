@@ -112,6 +112,15 @@ public sealed class ParameterStats(ProcessMemory mem, PsxRam ram) : MemoryValueS
 
     public byte Lives { get; private set; }
 
+    /// <summary>The stats are 0 until a save is loaded, and can be anything in another version of the game.</summary>
+    public bool AreValid =>
+        Hp is >= 1 and <= 9999
+        && Mp is >= 1 and <= 9999
+        && Offense is >= 1 and <= 999
+        && Defense is >= 1 and <= 999
+        && Speed is >= 1 and <= 999
+        && Brains is >= 1 and <= 999;
+
     protected override void OnUpdateData()
     {
         _offense = mem.ReadInt16(ram.A(OFFENSE_OFFSET));

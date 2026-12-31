@@ -25,6 +25,7 @@
     <ItemGroup>
         <Compile Include="..\Frontend.WPF.Tests\DigiRadar\FakeDisc.cs" Link="FakeDisc.cs" />
         <Compile Include="..\Frontend.WPF.Tests\RetroArch\FakeRetroArch.cs" Link="FakeRetroArch.cs" />
+        <Compile Include="..\Frontend.WPF.Tests\ViewUpdates.cs" Link="ViewUpdates.cs" />
     </ItemGroup>
 
 </Project>

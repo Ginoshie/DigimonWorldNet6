@@ -24,8 +24,12 @@ public sealed class FromRookieOrChampionEvolutionCalculator : IEvolutionCalculat
             throw new ArgumentException($"{input.DigimonName} is not a {nameof(EvolutionStage.Rookie)} or {nameof(EvolutionStage.Champion)} stage digimon.");
         }
 
-        List<IEvolutionCriteria> evolutionCriteriaOfPossibleEvolutions = _fromRookieOrChampionEvolutionMapper.GetEvolutionCriteria(input.DigimonName);
+        return DetermineEvolutionResult(input, _fromRookieOrChampionEvolutionMapper.GetEvolutionCriteria(input.DigimonName));
+    }
 
+    /// <param name="evolutionCriteriaOfPossibleEvolutions">In the order in which the game checks them.</param>
+    public EvolutionResult DetermineEvolutionResult(EvolutionCalculationInput input, List<IEvolutionCriteria> evolutionCriteriaOfPossibleEvolutions)
+    {
         GuardAgainstCorruptEvolutionCriteria(evolutionCriteriaOfPossibleEvolutions);
 
         int highestEvolutionScore = 0;
@@ -76,7 +80,7 @@ public sealed class FromRookieOrChampionEvolutionCalculator : IEvolutionCalculat
         }
 
         IEnumerable<IEvolutionCriteria> corruptEvolutionOptions = evolutionCriteriaOfPossibleEvolutions.Where(evolutionCriteria => evolutionCriteria.EvolutionStage is not (EvolutionStage.Champion or EvolutionStage.Ultimate));
-        string formattedCorruptEvolutionOptions = string.Join(", ", corruptEvolutionOptions);
+        string formattedCorruptEvolutionOptions = string.Join(", ", corruptEvolutionOptions.Select(evolutionCriteria => evolutionCriteria.EvolutionResult));
 
         throw new ArgumentException($"Evolution options are corrupt, all options should be either {EvolutionStage.Champion} or {EvolutionStage.Ultimate}; Corrupt evolution options: {formattedCorruptEvolutionOptions}");
     }

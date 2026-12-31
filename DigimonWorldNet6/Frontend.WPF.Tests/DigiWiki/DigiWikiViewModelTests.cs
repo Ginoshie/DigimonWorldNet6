@@ -92,6 +92,9 @@ public sealed class DigiWikiViewModelTests
 
         // Assert
         openingText.ShouldBe(topic.ShellmonText);
+
+        topic.SpeakShellFactCommand.Execute(null);
+        topic.ShellmonText.ShouldNotBeNullOrWhiteSpace();
     }
 
     [Test]

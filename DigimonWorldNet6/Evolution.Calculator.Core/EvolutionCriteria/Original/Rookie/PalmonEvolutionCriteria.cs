@@ -16,5 +16,5 @@ public sealed class PalmonEvolutionCriteria : IEvolutionCriteria
 
     public MainCriteriaWeight Weight => new(15);
 
-    public BonusCriteria BonusCriteria => new(isBattlesCriteriaAMaximum: false, precursorDigimon: DigimonName.Tanemon);
+    public BonusCriteria BonusCriteria => new(precursorDigimon: DigimonName.Tanemon);
 }

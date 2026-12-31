@@ -1,3 +1,5 @@
+using System.Windows.Media.Imaging;
+using System.Windows.Media.Animation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -52,4 +54,28 @@ public sealed class MenuIconAnimationBehaviorTests
     }
 
     private static TestCaseData CreateCase<T>(Func<T> create) where T : UserControl => new TestCaseData((Func<UserControl>)create).SetArgDisplayNames(typeof(T).Name);
+
+    [Test]
+    public void Icon_ShouldShowEveryFrameOnce_InTheRightOrder()
+    {
+        // Arrange
+        Button button = (Button)new DigiWikiNavigationButton().Content;
+        button.ApplyTemplate();
+        Image image = (Image)button.Template.FindName("AnimatedImage", button);
+        string icon = MenuIconAnimationBehavior.GetIcon(button)!;
+
+        // Act
+        ObjectAnimationUsingKeyFrames animation = MenuIconAnimationBehavior.CreateAnimation(icon);
+
+        // Assert
+        animation.Duration.TimeSpan.ShouldBe(TimeSpan.FromSeconds(2.4));
+        animation.RepeatBehavior.ShouldBe(RepeatBehavior.Forever);
+        animation.KeyFrames.Cast<ObjectKeyFrame>().Select(frame => frame.KeyTime.TimeSpan.TotalSeconds).ShouldBe(Enumerable.Range(0, 24).Select(frame => frame / 10d), 0.001);
+        animation.KeyFrames.Cast<ObjectKeyFrame>().Select(frame => ((BitmapImage)frame.Value).UriSource.AbsolutePath).ShouldBe(Enumerable.Range(1, 24).Select(frame => "/Frontend.WPF;component" + MenuIconAnimationBehavior.GetFramePath(icon, frame)));
+
+        // Without an icon it stops.
+        MenuIconAnimationBehavior.SetIcon(button, null);
+        button.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent });
+        image.HasAnimatedProperties.ShouldBeFalse();
+    }
 }

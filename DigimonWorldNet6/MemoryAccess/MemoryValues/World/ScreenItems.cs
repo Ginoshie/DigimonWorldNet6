@@ -18,7 +18,7 @@ public sealed record ScreenItems(IReadOnlyList<PossibleItem> Items, IReadOnlyLis
 
     /// <param name="mem">Where the names of the items are.</param>
     /// <param name="getChance">The chance that an item is anywhere on the screen.</param>
-    internal static ScreenItems Read(ProcessMemory mem, PsxRam ram, IEnumerable<(byte Item, double Chance, short TileX, short TileY)> spawns, Func<byte, double> getChance)
+    public static ScreenItems Read(ProcessMemory mem, PsxRam ram, IEnumerable<(byte Item, double Chance, short TileX, short TileY)> spawns, Func<byte, double> getChance)
     {
         List<ItemSpot> spots = spawns
             .Where(spawn => spawn.Item < ITEM_COUNT && spawn.Chance > 0)

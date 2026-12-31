@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using Avalonia.Threading;
@@ -65,6 +66,188 @@ public sealed class SetupTests
         sut.IsReady.ShouldBeTrue();
         _retroArch.HasCore.ShouldBeTrue();
         Create().IsShown.ShouldBeFalse();
+    }
+
+    [AvaloniaTest]
+    public void Steps_ShouldEachTellWhatToDo()
+    {
+        // Arrange
+        SetupViewModel sut = Create();
+
+        // Assert
+        sut.Steps.Select(step => (step.Title, step.ButtonText)).ShouldBe(
+            [("Install RetroArch", "Install beta version"), ("Allow file access", "Open settings"), ("Turn on Network Commands", "Open RetroArch"), ("Install the PlayStation core", "Install")]);
+        sut.Steps.Zip(["free emulator", "needs access to your files", "turn on Network Commands", "plays PlayStation games"]).ShouldAllBe(step => step.First.Text.Contains(step.Second));
+    }
+
+    [AvaloniaTest]
+    public void Refresh_ShouldAskRetroArch_EachTimeItIsInstalled()
+    {
+        // Arrange
+        SetupViewModel sut = Create();
+
+        // Act & Assert: there is nothing to ask yet.
+        sut.Refresh();
+        Dispatcher.UIThread.RunJobs();
+        Thread.Sleep(100);
+        _retroArch.Commands.ShouldBeEmpty();
+
+        // Act & Assert: every time the user did something else.
+        _retroArch.IsFrozen = true;
+        _device.CurrentState = RetroArchState.Ready;
+        _device.IsAllowed = true;
+        sut.Refresh();
+        Open(sut).ShouldBe("Turn on Network Commands");
+        WaitUntil(() => Refresh(() => _retroArch.IsFrozen = false) && Open(sut) == "Install the PlayStation core");
+        WaitUntil(() => Refresh(() => _retroArch.HasCore = true) && sut.IsReady);
+        Open(sut).ShouldBeNull();
+
+        bool Refresh(Action change)
+        {
+            change();
+            sut.Refresh();
+
+            return true;
+        }
+    }
+
+    [AvaloniaTest]
+    public void Status_ShouldTellTheView_WhileTheAppIsBusy()
+    {
+        // Arrange
+        SetupViewModel sut = Create();
+        List<(string? Property, bool IsBusy, bool IsIdle, string Status)> changes = [];
+        sut.PropertyChanged += (_, e) => changes.Add((e.PropertyName, sut.IsBusy, sut.IsIdle, sut.Status));
+
+        // Act
+        Act(sut, 0);
+
+        // Assert
+        changes.ShouldContain((nameof(sut.IsIdle), true, false, string.Empty));
+        changes.ShouldContain((nameof(sut.Status), true, false, "Downloading RetroArch..."));
+        changes.ShouldContain((nameof(sut.IsIdle), false, true, "Downloading RetroArch..."));
+        (sut.Status, sut.HasProblem).ShouldBe((string.Empty, false));
+    }
+
+    [AvaloniaTest]
+    public void Install_ShouldTellHowFarItIs()
+    {
+        // Arrange
+        TaskCompletionSource download = new();
+        _device.Download = download.Task;
+        SetupViewModel sut = Create();
+        sut.Steps[0].ActCommand.Execute(null);
+
+        // Act & Assert
+        _device.Progress!.Report(0);
+        WaitUntil(() => sut.Status == "Downloading RetroArch: 0%");
+        _device.Progress.Report(99);
+        WaitUntil(() => sut.Status == "Downloading RetroArch: 99%");
+        _device.Progress.Report(100);
+        WaitUntil(() => sut.Status == "Installing RetroArch...");
+
+        // Act & Assert: a second tap does nothing, and neither does progress that comes too late.
+        sut.Steps[0].ActCommand.Execute(null);
+        _device.Installs.ShouldBe(1);
+        download.SetResult();
+        WaitUntil(() => !sut.IsBusy);
+        _device.Progress.Report(50);
+        Dispatcher.UIThread.RunJobs();
+        sut.Status.ShouldBeEmpty();
+    }
+
+    [AvaloniaTest]
+    public void Install_ShouldClearTheLastProblem_WhenTheUserTriesAgain()
+    {
+        // Arrange
+        _device.InstallProblem = "No connection.";
+        SetupViewModel sut = Create();
+        Act(sut, 0);
+        TaskCompletionSource download = new();
+        (_device.InstallProblem, _device.Download) = (null, download.Task);
+
+        // Act
+        sut.Steps[0].ActCommand.Execute(null);
+
+        // Assert
+        (sut.HasProblem, sut.Status).ShouldBe((false, "Downloading RetroArch..."));
+        download.SetResult();
+        WaitUntil(() => !sut.IsBusy);
+    }
+
+    [AvaloniaTest]
+    public void Install_ShouldOnlyCheckAgain_WhenRetroArchIsFromAnotherStore()
+    {
+        // Arrange
+        _device.CurrentState = RetroArchState.FromOtherStore;
+        SetupViewModel sut = Create();
+        sut.Steps[0].ButtonText.ShouldBe("Check again");
+        sut.Steps.Select(step => step.IsCurrent).ShouldBe([true, false, false, false]);
+
+        // Act: the user removes it, but the button still checks what was there before.
+        _device.OnState = () => _device.CurrentState = RetroArchState.Missing;
+        sut.Steps[0].ActCommand.Execute(null);
+
+        // Assert
+        sut.Steps[0].ButtonText.ShouldBe("Install beta version");
+        _device.Installs.ShouldBe(0);
+    }
+
+    [AvaloniaTest]
+    public void Game_ShouldBeTheOneOfTheDigiRadar_UntilTheUserChoosesAnotherOne()
+    {
+        // Arrange
+        using FakeDisc disc = new();
+        UserConfigurationManager.DigiRadarConfig.DiscPath = "/sdcard/radar.bin";
+        SetupViewModel sut = Create();
+        (sut.HasGame, sut.GameName).ShouldBe((true, "radar.bin"));
+        DigiRadarPageViewModel.ChooseFile = () => Task.FromResult<string?>(disc.Path);
+        List<string?> statuses = [];
+        List<string?> changes = [];
+        sut.PropertyChanged += (_, e) =>
+        {
+            changes.Add(e.PropertyName);
+            statuses.Add(sut.Status);
+        };
+
+        // Act
+        sut.ChooseGameCommand.Execute(null);
+        WaitUntil(() => !sut.IsBusy && sut.GameName == Path.GetFileName(disc.Path));
+
+        // Assert
+        statuses.ShouldContain("Reading your ROM...");
+        new[] { nameof(sut.IsReady), nameof(sut.HasGame), nameof(sut.GameName) }.Except(changes).ShouldBeEmpty();
+        File.ReadAllText(UserConfigurationManager.ConfigFilePath).ShouldContain(Path.GetFileName(disc.Path));
+        UserConfigurationManager.DigiRadarConfig.DiscPath = null;
+        UserConfigurationManager.EmulatorLinkConfig.GamePath = null;
+        Create().GameName.ShouldBe("No ROM chosen");
+    }
+
+    [AvaloniaTest]
+    public async Task View_ShouldNoticeByItself_WhenTheUserDidSomethingInAndroid()
+    {
+        // Arrange
+        SetupViewModel sut = Create();
+        Window window = new() { Width = 560, Height = 488, Content = new SetupView { DataContext = sut } };
+        window.Show();
+
+        // Act
+        _device.CurrentState = RetroArchState.Ready;
+
+        for (int attempt = 0; attempt < 50 && Open(sut) != "Allow file access"; attempt++)
+        {
+            await Task.Delay(100);
+        }
+
+        // Assert
+        Open(sut).ShouldBe("Allow file access");
+
+        // Act & Assert: not anymore when the setup is closed.
+        window.Close();
+        await Task.Delay(500);
+        _device.IsAllowed = true;
+        await Task.Delay(1500);
+        Open(sut).ShouldBe("Allow file access");
     }
 
     [AvaloniaTest]
@@ -152,6 +335,23 @@ public sealed class SetupTests
         // Assert
         sut.Steps.ShouldAllBe(step => !step.IsDone);
         UserConfigurationManager.EmulatorLinkConfig.RetroArchIsSetUp.ShouldBeFalse();
+    }
+
+    [AvaloniaTest]
+    public void InstallCore_ShouldAskToLeaveRetroArchAlone_AndRememberTheResult()
+    {
+        // Arrange
+        _device.CurrentState = RetroArchState.Ready;
+        SetupViewModel sut = Create();
+        List<string> statuses = [];
+        sut.PropertyChanged += (_, _) => statuses.Add(sut.Status);
+
+        // Act
+        Act(sut, 3);
+
+        // Assert
+        statuses.ShouldContain("Installing the PlayStation core. This takes a moment, please don't touch RetroArch.");
+        File.ReadAllText(UserConfigurationManager.ConfigFilePath).ShouldMatch("\"RetroArchIsSetUp\":\\s*true");
     }
 
     [AvaloniaTest]
@@ -250,11 +450,29 @@ public sealed class SetupTests
         // Assert
         sut.HasProblem.ShouldBeTrue();
         Open(sut).ShouldBe("Turn on Network Commands");
+        sut.Steps.Select(step => step.IsDone).ShouldBe([true, true, false, false]);
 
         _retroArch.IsFrozen = false;
         sut.Refresh();
         WaitUntil(() => sut.IsReady);
-        sut.Status.ShouldBeEmpty();
+        (sut.Status, sut.HasProblem).ShouldBe((string.Empty, false));
+    }
+
+    [AvaloniaTest]
+    public void Refresh_ShouldKeepWhatItKnows_WhenRetroArchIsClosed()
+    {
+        // Arrange
+        _retroArch.IsFrozen = true;
+        SetupViewModel sut = CreateReady();
+
+        // Act
+        sut.Refresh();
+        Stopwatch waited = Stopwatch.StartNew();
+        WaitUntil(() => waited.Elapsed.TotalSeconds > 2);
+
+        // Assert
+        sut.IsReady.ShouldBeTrue();
+        UserConfigurationManager.EmulatorLinkConfig.RetroArchIsSetUp.ShouldBeTrue();
     }
 
     [AvaloniaTest]
@@ -346,11 +564,27 @@ public sealed class SetupTests
 
         public Action? OnStart { get; set; }
 
-        public override RetroArchState State => CurrentState;
+        /// <summary>After the app asked for the state.</summary>
+        public Action? OnState { get; set; }
+
+        public Task Download { get; set; } = Task.CompletedTask;
+
+        public IProgress<int>? Progress { get; private set; }
+
+        public override RetroArchState State
+        {
+            get
+            {
+                RetroArchState state = CurrentState;
+                OnState?.Invoke();
+
+                return state;
+            }
+        }
 
         public override bool HasFileAccess => IsAllowed;
 
-        public override Task Install(IProgress<int> progress)
+        public override async Task Install(IProgress<int> progress)
         {
             if (InstallProblem != null)
             {
@@ -358,21 +592,97 @@ public sealed class SetupTests
             }
 
             Installs++;
+            Progress = progress;
+            await Download;
             CurrentState = RetroArchState.Ready;
-
-            return Task.CompletedTask;
         }
 
         public override void OpenFileAccess() => IsAllowed = true;
 
         public override void Open() => IsOpened = true;
 
-        public override string FindPath(string address) => address;
+        public bool CanFindPath { get; set; } = true;
+
+        public override string? FindPath(string address) => CanFindPath ? address : null;
 
         public override void Start(string gamePath)
         {
             StartedGame = gamePath;
             OnStart?.Invoke();
         }
+    }
+
+    [AvaloniaTest]
+    public void InstallCore_ShouldTellWhatWentWrong_WhenRetroArchDoesNotAnswerOrHasAnotherMenu()
+    {
+        // Arrange
+        _device.CurrentState = RetroArchState.Ready;
+        _retroArch.IsFrozen = true;
+        SetupViewModel sut = Create();
+
+        // Act & Assert
+        Act(sut, 3);
+        sut.Status.ShouldContain("doesn't respond");
+
+        _retroArch.IsFrozen = false;
+        _retroArch.LoadCoreText = "Something else";
+        Act(sut, 3);
+        sut.Status.ShouldContain("could not be installed");
+        sut.IsReady.ShouldBeFalse();
+    }
+
+    [AvaloniaTest]
+    public void ChooseGame_ShouldRememberTheRom_WhenItIsGoodOrCompressed()
+    {
+        // Arrange
+        using FakeDisc disc = new();
+        SetupViewModel sut = Create();
+        sut.GameName.ShouldBe("No ROM chosen");
+
+        // Act & Assert
+        Choose(disc.Path);
+        sut.GameName.ShouldBe(Path.GetFileName(disc.Path));
+        sut.HasProblem.ShouldBeFalse();
+
+        // A compressed file can't be checked, so RetroArch decides.
+        Choose("/sdcard/Digimon.CHD");
+        UserConfigurationManager.EmulatorLinkConfig.GamePath.ShouldBe("/sdcard/Digimon.CHD");
+
+        Choose("/sdcard/missing.bin");
+        sut.Status.ShouldBe("This file can't be opened, choose another ROM.");
+        UserConfigurationManager.EmulatorLinkConfig.GamePath.ShouldBe("/sdcard/Digimon.CHD");
+
+        _device.CanFindPath = false;
+        Choose(disc.Path);
+        sut.Status.ShouldContain("RetroArch can't open a file from this place");
+
+        // Nothing changes when the user closes the list of files.
+        DigiRadarPageViewModel.ChooseFile = () => Task.FromResult<string?>(null);
+        string status = sut.Status;
+        sut.ChooseGameCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        sut.Status.ShouldBe(status);
+
+        void Choose(string path)
+        {
+            DigiRadarPageViewModel.ChooseFile = () => Task.FromResult<string?>(path);
+            sut.ChooseGameCommand.Execute(null);
+            WaitUntil(() => !sut.IsBusy);
+        }
+    }
+
+    [AvaloniaTest]
+    public void Start_ShouldDoNothing_WhenTheSetupIsNotReady()
+    {
+        // Arrange
+        UserConfigurationManager.EmulatorLinkConfig.GamePath = "/sdcard/dw1.chd";
+        SetupViewModel sut = Create();
+
+        // Act
+        sut.StartCommand.Execute(null);
+
+        // Assert
+        sut.IsBusy.ShouldBeFalse();
+        _device.StartedGame.ShouldBeNull();
     }
 }

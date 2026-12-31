@@ -96,4 +96,24 @@ public sealed class HistoricEvolutionPickerViewModelTests
         sut.HistoricEvolutionClickedCommand.Execute(sut.RookieStageIcons[0]);
         Session.HistoricEvolutions.ShouldBeEmpty();
     }
+
+    [Test]
+    public void Page_ShouldTellTheViewWhatChanged_WhenADigimonIsClickedOrTheVersionChanges()
+    {
+        // Arrange
+        using HistoricEvolutionPickerViewModel sut = new();
+        List<string?> told = [];
+        sut.PropertyChanged += (_, args) => told.Add(args.PropertyName);
+
+        // Act & Assert
+        sut.HistoricEvolutionClickedCommand.Execute(sut.RookieStageIcons[0]);
+        told.ShouldBe([nameof(sut.HistoricEvolutions)]);
+        sut.HistoricEvolutions.ShouldBe([sut.RookieStageIcons[0].DigimonName]);
+
+        sut.ShouldTellEveryChange(() =>
+        {
+            UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Vice);
+            UiThread.ProcessQueue();
+        });
+    }
 }

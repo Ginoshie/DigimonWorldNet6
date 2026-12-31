@@ -1,7 +1,7 @@
 namespace MemoryAccess.Core;
 
 /// <summary>What the entries of the menu of RetroArch are called in each of its languages, from the folder "intl" of its source code.</summary>
-internal static class RetroArchMenuText
+public static class RetroArchMenuText
 {
     public static readonly string[] LoadCore =
     [

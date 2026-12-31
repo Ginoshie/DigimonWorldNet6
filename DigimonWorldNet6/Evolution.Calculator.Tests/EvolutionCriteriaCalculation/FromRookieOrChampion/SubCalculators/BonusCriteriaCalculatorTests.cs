@@ -173,6 +173,46 @@ public sealed class BonusCriteriaCalculatorTests
         _sut.CriteriaIsMet(input, criteria).ShouldBeFalse();
     }
 
+    // ── Exact limits ─────────────────────────────────────────────────────────
+
+    // A requirement of 0 is a real one, unlike -1, because happiness can be below 0.
+    [TestCase(-1, false)]
+    [TestCase(0, true)]
+    public void CriteriaIsMet_ShouldCheckHappiness_WhenTheRequirementIsZero(int happiness, bool expected)
+    {
+        BonusCriteria criteria = new(happiness: 0, techniqueCount: 1);
+
+        _sut.CriteriaIsMet(BuildInput(happiness: happiness), criteria).ShouldBe(expected);
+    }
+
+    [Test]
+    public void CriteriaIsMet_ShouldCheckHappinessAlone_WhenItIsExactlyTheRequirement()
+    {
+        BonusCriteria criteria = new(happiness: 80, techniqueCount: 1);
+
+        _sut.CriteriaIsMet(BuildInput(happiness: 80), criteria).ShouldBeTrue();
+    }
+
+    [Test]
+    public void CriteriaIsMet_ShouldBeTrue_WhenTheDisciplineRequirementIsZero()
+    {
+        BonusCriteria criteria = new(discipline: 0, techniqueCount: 1);
+
+        _sut.CriteriaIsMet(BuildInput(discipline: 0), criteria).ShouldBeTrue();
+    }
+
+    // Phoenixmon, MegaSeadramon and HerculesKabuterimon allow no battles at all.
+    [TestCase(0, 0, true, true)]
+    [TestCase(1, 0, true, false)]
+    [TestCase(10, 10, true, true)]
+    [TestCase(10, 10, false, true)]
+    public void CriteriaIsMet_ShouldIncludeTheLimit_ForBattles(int battles, int limit, bool isMaximum, bool expected)
+    {
+        BonusCriteria criteria = new(battles: limit, isBattlesCriteriaAMaximum: isMaximum, techniqueCount: 1);
+
+        _sut.CriteriaIsMet(BuildInput(battles: battles), criteria).ShouldBe(expected);
+    }
+
     // ── First matching criterion wins (short-circuit) ────────────────────────
 
     [Test]

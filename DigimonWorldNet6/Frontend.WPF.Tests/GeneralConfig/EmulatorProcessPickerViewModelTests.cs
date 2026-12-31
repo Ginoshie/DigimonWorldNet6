@@ -67,4 +67,27 @@ public sealed class EmulatorProcessPickerViewModelTests
         ProcessIconHelper.GetIcon(own).ShouldNotBeNull();
         ProcessIconHelper.GetIcon(system).ShouldBeNull();
     }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void Commands_ShouldCloseTheWindowAndStopRefreshing_WhenTheUserChooses(bool attaches)
+    {
+        // Arrange
+        Window window = new() { Left = -8000, Top = 0, Width = 100, Height = 100, WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false };
+        using EmulatorProcessPickerViewModel sut = new(window);
+        ProcessItemViewModel own = new(Process.GetCurrentProcess());
+        window.Loaded += (_, _) =>
+        {
+            sut.SelectedProcess = own;
+            (attaches ? sut.AttachEmulatorProcessCommand : sut.CancelCommand).Execute(null);
+        };
+
+        // Act
+        bool? result = window.ShowDialog();
+
+        // Assert
+        result.ShouldBe(attaches);
+        sut.Processes.Add(own);
+        UiThread.TryWaitUntil(() => !sut.Processes.Contains(own), timeoutSeconds: 2).ShouldBeFalse();
+    }
 }

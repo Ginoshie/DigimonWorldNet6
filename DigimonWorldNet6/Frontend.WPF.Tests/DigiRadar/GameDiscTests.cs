@@ -1,3 +1,4 @@
+using System.Text;
 using MemoryAccess.Disc;
 using MemoryAccess.MemoryValues.World;
 using NUnit.Framework;
@@ -88,6 +89,8 @@ public sealed class GameDiscTests
         screen.Residents.ShouldBeEmpty();
         screen.Spawns.Where(spawn => spawn.IsEnemy).Select(spawn => spawn.Name).ShouldBe(["Weedmon", "Goburimon"], ignoreOrder: true);
         screen.Spawns.Single(spawn => spawn.Name == "Goburimon").Hours.ShouldBe(Enumerable.Range(7, 12));
+        screen.Spawns.ShouldAllBe(spawn => spawn.Chance == 1);
+        screen.OtherRecruits.ShouldBeEmpty();
         screen.Moves.ShouldAllBe(move => move.Name == "Spit Fire" && move.Status == MoveStatus.Unknown);
         screen.Digimon.Select(placed => placed.Name).ShouldBe(["Goburimon", "Weedmon", "Agumon"]);
         screen.Digimon[0].Chances.Index().Where(hour => hour.Item > 0).Select(hour => hour.Index).ShouldBe(Enumerable.Range(7, 12));
@@ -169,6 +172,23 @@ public sealed class GameDiscTests
         goburimon.IsAvailable[12].ShouldBeTrue();
     }
 
+    [TestCase(false, 0)]
+    [TestCase(true, 12)]
+    public void ReadScreen_ShouldOnlyHaveAResidentWhoJoined_WhenTheScreenIsInTheCity(bool hasJoined, int expectedHours)
+    {
+        // Arrange
+        using FakeDisc disc = new(isInCity: true);
+        GameDisc sut = new(disc.Path);
+
+        // Act
+        ScreenDetails screen = sut.ReadScreen(FakeDisc.CITY_SCREEN, new Progress(trigger => hasJoined && trigger == FakeDisc.BETAMON_TRIGGER, null));
+
+        // Assert: Agumon joins on this screen, so it is there before that, and Goburimon can never join.
+        screen.Residents.Select(resident => resident.Name).ShouldBe(["Agumon"]);
+        screen.Digimon.Select(placed => (placed.Name, placed.IsAvailable.Count(isAvailable => isAvailable))).ShouldBe([("Goburimon", 12), ("Betamon", expectedHours), ("Agumon", 24)]);
+        sut.ReadScreen(FakeDisc.CITY_SCREEN, null).Digimon.ShouldAllBe(placed => placed.IsAvailable.All(isAvailable => isAvailable));
+    }
+
     [Test]
     public void ReadScreen_ShouldLeaveOutTheDigimonOfTheIntro_WhateverThePlayerHasDone()
     {
@@ -193,5 +213,197 @@ public sealed class GameDiscTests
         using FakeDisc disc = new();
 
         return new GameDisc(disc.Path).ReadScreen(screen, progress);
+    }
+
+    [Test]
+    public void Constructor_ShouldThrow_WhenTheDiscIsOfAnotherGameOrAnUnknownVersion()
+    {
+        // Arrange
+        using FakeDisc unknown = new(programName: "SLUS_999.99");
+        using FakeDisc other = new();
+        Replace(other.Path, "MAPHEAD.SCN", "OTHERGAME.X");
+
+        // Act
+        Action openUnknown = () => _ = new GameDisc(unknown.Path);
+        Action openOther = () => _ = new GameDisc(other.Path);
+
+        // Assert
+        openUnknown.ShouldThrow<InvalidDataException>().Message.ShouldBe("This is an unknown version of Digimon World.");
+        openOther.ShouldThrow<InvalidDataException>().Message.ShouldBe("This file is not Digimon World.");
+    }
+
+    [Test]
+    [CancelAfter(5000)]
+    public void Constructor_ShouldNotGoOnForever_WhenAFolderIsInsideItself()
+    {
+        // Arrange: the folder "MAP" is the main folder again, so its files are gone.
+        using FakeDisc disc = new(isRaw: false);
+        byte[] image = File.ReadAllBytes(disc.Path);
+        int name = image.AsSpan().IndexOf("\u0003MAP"u8);
+        image[name - 32 + 2] = 18;
+        File.WriteAllBytes(disc.Path, image);
+
+        // Act
+        Action act = () => _ = new GameDisc(disc.Path);
+
+        // Assert
+        act.ShouldThrow<InvalidDataException>().Message.ShouldBe("This file is not Digimon World.");
+    }
+
+    private static void Replace(string path, string text, string replacement)
+    {
+        byte[] image = File.ReadAllBytes(path);
+        Encoding.ASCII.GetBytes(replacement).CopyTo(image, image.AsSpan().IndexOf(Encoding.ASCII.GetBytes(text)));
+        File.WriteAllBytes(path, image);
+    }
+
+    [TestCase(3)]
+    [TestCase(50)]
+    public void ReadScreen_ShouldOnlyGiveThePlaceOfTheFile_WhenTheScriptPlacesARecruitThatIsNotThere(int place)
+    {
+        // Arrange: the script counts further than the number of places.
+        using FakeDisc disc = new(isRaw: false);
+        FakeDisc.Change(disc.Path, [0x47, FakeDisc.AGUMON, 2, 0, 0xFE], [0x47, FakeDisc.AGUMON, (byte)place, 0, 0xFE]);
+
+        // Act
+        ScreenDetails screen = new GameDisc(disc.Path).ReadScreen(FakeDisc.FIRST_SCREEN, null);
+
+        // Assert
+        screen.Digimon.Select(placed => placed.Name).ShouldBe(["Goburimon", "Weedmon"]);
+        screen.OtherRecruits.Select(recruit => (recruit.Name, recruit.Place.X)).ShouldBe([("Agumon", -500)]);
+    }
+
+    [TestCase(-1, false)]
+    [TestCase(0, true)]
+    [TestCase(179, true)]
+    [TestCase(180, false)]
+    public void ReadScreen_ShouldLeaveOutADigimon_WhenItsNumberIsImpossible(int digimon, bool isThere)
+    {
+        // Arrange: Weedmon with its behavior and place.
+        using FakeDisc disc = new(isRaw: false);
+        FakeDisc.Change(disc.Path, [FakeDisc.WEEDMON, 0, 2, 0, 500 & 0xFF, 500 >> 8], [(byte)digimon, (byte)(digimon >> 8), 2, 0, 500 & 0xFF, 500 >> 8]);
+
+        // Act
+        ScreenDetails screen = new GameDisc(disc.Path).ReadScreen(FakeDisc.FIRST_SCREEN, null);
+
+        // Assert
+        screen.Digimon.Any(placed => placed.Place.X == 500).ShouldBe(isThere);
+    }
+
+    [Test]
+    public void ReadScreen_ShouldTellThatARecruitCannotComeYet_WhenTheScriptWaitsForSomething()
+    {
+        // Arrange: Agumon only comes after the player has done something else.
+        const byte OTHER_TRIGGER = 100;
+        using FakeDisc disc = new(isRaw: false);
+        FakeDisc.Change(disc.Path, [0x0A, 0, 107, 7, 0x8D, 0, 107, 19], [0x00, 0, OTHER_TRIGGER, 0, 0x8D, 0, 107, 24]);
+        FakeDisc.Change(disc.Path, [0x47, FakeDisc.GOBURIMON, 0, 1], [0x47, FakeDisc.AGUMON, 2, 0]);
+        FakeDisc.Change(disc.Path, [0x47, FakeDisc.AGUMON, 2, 0, 0xFE], [0x47, FakeDisc.GOBURIMON, 0, 1, 0xFE]);
+        GameDisc sut = new(disc.Path);
+
+        // Act & Assert
+        sut.ReadScreen(FakeDisc.FIRST_SCREEN, null).Recruits.Single().IsAvailable.ShouldBeTrue();
+        sut.ReadScreen(FakeDisc.FIRST_SCREEN, new Progress(_ => false, null)).Recruits.Single().IsAvailable.ShouldBeFalse();
+        sut.ReadScreen(FakeDisc.FIRST_SCREEN, new Progress(trigger => trigger == OTHER_TRIGGER, null)).Recruits.Single().IsAvailable.ShouldBeTrue();
+    }
+
+    // The last door has number 9.
+    [TestCase(10)]
+    [TestCase(99)]
+    public void ReadConnections_ShouldNotKnowTheEntrance_WhenTheScriptGoesToADoorThatIsNotThere(int door)
+    {
+        // Arrange
+        using FakeDisc disc = new(isRaw: false);
+        FakeDisc.Change(disc.Path, [0x4B, FakeDisc.FIRST_SCREEN, 0, 0xFF], [0x4B, FakeDisc.FIRST_SCREEN, (byte)door, 0xFF]);
+        GameDisc sut = new(disc.Path);
+
+        // Act
+        IReadOnlyList<ScreenConnection> connections = sut.ReadConnections(sut.Screens);
+
+        // Assert
+        connections[2].Entrance.ShouldBeNull();
+        connections[1].Entrance.ShouldNotBeNull();
+    }
+
+    [Test]
+    public void ReadConnections_ShouldUseTheWayBack_WhenTheSectionHasNoDoorOrTheWrongOne()
+    {
+        // Arrange: section 61 would be the eleventh door, and in the other file the second door is on the wrong side.
+        using FakeDisc noDoor = new(isRaw: false);
+        using FakeDisc wrongDoor = new(isRaw: false);
+        FakeDisc.Change(noDoor.Path, [0, 0, 52, 0, 8, 0], [0, 0, 61, 0, 8, 0]);
+        FakeDisc.Change(wrongDoor.Path, [unchecked((byte)-400), 400 >> 8 ^ 0xFF, 0, 0], [unchecked((byte)-400), 400 >> 8 ^ 0xFF, 144, 1]);
+
+        foreach (FakeDisc disc in new[] { noDoor, wrongDoor })
+        {
+            GameDisc sut = new(disc.Path);
+
+            // Act
+            IReadOnlyList<ScreenConnection> connections = sut.ReadConnections(sut.Screens);
+
+            // Assert
+            connections[2].Exit.ShouldBe(connections[0].Entrance);
+            connections[2].Exit!.X.ShouldBeLessThan(0);
+        }
+    }
+
+    [TestCase(-300)]
+    [TestCase(300)]
+    public void ReadConnections_ShouldGiveThePlaceOfADoorOnThePicture_WhenItIsNotInTheMiddle(int z)
+    {
+        // Arrange: the Z of the first door comes 40 bytes after its X.
+        using FakeDisc disc = new(isRaw: false);
+        byte[] door = [400 & 0xFF, 400 >> 8, .. new byte[38]];
+        FakeDisc.Change(disc.Path, [.. door, 0, 0], [.. door, (byte)z, (byte)(z >> 8)]);
+        GameDisc sut = new(disc.Path);
+        ScreenPicture picture = sut.ReadPicture(FakeDisc.FIRST_SCREEN);
+        (double x, double y) = picture.GetPosition(400, z);
+
+        // Act
+        PicturePoint exit = sut.ReadConnections(sut.Screens)[0].Exit!;
+
+        // Assert
+        exit.X.ShouldBe(Math.Clamp(x / 256 - 0.5, -0.5, 0.5), 0.0001);
+        exit.Y.ShouldBe(Math.Clamp(y / 128 - 0.5, -0.5, 0.5), 0.0001);
+        Math.Abs(exit.Y).ShouldBeGreaterThan(0.01);
+    }
+
+    [TestCase(-1)]
+    [TestCase(2)]
+    public void ReadPicture_ShouldLeaveAPartEmpty_WhenItIsNotInTheFile(int part)
+    {
+        // Arrange: two columns and one row, with the parts 0 and 1.
+        using FakeDisc disc = new(isRaw: false);
+        byte[] size = [2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0];
+        FakeDisc.Change(disc.Path, [.. size, 1, 0, 0, 0], [.. size, .. BitConverter.GetBytes(part)]);
+
+        // Act
+        ScreenPicture picture = new GameDisc(disc.Path).ReadPicture(FakeDisc.FIRST_SCREEN);
+
+        // Assert
+        picture.Pixels[0].ShouldBe(unchecked((int)0xFFFF0000));
+        picture.Pixels[128].ShouldNotBe(unchecked((int)0xFF0000FF));
+    }
+
+    [Test]
+    public void ReadConnections_ShouldGiveTheDoorsOfTheScript_WhenThereIsNoWayBack()
+    {
+        // Arrange: the door of the first screen leads nowhere, and its fourth one is on the left. The script of the second screen goes from its second door, on the right, to that one.
+        using FakeDisc disc = new(isRaw: false);
+        byte[] noDoors = Enumerable.Repeat((byte)0xFF, 18).ToArray();
+        FakeDisc.Change(disc.Path, [2, 0, .. noDoors], [0xFF, 0xFF, .. noDoors]);
+        FakeDisc.Change(disc.Path, [400 & 0xFF, 400 >> 8, 0, 0, 0, 0, 0, 0], [400 & 0xFF, 400 >> 8, 0, 0, 0, 0, unchecked((byte)-300), 0xFE]);
+        FakeDisc.Change(disc.Path, [unchecked((byte)-400), 0xFE, 0, 0], [unchecked((byte)-400), 0xFE, 200, 0]);
+        FakeDisc.Change(disc.Path, [0x4B, FakeDisc.FIRST_SCREEN, 0, 0xFF], [0x4B, FakeDisc.FIRST_SCREEN, 3, 0xFF]);
+        GameDisc sut = new(disc.Path);
+        ScreenPicture picture = sut.ReadPicture(FakeDisc.FIRST_SCREEN);
+
+        // Act
+        ScreenConnection connection = sut.ReadConnections(sut.Screens).Last();
+
+        // Assert
+        (connection.From, connection.To).ShouldBe(((byte)2, (byte)1));
+        connection.Exit!.X.ShouldBe(picture.GetPosition(200, 0).X / 256 - 0.5, 0.0001);
+        connection.Entrance!.X.ShouldBe(picture.GetPosition(-300, 0).X / 256 - 0.5, 0.0001);
     }
 }

@@ -16,5 +16,5 @@ public sealed class ElecmonEvolutionCriteria : IEvolutionCriteria
 
     public MainCriteriaWeight Weight => new(15);
 
-    public BonusCriteria BonusCriteria => new(isBattlesCriteriaAMaximum: false, precursorDigimon: DigimonName.Tsunomon);
+    public BonusCriteria BonusCriteria => new(precursorDigimon: DigimonName.Tsunomon);
 }

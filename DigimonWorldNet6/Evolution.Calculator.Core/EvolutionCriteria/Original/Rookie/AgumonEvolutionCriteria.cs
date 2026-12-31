@@ -16,5 +16,5 @@ public sealed class AgumonEvolutionCriteria : IEvolutionCriteria
 
     public MainCriteriaWeight Weight => new(15);
 
-    public BonusCriteria BonusCriteria => new(isBattlesCriteriaAMaximum: false, precursorDigimon: DigimonName.Koromon);
+    public BonusCriteria BonusCriteria => new(precursorDigimon: DigimonName.Koromon);
 }

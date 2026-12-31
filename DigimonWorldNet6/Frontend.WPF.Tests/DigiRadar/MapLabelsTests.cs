@@ -169,4 +169,102 @@ public sealed class MapLabelsTests
         _sut.Labels.ShouldHaveSingleItem().ShouldBeSameAs(label);
         label.IsShown.ShouldBeFalse();
     }
+
+    [Test]
+    public void Place_ShouldMoveTheLabelToTheSide_WhenThereIsNoRoomAroundTheIcon()
+    {
+        // Arrange: other icons that stand still are on every side of the one in the middle.
+        List<DigimonMarker> markers = new[] { (200, 200), (200, 162), (200, 238), (150, 200), (250, 200) }
+            .Select((place, index) => new DigimonMarker(new MapLabel($"Digimon {index}", $"Digimon {index}") { IconSize = ScreenRows.DIGIMON_ICON_SIZE, IsShown = index == 0 }, null) { Left = place.Item1, Top = place.Item2, StandsStill = true })
+            .ToList();
+
+        // Act
+        _sut.Place(markers, MAP_SIZE, MAP_SIZE);
+
+        // Assert: it covers none of the icons, and is still close to its own.
+        MapLabel label = markers[0].Label;
+        markers.ShouldAllBe(marker => Math.Abs(marker.Left - label.Left) >= label.Width / 2 + 15 - 0.1 || label.Top >= marker.Top + 15 - 0.1 || label.Top + 17 <= marker.Top - 15 + 0.1);
+        Math.Abs(label.Top + 8.5 - 200).ShouldBeLessThan(60);
+        label.Left.ShouldNotBe(200);
+    }
+
+    [Test]
+    public void Place_ShouldNotCoverTheDot_WhenDigimonShareASpot()
+    {
+        // Arrange: the dot is where the label would be.
+        DigimonMarker marker = new(new MapLabel("Bakemon", "Bakemon") { IconSize = ScreenRows.DIGIMON_ICON_SIZE, IsShown = true }, null) { Left = 200, Top = 200, StandsStill = true };
+
+        // Act
+        _sut.Place([marker], MAP_SIZE, MAP_SIZE, [new SharedSpot(new MapPoint(200, 225), [])]);
+
+        // Assert
+        marker.Label.Top.ShouldBe(166);
+    }
+
+    // Of every Digimon the middle of its icon, and then of every label the middle and the top. All of them stand still.
+    [TestCase(new double[] { 200, 150, 200, 112, 200, 188, 150, 150, 250, 150 }, new[] { 252, 167, 200, 78, 200, 205, 97.89, 141.5, 302.11, 141.5 }, TestName = "Place_ShouldMoveOnlyTheLabelInTheMiddle_WhenIconsAreAroundIt")]
+    [TestCase(new double[] { 200, 90, 200, 124, 200, 158, 200, 192 }, new[] { 200, 56, 252.11, 115.5, 252.11, 149.5, 200, 209 }, TestName = "Place_ShouldPutLabelsOnTheRight_WhenIconsAreBelowEachOther")]
+    [TestCase(new double[] { 383, 90, 383, 124, 383, 158 }, new[] { 359.89, 56, 330.89, 115.5, 359.89, 175 }, TestName = "Place_ShouldPutLabelsOnTheLeft_WhenIconsAreAtTheRightEdge")]
+    [TestCase(new double[] { 17, 90, 17, 124, 17, 158 }, new[] { 40.11, 56, 69.11, 115.5, 40.11, 175 }, TestName = "Place_ShouldPutLabelsOnTheRight_WhenIconsAreAtTheLeftEdge")]
+    [TestCase(new double[] { 100, 283, 134, 283, 168, 283, 202, 283 }, new[] { 100, 249, 172, 251, 172, 233, 254.11, 274.5 }, TestName = "Place_ShouldStackLabels_WhenIconsAreAtTheBottom")]
+    [TestCase(new double[] { 100, 17, 134, 17, 168, 17 }, new[] { 100, 34, 172, 32, 220.11, 8.5 }, TestName = "Place_ShouldStackLabels_WhenIconsAreAtTheTop")]
+    [TestCase(new double[] { 100, 100, 136, 100, 172, 100, 100, 136, 136, 136, 172, 136, 100, 172, 136, 172, 172, 172 },
+        new[] { 100, 66, 172, 68, 224.11, 91.5, 47.89, 127.5, 136, 187, 224.11, 127.5, 47.89, 163.5, 136, 204, 224.11, 163.5 }, TestName = "Place_ShouldPutLabelsAroundTheGroup_WhenIconsAreInAGrid")]
+    public void Place_ShouldGiveEveryLabelItsPlace(double[] icons, double[] expected)
+    {
+        // Arrange
+        List<DigimonMarker> markers = icons.Chunk(2)
+            .Select((icon, index) => new DigimonMarker(new MapLabel($"Digimon {index}", $"Digimon {index}") { IconSize = ScreenRows.DIGIMON_ICON_SIZE, IsShown = true }, null) { Left = icon[0], Top = icon[1], StandsStill = true })
+            .ToList();
+
+        // Act
+        _sut.Place(markers, MAP_SIZE, 300);
+
+        // Assert
+        _sut.Labels.SelectMany(label => new[] { label.Left, label.Top }).ShouldBe(expected, 0.02);
+        _sut.Labels.ShouldAllBe(label => Math.Abs(label.Width - 70.23) < 0.05);
+    }
+
+    [Test]
+    public void Place_ShouldGiveEveryLabelItsPlace_WhenManyItemsLieOnTheSameSpot()
+    {
+        // Arrange
+        _sut.SetItems([("Meat", 200, 150), ("Steak", 200, 150), ("Off. Disk", 200, 150), ("Chip", 200, 150), ("Radish", 200, 150)], true);
+
+        // Act
+        _sut.Place([], MAP_SIZE, 300);
+
+        // Assert
+        _sut.Labels.SelectMany(label => new[] { label.Left, label.Top }).ShouldBe([200, 163, 200, 120, 244.03, 141.5, 166.79, 141.5, 250, 173], 0.02);
+    }
+
+    [Test]
+    public void Place_ShouldPutTheLabelBesideTheIcon_WhenDotsAreAboveAndBelowIt()
+    {
+        // Arrange
+        DigimonMarker marker = new(new MapLabel("Digimon 0", "Digimon 0") { IconSize = ScreenRows.DIGIMON_ICON_SIZE, IsShown = true }, null) { Left = 200, Top = 150, StandsStill = true };
+
+        // Act
+        _sut.Place([marker], MAP_SIZE, 300, [new SharedSpot(new MapPoint(200, 175), []), new SharedSpot(new MapPoint(200, 125), [])]);
+
+        // Assert
+        (marker.Label.Left, marker.Label.Top).ShouldBe((marker.Left + (34 + marker.Label.Width) / 2, 141.5));
+    }
+
+    [Test]
+    public void Place_ShouldLetTheLabelsOfWalkingDigimonMakeWay_WhenItemsLieNextToThem()
+    {
+        // Arrange
+        _sut.SetItems([("Meat", 200, 150), ("Steak", 215, 170)], true);
+        List<DigimonMarker> markers = new[] { (190, 140), (195, 145) }
+            .Select((place, index) => new DigimonMarker(new MapLabel($"Digimon {index}", $"Digimon {index}") { IconSize = ScreenRows.DIGIMON_ICON_SIZE, IsShown = true }, null) { Left = place.Item1, Top = place.Item2 })
+            .ToList();
+
+        // Act
+        _sut.Place(markers, MAP_SIZE, 300);
+        _sut.Place(markers, MAP_SIZE, 300);
+
+        // Assert
+        _sut.Labels.SelectMany(label => new[] { label.Left, label.Top }).ShouldBe([200, 120, 215, 183, 190, 103, 195, 86], 0.02);
+    }
 }

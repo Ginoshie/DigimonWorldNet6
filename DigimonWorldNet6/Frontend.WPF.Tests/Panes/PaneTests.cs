@@ -35,6 +35,7 @@ public sealed class PaneTests
         _disposables.ForEach(disposable => disposable.Dispose());
         _disposables.Clear();
         UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Auto);
+        EmulatorLinkEventHub.SignalEmulatorConnected(false);
         SynchronizationContext.SetSynchronizationContext(null);
     }
 
@@ -501,6 +502,137 @@ public sealed class PaneTests
         UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual);
         _syncCount = 0;
         UiThread.TryWaitUntil(() => _syncCount > 0, timeoutSeconds: 3).ShouldBeFalse();
+    }
+
+    [Test]
+    public void BottomPane_ShouldOnlySyncAutomatically_WhileTheEmulatorIsConnected()
+    {
+        // Arrange
+        HistoricEvolutionsBottomPaneViewModelComponent sut = Track(new HistoricEvolutionsBottomPaneViewModelComponent());
+        using IDisposable subscription = HistoricEvolutionEventHub.SyncAllStagesHistoricEvolutionsObservable.Subscribe(_ => _syncCount++);
+        _syncCount = 0;
+
+        // Act & Assert
+        EmulatorLinkEventHub.SignalEmulatorConnected(true);
+        sut.EmulatorConnected.ShouldBeTrue();
+        UiThread.TryWaitUntil(() => _syncCount > 0, timeoutSeconds: 4).ShouldBeTrue();
+
+        EmulatorLinkEventHub.SignalEmulatorConnected(false);
+        sut.EmulatorConnected.ShouldBeFalse();
+        _syncCount = 0;
+        UiThread.TryWaitUntil(() => _syncCount > 0, timeoutSeconds: 3).ShouldBeFalse();
+    }
+
+    [Test]
+    public void Panes_ShouldTellTheViewEverything_WhenTheConnectionChanges()
+    {
+        // Arrange
+        EmulatorLinkRightPaneViewModelComponent right = Track(new EmulatorLinkRightPaneViewModelComponent());
+        HistoricEvolutionsBottomPaneViewModelComponent bottom = Track(new HistoricEvolutionsBottomPaneViewModelComponent());
+        bottom.ToggleBottomPaneCommand.Execute(null);
+        UiThread.WaitUntil(() => !bottom.PaneIsMoving, "the pane is open");
+        (string, Action)[] changes =
+        [
+            ("connecting", () => EmulatorLinkEventHub.SignalEmulatorConnected(true)),
+            ("choosing manual", () => UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual)),
+            ("choosing auto", () => UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Auto)),
+            ("disconnecting", () => EmulatorLinkEventHub.SignalEmulatorConnected(false))
+        ];
+
+        // Act & Assert
+        foreach ((string name, Action change) in changes)
+        {
+            bottom.ShouldTellEveryChange(() => right.ShouldTellEveryChange(change, name), name);
+        }
+    }
+
+    [Test]
+    public void BottomPaneSyncButtons_ShouldWaitForThePane_WhenItOpens()
+    {
+        // Arrange
+        UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual);
+        HistoricEvolutionsBottomPaneViewModelComponent sut = Track(new HistoricEvolutionsBottomPaneViewModelComponent());
+        EmulatorLinkEventHub.SignalEmulatorConnected(true);
+        sut.EmulatorButtonSectionOffset.ShouldBe(-65);
+        double paneWhenTheButtonsCame = double.MinValue;
+        sut.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(sut.EmulatorButtonSectionOffset) && paneWhenTheButtonsCame.Equals(double.MinValue))
+            {
+                paneWhenTheButtonsCame = sut.PaneOffset;
+            }
+        };
+
+        // Act
+        sut.ToggleBottomPaneCommand.Execute(null);
+        UiThread.WaitUntil(() => IsAt(sut.EmulatorButtonSectionOffset, -12), "the buttons are shown");
+
+        // Assert
+        paneWhenTheButtonsCame.ShouldBeGreaterThan(-30);
+    }
+
+    [TestCase(true, -475)]
+    [TestCase(false, -525)]
+    public void BottomPane_ShouldStartInItsPlace_WhenTheStartPageUsesItOrNot(bool isEnabled, double offset)
+    {
+        // Act
+        HistoricEvolutionsBottomPaneViewModelComponent sut = Track(new HistoricEvolutionsBottomPaneViewModelComponent(isEnabled));
+
+        // Assert
+        sut.PaneOffset.ShouldBe(offset);
+        sut.PaneIsHidden.ShouldBe(!isEnabled);
+    }
+
+    [Test]
+    public void BottomPane_ShouldMoveSmoothly_WhenItOpensAndCloses()
+    {
+        // Arrange
+        HistoricEvolutionsBottomPaneViewModelComponent sut = Track(new HistoricEvolutionsBottomPaneViewModelComponent());
+        UiThread.WaitUntil(() => sut is { PaneIsMoving: false, PaneIsClosed: true }, "the pane is closed");
+        List<double> offsets = [];
+        List<bool> takesSpace = [];
+        sut.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(sut.PaneOffset))
+            {
+                offsets.Add(sut.PaneOffset);
+                sut.PaneIsMoving.ShouldBeTrue();
+                takesSpace.Add(!sut.PaneIsClosed);
+            }
+        };
+
+        // Act & Assert
+        sut.ShouldTellEveryChange(() => sut.ToggleBottomPaneCommand.Execute(null));
+        sut.PaneIsMoving.ShouldBeTrue();
+        sut.PaneIsClosed.ShouldBeFalse("the window must have room before the pane moves");
+        UiThread.WaitUntil(() => !sut.PaneIsMoving, "the pane is open");
+        offsets.Count.ShouldBeGreaterThan(5);
+        offsets.ShouldBeInOrder();
+        offsets.ShouldAllBe(offset => offset >= -475 && offset <= -12);
+        takesSpace.ShouldAllBe(takes => takes);
+        sut.PaneIsHidden.ShouldBeFalse();
+        (sut.LabelOffset, sut.LabelOpacity).ShouldBe((0, 1));
+
+        offsets.Clear();
+        sut.ToggleBottomPaneCommand.Execute(null);
+        sut.PaneIsClosed.ShouldBeFalse();
+        UiThread.WaitUntil(() => !sut.PaneIsMoving, "the pane is closed");
+        offsets.Count.ShouldBeGreaterThan(5);
+        offsets.ShouldBeInOrder(SortDirection.Descending);
+        sut.PaneOffset.ShouldBe(-475);
+        sut.PaneIsClosed.ShouldBeTrue();
+    }
+
+    [Test]
+    public void AreaOverview_ShouldHaveRoomForFivePictures()
+    {
+        // Act
+        AreaOverviewBottomPaneViewModelComponent sut = Track(new AreaOverviewBottomPaneViewModelComponent());
+
+        // Assert
+        sut.PaneWidth.ShouldBe(Math.Max(sut.PaneHeight * 1.35 - 41, 780));
+        sut.ClosedMargin.ShouldBe(new Thickness(0, 0, 0, -sut.PaneHeight));
+        sut.PaneOffset.ShouldBe(-sut.PaneHeight - 50);
     }
 
     [Test]

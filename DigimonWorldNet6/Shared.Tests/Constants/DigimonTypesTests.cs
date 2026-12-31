@@ -263,4 +263,16 @@ public class DigimonTypesTests
         // Assert
         sharedIds.ShouldBeEmpty();
     }
+
+    [TestCase(GameVariant.Original)]
+    [TestCase(GameVariant.Vice | GameVariant.MyotismonPatch)]
+    [TestCase(GameVariant.Vice | GameVariant.PanjyamonPatch)]
+    public void Get_ShouldFindTheDigimonOfAnId_InTheChosenVersion(GameVariant variant)
+    {
+        foreach (Digimon digimon in DigimonTypes.AllDigimonTypes.Where(digimon => digimon.IncludeGameVariantFlags.IsAvailableIn(digimon.ExcludeGameVariantFlags, variant)))
+        {
+            // Act & Assert
+            DigimonTypes.Get(digimon.ByteValue, variant).ShouldBe(digimon);
+        }
+    }
 }

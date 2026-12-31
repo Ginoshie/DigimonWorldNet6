@@ -54,6 +54,12 @@ public sealed class RecruitScriptTests
 
     // Koromon, a wild Dokunemon and one that is no Digimon.
     [TestCase(202)]
+    [TestCase(215)]
+    [TestCase(216)]
+    [TestCase(229)]
+    [TestCase(243)]
+    [TestCase(244)]
+    [TestCase(259)]
     [TestCase(230)]
     [TestCase(274)]
     [TestCase(150)]
@@ -86,4 +92,36 @@ public sealed class RecruitScriptTests
     }
 
     private static List<byte> Read(byte[] commands) => new RecruitScript(new GameScript([0, 0, 6, 0, START, 0, 0xFF, 0xFF, 0xFF, 0xFF, .. commands, 0xFE, 0])).GetRecruits().Select(recruit => recruit.Digimon).ToList();
+
+    [TestCase(203)]
+    [TestCase(214)]
+    [TestCase(217)]
+    [TestCase(258)]
+    public void GetRecruits_ShouldGiveTheDigimon_WhenItIsAtTheEdgeOfTheTriggers(int trigger)
+    {
+        // Act & Assert
+        Read([0x1C, 0, (byte)trigger, (byte)(trigger >> 8)]).ShouldHaveSingleItem().ShouldBe((byte)(trigger - 200));
+    }
+
+    // The game has two IDs for some Digimon, and only one of them joins.
+    [TestCase(210, true)]
+    [TestCase(220, true)]
+    [TestCase(211, false)]
+    public void IsInCity_ShouldBeTrue_WhenOneOfTheIdsHasJoined(int trigger, bool expected)
+    {
+        // Act & Assert
+        RecruitScript.IsInCity("Numemon", id => id is 10 or 20 ? "Numemon" : "Other", isSet => isSet == trigger).ShouldBe(expected);
+    }
+
+    [Test]
+    public void GetRecruits_ShouldBeInOrderAndTellThatItFights_WhenOnlyOneOfItsSectionsHasABattle()
+    {
+        // Arrange: a section with the last Digimon and Kunemon after a battle, and one with only Kunemon.
+        byte[] script = [0, 0, 6, 0, 18, 0, 7, 0, 30, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0,
+            0x66, 0, 0x1C, 0, 258 & 0xFF, 1, .. _recruitKunemon, 0xFE, 0,
+            .. _recruitKunemon, 0xFE, 0];
+
+        // Act & Assert
+        new RecruitScript(new GameScript(script)).GetRecruits().ShouldBe([(KUNEMON, true), ((byte)58, true)]);
+    }
 }

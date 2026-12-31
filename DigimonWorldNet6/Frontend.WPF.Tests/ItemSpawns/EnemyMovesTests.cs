@@ -108,4 +108,46 @@ public sealed class EnemyMovesTests
             _ram.WriteByte(offset++, value);
         }
     }
+
+    [Test]
+    public void Read_ShouldLeaveOut_WhatTheGameDoesNotHave()
+    {
+        // Arrange: move 57 is the last one that is not a finisher. A Digimon has 16 places for moves, and the first animation of a move is 46.
+        WriteMove(57, "Last Move\0"u8, FILTH);
+        WriteMove(58, "First Finisher\0"u8, FILTH);
+        Write(0x12CEB4 + DOKUNEMON * 52 + 35 + 14, [58, 57]);
+        Write(0x12CEB4, "Player\0"u8);
+        Write(0x12CEB4 + 35, [SPIT_FIRE]);
+        AddEnemy(45, 46 + 14, 46 + 15, 46 + 16);
+        _enemies.Add((0, [46]));
+        _enemies.Add((-1, [46]));
+        _enemies.Add((DigimonNames.COUNT, [46]));
+        _enemies.Add((DigimonNames.COUNT + 1, [46]));
+
+        // Act & Assert
+        Read().Select(move => (move.Digimon, move.Name)).ShouldBe([("Dokunemon", "Last Move"), ("Player", "Spit Fire")]);
+    }
+
+    [Test]
+    public void Read_ShouldGiveTheChanceOfTheFirstSpecialty_AndNothingWithoutAPartner()
+    {
+        // Arrange
+        AddEnemy(48);
+        _ram.WriteByte(0x12CEB4 + PARTNER * 52 + 30, FILTH);
+
+        // Act & Assert
+        Read().ShouldBe([new EnemyMove("Dokunemon", "Poison Claw", MoveStatus.CanLearn, 30)]);
+        EnemyMoves.Read(_ram, FakeRam.Psx, _enemies, null).ShouldBe([new EnemyMove("Dokunemon", "Poison Claw", MoveStatus.Unknown, 0)]);
+    }
+
+    [Test]
+    public void Read_ShouldGiveCannotLearn_WhenTheGameHasNoChanceForIt()
+    {
+        // Arrange
+        AddEnemy(48);
+        _ram.WriteByte(0x125FA4 + POISON_CLAW * 3 + 1, 0);
+
+        // Act & Assert
+        Read().ShouldBe([new EnemyMove("Dokunemon", "Poison Claw", MoveStatus.CannotLearn, 0)]);
+    }
 }

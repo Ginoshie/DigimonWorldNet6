@@ -1,6 +1,8 @@
 using System.Windows;
 using DigimonWorld.Frontend.WPF.Windows.Main;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiRadar;
 using NUnit.Framework;
+using Shared.Services.Events;
 using Shouldly;
 
 namespace Frontend.WPF.Tests.Emulator;
@@ -54,5 +56,61 @@ public sealed class MainWindowViewModelTests : ConnectedEmulatorTestBase
 
         // Assert
         _sut.CurrentSelectedMainWindowContent.GetType().Name.ShouldBe("DigiWikiUserControl");
+    }
+
+    [Test]
+    public void Clock_ShouldSlideAway_WhenTheConnectionIsLost()
+    {
+        // Arrange
+        UiThread.WaitUntil(() => _sut.ClockOffset == 0, "the clock has slid into view");
+        List<double> offsets = [];
+        _sut.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainWindowViewModel.ClockOffset))
+            {
+                offsets.Add(_sut.ClockOffset);
+            }
+        };
+
+        // Act
+        EmulatorLinkEventHub.SignalEmulatorConnected(false);
+
+        // Assert
+        _sut.ClockIsVisible.ShouldBeFalse();
+        UiThread.TryWaitUntil(() => _sut.ClockOffset == 220, timeoutSeconds: 4).ShouldBeTrue();
+        offsets.ShouldBeInOrder();
+        offsets.Count.ShouldBeGreaterThan(10);
+        offsets.ShouldAllBe(offset => offset >= 0 && offset <= 220);
+
+        // Act & Assert
+        EmulatorLinkEventHub.SignalEmulatorConnected(true);
+        _sut.ClockIsVisible.ShouldBeTrue();
+        UiThread.TryWaitUntil(() => _sut.ClockOffset == 0, timeoutSeconds: 4).ShouldBeTrue();
+    }
+
+    [Test]
+    public void ClockTime_ShouldTellTheViewToTurnTheClock_WhenItChanges()
+    {
+        // Act & Assert
+        foreach ((string time, double angle) in new[] { ("06:30", -90d), ("12:00", -180d), ("nothing", 0d) })
+        {
+            _sut.ShouldTellEveryChange(() => _sut.ClockTime = time);
+            _sut.ClockRotationAngle.ShouldBe(angle);
+        }
+    }
+
+    [Test]
+    public void PrepareDigiRadar_ShouldMakeThePageThatTheMenuOpens_WithoutShowingIt()
+    {
+        // Act
+        _sut.PrepareDigiRadar();
+
+        // Assert
+        _sut.CurrentSelectedMainWindowContent.GetType().Name.ShouldBe("EvolutionCalculatorUserControl");
+        DigiRadarViewModel prepared = _sut.AreaOverviewPaneViewModelComponent.DigiRadar.ShouldNotBeNull();
+        prepared.IsShown.ShouldBeFalse();
+        (_sut.CurrentSelectedMainWindowContent.DataContext as IDisposable)?.Dispose();
+        _sut.LeftPaneViewModelComponent.ShowDigiRadarCommand.Execute(null);
+        _sut.CurrentSelectedMainWindowContent.DataContext.ShouldBeSameAs(prepared);
     }
 }

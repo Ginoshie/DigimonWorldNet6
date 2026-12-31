@@ -37,31 +37,6 @@ public sealed class SuspendRefreshWhileEditingBehavior : Behavior<FrameworkEleme
         }
     }
 
-    private static IEditableValue? ResolveEditable(TextBox textBox)
-    {
-        if (textBox.GetBindingExpression(TextBox.TextProperty) is not { } expression)
-        {
-            return null;
-        }
-
-        if (expression.ResolvedSource is IEditableValue editable)
-        {
-            return editable;
-        }
-
-        if (expression.ResolvedSource is not { } source || expression.ParentBinding.Path?.Path is not { } path)
-        {
-            return null;
-        }
-
-        string[] segments = path.Split('.');
-        object? current = source;
-
-        for (int i = 0; i < segments.Length - 1; i++)
-        {
-            current = current?.GetType().GetProperty(segments[i])?.GetValue(current);
-        }
-
-        return current as IEditableValue;
-    }
+    // Also for a binding with a longer path, like "Stat.Value", the source is the object that has the value.
+    private static IEditableValue? ResolveEditable(TextBox textBox) => textBox.GetBindingExpression(TextBox.TextProperty)?.ResolvedSource as IEditableValue;
 }

@@ -1,3 +1,8 @@
+using MemoryAccess.MemoryValues.Evolution;
+using MemoryAccess.MemoryValues.World;
+using Shared.Services.Events;
+using System.Reactive.Disposables;
+using System.Reactive;
 using System.Reflection;
 using MemoryAccess.MemoryValues;
 using MemoryAccess.MemoryValues.Digimon;
@@ -13,6 +18,9 @@ public sealed class MemoryReaderRoundTripTests
     private static readonly Type[] _readerTypes = typeof(MemoryValueSyncBase).Assembly.GetTypes()
         .Where(type => type.IsSubclassOf(typeof(MemoryValueSyncBase)))
         .ToArray();
+
+    // The cheat sheet asks for the time itself, and the evolutions are read when they are needed. The ones of a screen only tell it on a screen, see their own tests.
+    private static readonly Type[] _signalingReaderTypes = _readerTypes.Except([typeof(WorldTime), typeof(EvolutionData), typeof(ScreenMap), typeof(ScreenDigimon), typeof(MemoryAccess.MemoryValues.World.ItemSpawns)]).ToArray();
 
     private static IEnumerable<TestCaseData> WritableProperties() =>
         from type in _readerTypes
@@ -37,6 +45,35 @@ public sealed class MemoryReaderRoundTripTests
         after[property.Name].ShouldBe(expected);
         after.Where(value => !Equals(value.Value, before[value.Key])).Select(value => value.Key).ShouldBe([property.Name]);
     }
+
+    private static IEnumerable<Type> TypesWithFlags() => _readerTypes.Where(type => GetFlags(type).Count > 0);
+
+    [TestCaseSource(nameof(TypesWithFlags))]
+    public void Flag_ShouldOnlyTurnItselfOff_WhenEveryOtherOneIsOn(Type readerType)
+    {
+        // Arrange
+        FakeRam ram = new();
+        using MemoryValueSyncBase writer = CreateReader(readerType, ram);
+        List<PropertyInfo> flags = GetFlags(readerType);
+
+        foreach (PropertyInfo flag in flags)
+        {
+            flag.SetValue(writer, true);
+        }
+
+        foreach (PropertyInfo flag in flags)
+        {
+            // Act
+            flag.SetValue(writer, false);
+            Dictionary<string, object?> values = ReadAll(readerType, ram);
+
+            // Assert
+            flags.Where(other => values[other.Name] is false).ShouldBe([flag]);
+            flag.SetValue(writer, true);
+        }
+    }
+
+    private static List<PropertyInfo> GetFlags(Type readerType) => GetProperties(readerType).Where(property => property.PropertyType == typeof(bool) && property.SetMethod?.IsPublic == true).ToList();
 
     [TestCaseSource(nameof(_readerTypes))]
     public void Empty_ShouldIgnoreWritesAndReadNothing_WhenDisconnected(Type readerType)
@@ -164,5 +201,61 @@ public sealed class MemoryReaderRoundTripTests
         reader.UpdateData();
 
         return GetProperties(readerType).ToDictionary(property => property.Name, property => property.GetValue(reader));
+    }
+
+    [TestCaseSource(nameof(_signalingReaderTypes))]
+    public void UpdateData_ShouldTellThatThereIsSomethingNew(Type readerType)
+    {
+        // Arrange
+        int signals = 0;
+        using CompositeDisposable subscriptions = new(typeof(EmulatorLinkEventHub).GetProperties(BindingFlags.Public | BindingFlags.Static)
+            .Where(property => property.PropertyType == typeof(IObservable<Unit>))
+            .Select(property => ((IObservable<Unit>)property.GetValue(null)!).Subscribe(_ => signals++)));
+        FakeRam ram = new();
+        ram.WriteByte(0x001BE00D, 1);
+        using MemoryValueSyncBase sut = CreateReader(readerType, ram);
+        signals = 0;
+
+        // Act
+        sut.UpdateData();
+
+        // Assert
+        signals.ShouldBe(1);
+    }
+
+    [Test]
+    public void Reader_ShouldOnlyReadByItself_WhileThereIsAConnection()
+    {
+        // Arrange
+        using CountingReader sut = new();
+        CountingReader disposed = new();
+        disposed.Dispose();
+
+        try
+        {
+            // Act & Assert
+            EmulatorLinkEventHub.SignalEmulatorConnected(true);
+            SpinWait.SpinUntil(() => sut.Updates > 2, 5000).ShouldBeTrue();
+        } finally
+        {
+            EmulatorLinkEventHub.SignalEmulatorConnected(false);
+        }
+
+        Thread.Sleep(50);
+        int updates = sut.Updates;
+        Thread.Sleep(100);
+        sut.Updates.ShouldBe(updates);
+        disposed.Updates.ShouldBe(0);
+    }
+
+    private sealed class CountingReader : MemoryValueSyncBase
+    {
+        private int _updates;
+
+        public int Updates => _updates;
+
+        protected override TimeSpan UpdateInterval => TimeSpan.FromMilliseconds(5);
+
+        protected override void OnUpdateData() => Interlocked.Increment(ref _updates);
     }
 }

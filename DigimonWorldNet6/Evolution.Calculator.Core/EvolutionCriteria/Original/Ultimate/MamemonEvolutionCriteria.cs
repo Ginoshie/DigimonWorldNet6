@@ -16,5 +16,5 @@ public sealed class MamemonEvolutionCriteria : IEvolutionCriteria
 
     public MainCriteriaWeight Weight => new(5);
 
-    public BonusCriteria BonusCriteria => new(happiness: 90, isBattlesCriteriaAMaximum: false, techniqueCount: 25);
+    public BonusCriteria BonusCriteria => new(happiness: 90, techniqueCount: 25);
 }

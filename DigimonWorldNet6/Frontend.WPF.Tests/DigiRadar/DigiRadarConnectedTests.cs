@@ -98,6 +98,35 @@ public sealed class DigiRadarConnectedTests : ConnectedEmulatorTestBase
         sut.HasDisc.ShouldBeFalse();
         sut.Andromon.FullText.ShouldBe(AndromonMapNarratorText.NOT_FOUND_TEXT);
         sut.UnloadDisc();
+
+        // Act & Assert: the emulator only has files open that cannot be used, a good one with another extension too.
+        using FakeDisc europe = new(programName: "SLES_029.14");
+        string memoryCard = Path.ChangeExtension(disc.Path, ".mcd");
+        File.Copy(disc.Path, memoryCard);
+
+        foreach (string path in new[] { europe.Path, memoryCard })
+        {
+            Emulator.OpenDisc(path);
+            sut.UseEmulatorCommand.Execute(null);
+            sut.HasDisc.ShouldBeFalse();
+            Emulator.CloseDisc();
+            sut.UnloadDisc();
+        }
+
+        File.Delete(memoryCard);
+
+        // Act & Assert: the other kinds of files.
+        foreach (string extension in new[] { ".img", ".ISO" })
+        {
+            string path = Path.ChangeExtension(disc.Path, extension);
+            File.Copy(disc.Path, path);
+            Emulator.OpenDisc(path);
+            sut.UseEmulatorCommand.Execute(null);
+            sut.DiscPath.ShouldBe(path);
+            Emulator.CloseDisc();
+            sut.UnloadDisc();
+            File.Delete(path);
+        }
     }
 
     [Test]
@@ -143,6 +172,28 @@ public sealed class DigiRadarConnectedTests : ConnectedEmulatorTestBase
         SetScreen(FakeDisc.FIRST_SCREEN);
         UiThread.WaitUntil(() => sut.SelectedScreen!.Id == FakeDisc.FIRST_SCREEN, "the page follows the player again");
         sut.SyncScreen.ShouldBeTrue();
+
+        // Act & Assert: a closed page shows the screen of the player when the user comes back.
+        sut.IsShown = false;
+        SetScreen(SECOND_SCREEN);
+        UiThread.WaitUntil(() => LiveMemoryReader.Instance.ItemSpawns.Screen == SECOND_SCREEN, "the player is on the second screen");
+        UiThread.ProcessQueue();
+        sut.SelectedScreen!.Id.ShouldBe(FakeDisc.FIRST_SCREEN);
+        sut.IsShown = true;
+        sut.SelectedScreen!.Id.ShouldBe(SECOND_SCREEN);
+
+        // Act & Assert: a new page starts on the screen of the player, also without the sync.
+        sut.SyncScreen = false;
+        using (DigiRadarViewModel next = new())
+        {
+            next.UnloadDisc();
+            next.UseDisc(disc.Path, true);
+            next.SelectedScreen!.Id.ShouldBe(SECOND_SCREEN);
+        }
+
+        sut.SyncScreen = true;
+        SetScreen(FakeDisc.FIRST_SCREEN);
+        UiThread.WaitUntil(() => sut.SelectedScreen!.Id == FakeDisc.FIRST_SCREEN, "the page follows the player to the first screen");
 
         // Act & Assert: the setting turns it off and on.
         bool isUpdated = false;
@@ -196,6 +247,7 @@ public sealed class DigiRadarConnectedTests : ConnectedEmulatorTestBase
         DigimonMovement movement = sut.Movements.ShouldHaveSingleItem();
         movement.Route.ShouldNotBeEmpty();
         movement.ChargeArea.Count.ShouldBe(4);
+        sut.DigimonMarkers.Select(marker => marker.Label.Color).ShouldBe([DigimonMovement.GetColor(0), null]);
         UiThread.WaitUntil(() => sut.Items is [{ IsHere: false }], "the ground is empty");
         sut.ItemMarkers.ShouldHaveSingleItem().Opacity.ShouldBe(0.5);
         sut.Enemies.Where(enemy => enemy.IsHere).ShouldHaveSingleItem().Name.ShouldBe("Goburimon");
@@ -211,6 +263,14 @@ public sealed class DigiRadarConnectedTests : ConnectedEmulatorTestBase
         UiThread.WaitUntil(() => sut.Items[0].IsHere, "the steak lies there");
         sut.ItemMarkers.ShouldContain(marker => marker.LiesHere && marker.Opacity == 1);
 
+        // Act & Assert: a scene can put it in a place that the disc does not have, and then it is not missing in its own place.
+        Emulator.WriteInt16(0x13CB50 + 0xA8, 300);
+        UiThread.WaitUntil(() => LiveMemoryReader.Instance.ScreenMap.Picture.Digimon.Any(digimon => digimon.ChargeArea.X == 300), "Goburimon has another place");
+        EmulatorLinkEventHub.SignalScreenMapSynchronized();
+        UiThread.ProcessQueue();
+        sut.DigimonMarkers.Select(marker => (marker.Label.Text, marker.Label.Opacity)).ShouldBe([("Goburimon", 1), ("* Agumon *", 0.5)]);
+        Emulator.WriteInt16(0x13CB50 + 0xA8, 0);
+
         // Act & Assert: a defeated one goes back to its place and is half transparent, without a line or area.
         Emulator.WriteByte(0x155828 + 0x34, 0);
         UiThread.WaitUntil(() => sut.DigimonMarkers.Any(marker => marker.Label is { Text: "Goburimon", Opacity: 0.5 }), "Goburimon is defeated");
@@ -220,6 +280,8 @@ public sealed class DigiRadarConnectedTests : ConnectedEmulatorTestBase
         sut.SelectedPeriod = sut.Periods.Single(period => period.Hours.Contains(0));
         sut.Player.IsShown.ShouldBeFalse();
         sut.DigimonMarkers.Select(marker => marker.Label.Text).ShouldBe(["Weedmon", "* Agumon *"]);
+        sut.Items.ShouldAllBe(item => item.IsHere);
+        sut.ItemMarkers.ShouldAllBe(marker => !marker.LiesHere && marker.Opacity == 1, "another time does not show what lies there right now");
 
         sut.SelectedArea = "Canyon";
         sut.Periods.ShouldNotContain(option => option.IsNow);

@@ -94,6 +94,33 @@ public sealed class LiveEvolutionCriteriaProviderTests
         LiveEvolutionCriteriaProvider.Create(setup.Build(), DigimonName.Agumon).ShouldBeNull();
     }
 
+    [TestCase(-1, true)]
+    [TestCase(-2, false)]
+    [TestCase(999, true)]
+    [TestCase(1000, false)]
+    public void Create_ShouldOnlyUseARequirement_WhenTheGameCanHaveIt(short value, bool isUsed)
+    {
+        // Arrange
+        SetupBuilder setup = new();
+        short[] requirement = [.. _greymonRequirement];
+        requirement[3] = value;
+        setup.Tables.WriteRequirement(GREYMON_ID, requirement);
+
+        // Act & Assert
+        (LiveEvolutionCriteriaProvider.Create(setup.Build(), DigimonName.Agumon) != null).ShouldBe(isUsed);
+    }
+
+    [Test]
+    public void Create_ShouldNotUseTheEvolutionsOfAnother_WhenDigimonIsNotInTheGame()
+    {
+        // Arrange
+        SetupBuilder setup = new();
+        setup.Tables.WriteEvolutions(1, GREYMON_ID);
+
+        // Act & Assert
+        LiveEvolutionCriteriaProvider.Create(setup.Build(), DigimonName.Gabumon).ShouldBeNull();
+    }
+
     [TestCase((byte)62, "Machinedramon", 62, EvolutionResult.Machinedramon)]
     [TestCase((byte)63, "WereGarurumon", 1, EvolutionResult.Weregarurumon)]
     [TestCase((byte)63, "Panjyamon", 48, EvolutionResult.Panjyamon)]

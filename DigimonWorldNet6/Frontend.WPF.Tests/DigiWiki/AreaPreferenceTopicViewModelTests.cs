@@ -25,10 +25,10 @@ public sealed class AreaPreferenceTopicViewModelTests
         string[] second = first.Select(path => path.Replace("-1.jpg", "-2.jpg")).ToArray();
 
         // Act & Assert
-        sut.ToggleAnimationCommand.Execute(null);
+        sut.ShouldTellEveryChange(() => sut.ToggleAnimationCommand.Execute(null));
         sut.IsRunning.ShouldBeTrue();
         sut.AnimationToolTipText.ShouldBe("Stop animation");
-        UiThread.WaitUntil(() => GetImages(sut).SequenceEqual(second), "the second images show");
+        sut.ShouldTellEveryChange(() => UiThread.WaitUntil(() => GetImages(sut).SequenceEqual(second), "the second images show"));
         UiThread.WaitUntil(() => GetImages(sut).SequenceEqual(first), "the first images show again");
 
         sut.ToggleAnimationCommand.Execute(null);

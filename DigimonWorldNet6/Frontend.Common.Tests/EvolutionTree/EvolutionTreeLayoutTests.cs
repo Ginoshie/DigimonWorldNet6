@@ -52,4 +52,30 @@ public sealed class EvolutionTreeLayoutTests
         // Assert
         result.Connections.Single().PathData.ShouldContain("196.28");
     }
+
+    [Test]
+    public void Create_ShouldThrow_WhenThereAreMoreEvolutionsThanTheGameHas()
+    {
+        // Act
+        Action act = () => EvolutionTreeLayout.Create(DigimonName.Agumon, Enumerable.Repeat(DigimonName.Greymon, 7).ToList());
+
+        // Assert
+        act.ShouldThrow<ArgumentOutOfRangeException>();
+    }
+
+    [Test]
+    public void Create_ShouldPutEverythingNextToEachOther_WhenThereAreMoreEvolutions()
+    {
+        // Act
+        EvolutionTreeLayout result = EvolutionTreeLayout.Create(DigimonName.Agumon, [DigimonName.Greymon, DigimonName.Meramon, DigimonName.Birdramon]);
+
+        // Assert: the lines start next to each other around the middle of Agumon, in the order of the evolutions, and end in the middle of their Digimon.
+        result.Nodes.Skip(1).Select(node => (node.Digimon, node.X, node.Y)).ShouldBe([(DigimonName.Greymon, 251, 96), (DigimonName.Meramon, 251, 147), (DigimonName.Birdramon, 251, 198)]);
+        result.Connections.Select(connection => connection.PathData).ShouldBe(
+        [
+            "M 114,164 L 166.64,164 L 232.76,119 L 251,119",
+            "M 114,170 L 196.28,170 L 232.76,170 L 251,170",
+            "M 114,176 L 166.64,176 L 232.76,221 L 251,221"
+        ]);
+    }
 }

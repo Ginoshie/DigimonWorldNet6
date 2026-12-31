@@ -62,29 +62,7 @@ public sealed class LockOnRightClickBehavior : Behavior<FrameworkElement>
             _ => null
         };
 
-        if (property is null || control.GetBindingExpression(property) is not { } expression)
-        {
-            return null;
-        }
-
-        if (expression.ResolvedSource is ILockableValue lockable)
-        {
-            return lockable;
-        }
-
-        if (expression.ResolvedSource is not { } source || expression.ParentBinding.Path?.Path is not { } path)
-        {
-            return null;
-        }
-
-        string[] segments = path.Split('.');
-        object? current = source;
-
-        for (int i = 0; i < segments.Length - 1; i++)
-        {
-            current = current?.GetType().GetProperty(segments[i])?.GetValue(current);
-        }
-
-        return current as ILockableValue;
+        // Also for a binding with a longer path, like "Stat.Value", this is the object that has the value.
+        return property is null ? null : control.GetBindingExpression(property)?.ResolvedSource as ILockableValue;
     }
 }

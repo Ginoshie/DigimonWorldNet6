@@ -140,4 +140,48 @@ public sealed class EvoTreeHelperViewModelTests
         new[] { _sut.Evolution1, _sut.Evolution2, _sut.Evolution3, _sut.Evolution4, _sut.Evolution5, _sut.Evolution6 }.OfType<CriteriaColumnViewModel>().ToList();
 
     private static void ProcessUiQueue() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Background);
+
+    [Test]
+    public void Stats_ShouldFollowTheDigimon_AndBeZeroWithoutAConnection()
+    {
+        // Arrange
+        Session.UserDigimon.Set(DigimonName.Agumon, 10, 20, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
+
+        // Act
+        SynchronizeStats();
+        UserDigimonEventHub.SignalConditionStatsSynchronized();
+        ProcessUiQueue();
+
+        // Assert
+        _sut.CurrentDigimon.ShouldBe(DigimonName.Agumon);
+        GetStats().ShouldBe(["10", "20", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
+
+        // Act & Assert
+        EmulatorLinkEventHub.SignalEmulatorConnected(false);
+        ProcessUiQueue();
+        _sut.CurrentDigimon.ShouldBe(DigimonName.Gabumon);
+        GetStats().ShouldAllBe(stat => stat == "0");
+
+        string[] GetStats() =>
+        [
+            _sut.CurrentHp, _sut.CurrentMp, _sut.CurrentOff, _sut.CurrentDef, _sut.CurrentSpeed, _sut.CurrentBrains,
+            _sut.CurrentCareMistakes, _sut.CurrentWeight, _sut.CurrentHappiness, _sut.CurrentDiscipline, _sut.CurrentBattles, _sut.CurrentTechniqueCount
+        ];
+    }
+
+    [Test]
+    public void Page_ShouldShowGabumonWithoutStats_WhenThereIsNoConnection()
+    {
+        // Arrange: before it hears that there is no connection.
+        using EvoTreeHelperViewModel sut = new();
+
+        // Act & Assert
+        new[]
+        {
+            sut.CurrentHp, sut.CurrentMp, sut.CurrentOff, sut.CurrentDef, sut.CurrentSpeed, sut.CurrentBrains, sut.CurrentWeight,
+            sut.CurrentCareMistakes, sut.CurrentHappiness, sut.CurrentDiscipline, sut.CurrentBattles, sut.CurrentTechniqueCount
+        }.ShouldAllBe(stat => stat == "0");
+        (sut.CurrentDigimon, sut.CurrentDigimonName).ShouldBe((DigimonName.Gabumon, "Gabumon"));
+        sut.Evolution1.ShouldNotBeNull();
+    }
 }

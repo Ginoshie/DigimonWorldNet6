@@ -1,3 +1,4 @@
+using Shared.Services.Events;
 using Frontend.WPF.Tests.MemoryValues;
 using MemoryAccess.MemoryValues.World;
 using NUnit.Framework;
@@ -325,5 +326,103 @@ public sealed class ScreenMapTests
     {
         _ram.WriteInt32(0x14F084 + index * 20, pointer);
         _ram.WriteInt16(0x14F088 + index * 20, id);
+    }
+
+    [Test]
+    public void UpdateData_ShouldOnlyTellIt_WhenSomethingChanged()
+    {
+        // Arrange
+        int signals = 0;
+        using IDisposable subscription = EmulatorLinkEventHub.ScreenMapSynchronizedObservable.Subscribe(_ => signals++);
+        WriteDigimon(2, 74, 0, 0, true);
+        _ram.WriteInt32(0x155770, unchecked((int)0x801A07E8));
+
+        // Act & Assert
+        ShouldTell(_sut.UpdateData, 1);
+        ShouldTell(_sut.UpdateData, 0);
+        ShouldTell(_sut.UpdatePositions, 0);
+
+        // Only the player walks, and then only the Digimon.
+        _ram.WriteInt32(0x1A07E8 + 0x78, 10);
+        ShouldTell(_sut.UpdatePositions, 1);
+        ShouldTell(_sut.UpdateData, 0);
+        WriteDigimon(2, 74, 20, 0, true);
+        ShouldTell(_sut.UpdatePositions, 1);
+        ShouldTell(_sut.UpdatePositions, 0);
+        _ram.WriteInt32(0x1A07E8 + 0x80, 10);
+        ShouldTell(_sut.UpdateData, 1);
+        WriteDigimon(2, 74, 20, 30, true);
+        ShouldTell(_sut.UpdateData, 1);
+
+        // Another version of the same screen.
+        _ram.WriteByte(SCREEN, 110);
+        ShouldTell(_sut.UpdateData, 1);
+        _sut.Picture.Screen.ShouldBe((byte)110);
+
+        void ShouldTell(Action update, int expected)
+        {
+            signals = 0;
+            update();
+            signals.ShouldBe(expected);
+        }
+    }
+
+    // Columns, rows and palettes.
+    [TestCase(7, 5, 3, true)]
+    [TestCase(6, 6, 3, false)]
+    [TestCase(2, 2, 1, true)]
+    [TestCase(2, 2, 5, true)]
+    [TestCase(2, 2, 6, false)]
+    [TestCase(2, 2, 0, false)]
+    [TestCase(0, 2, 3, false)]
+    public void UpdateData_ShouldOnlyGiveAPicture_WhenItsSizeIsPossible(byte columns, byte rows, int palettes, bool expected)
+    {
+        // Arrange
+        for (int part = 0; part < 36; part++)
+        {
+            WritePart(part, 0, -1);
+        }
+
+        _ram.WriteByte(COLUMNS, columns);
+        _ram.WriteByte(COLUMNS + 1, rows);
+        _ram.WriteInt32(PALETTE_COUNT, palettes);
+
+        // Act
+        _sut.UpdateData();
+
+        // Assert
+        (_sut.Picture.Width, _sut.Picture.Height).ShouldBe(expected ? (columns * 128, rows * 128) : (0, 0));
+    }
+
+    // One of the sizes is still that of the previous screen, or a part is not there yet.
+    [TestCase(COLUMNS, 3)]
+    [TestCase(COLUMNS + 1, 3)]
+    [TestCase(0x14F084 + 2 * 20 + 2, 0)]
+    public void UpdatePositions_ShouldKeepEveryoneInPlace_WhenThePictureIsBeingLoadedAgain(int offset, byte value)
+    {
+        // Arrange
+        WriteDigimon(2, 74, -1350, 550, true);
+        _sut.UpdateData();
+
+        // Act
+        _ram.WriteByte(offset, value);
+        WriteDigimon(2, 74, 100, 100, true);
+        _sut.UpdatePositions();
+
+        // Assert
+        _sut.Picture.Digimon.ShouldHaveSingleItem().X.ShouldBe(-1350);
+    }
+
+    [Test]
+    public void Pixels_ShouldHaveTheExactColor_WhenItIsAMixture()
+    {
+        // Arrange: red 1, green 16 and blue 30, all of 31. The highest bit is no color.
+        _ram.WriteInt16(PALETTE, unchecked((short)(0x8000 | 30 << 10 | 16 << 5 | 1)));
+
+        // Act
+        _sut.UpdateData();
+
+        // Assert
+        _sut.Picture.Pixels[0].ShouldBe(unchecked((int)0xFF0883F6));
     }
 }

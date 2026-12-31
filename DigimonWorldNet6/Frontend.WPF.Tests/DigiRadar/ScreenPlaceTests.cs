@@ -30,4 +30,14 @@ public sealed class ScreenPlaceTests
         // Act & Assert
         fileNames.Select(ScreenPlace.Find).ShouldBeUnique();
     }
+
+    [TestCase("MAYO02_2", "MAYO01_2")]
+    [TestCase("MAYO04B", "MAYO04B")]
+    [TestCase("ROOM19", "ROOM13")]
+    [TestCase("GIAS06B", "GIAS06")]
+    public void Find_ShouldGiveTheNameThatTheMapOfTheAreaUses_WhenTheScreenIsAnException(string fileName, string expected)
+    {
+        // Act & Assert
+        ScreenPlace.Find(fileName).ShouldBe(expected);
+    }
 }

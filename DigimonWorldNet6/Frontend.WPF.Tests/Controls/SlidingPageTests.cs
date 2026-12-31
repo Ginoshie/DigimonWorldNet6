@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using DigimonWorld.Frontend.WPF.Controls;
 using NUnit.Framework;
 using Shared.Enums;
@@ -159,6 +160,53 @@ public sealed class SlidingPageTests
         NewPage.Content.ShouldBe(_second);
         OldPage.Source.ShouldBeNull();
         X(NewPage).ShouldBe(0);
+    }
+
+    [Test]
+    public void Page_ShouldTellWhenItIsShown_AndCutOffWhatIsOutside()
+    {
+        // Arrange
+        List<FrameworkElement?> shown = [];
+        _sut.PageShown += shown.Add;
+
+        // Act
+        _sut.Position = 2;
+        _sut.Page = _second;
+        UiThread.WaitUntil(() => OldPage.Source is null, "the old page is gone");
+        UserConfigurationManager.GeneralConfig.SlideSpeed = SlideSpeed.Instant;
+        _sut.Page = _first;
+
+        // Assert
+        shown.ShouldBe([_second, _first]);
+        _sut.ClipToBounds.ShouldBeTrue();
+        NewPage.Focusable.ShouldBeFalse();
+        OldPage.IsHitTestVisible.ShouldBeFalse();
+    }
+
+    [Test]
+    public void Page_ShouldSlideOutAsAPictureOfItself_EveryTime()
+    {
+        // Arrange
+        Assume.That(SystemParameters.ClientAreaAnimation, "Windows shows animations");
+        _first.Background = Brushes.Red;
+        _second.Background = Brushes.Blue;
+        _window.UpdateLayout();
+
+        foreach ((Border next, Color old) in new[] { (_second, Colors.Red), (_first, Colors.Blue) })
+        {
+            // Act
+            _sut.Position++;
+            _sut.Page = next;
+
+            // Assert
+            X(OldPage).ShouldBe(0);
+            RenderTargetBitmap picture = (RenderTargetBitmap)OldPage.Source;
+            byte[] pixel = new byte[4];
+            picture.CopyPixels(new Int32Rect(picture.PixelWidth / 2, picture.PixelHeight / 2, 1, 1), pixel, 4, 0);
+            Color.FromArgb(pixel[3], pixel[2], pixel[1], pixel[0]).ShouldBe(old);
+            picture.Height.ShouldBe(100, 1);
+            UiThread.WaitUntil(() => OldPage.Source is null, "the old page is gone");
+        }
     }
 
     private static double X(UIElement element) => ((TranslateTransform)element.RenderTransform).X;

@@ -142,4 +142,126 @@ public sealed class EvolutionCalculatorViewModelTests : ConnectedEmulatorTestBas
             UiThread.WaitUntil(() => Reader.ProfileStats.DigimonType == 3, "the Digimon is restored");
         }
     }
+
+    [Test]
+    public void SyncButtons_ShouldEachFillInTheirOwnStat_WhenSyncIsManual()
+    {
+        // Arrange
+        UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual);
+        (Action Sync, Func<string> Get, Action<string> Set)[] stats =
+        [
+            (DigimonStatsEventHub.SignalSyncEmulatorHp, () => _sut.Hp, value => _sut.Hp = value),
+            (DigimonStatsEventHub.SignalSyncEmulatorMp, () => _sut.Mp, value => _sut.Mp = value),
+            (DigimonStatsEventHub.SignalSyncEmulatorOff, () => _sut.Off, value => _sut.Off = value),
+            (DigimonStatsEventHub.SignalSyncEmulatorDef, () => _sut.Def, value => _sut.Def = value),
+            (DigimonStatsEventHub.SignalSyncEmulatorSpd, () => _sut.Speed, value => _sut.Speed = value),
+            (DigimonStatsEventHub.SignalSyncEmulatorBrn, () => _sut.Brains, value => _sut.Brains = value),
+            (DigimonStatsEventHub.SignalSyncEmulatorWeight, () => _sut.Weight, value => _sut.Weight = value),
+            (DigimonStatsEventHub.SignalSyncEmulatorCareMistakes, () => _sut.CareMistakes, value => _sut.CareMistakes = value),
+            (DigimonStatsEventHub.SignalSyncEmulatorHappiness, () => _sut.Happiness, value => _sut.Happiness = value),
+            (DigimonStatsEventHub.SignalSyncEmulatorDiscipline, () => _sut.Discipline, value => _sut.Discipline = value),
+            (DigimonStatsEventHub.SignalSyncEmulatorBattlesCount, () => _sut.Battles, value => _sut.Battles = value),
+            (DigimonStatsEventHub.SignalSyncEmulatorTechniqueCount, () => _sut.Techniques, value => _sut.Techniques = value)
+        ];
+        string[] expected = stats.Select(stat => stat.Get()).ToArray();
+
+        foreach (int synced in Enumerable.Range(0, stats.Length))
+        {
+            foreach ((_, _, Action<string> set) in stats)
+            {
+                set("typed");
+            }
+
+            // Act
+            stats[synced].Sync();
+
+            // Assert
+            stats.Select(stat => stat.Get()).ShouldBe(stats.Select((_, index) => index == synced ? expected[index] : "typed"));
+        }
+
+        // Act & Assert
+        ClearAll();
+        DigimonStatsEventHub.SignalSyncAllEmulatorParameterStats();
+        stats.Select(stat => stat.Get() != "typed").ShouldBe(Enumerable.Range(0, stats.Length).Select(index => index < 6));
+
+        ClearAll();
+        DigimonStatsEventHub.SignalSyncAllEmulatorConditionStats();
+        stats.Select(stat => stat.Get() != "typed").ShouldBe(Enumerable.Range(0, stats.Length).Select(index => index > 6));
+
+        ClearAll();
+        _sut.PlayerDigimonType = DigimonName.Gabumon;
+        DigimonStatsEventHub.SignalSyncAllEmulatorProfileStats();
+        stats.Select(stat => stat.Get() != "typed").ShouldBe(Enumerable.Range(0, stats.Length).Select(index => index == 6));
+        _sut.PlayerDigimonType.ShouldBe(DigimonName.Agumon);
+
+        _sut.PlayerDigimonType = DigimonName.Gabumon;
+        DigimonStatsEventHub.SignalSyncEmulatorDigimonType();
+        _sut.PlayerDigimonType.ShouldBe(DigimonName.Agumon);
+
+        void ClearAll() => Array.ForEach(stats, stat => stat.Set("typed"));
+    }
+
+    [Test]
+    public void Constructor_ShouldLeaveTheStatsAlone_WhenSyncIsManual()
+    {
+        // Arrange
+        UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual);
+
+        // Act
+        using EvolutionCalculatorViewModel sut = new();
+
+        // Assert
+        sut.Hp.ShouldBe("0");
+
+        UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Auto);
+        UiThread.TryWaitUntil(() => sut.Hp == "1000", timeoutSeconds: 4).ShouldBeTrue();
+    }
+
+    [Test]
+    public void Result_ShouldBeForgotten_WhenAnotherDigimonIsChosen()
+    {
+        // Arrange
+        UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual);
+        _sut.PlayerDigimonType = DigimonName.Koromon;
+        _sut.ShouldTellEveryChange(() => _sut.SetEvolutionResult.Execute(null), "calculating");
+        (_sut.EvolutionResult != EvolutionResult.Unknown, _sut.FlipToRight).ShouldBe((true, true));
+
+        // Act
+        _sut.ShouldTellEveryChange(() => _sut.PlayerDigimonType = DigimonName.Tsunomon, "choosing another Digimon");
+
+        // Assert
+        (_sut.EvolutionResult, _sut.FlipToRight).ShouldBe((EvolutionResult.Unknown, false));
+    }
+
+    [Test]
+    public void Stats_ShouldOnlyFollowTheGame_WhileItIsConnected()
+    {
+        // Act & Assert
+        EmulatorLinkEventHub.SignalEmulatorConnected(false);
+        _sut.Hp = "5";
+        UiThread.TryWaitUntil(() => _sut.Hp != "5", timeoutSeconds: 2).ShouldBeFalse();
+
+        // Act & Assert: changing the setting does not start it without a connection.
+        UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual);
+        UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Auto);
+        UiThread.TryWaitUntil(() => _sut.Hp != "5", timeoutSeconds: 2).ShouldBeFalse();
+
+        EmulatorLinkEventHub.SignalEmulatorConnected(true);
+        UiThread.TryWaitUntil(() => _sut.Hp == "1000", timeoutSeconds: 4).ShouldBeTrue();
+    }
+
+    [Test]
+    public void Stats_ShouldStayAsTyped_WhenTheGameConnectsWhileSyncIsManual()
+    {
+        // Arrange
+        UserConfigurationManager.SetEmulatorLinkSyncMode(EmulatorLinkSyncMode.Manual);
+        _sut.Hp = "5";
+
+        // Act
+        EmulatorLinkEventHub.SignalEmulatorConnected(false);
+        EmulatorLinkEventHub.SignalEmulatorConnected(true);
+
+        // Assert
+        UiThread.TryWaitUntil(() => _sut.Hp != "5", timeoutSeconds: 2).ShouldBeFalse();
+    }
 }

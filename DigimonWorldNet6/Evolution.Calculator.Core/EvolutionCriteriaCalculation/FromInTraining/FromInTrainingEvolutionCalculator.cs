@@ -22,8 +22,12 @@ public sealed class FromInTrainingEvolutionCalculator : IEvolutionCalculator
             throw new ArgumentException($"{evolutionCalculationInput.DigimonName} is not a {nameof(EvolutionStage.InTraining)} stage digimon.");
         }
 
-        List<IEvolutionCriteria> evolutionCriteriaOfPossibleEvolutions = _fromInTrainingEvolutionMapper[evolutionCalculationInput.DigimonName].ToList();
+        return DetermineEvolutionResult(evolutionCalculationInput, _fromInTrainingEvolutionMapper[evolutionCalculationInput.DigimonName].ToList());
+    }
 
+    /// <param name="evolutionCriteriaOfPossibleEvolutions">In the order in which the game checks them.</param>
+    public EvolutionResult DetermineEvolutionResult(EvolutionCalculationInput evolutionCalculationInput, List<IEvolutionCriteria> evolutionCriteriaOfPossibleEvolutions)
+    {
         GuardAgainstCorruptEvolutionCriteria(evolutionCriteriaOfPossibleEvolutions);
 
         int highestEvolutionScore = 0;
@@ -71,7 +75,7 @@ public sealed class FromInTrainingEvolutionCalculator : IEvolutionCalculator
     {
         IEnumerable<IEvolutionCriteria> corruptEvolutionOptions =
             evolutionCriteriaOfPossibleEvolutions.Where(evolutionCriteria => evolutionCriteria.EvolutionStage != EvolutionStage.Rookie);
-        string formattedCorruptEvolutionOptions = string.Join(", ", corruptEvolutionOptions);
+        string formattedCorruptEvolutionOptions = string.Join(", ", corruptEvolutionOptions.Select(evolutionCriteria => evolutionCriteria.EvolutionResult));
         if (evolutionCriteriaOfPossibleEvolutions.Any(evolutionCriteria => evolutionCriteria.EvolutionStage != EvolutionStage.Rookie))
         {
             throw new ArgumentException(

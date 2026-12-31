@@ -763,7 +763,7 @@ public abstract class DigiRadarViewModelBase : BaseViewModel, INarratedPage, IDi
         }
     }
 
-    private static ScreenDetails HideResidents(ScreenDetails details)
+    internal static ScreenDetails HideResidents(ScreenDetails details)
     {
         if (Config.ShowUnrecruitedResidents)
         {

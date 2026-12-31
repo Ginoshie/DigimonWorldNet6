@@ -50,4 +50,22 @@ public sealed class WikiCatalogTests
             .Select(file => Path.GetRelativePath(project, file).Replace('\\', '/'))
             .ToHashSet(StringComparer.Ordinal);
     }
+
+    /// <summary>People have links to these pages, so a changed name breaks them.</summary>
+    [Test]
+    public void Topics_ShouldKeepTheirAddress()
+    {
+        // Assert
+        WikiCatalog.Topics.Select(topic => topic.Slug).ShouldBe(
+        [
+            "praising", "scolding", "food", "weight", "poop", "lifespan", "tiredness", "sleep", "area-preference", "hungry", "poopy", "tired", "sleepy", "butterfly-flower", "injured", "sick", "normal-attack", "finisher", "finisher-formula", "specialty"
+        ]);
+    }
+
+    [Test]
+    public void Images_ShouldTellWhatTheyShow_ForSomeoneWhoCannotSeeThem()
+    {
+        // Assert
+        WikiCatalog.Topics.SelectMany(topic => topic.Images).ShouldAllBe(image => image.Alt.Length > 2);
+    }
 }

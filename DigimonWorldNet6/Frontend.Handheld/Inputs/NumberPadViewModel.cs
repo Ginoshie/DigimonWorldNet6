@@ -31,6 +31,7 @@ public sealed class NumberPadViewModel : BaseViewModel
             SetField(ref field, value);
             OnPropertyChanged(nameof(IsShown));
             OnPropertyChanged(nameof(AllowsNegative));
+            OnPropertyChanged(nameof(IsValid));
         }
     }
 

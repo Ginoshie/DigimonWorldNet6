@@ -4,6 +4,8 @@ using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using DigimonWorld.Frontend.Common.Models;
 using DigimonWorld.Frontend.Common.TamerVision;
@@ -131,6 +133,40 @@ public sealed class MainViewTests
         page.Calculator.Hp.ShouldBe("15");
         hp.Text.ShouldBe("15");
         _sut.NumberPad.IsShown.ShouldBeFalse();
+        Close();
+    }
+
+    [AvaloniaTest]
+    public void NumberPad_ShouldOpenForTheNumber_WhenItIsTapped()
+    {
+        // Arrange
+        Show();
+        Button button = _window.GetVisualDescendants().OfType<Button>().First(button => button.DataContext is NumberInput { Label: "Speed" });
+
+        // Act
+        Tap(button);
+
+        // Assert
+        (_sut.NumberPad.IsShown, _sut.NumberPad.Input).ShouldBe((true, (NumberInput)button.DataContext!));
+        Close();
+    }
+
+    [AvaloniaTest]
+    public void SyncScreen_ShouldTurnOffAndOn_WhenItIsTapped()
+    {
+        // Arrange
+        Show();
+        _sut.Tabs[3].SelectCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        DigiRadarPageViewModel page = (DigiRadarPageViewModel)_sut.Page!;
+        Button button = _window.GetLogicalDescendants().OfType<Button>().Single(button => button.GetLogicalDescendants().OfType<Border>().Any(border => border.Classes.Contains("tickBox")));
+        bool original = page.SyncScreen;
+
+        // Act & Assert
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        page.SyncScreen.ShouldBe(!original);
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        page.SyncScreen.ShouldBe(original);
         Close();
     }
 

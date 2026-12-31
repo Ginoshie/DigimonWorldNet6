@@ -103,4 +103,60 @@ public sealed class MusicPlayerViewModelTests
     }
 
     private static TestCaseData Event(string name, Action signal, string expected) => new TestCaseData(signal, expected).SetArgDisplayNames(name);
+
+    [Test]
+    public void SongLength_ShouldBeShownAsMinutesAndSeconds_WhenAnotherSongStarts()
+    {
+        // Arrange
+        double first = _sut.SongLength;
+
+        // Act
+        _sut.NextSongCommand.Execute(null);
+
+        // Assert
+        _sut.SongLength.ShouldNotBe(first);
+        int seconds = (int)_sut.SongLength;
+        seconds.ShouldBeGreaterThan(0);
+        _sut.SongLengthString.ShouldBe($"{seconds / 60:00}:{seconds % 60:00}");
+    }
+
+    [Test]
+    public void Commands_ShouldShowEveryChange_WhenTheyArePressed()
+    {
+        // Act & Assert
+        foreach (System.Windows.Input.ICommand command in new[] { _sut.NextSongCommand, _sut.ToggleMuteEnabledCommand, _sut.ToggleMuteEnabledCommand, _sut.PreviousSongCommand })
+        {
+            _sut.ShouldTellEveryChange(() => command.Execute(null));
+        }
+
+        _sut.ShouldTellEveryChange(() => _sut.CurrentPosition = 42);
+        _sut.ShouldTellEveryChange(() => _sut.Volume = 30);
+        Player.Volume.ShouldBe(0.3f, 0.001f);
+    }
+
+    [Test]
+    public void ShuffleAndRepeat_ShouldChangeThePlayerAndTheButton_EachTimeTheyArePressed()
+    {
+        // Arrange
+        bool isShuffled = Player.ShuffleMode == ShuffleMode.Shuffle;
+        bool isRepeated = Player.RepeatMode == RepeatMode.Single;
+        System.Windows.Input.ICommand shuffle = Find("Shuffle");
+        System.Windows.Input.ICommand repeat = Find("Repeat");
+
+        for (int press = 0; press < 2; press++)
+        {
+            // Act
+            _sut.ShouldTellEveryChange(() => shuffle.Execute(null));
+            _sut.ShouldTellEveryChange(() => repeat.Execute(null));
+            isShuffled = !isShuffled;
+            isRepeated = !isRepeated;
+
+            // Assert
+            (_sut.ShuffleEnabled, _sut.RepeatSingleSongEnabled).ShouldBe((isShuffled, isRepeated));
+            (Player.ShuffleMode == ShuffleMode.Shuffle, Player.RepeatMode == RepeatMode.Single).ShouldBe((isShuffled, isRepeated));
+        }
+
+        System.Windows.Input.ICommand Find(string name) => (System.Windows.Input.ICommand)typeof(MusicPlayerViewModel).GetProperties()
+            .Single(property => property.PropertyType == typeof(System.Windows.Input.ICommand) && property.Name.Contains(name)).GetValue(_sut)!;
+    }
 }

@@ -46,6 +46,7 @@ public sealed class ContactFormTests : WebTestBase
         sent["email"].ShouldBe("tai@example.com");
         sent["message"].ShouldBe("Nice & useful");
         sent["check"].ShouldBe("checked");
+        handler.Address.ShouldBe(new Uri("https://localhost/api/contact"));
     }
 
     [Test]
@@ -177,8 +178,11 @@ public sealed class ContactFormTests : WebTestBase
     {
         public List<string> Sent { get; } = [];
 
+        public Uri? Address { get; private set; }
+
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            Address = request.RequestUri;
             Sent.Add(await request.Content!.ReadAsStringAsync(cancellationToken));
 
             return answer is null ? throw new HttpRequestException() : new HttpResponseMessage(answer.Value);

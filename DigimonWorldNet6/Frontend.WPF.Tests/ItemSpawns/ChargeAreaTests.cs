@@ -13,6 +13,18 @@ public sealed class ChargeAreaTests
     [TestCase(2, 500, 0, false)]
     [TestCase(1, 500, 0, false)]
     [TestCase(16, 2000, 0, true)]
+    [TestCase(16, 0, 0, false)]
+    [TestCase(3, 1, 4, false)]
+    [TestCase(4, 1, 4, false)]
+    [TestCase(5, 1, 4, false)]
+    [TestCase(13, 1, 4, false)]
+    [TestCase(14, 1, 4, false)]
+    [TestCase(6, 1, 0, true)]
+    [TestCase(7, 1, 0, true)]
+    [TestCase(15, 1, 0, true)]
+    [TestCase(8, 500, 0, false)]
+    [TestCase(11, 500, 0, false)]
+    [TestCase(17, 500, 0, false)]
     public void Create_ShouldFollowTheGame_WhenDigimonBehaveDifferently(int behavior, int range, int corners, bool followsPlayer)
     {
         // Act

@@ -44,6 +44,12 @@ public static class MenuIconAnimationBehavior
     private static void OnMouseEnter(object sender, MouseEventArgs e)
     {
         Button button = (Button)sender;
+
+        GetImage(button).BeginAnimation(Image.SourceProperty, CreateAnimation(GetIcon(button)!));
+    }
+
+    internal static ObjectAnimationUsingKeyFrames CreateAnimation(string icon)
+    {
         ObjectAnimationUsingKeyFrames animation = new()
         {
             Duration = TimeSpan.FromSeconds((double)FRAME_COUNT / FRAMES_PER_SECOND),
@@ -52,11 +58,11 @@ public static class MenuIconAnimationBehavior
 
         for (int frame = 0; frame < FRAME_COUNT; frame++)
         {
-            BitmapImage image = new(new Uri($"pack://application:,,,/Frontend.WPF;component{GetFramePath(GetIcon(button)!, frame + 1)}"));
+            BitmapImage image = new(new Uri($"pack://application:,,,/Frontend.WPF;component{GetFramePath(icon, frame + 1)}"));
             animation.KeyFrames.Add(new DiscreteObjectKeyFrame(image, TimeSpan.FromSeconds((double)frame / FRAMES_PER_SECOND)));
         }
 
-        GetImage(button).BeginAnimation(Image.SourceProperty, animation);
+        return animation;
     }
 
     private static void OnMouseLeave(object sender, MouseEventArgs e) => GetImage((Button)sender).BeginAnimation(Image.SourceProperty, null);

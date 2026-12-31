@@ -1,3 +1,5 @@
+using MemoryAccess.MemoryValues.World;
+using Frontend.WPF.Tests.Resources;
 using DigimonWorld.Frontend.Common.Services;
 using System.Globalization;
 using System.Windows;
@@ -57,4 +59,16 @@ public sealed class ConverterTests
     }
 
     private static object? Convert(IValueConverter converter, object? value, object? parameter = null) => converter.Convert(value, typeof(object), parameter, CultureInfo.InvariantCulture);
+
+    [Test]
+    public void IconConverters_ShouldGiveAPictureThatExists()
+    {
+        // Act & Assert
+        Convert(new DigimonNameToIconPathConverter(), DigimonName.Agumon).ShouldBe("/" + ImagePath.DigimonIcon("Agumon"));
+        Convert(new ItemToIconPathConverter(), new Item(1, "Small Recovery")).ShouldBe("/" + ImagePath.ItemIcon(1, "Small Recovery"));
+        AppResources.Contains((string)Convert(new DigimonNameToIconPathConverter(), DigimonName.Agumon)!).ShouldBeTrue();
+        Should.Throw<ArgumentNullException>(() => Convert(new DigimonNameToIconPathConverter(), null));
+        Should.Throw<ArgumentException>(() => Convert(new DigimonNameToIconPathConverter(), " "));
+        Should.Throw<ArgumentNullException>(() => Convert(new ItemToIconPathConverter(), null));
+    }
 }

@@ -1,3 +1,4 @@
+using Shared.Constants;
 using System.Collections.Generic;
 using System.Linq;
 using DigimonWorld.Evolution.Calculator.Core.EvolutionPaths;
@@ -210,8 +211,11 @@ public sealed class SpecialEvolutionProviderTests
     [Test]
     public void GetAvailableSpecialEvolutions_ShouldHaveDescriptions_ForAllEntries()
     {
+        // Arrange
+        UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Vice);
+
         // Act
-        List<SpecialEvolutionInfo> result = SpecialEvolutionProvider.GetAvailableSpecialEvolutions(DigimonName.Koromon);
+        List<SpecialEvolutionInfo> result = DigimonTypes.Get(GameVariant.Vice).SelectMany(SpecialEvolutionProvider.GetAvailableSpecialEvolutions).ToList();
 
         // Assert
         result.ShouldAllBe(s => !string.IsNullOrWhiteSpace(s.Description));

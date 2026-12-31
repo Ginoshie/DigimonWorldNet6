@@ -107,4 +107,32 @@ public sealed class PossibleSpawnsTests
     [TestCase("Jijimon", false, true)]
     public void IsInCity_ShouldOnlyBeFalse_WhenARecruitHasNotJoined(string name, bool hasJoined, bool expected) =>
         RecruitScript.IsInCity(name, id => id == 36 ? "Centarumon" : "Jijimon" + (id == 60 ? "" : "?"), trigger => hasJoined && trigger == 236).ShouldBe(expected);
+
+    [TestCase(1, 0)]
+    [TestCase(0, 1)]
+    public void GetPlaces_ShouldTellThatItIsAnEnemy_WhenTheScriptPlacesItOnlyOnceAsOne(byte first, byte second)
+    {
+        // Arrange: both ways of the script use the same place.
+        PossibleSpawns sut = new(new GameScript([0, 0, 1, 0, 10, 0, 0xFF, 0xFF, 0, 0,
+            0x19, 0, 0x00, 0, RECRUITED, 0, 0x10, 0, 28, 0, 0x19, 0,
+            0x47, 70, 3, first, 0xFE, 0,
+            0x47, 71, 3, second, 0xFE, 0]));
+
+        // Act & Assert
+        sut.GetPlaces(1).ShouldHaveSingleItem().IsEnemy.ShouldBeTrue();
+    }
+
+    [Test]
+    public void GetItems_ShouldAddUpTheChances_WhenARollHasMoreOutcomes()
+    {
+        // Arrange: the item is there for a roll of 0, and also for a roll of 1 from 0 to 3.
+        PossibleSpawns sut = new(new GameScript([0, 0, 0xFE, 0, 10, 0, 0xFF, 0xFF, 0, 0,
+            0x24, 0, ROLL, 3,
+            0x19, 0, 0x08, 0, ROLL, 0, 0x10, 0, 38, 0, 0x08, 0, ROLL, 1, 0x10, 0, 38, 0, 0x19, 0,
+            0xFE, 0, 0, 0,
+            0x74, 40, 1, 0, 2, 0, 0xFE, 0]));
+
+        // Act & Assert
+        sut.GetItemChance(40).ShouldBe(0.5);
+    }
 }

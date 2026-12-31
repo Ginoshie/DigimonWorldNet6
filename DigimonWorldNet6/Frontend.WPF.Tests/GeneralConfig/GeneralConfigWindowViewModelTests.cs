@@ -232,6 +232,11 @@ public sealed class GeneralConfigWindowViewModelTests
 
         _sut.DigiRadarOptions.OfType<ShowHideOption>().Select(option => option.Name).ShouldBe(settings.Select(setting => setting.Name));
 
+        ((ShowHideOption)_sut.DigiRadarOptions[0]).ShowText.ShouldBe("Show");
+        ((ShowHideOption)_sut.DigiRadarOptions[0]).HideText.ShouldBe("Hide");
+        ((ShowHideOption)_sut.DigiRadarOptions[^1]).ShowText.ShouldBe("ON");
+        ((ShowHideOption)_sut.DigiRadarOptions[^1]).HideText.ShouldBe("OFF");
+
         // The tests start without the sync.
         ((ShowHideOption)_sut.DigiRadarOptions[^1]).ShowCommand.Execute(null);
         _sut.SaveCommand.Execute(null);
@@ -240,7 +245,7 @@ public sealed class GeneralConfigWindowViewModelTests
         {
             // Act & Assert
             option.IsShown.ShouldBeTrue();
-            option.HideCommand.Execute(null);
+            option.ShouldTellEveryChange(() => option.HideCommand.Execute(null));
             option.IsHidden.ShouldBeTrue();
             isShown().ShouldBeTrue();
             _sut.SaveCommand.Execute(null);
@@ -261,6 +266,8 @@ public sealed class GeneralConfigWindowViewModelTests
         DigiRadarConfig config = UserConfigurationManager.DigiRadarConfig;
         TickBoxesOption option = _sut.DigiRadarOptions.OfType<TickBoxesOption>().Single();
         bool[] all = GetAll();
+        option.Name.ShouldBe("Labels on map:");
+        option.Boxes.Select(box => box.Name).ShouldBe(["Items", "Recruits", "Residents", "Enemies"]);
 
         foreach ((TickBoxOption box, int index) in option.Boxes.Select((box, index) => (box, index)))
         {
@@ -558,5 +565,81 @@ public sealed class GeneralConfigWindowViewModelTests
         UserConfigurationManager.SetTamerVisionShowEvo(false);
         UserConfigurationManager.SetTamerVisionEvoResultMask(EvoResultMask.None);
         UserConfigurationManager.ChangeDigiRadarConfig(config => config.ShowPlayer = config.ShowItems = true);
+    }
+
+    [Test]
+    public void EveryChoice_ShouldBeShownRightAway_WhenTheUserClicksThroughTheWindow()
+    {
+        // Arrange: everything that changes a choice in this window, but not what saves, closes, connects or opens another window.
+        string[] others = [nameof(_sut.SaveCommand), nameof(_sut.CloseCommand), nameof(_sut.OpenEmulatorSelectorCommand), nameof(_sut.ReconnectEmulatorCommand)];
+        List<(string Name, ICommand Command)> commands = typeof(GeneralConfigWindowViewModel).GetProperties()
+            .Where(property => property.PropertyType == typeof(ICommand) && !others.Contains(property.Name))
+            .Select(property => (property.Name, (ICommand)property.GetValue(_sut)!))
+            .ToList();
+        commands.Count.ShouldBeGreaterThan(40);
+
+        // Act & Assert: the second and third time every choice was another one before, also in the other direction.
+        foreach ((string name, ICommand command) in commands.Concat(commands).Concat(commands.AsEnumerable().Reverse()).Concat(commands))
+        {
+            _sut.ShouldTellEveryChange(() => command.Execute(null), name);
+
+            _sut.MuteIsOff.ShouldBe(!_sut.MuteIsOn);
+            _sut.ShuffleModeIsOff.ShouldBe(!_sut.ShuffleModeIsOn);
+            _sut.RepeatModeIsAll.ShouldBe(!_sut.RepeatModeIsSingle);
+            _sut.DoNothingOnCloseWindow.ShouldBe(!_sut.PauseOnCloseWindow);
+            _sut.TamerVisionHideEvo.ShouldBe(!_sut.TamerVisionShowEvo);
+            _sut.EmulatorModeIsManual.ShouldBe(!_sut.EmulatorModeIsAuto);
+            _sut.GameVariantIsManual.ShouldBe(!_sut.GameVariantIsAutoDetected);
+            _sut.ViceMyotismonDisabled.ShouldBe(!_sut.ViceMyotismonEnabled);
+            _sut.VicePanjyamonDisabled.ShouldBe(!_sut.VicePanjyamonEnabled);
+        }
+    }
+
+    [Test]
+    public void OnAndOffCommands_ShouldBothBeSaved_WhenTheUserChangesTheirMind()
+    {
+        // Arrange
+        (ICommand On, ICommand Off, Func<bool> IsOn, Func<UserConfiguration, bool> IsSaved)[] settings =
+        [
+            (_sut.SetMuteOnCommand, _sut.SetMuteOffCommand, () => _sut.MuteIsOn, saved => saved.MusicPlayerConfig.MuteMode == MuteMode.Mute),
+            (_sut.SetShuffleModeOnCommand, _sut.SetShuffleModeOffCommand, () => _sut.ShuffleModeIsOn, saved => saved.MusicPlayerConfig.ShuffleMode == ShuffleMode.Shuffle),
+            (_sut.SetRepeatModeSingleCommand, _sut.SetRepeatModeAllCommand, () => _sut.RepeatModeIsSingle, saved => saved.MusicPlayerConfig.RepeatMode == RepeatMode.Single),
+            (_sut.SetPauseOnCloseCommand, _sut.SetDoNothingOnCloseCommand, () => _sut.PauseOnCloseWindow, saved => saved.MusicPlayerConfig.OnCloseAction == MusicPlayerOnCloseAction.Pause),
+            (_sut.SetNarratorModeSpeechCommand, _sut.SetNarratorModeInstantCommand, () => _sut.IsNarratorModeSpeech, saved => saved.SpeakingSimulatorConfig.NarratorMode == NarratorMode.Speech),
+            (_sut.SetEmulatorSyncModeAutoCommand, _sut.SetEmulatorSyncModeManualCommand, () => _sut.EmulatorModeIsAuto, saved => saved.EmulatorLinkConfiguration.EmulatorLinkSyncMode == EmulatorLinkSyncMode.Auto),
+            (_sut.SetTamerVisionShowEvoCommand, _sut.SetTamerVisionHideEvoCommand, () => _sut.TamerVisionShowEvo, saved => saved.TamerVisionConfig.ShowEvo)
+        ];
+
+        foreach ((ICommand on, ICommand off, Func<bool> isOn, Func<UserConfiguration, bool> isSaved) in settings)
+        {
+            foreach (bool expected in new[] { true, false, true })
+            {
+                // Act
+                (expected ? on : off).Execute(null);
+                _sut.SaveCommand.Execute(null);
+
+                // Assert
+                isOn().ShouldBe(expected);
+                isSaved(UserConfigurationManager.GetConfiguration()).ShouldBe(expected);
+            }
+        }
+    }
+
+    [Test]
+    public void PanjyamonPatch_ShouldBeSaved_WhenItIsTurnedOnAndOff()
+    {
+        // Arrange
+        _sut.SetGameVariantDetectionManualCommand.Execute(null);
+        _sut.SetEvolutionCalculatorModeViceCommand.Execute(null);
+        _sut.VicePanjyamonEnabled.ShouldBeFalse();
+
+        // Act & Assert
+        _sut.SetEvolutionCalculatorModeVicePanjyamonEnabledCommand.Execute(null);
+        _sut.SaveCommand.Execute(null);
+        UserConfigurationManager.GetConfiguration().EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Vice | GameVariant.PanjyamonPatch);
+
+        _sut.SetEvolutionCalculatorModeVicePanjyamonDisabledCommand.Execute(null);
+        _sut.SaveCommand.Execute(null);
+        UserConfigurationManager.GetConfiguration().EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Vice);
     }
 }

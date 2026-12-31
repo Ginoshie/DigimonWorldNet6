@@ -107,6 +107,35 @@ public sealed class ItemSpawnsTests
     }
 
     [Test]
+    public void UpdateData_ShouldOnlyTellItOnce_WhenTheItemsChange()
+    {
+        // Arrange: the second screen of the script is read twice.
+        _sut.UpdateData();
+        _sut.UpdateData();
+        int updates = 0;
+        using IDisposable subscription = EmulatorLinkEventHub.ItemSpawnsSynchronizedObservable.Subscribe(_ => updates++);
+
+        // Act & Assert
+        WriteGroundItem(0, 69);
+        _sut.UpdateData();
+        updates.ShouldBe(1);
+
+        _sut.UpdateData();
+        updates.ShouldBe(1);
+
+        // The first number that is no item.
+        WriteGroundItem(1, ScreenItems.ITEM_COUNT);
+        _sut.UpdateData();
+        updates.ShouldBe(1);
+        _sut.ItemsOnScreen.Count.ShouldBe(1);
+
+        WriteGroundItem(1, ScreenItems.ITEM_COUNT - 1);
+        _sut.UpdateData();
+        updates.ShouldBe(2);
+        _sut.ItemsOnScreen.Count.ShouldBe(2);
+    }
+
+    [Test]
     public void UpdateData_ShouldKeepTheItems_WhenThePlayerIsInABattle()
     {
         // Arrange

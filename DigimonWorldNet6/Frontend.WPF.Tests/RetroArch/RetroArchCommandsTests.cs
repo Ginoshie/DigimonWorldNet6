@@ -87,13 +87,41 @@ public sealed class RetroArchCommandsTests
         _retroArch.Commands.ShouldBe(["LIST_CORES"]);
     }
 
+    [TestCase("Something else", "Download a Core")]
+    [TestCase("Load Core", "Something else")]
+    public void InstallCore_ShouldFail_WhenTheMenuIsDifferent(string loadCore, string downloadCore)
+    {
+        // Arrange
+        _retroArch.LoadCoreText = loadCore;
+        _retroArch.DownloadCoreText = downloadCore;
+
+        // Act & Assert
+        _sut.InstallCore().ShouldBeFalse();
+        _retroArch.HasCore.ShouldBeFalse();
+    }
+
     [Test]
-    public void InstallCore_ShouldFail_WhenTheMenuIsDifferent()
+    public void InstallCore_ShouldFail_WhenRetroArchDoesNotAnswer()
     {
         // Arrange
         _retroArch.IsFrozen = true;
 
         // Act & Assert
         _sut.InstallCore().ShouldBeFalse();
+    }
+
+    [Test]
+    public void MenuTexts_ShouldHaveTheNameInEveryLanguage_WithoutMistakes()
+    {
+        // Act & Assert: an empty name would fit every entry of the menu.
+        foreach (string[] texts in new[] { RetroArchMenuText.LoadCore, RetroArchMenuText.DownloadCore })
+        {
+            texts.Length.ShouldBeGreaterThan(30);
+            texts.ShouldBeUnique();
+            texts.ShouldAllBe(text => text.Length > 3 && text == text.Trim());
+        }
+
+        RetroArchMenuText.LoadCore[0].ShouldBe("Load Core");
+        RetroArchMenuText.DownloadCore[0].ShouldBe("Download a Core");
     }
 }

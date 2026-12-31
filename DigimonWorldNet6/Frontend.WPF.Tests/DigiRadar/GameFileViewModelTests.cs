@@ -48,7 +48,7 @@ public sealed class GameFileViewModelTests
         _sut.ShowFolder(folder);
 
         // Act & Assert
-        Open("Roms");
+        _sut.ShouldTellEveryChange(() => Open("Roms"));
         _sut.Folder.ShouldBe(Path.Combine(folder, "Roms"));
         _sut.Entries.ShouldHaveSingleItem().Kind.ShouldBe(FileEntryKind.GameFile);
 
@@ -139,6 +139,76 @@ public sealed class GameFileViewModelTests
 
         // Assert
         (_digiRadar.HasDisc, _isClosed).ShouldBe((false, true));
+    }
+
+    [Test]
+    public void Message_ShouldTellWhatToDo_WhenAFolderIsOpened()
+    {
+        // Arrange
+        string folder = Directory.CreateTempSubdirectory("dw1 tool ").FullName;
+
+        // Act & Assert: without and with a loaded file.
+        _sut.Message.ShouldBe("Choose a US version ROM to read the map data from.");
+        _sut.Location.ShouldBe("This computer");
+        _sut.ShowFolder(folder);
+        _sut.Entries.ShouldBeEmpty();
+        _sut.Message.ShouldBe("No ROMs in this folder, choose another folder.");
+        _sut.Location.ShouldBe(folder.Replace('\\', '/'));
+
+        _digiRadar.OpenDisc(_disc.Path);
+        _sut.ShowFolder(null);
+        _sut.Message.ShouldBe($"Loaded: {_digiRadar.DiscVersion}. Choose another ROM to replace it.");
+
+        Directory.Delete(folder);
+    }
+
+    [Test]
+    public void Entries_ShouldHaveTheFoldersAndThenTheRoms_WhenAFolderHasMoreFiles()
+    {
+        // Arrange
+        string folder = Directory.CreateTempSubdirectory("dw1 tool ").FullName;
+        Directory.CreateDirectory(Path.Combine(folder, "z"));
+        Directory.CreateDirectory(Path.Combine(folder, "A"));
+        Directory.CreateDirectory(Path.Combine(folder, "hidden")).Attributes |= FileAttributes.Hidden;
+
+        foreach ((string name, int megabytes) in new[] { ("c.iso", 1), ("B.bin", 3), ("a.img", 0), ("d.txt", 0) })
+        {
+            using FileStream file = File.Create(Path.Combine(folder, name));
+            file.SetLength(megabytes * 1024 * 1024);
+        }
+
+        // Act
+        _sut.ShowFolder(folder);
+
+        // Assert
+        _sut.Entries.Select(entry => (entry.Kind, entry.Name, entry.Details)).ShouldBe(
+        [
+            (FileEntryKind.Folder, "A", ""), (FileEntryKind.Folder, "z", ""),
+            (FileEntryKind.GameFile, "a.img", "0 MB"), (FileEntryKind.GameFile, "B.bin", "3 MB"), (FileEntryKind.GameFile, "c.iso", "1 MB")
+        ]);
+
+        Directory.Delete(folder, true);
+    }
+
+    [Test]
+    public void Commands_ShouldDoNothing_WhenNothingIsSelectedAndThereIsNoFolderAbove()
+    {
+        // Arrange
+        IReadOnlyList<FileEntry> start = _sut.Entries;
+        _sut.SelectedEntry = null;
+
+        // Act
+        _sut.OpenCommand.Execute(null);
+        _sut.UpCommand.Execute(null);
+
+        // Assert
+        _sut.Entries.ShouldBeSameAs(start);
+        start.Last().Name.ShouldStartWith("Drive ");
+        start.Last().Name.ShouldEndWith(":");
+        _isClosed.ShouldBeFalse();
+
+        _sut.CancelCommand.Execute(null);
+        _isClosed.ShouldBeTrue();
     }
 
     private void Open(string name)

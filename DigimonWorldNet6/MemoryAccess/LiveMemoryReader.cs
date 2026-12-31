@@ -260,7 +260,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
                 // Before connecting, because consumers look up the Digimon of this version as soon as they are told about the connection.
                 UpdateGameVariant();
 
-                if (AreParameterStatsWithinExpectedRanges())
+                if (ParameterStats.AreValid)
                 {
                     Connected = true;
                     failedRomChecks = 0;
@@ -361,23 +361,6 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
 
     private void OnPropertyChanged(string name) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-
-    private bool AreParameterStatsWithinExpectedRanges()
-    {
-        short hp = ParameterStats.Hp;
-        short mp = ParameterStats.Mp;
-        short off = ParameterStats.Offense;
-        short def = ParameterStats.Defense;
-        short spd = ParameterStats.Speed;
-        short brn = ParameterStats.Brains;
-
-        return hp is >= 1 and <= 9999
-               && mp is >= 1 and <= 9999
-               && off is >= 1 and <= 999
-               && def is >= 1 and <= 999
-               && spd is >= 1 and <= 999
-               && brn is >= 1 and <= 999;
-    }
 
     private void ResetMemorySyncs()
     {

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.Common.Enums;
 using DigimonWorld.Frontend.Common.Services;
@@ -153,5 +154,69 @@ public sealed class SpeakingSimulatorTests
 
         // Assert
         updates.ShouldBe([string.Empty, expected]);
+    }
+
+    // Every word takes 150 milliseconds. The narrator waits longer after three dots, and before the evolution appears.
+    [TestCase(". . .", 1100)]
+    [TestCase("becomes KEYWORD Greymon", 800)]
+    public async Task SpeakAsync_ShouldPause_WhenSomethingIsAboutToHappen(string text, int minimum)
+    {
+        // Arrange
+        UserConfigurationManager.SetNarratorMode(NarratorMode.Speech);
+        using SpeakingSimulator sut = new();
+        Stopwatch stopwatch = Stopwatch.StartNew();
+
+        // Act
+        await sut.SpeakAsync(text.Replace("KEYWORD", JijimonEvolutionCalculatorNarratorText.ShowEvolutionResultKeyWord), _ => { });
+
+        // Assert: the clocks can differ a bit.
+        stopwatch.ElapsedMilliseconds.ShouldBeGreaterThan(minimum - 50);
+    }
+
+    [Test]
+    public async Task SpeakAsync_ShouldShowTheEvolutionAtOnce_WhenTheTextDoesNotTellWhen()
+    {
+        // Arrange
+        UserConfigurationManager.SetNarratorMode(NarratorMode.Speech);
+        using SpeakingSimulator sut = new();
+        List<string> steps = [];
+
+        // Act
+        await sut.SpeakAsync("one two", steps.Add, showEvolutionAction: () => steps.Add("evolution"));
+
+        // Assert
+        steps.ShouldBe(["evolution", "one ", "one two ", "one two"]);
+    }
+
+    [Test]
+    public async Task NarratorMode_ShouldFinishTheText_WhenItBecomesInstantWhileSpeaking()
+    {
+        // Arrange
+        UserConfigurationManager.SetNarratorMode(NarratorMode.Speech);
+        using SpeakingSimulator sut = new();
+        List<string> updates = [];
+        Task speaking = sut.SpeakAsync("one two three", updates.Add);
+
+        // Act
+        UserConfigurationManager.SetNarratorMode(NarratorMode.Instant);
+        await speaking;
+
+        // Assert
+        updates.ShouldBe(["one ", "one two three"]);
+    }
+
+    [Test]
+    public async Task SpeakAsync_ShouldNotPause_WhenNothingIsAboutToHappen()
+    {
+        // Arrange
+        UserConfigurationManager.SetNarratorMode(NarratorMode.Speech);
+        using SpeakingSimulator sut = new();
+        Stopwatch stopwatch = Stopwatch.StartNew();
+
+        // Act
+        await sut.SpeakAsync("one two three four five", _ => { });
+
+        // Assert: 750 milliseconds, with room for a slow computer.
+        stopwatch.ElapsedMilliseconds.ShouldBeLessThan(3500);
     }
 }

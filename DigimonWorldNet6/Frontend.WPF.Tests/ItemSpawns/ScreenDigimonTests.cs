@@ -1,3 +1,4 @@
+using Shared.Services.Events;
 using Frontend.WPF.Tests.MemoryValues;
 using MemoryAccess.MemoryValues.World;
 using NUnit.Framework;
@@ -41,6 +42,8 @@ public sealed class ScreenDigimonTests
     // The second screen is outside the city.
     [TestCase(168, new[] { "Kunemon" })]
     [TestCase(112, new[] { "Kunemon" })]
+    [TestCase(218, new[] { "Kunemon" })]
+    [TestCase(167, new string[0])]
     [TestCase(219, new string[0])]
     public void GetResidents_ShouldOnlyGiveTheFriendlyDigimon_WhenTheScreenIsInTheCity(byte screen, string[] expected)
     {
@@ -76,5 +79,45 @@ public sealed class ScreenDigimonTests
         {
             ram.WriteByte(0x12CEB4 + digimon * 52 + index, name[index]);
         }
+    }
+
+    [Test]
+    public void CreateSpawns_ShouldLeaveOutADigimonThatTheGameDoesNotHave()
+    {
+        // Arrange
+        FakeRam ram = new();
+        WriteName(ram, DigimonNames.COUNT - 1, "Last\0"u8);
+        WriteName(ram, DigimonNames.COUNT, "Other\0"u8);
+
+        // Act & Assert
+        ScreenDigimon.CreateSpawns(ram, FakeRam.Psx, [((byte)(DigimonNames.COUNT - 1), _allDay, 1, false), ((byte)DigimonNames.COUNT, _allDay, 1, false)]).ShouldHaveSingleItem().Name.ShouldBe("Last");
+    }
+
+    // The play time counts 20 frames per second. It goes back, or further ahead than the game can play between two checks.
+    [TestCase(9999, 1)]
+    [TestCase(10600, 0)]
+    [TestCase(10601, 1)]
+    public void Hour_ShouldBeReadAgain_WhenTheUserLoadsAStateOnTheSameScreen(int playtime, int expectedSignals)
+    {
+        // Arrange
+        const int PLAYTIME = 0x134F00;
+        FakeRam ram = new();
+        ram.WriteByte(0x134DA8, 1);
+        ram.WriteByte(0x1BE031 + 107, 7);
+        ram.WriteInt32(PLAYTIME, 10000);
+        using ScreenDigimon sut = new(ram, FakeRam.Psx);
+        sut.UpdateData();
+        sut.UpdateData();
+        int signals = 0;
+        using IDisposable subscription = EmulatorLinkEventHub.ScreenDigimonSynchronizedObservable.Subscribe(_ => signals++);
+        ram.WriteByte(0x1BE031 + 107, 20);
+
+        // Act
+        ram.WriteInt32(PLAYTIME, playtime);
+        sut.UpdateData();
+
+        // Assert
+        signals.ShouldBe(expectedSignals);
+        sut.Hour.ShouldBe(expectedSignals == 1 ? 20 : 7);
     }
 }

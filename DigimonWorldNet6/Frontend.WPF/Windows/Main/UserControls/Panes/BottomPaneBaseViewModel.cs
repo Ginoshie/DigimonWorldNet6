@@ -226,7 +226,8 @@ public abstract class BottomPaneBaseViewModel : PaneBaseViewModel, IDisposable
     private void ShowPaneAt(double offset)
     {
         PaneOffset = offset;
-        PaneIsClosed = !PaneIsVisible;
+        // Also in the first frame, where an opening pane is still in its place, or the window gets smaller again for a moment.
+        PaneIsClosed = !PaneIsVisible && !PaneIsOpen;
         PaneIsHidden = offset < HiddenOffset + 0.5;
     }
 

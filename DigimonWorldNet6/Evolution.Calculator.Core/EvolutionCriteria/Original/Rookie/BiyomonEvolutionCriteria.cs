@@ -16,5 +16,5 @@ public sealed class BiyomonEvolutionCriteria : IEvolutionCriteria
 
     public MainCriteriaWeight Weight => new(15);
 
-    public BonusCriteria BonusCriteria => new(isBattlesCriteriaAMaximum: false, precursorDigimon: DigimonName.Tokomon);
+    public BonusCriteria BonusCriteria => new(precursorDigimon: DigimonName.Tokomon);
 }

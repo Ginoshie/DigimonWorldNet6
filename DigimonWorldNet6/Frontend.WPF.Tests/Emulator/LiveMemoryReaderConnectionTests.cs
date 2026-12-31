@@ -1,3 +1,7 @@
+using System.Reactive.Linq;
+using MemoryAccess.MemoryValues.World;
+using Shared.Enums;
+using Shared.Services;
 using MemoryAccess;
 using NUnit.Framework;
 using Shared.Services.Events;
@@ -198,5 +202,86 @@ public sealed class LiveMemoryReaderConnectionTests
         Sut.Start();
         _emulator = new FakeEmulatorProcess().InsertGame();
         UiThread.WaitUntil(() => Sut.Connected, "the emulator is connected");
+    }
+
+    [Test]
+    public void Connection_ShouldFollowTheChosenEmulator_WhenTheUserChangesIt()
+    {
+        // Arrange
+        string name = UserConfigurationManager.EmulatorLinkConfig.SelectedProcessName;
+        Sut.Start();
+        _emulator = new FakeEmulatorProcess().InsertGame();
+        UiThread.WaitUntil(() => Sut.Connected, "the emulator is connected");
+
+        // Act & Assert: the same name changes nothing, and one that is not open ends the connection.
+        EmulatorLinkEventHub.SignalEmulatorProcessNameChanged(name);
+        UiThread.TryWaitUntil(() => !Sut.Connected, timeoutSeconds: 1).ShouldBeFalse();
+
+        EmulatorLinkEventHub.SignalEmulatorProcessNameChanged("AnotherEmulator");
+        UiThread.WaitUntil(() => !Sut.Connected, "the other emulator is not found");
+
+        EmulatorLinkEventHub.SignalEmulatorProcessNameChanged(name);
+        UiThread.WaitUntil(() => Sut.Connected, "the emulator is connected again");
+    }
+
+    [Test]
+    public void Connection_ShouldHaveReadEverything_WhenItIsReported()
+    {
+        // Arrange: the pages read their values as soon as they are told about the connection.
+        _emulator = new FakeEmulatorProcess();
+        _emulator.WriteByte(0x13848A, 12);
+        _emulator.WriteByte(0x13D65C, 13);
+        _emulator.WriteByte(0x13D474, 14);
+        _emulator.WriteByte(0x13847E, 15);
+        _emulator.WriteByte(0x155800, 1);
+        _emulator.WriteByte(0x1BE00D, 1 << 1);
+        _emulator.WriteByte(FakeEmulatorProcess.RECRUITMENT, 0xFF);
+        _emulator.WriteByte(0x134FC4, 17);
+        _emulator.WriteByte(0x1384AA, 18);
+        _emulator.WriteByte(0x134EBC, 19);
+        _emulator.WriteByte(0x1BE09C, 20);
+        _emulator.WriteByte(0x150C3C, 1);
+        _emulator.WriteByte(0x150C3D, 1);
+        object[] values = [];
+        HashSet<string?> told = [];
+        Sut.PropertyChanged += Tell;
+        using IDisposable subscription = EmulatorLinkEventHub.EmulatorConnectedObservable.Where(isConnected => isConnected).Take(1).Subscribe(_ => values =
+        [
+            Sut.ConditionStats.Happiness, Sut.CombatStats.PoisonTimer, Sut.InventoryStats.GetItemType(0), Sut.CareStats.VirusBar, Sut.TechniqueStats.FireTower, Sut.HistoricEvolutions.IsHistoricEvolution(DigimonName.Botamon),
+            Sut.Recruitment.Agumon, Sut.Tamer.MeritPoints, Sut.Technical.AgeInDays, Sut.WorldTime.Hour, Sut.ScreenDigimon.Hour, Sut.ItemSpawns.Screen != null, Sut.ScreenMap.Picture != ScreenPicture.Empty,
+            Sut.GameProgress.Progress.Partner != null
+        ]);
+
+        // Act
+        Sut.Start();
+        _emulator.InsertGame();
+        UiThread.WaitUntil(() => values.Length > 0, "the emulator is connected");
+
+        // Assert
+        values.Select(Convert.ToInt32).ShouldBe([12, 13, 14, 15, 1, 1, 1, 17, 18, 19, 20, 1, 1, 1]);
+        UiThread.WaitUntil(() => told.Contains(nameof(Sut.Connected)), "the reader tells about the connection");
+        Sut.PropertyChanged -= Tell;
+
+        void Tell(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => told.Add(e.PropertyName);
+    }
+
+    [Test]
+    public void Start_ShouldNoLongerWaitForASave_WhenTheEmulatorIsClosed()
+    {
+        // Arrange
+        bool waitsForSave = false;
+        using IDisposable waiting = EmulatorLinkEventHub.EmulatorWaitsForSaveObservable.Subscribe(isWaiting => waitsForSave = isWaiting);
+        Sut.Start();
+        _emulator = new FakeEmulatorProcess();
+        _emulator.WriteInt16(FakeEmulatorProcess.HP, 0);
+        _emulator.InsertGame();
+        UiThread.WaitUntil(() => waitsForSave, "the game is found");
+
+        // Act
+        _emulator.Dispose();
+        _emulator = null;
+
+        // Assert
+        UiThread.TryWaitUntil(() => !waitsForSave).ShouldBeTrue();
     }
 }

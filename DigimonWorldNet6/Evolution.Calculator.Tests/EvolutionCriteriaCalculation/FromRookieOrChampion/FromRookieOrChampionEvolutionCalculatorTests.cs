@@ -218,7 +218,7 @@ public sealed class FromRookieOrChampionEvolutionCalculatorTests
         Action determineEvolutionResultThrowingException = () => sut.DetermineEvolutionResult(userDigimon);
 
         // Assert
-        determineEvolutionResultThrowingException.ShouldThrow<Exception>();
+        determineEvolutionResultThrowingException.ShouldThrow<ArgumentException>();
     }
 
     private sealed class SetupBuilder
