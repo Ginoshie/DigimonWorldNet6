@@ -11,6 +11,12 @@ public static class ReleaseNotes
 
     public static IReadOnlyList<Release> Releases { get; } =
     [
+        new("1.0.1", "Corrections in the Digi-Wiki and the texts.",
+        [
+            "Digi-Wiki: the facts are checked against the code of the US version of the game. Corrected are finishers, sleep, tiredness, injuries, the clinic and the price of an item.",
+            "Corrected typos in the texts of the Digimon and in the tooltips."
+        ],
+        []),
         new("1.0.0", "The first version of the website.",
         [
             "Evolution Calculator: fill in your stats and see which Digimon you will get.",
