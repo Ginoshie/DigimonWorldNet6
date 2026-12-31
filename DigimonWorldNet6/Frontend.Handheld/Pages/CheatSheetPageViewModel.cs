@@ -149,11 +149,11 @@ public sealed class CheatSheetPageViewModel : BaseViewModel, IDisposable
             new NumberInput("Hour", CheatSheetInputInfo.HourTooltip, CheatSheetInputInfo.HOUR_MIN, CheatSheetInputInfo.HOUR_MAX, Cheats.WorldHour),
             new NumberInput("Minute", CheatSheetInputInfo.MinuteTooltip, CheatSheetInputInfo.MINUTE_MIN, CheatSheetInputInfo.MINUTE_MAX, Cheats.WorldMinute)
         ]),
-        new InputGroup("Random numbers",
+        new InputGroup("RNG",
         [
-            new NumberInput("RNG", CheatSheetInputInfo.RngTooltip, CheatSheetInputInfo.RNG_MIN, CheatSheetInputInfo.RNG_MAX, Cheats.TechnicalRng)
+            new NumberInput("RNG", CheatSheetInputInfo.RngTooltip, CheatSheetInputInfo.RNG_MIN, CheatSheetInputInfo.RNG_MAX, Cheats.TechnicalRng) { ShowsLabel = false }
         ]),
-        new InputGroup("Training upgrades",
+        new InputGroup("Training",
         [
             Cheats.TechnicalUpgradeCounterHp,
             Cheats.TechnicalUpgradeCounterMp,

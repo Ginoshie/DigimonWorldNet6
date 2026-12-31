@@ -186,7 +186,14 @@ public sealed class ScreenRowsTests
     }
 
     [Test]
-    public void CreateItems_ShouldStartWithTheItemsThatAreHere_AndGiveTheirChance()
+    public void CreateRecruits_ShouldBeInOrderOfTheirNames()
+    {
+        // Act & Assert
+        Create(recruits: [new Recruit("Penguinmon", null, false), new Recruit("Agumon", null, false)]).CreateRecruits().Select(row => row.Name).ShouldBe(["* Agumon *", "* Penguinmon *"]);
+    }
+
+    [Test]
+    public void CreateItems_ShouldBeInOrderOfTheirNames_AndGiveTheirChance()
     {
         // Arrange
         Item steak = new(40, "Steak"), meat = new(38, "Meat"), disk = new(1, "Disk");
@@ -194,8 +201,8 @@ public sealed class ScreenRowsTests
         PossibleItem[] possible = [new(steak, 0.004), new(meat, 0.75)];
 
         // Act & Assert
-        ScreenRows.CreateItems(here, possible, _config).ShouldBe([new ItemRow(meat, "2x Meat", "75%", true), new ItemRow(disk, "1x Disk", "", true), new ItemRow(steak, "Steak", "<1%", false)]);
-        ScreenRows.CreateItems([], possible, new DigiRadarConfig { ShowPercentages = false }).ShouldBe([new ItemRow(steak, "Steak", "", false), new ItemRow(meat, "Meat", "", false)]);
+        ScreenRows.CreateItems(here, possible, _config).ShouldBe([new ItemRow(disk, "1x Disk", "", true), new ItemRow(meat, "2x Meat", "75%", true), new ItemRow(steak, "Steak", "<1%", false)]);
+        ScreenRows.CreateItems([], possible, new DigiRadarConfig { ShowPercentages = false }).ShouldBe([new ItemRow(meat, "Meat", "", false), new ItemRow(steak, "Steak", "", false)]);
     }
 
     [TestCase(-5, 100, 17)]

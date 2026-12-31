@@ -19,8 +19,8 @@
     </UserControl.Styles>
     <UserControl.DataTemplates>
         <DataTemplate DataType="models:DigimonIcon">
-            <Button Classes="historic" Width="48" MinHeight="48" Padding="0" Margin="1" Click="OnIconClick">
-                <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" Width="40" Height="40" />
+            <Button Classes="icon historic" Width="48" Height="48" Margin="1" Click="OnIconClick">
+                <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" />
             </Button>
         </DataTemplate>
     </UserControl.DataTemplates>
@@ -29,9 +29,9 @@
         <Border Classes="frame">
             <DockPanel>
                 <Button DockPanel.Dock="Bottom" Command="{Binding HideHistoricEvolutionsCommand}"><TextBlock Text="Close" /></Button>
-                <ScrollViewer>
-                    <StackPanel>
-                        <controls:Narrator Height="90" Margin="0,0,0,6" Digimon="Jijimon" Picture="Images/Digimon/jijimon-narrator-left.webp" IsFlipped="True" Text="Choose the Digimon you have raised before. The game prefers an evolution that is new to you." />
+                <ScrollViewer Margin="0,0,-6,0">
+                    <StackPanel Margin="0,0,6,0">
+                        <controls:Narrator PortraitWidth="100" Margin="0,0,0,6" Digimon="Jijimon" Picture="Images/Digimon/jijimon-narrator-left.webp" IsFlipped="True" Text="Choose the Digimon you have raised before. The game prefers an evolution that is new to you." />
                         <TextBlock Classes="title" Text="Fresh" />
                         <ItemsControl ItemsSource="{Binding HistoricEvolutions.FreshStageIcons}" />
                         <TextBlock Classes="title" Text="In-Training" />

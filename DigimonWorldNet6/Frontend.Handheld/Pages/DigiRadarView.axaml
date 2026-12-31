@@ -68,7 +68,7 @@
             </Grid>
             <UniformGrid Grid.Row="1" Rows="1">
                 <Button Classes="value" Command="{Binding ShowMapCommand}" Classes.selected="{Binding MapIsShown}" Padding="2,0"><TextBlock Text="Screen" /></Button>
-                <Button Classes="value" Command="{Binding ShowListsCommand}" Classes.selected="{Binding ListsAreShown}" Padding="2,0"><TextBlock Text="Lists" /></Button>
+                <Button Classes="value" Command="{Binding ShowListsCommand}" Classes.selected="{Binding ListsAreShown}" Padding="2,0"><TextBlock Text="Information" /></Button>
                 <Button Classes="value" Command="{Binding ShowScreensCommand}" Classes.selected="{Binding ScreensAreShown}" Padding="2,0"><TextBlock Text="Digi-Map" /></Button>
                 <Button Classes="value" Click="OnSyncClick" Padding="2,0" IsVisible="{Binding ShowsLiveGame}">
                     <StackPanel Orientation="Horizontal" Spacing="6">

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -222,8 +223,9 @@ public abstract class DigiRadarViewModelBase : BaseViewModel, INarratedPage, IDi
 
             GameDisc? disc = _disc;
             Places = disc == null ? [] : CreatePlaces(disc, value);
-            Screens = Places.SelectMany(place => place.Versions).ToList();
-            SelectedScreen = Screens.FirstOrDefault();
+            Screens = Places.SelectMany(place => place.Versions).OrderBy(screen => PadNumbers(screen.Name), StringComparer.Ordinal).ToList();
+            // The start of the area, which is not always the first name.
+            SelectedScreen = Places.FirstOrDefault()?.Versions[0];
         }
     }
 
@@ -480,7 +482,7 @@ public abstract class DigiRadarViewModelBase : BaseViewModel, INarratedPage, IDi
         // Another version of the game has the same screens.
         byte? screenId = SelectedScreen?.Id ?? (ReadsLiveGame ? LiveMemoryReader.Instance.ItemSpawns.Screen : null);
         HasDisc = true;
-        Areas = _disc.Screens.Select(screen => screen.Area).Distinct().ToList();
+        Areas = _disc.Screens.Select(screen => screen.Area).Distinct().Order(StringComparer.Ordinal).ToList();
         DiscScreen screen = _disc.Screens.FirstOrDefault(screen => screen.Id == screenId) ?? _disc.Screens[0];
         SelectedArea = null;
         SelectScreen(screen);
@@ -651,6 +653,9 @@ public abstract class DigiRadarViewModelBase : BaseViewModel, INarratedPage, IDi
             SelectEmulator();
         }
     }
+
+    // So "Screen 2" comes before "Screen 10".
+    internal static string PadNumbers(string name) => Regex.Replace(name, "[0-9]+", number => number.Value.PadLeft(3, '0'));
 
     private List<PlaceOption> CreatePlaces(GameDisc disc, string? area)
     {

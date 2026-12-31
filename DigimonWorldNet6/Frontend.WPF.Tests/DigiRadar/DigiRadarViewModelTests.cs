@@ -139,13 +139,21 @@ public sealed class DigiRadarViewModelTests
     }
 
     [Test]
+    public void PadNumbers_ShouldPutTheScreensInOrderOfTheirNumbers()
+    {
+        // Act & Assert
+        new[] { "Screen 10", "Screen 2B", "Top Area", "Screen 2A", "Screen 1" }.OrderBy(DigiRadarViewModelBase.PadNumbers, StringComparer.Ordinal)
+            .ShouldBe(["Screen 1", "Screen 2A", "Screen 2B", "Screen 10", "Top Area"]);
+    }
+
+    [Test]
     public void OpenDisc_ShouldShowTheFirstScreen_WhenThereIsNoConnection()
     {
         // Act
         _sut.OpenDisc(_disc.Path).ShouldBeTrue();
 
         // Assert
-        _sut.Areas.ShouldBe(["Forest", "Canyon"]);
+        _sut.Areas.ShouldBe(["Canyon", "Forest"]);
         _sut.SelectedArea.ShouldBe("Forest");
         _sut.Screens.Select(screen => screen.Name).ShouldBe(["Screen 1", "Screen 2"]);
         _sut.SelectedScreen.ShouldBe(_sut.Screens[0]);

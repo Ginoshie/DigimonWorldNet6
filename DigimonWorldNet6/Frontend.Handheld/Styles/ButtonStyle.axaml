@@ -54,6 +54,33 @@
         </Setter>
     </Style>
 
+    <Style Selector="Button.icon">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector="Button.icon Image">
+        <Setter Property="Stretch" Value="Fill" />
+    </Style>
+
+    <Style Selector="Button.historic Image">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+
+    <Style Selector="Button.historic.selected Image">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <Style Selector="Button.historic.selected:not(:pressed) /template/ Border#Outer">
+        <Setter Property="BorderBrush" Value="{StaticResource LightEdge}" />
+    </Style>
+
+    <Style Selector="Button.historic.selected:not(:pressed) /template/ Border#Inner">
+        <Setter Property="BorderBrush" Value="{StaticResource DarkEdge}" />
+    </Style>
+
     <Style Selector="Button.connection">
         <Setter Property="Background" Value="#7A3B32" />
     </Style>

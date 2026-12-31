@@ -166,6 +166,14 @@ public sealed class AndroidRetroArch(Context context) : RetroArchDevice
         StartOn(intent, Display.DefaultDisplay);
     }
 
+    public override void ReturnToGame()
+    {
+        if (Activity?.Display is { } display && display.DisplayId != Display.DefaultDisplay)
+        {
+            StartOn(new Intent(context, typeof(FocusActivity)).AddFlags(ActivityFlags.NewTask), Display.DefaultDisplay);
+        }
+    }
+
     // The game is for the main screen. On a device with one screen, it just covers the app.
     private void MoveToSecondScreen()
     {

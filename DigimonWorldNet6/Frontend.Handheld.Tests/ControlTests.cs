@@ -275,12 +275,9 @@ public sealed class ControlTests
     public void Converters_ShouldGiveTheRightColors()
     {
         // Act & Assert
-        IBrush met = To<IBrush>(Convert.Requirement, true)!;
-        IBrush notMet = To<IBrush>(Convert.Requirement, false)!;
-        IBrush unknown = To<IBrush>(Convert.Requirement, null)!;
-        new[] { met, notMet, unknown }.Select(brush => ((ISolidColorBrush)brush).Color).ShouldBe([Color.Parse("#7CFC00"), Color.Parse("#FF7A6B"), Color.Parse("#D6D6D8")]);
-        To<IBrush>(Convert.MoveColor, MoveStatus.CanLearn).ShouldBe(met);
-        To<IBrush>(Convert.MoveColor, MoveStatus.Learned).ShouldBe(unknown);
+        new bool?[] { true, false, null }.Select(value => To<bool>(Convert.IsTrue, value)).ShouldBe([true, false, false]);
+        ((ISolidColorBrush)To<IBrush>(Convert.MoveColor, MoveStatus.CanLearn)!).Color.ShouldBe(Color.Parse("#7CFC00"));
+        ((ISolidColorBrush)To<IBrush>(Convert.MoveColor, MoveStatus.Learned)!).Color.ShouldBe(Color.Parse("#D6D6D8"));
         To<double>(Convert.MoveOpacity, MoveStatus.CannotLearn).ShouldBe(0.4);
         To<double>(Convert.MoveOpacity, MoveStatus.CanLearn).ShouldBe(1);
         To<double>(Convert.HereOpacity, true).ShouldBe(1);

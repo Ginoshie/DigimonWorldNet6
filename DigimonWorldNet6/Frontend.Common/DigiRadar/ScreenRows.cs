@@ -26,6 +26,7 @@ public sealed class ScreenRows(IReadOnlyList<DigimonSpawn> spawns, IReadOnlyList
 
     public List<DigimonRow> CreateRecruits() => recruits
         .Where(_ => config.ShowRecruits)
+        .OrderBy(recruit => recruit.Name, StringComparer.Ordinal)
         .Select(recruit => CreateRow(recruit.Name, GetDetails(recruit), recruit.Fights || IsEnemy(recruit.Name)) with { Name = ToRecruitName(recruit.Name) })
         .ToList();
 
@@ -42,7 +43,7 @@ public sealed class ScreenRows(IReadOnlyList<DigimonSpawn> spawns, IReadOnlyList
         .Select(spawn => CreateRow(spawn.Name, ToTimeText(spawn), false))
         .ToList();
 
-    /// <summary>The items that are here now, followed by the ones that can only appear.</summary>
+    /// <summary>The items that are here now and the ones that can only appear, by name.</summary>
     public static List<ItemRow> CreateItems(IReadOnlyList<ItemSpot> itemsOnScreen, IReadOnlyList<PossibleItem> possibleItems, DigiRadarConfig config)
     {
         Dictionary<Item, string> chances = possibleItems.ToDictionary(item => item.Item, item => ToItemChance(item.Chance, config));
@@ -51,13 +52,12 @@ public sealed class ScreenRows(IReadOnlyList<DigimonSpawn> spawns, IReadOnlyList
             .Select(group => new ItemRow(group.Key, $"{group.Count()}x {group.Key.Name}", chances.GetValueOrDefault(group.Key, string.Empty), true))
             .ToList();
 
-        return
-        [
-            .. itemsHere,
-            .. possibleItems
-                .Where(possible => itemsHere.All(row => row.Item != possible.Item))
-                .Select(possible => new ItemRow(possible.Item, possible.Item.Name, chances[possible.Item], false))
-        ];
+        return possibleItems
+            .Where(possible => itemsHere.All(row => row.Item != possible.Item))
+            .Select(possible => new ItemRow(possible.Item, possible.Item.Name, chances[possible.Item], false))
+            .Concat(itemsHere)
+            .OrderBy(row => row.Item.Name, StringComparer.Ordinal)
+            .ToList();
     }
 
     /// <returns>The Digimon that are on the map, with the place of their icon.</returns>

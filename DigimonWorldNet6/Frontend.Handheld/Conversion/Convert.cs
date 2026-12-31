@@ -16,7 +16,6 @@ namespace DigimonWorld.Frontend.Handheld.Conversion;
 public static class Convert
 {
     private static readonly IBrush _met = Brush.Parse("#7CFC00");
-    private static readonly IBrush _notMet = Brush.Parse("#FF7A6B");
     private static readonly IBrush _darkEdge = Brush.Parse("#060100");
     private static readonly IBrush _text = Brush.Parse("#D6D6D8");
 
@@ -43,19 +42,18 @@ public static class Convert
     /// <summary>The frame of a screen on the Digi-Map, from that screen and the selected one.</summary>
     public static FuncMultiValueConverter<object?, IBrush> PlaceFrame { get; } = new(places => places.Distinct().Count() == 1 ? Brushes.Yellow : _darkEdge);
 
-    /// <summary>The color of a requirement. Null when the evolution does not have it.</summary>
-    public static FuncValueConverter<bool?, IBrush> Requirement { get; } = new(isMet => isMet switch { true => _met, false => _notMet, null => _text });
+    /// <summary>For a class that is only there when it is certain. Null when the evolution does not have the requirement.</summary>
+    public static FuncValueConverter<bool?, bool> IsTrue { get; } = new(value => value == true);
 
     public static FuncValueConverter<MoveStatus, IBrush> MoveColor { get; } = new(status => status == MoveStatus.CanLearn ? _met : _text);
 
     public static FuncValueConverter<MoveStatus, double> MoveOpacity { get; } = new(status => status == MoveStatus.CannotLearn ? 0.4 : 1);
 
-    /// <summary>The name of a move, with the chance to learn it, or a check mark when the partner knows it.</summary>
+    /// <summary>The name of a move, with the chance to learn it. A move that the partner knows is only white (<see cref="MoveColor" />).</summary>
     public static FuncValueConverter<EnemyMove?, string> MoveText { get; } = new(move => move?.Status switch
     {
         null => string.Empty,
         MoveStatus.CanLearn => $"{move.Name} {move.Chance}%",
-        MoveStatus.Learned => $"{move.Name} (known)",
         _ => move.Name
     });
 }

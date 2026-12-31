@@ -2,17 +2,40 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Style Selector="ContentControl.box">
+        <Setter Property="Background" Value="{StaticResource BoxBackground}" />
         <Setter Property="Padding" Value="8,4" />
         <Setter Property="Margin" Value="2" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border BorderBrush="{StaticResource BlueEdge}" BorderThickness="0,0,2,2">
-                    <Border BorderBrush="{StaticResource DarkEdge}" BorderThickness="2,2,0,0" Background="{StaticResource BoxBackground}" Padding="{TemplateBinding Padding}">
+                    <Border BorderBrush="{StaticResource DarkEdge}" BorderThickness="2,2,0,0" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
                     </Border>
                 </Border>
             </ControlTemplate>
         </Setter>
+    </Style>
+
+    <Style Selector="ContentControl.cell">
+        <Setter Property="Margin" Value="2,1" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style Selector="ContentControl.cell TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Padding" Value="0,1,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="ContentControl.cell.met">
+        <Setter Property="Background" Value="#2A4A2A" />
+    </Style>
+
+    <Style Selector="UniformGrid.criteria TextBlock">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,4,0" />
     </Style>
 
     <Style Selector="Border.frame">

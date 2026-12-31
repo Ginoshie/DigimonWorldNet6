@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using DigimonWorld.Frontend.Handheld.Setup;
 
 namespace DigimonWorld.Frontend.Handheld.Pages;
 
@@ -15,6 +16,9 @@ public sealed partial class MainView : UserControl
         AttachedToVisualTree += (_, _) => DigiRadarPageViewModel.ChooseFile = async () =>
         {
             IReadOnlyList<IStorageFile> files = await TopLevel.GetTopLevel(this)!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Choose your ROM" });
+
+            // The window of Android to choose a file took the focus.
+            RetroArchDevice.Current?.ReturnToGame();
 
             if (files.Count == 0)
             {

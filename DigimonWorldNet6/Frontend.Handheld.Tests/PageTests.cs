@@ -472,15 +472,14 @@ public sealed class PageTests
         sut.ExplainCommand.Execute(special);
         (sut.Explained, sut.GabumonText).ShouldBe((null, intro));
 
-        // Act & Assert: the tree or the requirements.
-        (sut.TreeIsShown, sut.RequirementsAreShown).ShouldBe((true, false));
-        sut.ShowRequirementsCommand.Execute(null);
+        // Act & Assert: the tree or the evolutions.
+        (sut.TreeIsShown, sut.EvolutionsAreShown).ShouldBe((true, false));
+        sut.ShowEvolutionsCommand.Execute(null);
         changes.ShouldContain(nameof(sut.TreeIsShown));
-        changes.ShouldContain(nameof(sut.RequirementsAreShown));
-        (sut.TreeIsShown, sut.RequirementsAreShown).ShouldBe((false, true));
+        changes.ShouldContain(nameof(sut.EvolutionsAreShown));
+        (sut.TreeIsShown, sut.EvolutionsAreShown).ShouldBe((false, true));
         sut.ShowTreeCommand.Execute(null);
         sut.TreeIsShown.ShouldBeTrue();
-        sut.Evolutions.Count.ShouldBeInRange(1, 6);
 
         // Act & Assert: connected, Gabumon is no longer the example.
         HashSet<string?> told = [];
@@ -488,16 +487,13 @@ public sealed class PageTests
         EmulatorLinkEventHub.SignalEmulatorConnected(true);
         Dispatcher.UIThread.RunJobs();
         told.ShouldContain(nameof(sut.GabumonText));
-        sut.GabumonText.ShouldStartWith("Here you can see what your Digimon can evolve into. Go to Requirements");
+        sut.GabumonText.ShouldStartWith("Here you can see what your Digimon can evolve into. Go to Evolutions");
 
         // Act & Assert: another Digimon has other evolutions, and nothing is explained anymore.
         told.Clear();
         sut.ExplainCommand.Execute(special);
-        IReadOnlyList<CriteriaColumnViewModel> evolutions = sut.Evolutions;
         typeof(EvoTreeHelperViewModel).GetProperty(nameof(EvoTreeHelperViewModel.CurrentDigimon))!.SetValue(sut.Tree, DigimonName.Agumon);
         sut.Explained.ShouldBeNull();
-        told.ShouldContain(nameof(sut.Evolutions));
-        sut.Evolutions.ShouldNotBe(evolutions);
 
         // Act & Assert: a closed page does nothing anymore.
         sut.Dispose();

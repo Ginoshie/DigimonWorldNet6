@@ -1,7 +1,5 @@
 using System;
 using System.ComponentModel;
-using System.Linq;
-using System.Collections.Generic;
 using System.Reactive.Linq;
 using System.Threading;
 using System.Windows.Input;
@@ -13,7 +11,7 @@ using Shared.Services.Events;
 
 namespace DigimonWorld.Frontend.Handheld.Pages;
 
-/// <summary>The tree and the requirements do not fit next to each other, so there is a button for each.</summary>
+/// <summary>The tree and the evolutions do not fit next to each other, so there is a button for each.</summary>
 public sealed class EvoTreePageViewModel : BaseViewModel, IDisposable
 {
     private readonly IDisposable _connection;
@@ -23,7 +21,7 @@ public sealed class EvoTreePageViewModel : BaseViewModel, IDisposable
     public EvoTreePageViewModel()
     {
         ShowTreeCommand = new CommandHandler(() => TreeIsShown = true);
-        ShowRequirementsCommand = new CommandHandler(() => TreeIsShown = false);
+        ShowEvolutionsCommand = new CommandHandler(() => TreeIsShown = false);
         ExplainCommand = new RelayCommand<SpecialEvolutionInfo>(evolution => Explained = Explained == evolution ? null : evolution);
 
         Tree.PropertyChanged += OnTreeChanged;
@@ -39,7 +37,7 @@ public sealed class EvoTreePageViewModel : BaseViewModel, IDisposable
 
     public ICommand ShowTreeCommand { get; }
 
-    public ICommand ShowRequirementsCommand { get; }
+    public ICommand ShowEvolutionsCommand { get; }
 
     public ICommand ExplainCommand { get; }
 
@@ -49,14 +47,11 @@ public sealed class EvoTreePageViewModel : BaseViewModel, IDisposable
         private set
         {
             SetField(ref field, value);
-            OnPropertyChanged(nameof(RequirementsAreShown));
+            OnPropertyChanged(nameof(EvolutionsAreShown));
         }
     } = true;
 
-    public bool RequirementsAreShown => !TreeIsShown;
-
-    public IReadOnlyList<CriteriaColumnViewModel> Evolutions =>
-        new[] { Tree.Evolution1, Tree.Evolution2, Tree.Evolution3, Tree.Evolution4, Tree.Evolution5, Tree.Evolution6 }.OfType<CriteriaColumnViewModel>().ToList();
+    public bool EvolutionsAreShown => !TreeIsShown;
 
     /// <summary>The special evolution the user tapped. Null when there is none.</summary>
     public SpecialEvolutionInfo? Explained
@@ -70,7 +65,7 @@ public sealed class EvoTreePageViewModel : BaseViewModel, IDisposable
     }
 
     public string GabumonText => Explained is { } evolution ? $"{evolution.Name}: {evolution.Description}"
-        : _isConnected ? "Here you can see what your Digimon can evolve into. Go to Requirements to see which one you'll get.\n\nWant to know how to get a special evolution? Tap its picture on the right."
+        : _isConnected ? "Here you can see what your Digimon can evolve into. Go to Evolutions to see which one you'll get.\n\nWant to know how to get a special evolution? Tap its picture on the right."
         : "Here you can see what a Digimon can evolve into. I'm the example, until you connect to your game.\n\nWant to know how to get a special evolution? Tap its picture on the right.";
 
     public void Dispose()
@@ -81,11 +76,6 @@ public sealed class EvoTreePageViewModel : BaseViewModel, IDisposable
 
     private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName?.StartsWith("Evolution") == true)
-        {
-            OnPropertyChanged(nameof(Evolutions));
-        }
-
         if (e.PropertyName == nameof(EvoTreeHelperViewModel.CurrentDigimon))
         {
             Explained = null;

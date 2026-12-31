@@ -610,6 +610,10 @@ public sealed class SetupTests
             StartedGame = gamePath;
             OnStart?.Invoke();
         }
+
+        public override void ReturnToGame()
+        {
+        }
     }
 
     [AvaloniaTest]

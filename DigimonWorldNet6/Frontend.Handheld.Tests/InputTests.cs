@@ -125,7 +125,7 @@ public sealed class InputTests
     {
         // Act & Assert
         ToText(new EnemyMove("Agumon", "Spit Fire", MoveStatus.CanLearn, 12)).ShouldBe("Spit Fire 12%");
-        ToText(new EnemyMove("Agumon", "Spit Fire", MoveStatus.Learned, 0)).ShouldBe("Spit Fire (known)");
+        ToText(new EnemyMove("Agumon", "Spit Fire", MoveStatus.Learned, 0)).ShouldBe("Spit Fire");
         ToText(new EnemyMove("Agumon", "Spit Fire", MoveStatus.CannotLearn, 0)).ShouldBe("Spit Fire");
         ToText(null).ShouldBe("");
 

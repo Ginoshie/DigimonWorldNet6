@@ -1,0 +1,30 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Controls.CriteriaColumn"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:tree="using:DigimonWorld.Frontend.Common.EvolutionTree"
+             x:DataType="tree:CriteriaColumnViewModel">
+
+    <Grid RowDefinitions="44,*">
+        <Button Classes="icon" Width="40" Height="40" HorizontalAlignment="Center" VerticalAlignment="Top" IsHitTestVisible="False" IsEnabled="{Binding IsEnabled, FallbackValue=False}">
+            <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" />
+        </Button>
+        <UniformGrid Grid.Row="1" Columns="1" Rows="14">
+            <ContentControl Classes="box cell" Classes.met="{Binding IsWinningEvolution, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding EvolutionScore}" />
+            <ContentControl Classes="box cell" Classes.met="{Binding IsHpMet, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding Hp}" />
+            <ContentControl Classes="box cell" Classes.met="{Binding IsMpMet, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding Mp}" />
+            <ContentControl Classes="box cell" Classes.met="{Binding IsOffMet, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding Off}" />
+            <ContentControl Classes="box cell" Classes.met="{Binding IsDefMet, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding Def}" />
+            <ContentControl Classes="box cell" Classes.met="{Binding IsSpeedMet, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding Speed}" />
+            <ContentControl Classes="box cell" Classes.met="{Binding IsBrainsMet, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding Brains}" />
+            <ContentControl Classes="box cell" Classes.met="{Binding IsWeightMet, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding Weight}" />
+            <ContentControl Classes="box cell" Classes.met="{Binding IsCareMistakesMet, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding CareMistakes}" />
+            <ContentControl Classes="box cell" Classes.met="{Binding IsHappinessMet, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding Happiness}" />
+            <ContentControl Classes="box cell" Classes.met="{Binding IsDisciplineMet, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding Discipline}" />
+            <ContentControl Classes="box cell" Classes.met="{Binding IsBattlesMet, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding Battles}" />
+            <ContentControl Classes="box cell" Classes.met="{Binding IsTechniqueCountMet, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding TechniqueCount}" />
+            <ContentControl Classes="box cell" Classes.met="{Binding IsPrecursorMet, Converter={x:Static c:Convert.IsTrue}}" Content="{Binding Precursor}" />
+        </UniformGrid>
+    </Grid>
+
+</UserControl>

@@ -95,8 +95,8 @@ public sealed class LayoutTests(int width, int height)
                 Check($"Special {digimon} {evolution.Name}");
             }
 
-            page.ShowRequirementsCommand.Execute(null);
-            Check($"Requirements {digimon}");
+            page.ShowEvolutionsCommand.Execute(null);
+            Check($"Evolutions {digimon}");
         }
 
         Finish();
@@ -215,7 +215,7 @@ public sealed class LayoutTests(int width, int height)
             {
                 page.SelectedScreen = screen;
                 page.ShowListsCommand.Execute(null);
-                Check($"Lists {area} {screen}");
+                Check($"Information {area} {screen}");
             }
         }
 

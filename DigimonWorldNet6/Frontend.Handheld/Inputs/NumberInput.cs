@@ -31,6 +31,9 @@ public sealed class NumberInput(string label, string hint, long minimum, long ma
 
     public string Label { get; } = label;
 
+    /// <summary>Off when the title above it already says what it is. The number pad always shows it.</summary>
+    public bool ShowsLabel { get; init; } = true;
+
     public string Hint { get; } = hint;
 
     public long Minimum { get; } = minimum;
