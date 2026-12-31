@@ -422,6 +422,10 @@ public sealed class PageTests
         sut.HelpIsShown.ShouldBeTrue();
         sut.HideHelpCommand.Execute(null);
         sut.HelpIsShown.ShouldBeFalse();
+        sut.ShouldTellEveryChange(() => sut.ShowAboutCommand.Execute(null));
+        sut.AboutIsShown.ShouldBeTrue();
+        sut.HideAboutCommand.Execute(null);
+        sut.AboutIsShown.ShouldBeFalse();
 
         // Act & Assert: a closed app does nothing anymore.
         sut.Dispose();

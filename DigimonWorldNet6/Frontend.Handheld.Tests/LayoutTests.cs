@@ -182,6 +182,9 @@ public sealed class LayoutTests(int width, int height)
         Check("Digi-Radar without a file");
         _main.Tabs.Single(tab => tab.Name == "Settings").SelectCommand.Execute(null);
         Check("Settings");
+        _main.ShowAboutCommand.Execute(null);
+        Check("About");
+        _main.HideAboutCommand.Execute(null);
         _main.ConnectCommand.Execute(null);
         Check("Help");
         Finish();

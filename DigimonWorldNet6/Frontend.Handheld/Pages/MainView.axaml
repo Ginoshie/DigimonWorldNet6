@@ -36,6 +36,7 @@
             <pages:HistoricEvolutionsView IsVisible="{Binding HistoricEvolutionsAreShown}" />
             <setup:SetupView DataContext="{Binding Setup}" IsVisible="{Binding IsShown, FallbackValue=False}" />
             <pages:HelpView IsVisible="{Binding HelpIsShown}" />
+            <pages:AboutView IsVisible="{Binding AboutIsShown}" />
             <pages:NumberPadView DataContext="{Binding NumberPad}" IsVisible="{Binding IsShown}" />
         </Panel>
     </controls:ScaledView>

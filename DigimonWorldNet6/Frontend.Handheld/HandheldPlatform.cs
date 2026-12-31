@@ -16,6 +16,9 @@ public static class HandheldPlatform
 {
     private const string RESOURCES = "avares://Frontend.Handheld/";
 
+    /// <summary>The version of the app itself. The tests have none.</summary>
+    public static string Version { get; set; } = "?";
+
     private static readonly ConcurrentDictionary<string, Bitmap?> _images = new();
 
     public static void Initialize()

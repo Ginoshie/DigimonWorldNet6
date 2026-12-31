@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading;
 using Android.App;
 using Android.Content;
+using Android.Content.PM;
 using Android.OS;
 using Android.Runtime;
 using Avalonia.Android;
@@ -23,6 +24,7 @@ public sealed class MainApplication(nint javaReference, JniHandleOwnership trans
     public override void OnCreate()
     {
         DiscImage.OpenFile = OpenFile;
+        HandheldPlatform.Version = PackageManager!.GetPackageInfo(PackageName!, PackageInfoFlags.MatchAll)!.VersionName!;
         RetroArchDevice.Current = new AndroidRetroArch(this);
 
         base.OnCreate();

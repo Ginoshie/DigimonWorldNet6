@@ -20,6 +20,7 @@ public static class AboutText
     public const string EVOLUTION_SPRITES = "Rommstar";
     public const string DIGIMON_SPRITES_LABEL = "Digimon sprites:";
     public const string DIGIMON_SPRITES = "www.digimon.fandom.com";
+    public const string DIGI_RADAR_SPRITES_LABEL = "Digi-Radar sprites:";
     public const string TAMER_SPRITE_LABEL = "Tamer sprite:";
     public const string TAMER_SPRITE = "@placebo_yue";
     public const string DIGIMON_IMAGES_LABEL = "Digimon images:";

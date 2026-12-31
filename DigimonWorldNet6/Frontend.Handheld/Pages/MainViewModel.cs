@@ -37,6 +37,8 @@ public sealed class MainViewModel : BaseViewModel, IDisposable
         Setup = RetroArchDevice.Current is { } device ? new SetupViewModel(device, new RetroArchCommands(), () => HelpIsShown = true) : null;
         ConnectCommand = new CommandHandler(Connect);
         HideHelpCommand = new CommandHandler(() => HelpIsShown = false);
+        ShowAboutCommand = new CommandHandler(() => AboutIsShown = true);
+        HideAboutCommand = new CommandHandler(() => AboutIsShown = false);
         ShowHistoricEvolutionsCommand = new CommandHandler(() => HistoricEvolutionsAreShown = true);
         HideHistoricEvolutionsCommand = new CommandHandler(() => HistoricEvolutionsAreShown = false);
 
@@ -69,11 +71,21 @@ public sealed class MainViewModel : BaseViewModel, IDisposable
 
     public ICommand HideHelpCommand { get; }
 
+    public ICommand ShowAboutCommand { get; }
+
+    public ICommand HideAboutCommand { get; }
+
     public ICommand ShowHistoricEvolutionsCommand { get; }
 
     public ICommand HideHistoricEvolutionsCommand { get; }
 
     public bool HelpIsShown
+    {
+        get;
+        private set => SetField(ref field, value);
+    }
+
+    public bool AboutIsShown
     {
         get;
         private set => SetField(ref field, value);

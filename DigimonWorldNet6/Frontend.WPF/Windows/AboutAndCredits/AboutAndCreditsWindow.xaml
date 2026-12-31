@@ -89,7 +89,7 @@
                             <Label Grid.Row="9" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.EVOLUTION_CRITERIA_LABEL}" Margin="10, 0, 5, 0" />
                             <Label Grid.Row="10" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.EVOLUTION_SPRITES_LABEL}" Margin="10, 0, 5, 0" />
                             <Label Grid.Row="11" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.DIGIMON_SPRITES_LABEL}" Margin="10, 0, 5, 0" />
-                            <Label Grid.Row="12" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="Digi-Radar sprites:" Margin="10, 0, 5, 0" />
+                            <Label Grid.Row="12" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.DIGI_RADAR_SPRITES_LABEL}" Margin="10, 0, 5, 0" />
                             <Label Grid.Row="13" Grid.Column="0" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.DIGIMON_IMAGES_LABEL}" Margin="10, 0, 5, 0" />
                             <Label Grid.Row="9" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.EVOLUTION_CRITERIA}" />
                             <Label Grid.Row="10" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource DefaultLabelStyle}" Content="{x:Static c:AboutText.EVOLUTION_SPRITES}" />

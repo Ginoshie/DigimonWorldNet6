@@ -7,8 +7,10 @@ using Avalonia.Threading;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
+using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.Common.Models;
 using DigimonWorld.Frontend.Common.TamerVision;
+using DigimonWorld.Frontend.Handheld;
 using DigimonWorld.Frontend.Handheld.Inputs;
 using DigimonWorld.Frontend.Handheld.Pages;
 using DigimonWorld.Frontend.Handheld.Setup;
@@ -206,6 +208,38 @@ public sealed class MainViewTests
         File.ReadAllText(UserConfigurationManager.ConfigFilePath).ShouldContain("StartPage");
         startPage.Choices.Single(choice => choice.IsSelected).Text.ShouldBe("Evo Tree");
         Close();
+    }
+
+    [AvaloniaTest]
+    public void About_ShouldShowTheVersionOfTheApp_UntilItIsClosed()
+    {
+        // Arrange
+        string original = HandheldPlatform.Version;
+        HandheldPlatform.Version = "12.34.56";
+
+        try
+        {
+            Show();
+            _sut.Tabs[^1].SelectCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            AboutView about = _window.GetVisualDescendants().OfType<AboutView>().Single();
+
+            // Act & Assert
+            about.IsVisible.ShouldBeFalse();
+            Tap(FindButton(_window, AboutText.ABOUT_AND_CREDITS));
+            about.IsVisible.ShouldBeTrue();
+            about.GetVisualDescendants().OfType<TextBlock>().Select(block => block.Text).ShouldContain("12.34.56");
+
+            Tap(FindButton(about, "Close"));
+            about.IsVisible.ShouldBeFalse();
+            Close();
+        } finally
+        {
+            HandheldPlatform.Version = original;
+        }
+
+        static Button FindButton(Visual parent, string text) =>
+            parent.GetVisualDescendants().OfType<Button>().Single(button => button.IsEffectivelyVisible && button.GetVisualDescendants().OfType<TextBlock>().Any(block => block.Text == text));
     }
 
     [AvaloniaTest]
