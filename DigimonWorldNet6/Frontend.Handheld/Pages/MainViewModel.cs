@@ -42,7 +42,8 @@ public sealed class MainViewModel : BaseViewModel, IDisposable
 
         _disposables = new CompositeDisposable(
             HistoricEvolutions,
-            EmulatorLinkEventHub.EmulatorConnectedObservable.ObserveOn(SynchronizationContext.Current!).Subscribe(OnConnectedChanged),
+            EmulatorLinkEventHub.EmulatorConnectedObservable.ObserveOn(SynchronizationContext.Current!).Subscribe(isConnected => IsConnected = isConnected),
+            EmulatorLinkEventHub.EmulatorWaitsForSaveObservable.DistinctUntilChanged().ObserveOn(SynchronizationContext.Current!).Subscribe(OnWaitsForSaveChanged),
             EmulatorLinkEventHub.EmulatorInvalidRomDetectedObservable.ObserveOn(SynchronizationContext.Current!).Subscribe(_ => ConnectionText = "This game is not the US version of Digimon World. Open another ROM in RetroArch.")
         );
 
@@ -90,16 +91,23 @@ public sealed class MainViewModel : BaseViewModel, IDisposable
         private set => SetField(ref field, value);
     }
 
+    /// <summary>Whether the game is found, but no save is loaded yet.</summary>
+    public bool WaitsForSave
+    {
+        get;
+        private set => SetField(ref field, value);
+    }
+
     public string ConnectionText
     {
         get;
         private set => SetField(ref field, value);
     } = string.Empty;
 
-    private void OnConnectedChanged(bool isConnected)
+    private void OnWaitsForSaveChanged(bool waitsForSave)
     {
-        IsConnected = isConnected;
-        ConnectionText = "Not connected. Start the game in RetroArch, or tap here for the setup.";
+        WaitsForSave = waitsForSave;
+        ConnectionText = waitsForSave ? "Game found. Load your save, or start a new game, to connect." : "Not connected. Start the game in RetroArch, or tap here for the setup.";
     }
 
     private void Connect()

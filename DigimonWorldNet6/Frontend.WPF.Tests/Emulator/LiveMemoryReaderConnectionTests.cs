@@ -127,21 +127,24 @@ public sealed class LiveMemoryReaderConnectionTests
     {
         // Arrange
         int invalidRomReports = 0;
+        bool waitsForSave = false;
         using IDisposable subscription = EmulatorLinkEventHub.EmulatorInvalidRomDetectedObservable.Subscribe(_ => invalidRomReports++);
+        using IDisposable waiting = EmulatorLinkEventHub.EmulatorWaitsForSaveObservable.Subscribe(isWaiting => waitsForSave = isWaiting);
         Sut.Start();
         _emulator = new FakeEmulatorProcess();
         _emulator.WriteInt16(FakeEmulatorProcess.HP, 0);
 
         // Act - the program loads from disc in parts, then the title screen stays open
         _emulator.InsertGame(isUsRom: false);
-        UiThread.TryWaitUntil(() => false, timeoutSeconds: 2);
+        UiThread.TryWaitUntil(() => waitsForSave, timeoutSeconds: 2).ShouldBeFalse();
         _emulator.WriteUsRomName();
 
         // Assert
         UiThread.TryWaitUntil(() => invalidRomReports > 0 || Sut.Connected, timeoutSeconds: 7).ShouldBeFalse();
+        waitsForSave.ShouldBeTrue();
 
         _emulator.WriteInt16(FakeEmulatorProcess.HP, 1000);
-        UiThread.TryWaitUntil(() => Sut.Connected).ShouldBeTrue();
+        UiThread.TryWaitUntil(() => Sut.Connected && !waitsForSave).ShouldBeTrue();
     }
 
     [Test]

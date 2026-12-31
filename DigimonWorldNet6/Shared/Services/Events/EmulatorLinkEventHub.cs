@@ -8,6 +8,7 @@ namespace Shared.Services.Events;
 public static class EmulatorLinkEventHub
 {
     private static readonly BehaviorSubject<bool> _emulatorConnectedSubject = new(false);
+    private static readonly BehaviorSubject<bool> _emulatorWaitsForSaveSubject = new(false);
     private static readonly Subject<EmulatorLinkSyncMode> _emulatorSyncModeChangedSubject = new();
     private static readonly Subject<string> _emulatorProcessNameChangedSubject = new();
     private static readonly Subject<Unit> _recruitmentSynchronizedSubject = new();
@@ -27,6 +28,8 @@ public static class EmulatorLinkEventHub
     private static readonly Subject<Unit> _emulatorReconnectRequestedSubject = new();
 
     public static IObservable<bool> EmulatorConnectedObservable => _emulatorConnectedSubject.AsObservable();
+    /// <summary>Whether the right game is running, but no save is loaded yet, so there is no connection.</summary>
+    public static IObservable<bool> EmulatorWaitsForSaveObservable => _emulatorWaitsForSaveSubject.AsObservable();
     public static IObservable<EmulatorLinkSyncMode> EmulatorLinkSyncModeChangedObservable => _emulatorSyncModeChangedSubject.AsObservable();
     public static IObservable<string> EmulatorProcessNameChangedObservable => _emulatorProcessNameChangedSubject.AsObservable();
     public static IObservable<Unit> RecruitmentSynchronizedObservable => _recruitmentSynchronizedSubject.AsObservable();
@@ -46,6 +49,7 @@ public static class EmulatorLinkEventHub
     public static IObservable<Unit> EmulatorReconnectRequestedObservable => _emulatorReconnectRequestedSubject.AsObservable();
 
     public static void SignalEmulatorConnected(bool isConnected) => _emulatorConnectedSubject.OnNext(isConnected);
+    public static void SignalEmulatorWaitsForSave(bool isWaiting) => _emulatorWaitsForSaveSubject.OnNext(isWaiting);
     public static void SignalEmulatorLinkSyncModeChanged(EmulatorLinkSyncMode mode) => _emulatorSyncModeChangedSubject.OnNext(mode);
     public static void SignalEmulatorProcessNameChanged(string processName) => _emulatorProcessNameChangedSubject.OnNext(processName);
     public static void SignalRecruitmentSynchronized() => _recruitmentSynchronizedSubject.OnNext(Unit.Default);

@@ -168,8 +168,16 @@ public sealed class LayoutTests(int width, int height)
     {
         Show(StartPage.EvolutionCalculator);
         Check("Not connected");
+        EmulatorLinkEventHub.SignalEmulatorWaitsForSave(true);
+        Check("No save yet");
+        _main.ConnectionText.ShouldStartWith("Game found");
+        EmulatorLinkEventHub.SignalEmulatorWaitsForSave(false);
+        Check("Not connected again");
+        _main.ConnectionText.ShouldStartWith("Not connected");
         EmulatorLinkEventHub.SignalEmulatorInvalidRomDetected();
+        EmulatorLinkEventHub.SignalEmulatorWaitsForSave(false);
         Check("Wrong game");
+        _main.ConnectionText.ShouldStartWith("This game is not");
         _main.Tabs.Single(tab => tab.Name == "Digi-Radar").SelectCommand.Execute(null);
         Check("Digi-Radar without a file");
         _main.Tabs.Single(tab => tab.Name == "Settings").SelectCommand.Execute(null);

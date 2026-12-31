@@ -54,6 +54,18 @@
         </Setter>
     </Style>
 
+    <Style Selector="Button.connection">
+        <Setter Property="Background" Value="#7A3B32" />
+    </Style>
+
+    <Style Selector="Button.connection.waiting">
+        <Setter Property="Background" Value="#C8B64A" />
+    </Style>
+
+    <Style Selector="Button.connection.waiting TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource DarkEdge}" />
+    </Style>
+
     <Style Selector="Button.bar">
         <Setter Property="Background" Value="{StaticResource BoxBackground}" />
         <Setter Property="MinHeight" Value="34" />

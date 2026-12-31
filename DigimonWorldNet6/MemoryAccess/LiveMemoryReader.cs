@@ -227,6 +227,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         int failedRomChecks = 0;
 
         Connected = false;
+        EmulatorLinkEventHub.SignalEmulatorWaitsForSave(false);
 
         while (!token.IsCancellationRequested)
         {
@@ -244,6 +245,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
                     }
 
                     failedRomChecks = 0;
+                    EmulatorLinkEventHub.SignalEmulatorWaitsForSave(false);
 
                     await Task.Delay(1000, token);
                     continue;
@@ -262,6 +264,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
                 {
                     Connected = true;
                     failedRomChecks = 0;
+                    EmulatorLinkEventHub.SignalEmulatorWaitsForSave(false);
                 } else
                 {
                     // Keep trying: the stats are 0 until a save is loaded.
@@ -270,6 +273,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
                     attachedEmulator = null;
 
                     failedRomChecks = isUsRom ? 0 : failedRomChecks + 1;
+                    EmulatorLinkEventHub.SignalEmulatorWaitsForSave(isUsRom);
 
                     if (failedRomChecks == FAILED_ROM_CHECKS_BEFORE_REPORT)
                     {

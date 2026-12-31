@@ -11,7 +11,7 @@
     <controls:ScaledView TextOptions.TextHintingMode="None">
         <Panel Background="{StaticResource PageBackground}">
             <Grid RowDefinitions="Auto,*,Auto">
-                <Button Classes="plain" Background="#7A3B32" MinHeight="32" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}">
+                <Button Classes="plain connection" Classes.waiting="{Binding WaitsForSave}" MinHeight="32" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}">
                     <TextBlock Classes="wrap" Text="{Binding ConnectionText}" TextAlignment="Center" VerticalAlignment="Center" />
                 </Button>
                 <ContentControl Grid.Row="1" Margin="6,4" ClipToBounds="False" Content="{Binding Page}" />
