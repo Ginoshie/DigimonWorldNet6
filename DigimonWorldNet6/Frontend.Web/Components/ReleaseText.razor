@@ -2,20 +2,41 @@
 @inject IJSRuntime Js
 
 <div class="release-text" @ref="_text">
-    <p>@Release.Introduction</p>
-    <div>
-        <p>Features:</p>
-        <ul>
-            @foreach (string feature in Release.Features)
-            {
-                <li>@feature</li>
-            }
-        </ul>
-    </div>
-    @foreach (string remark in Release.Remarks)
+    @if (Release.Introduction != null)
     {
-        <p>@remark</p>
+        <p>@Release.Introduction</p>
     }
+    <h3>@Release.Title</h3>
+    @foreach (ReleaseSection section in Release.Sections)
+    {
+        <div>
+            @if (section.Title != null)
+            {
+                <h4>@section.Title</h4>
+            }
+            @if (section.Introduction != null)
+            {
+                <p>@section.Introduction</p>
+            }
+            <ul>
+                @foreach (ReleaseChange change in section.Changes)
+                {
+                    <li>
+                        @if (change.Name != null)
+                        {
+                            <strong>@change.Name:</strong>@(" ")
+                        }
+                        @change.Text
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+    <div>
+        <h4>Comments and suggestions</h4>
+        <p>Feel free to post comments about this version in the <a href="@(ReleaseNotes.DISCUSSIONS_ADDRESS + Release.Discussion)" target="_blank" rel="noopener">discussion of this release</a>.</p>
+        <p>If you have any suggestions or ideas, please post them in the <a href="@(ReleaseNotes.DISCUSSIONS_ADDRESS + ReleaseNotes.IDEAS_DISCUSSION)" target="_blank" rel="noopener">ideas discussion</a>.</p>
+    </div>
 </div>
 
 @code {

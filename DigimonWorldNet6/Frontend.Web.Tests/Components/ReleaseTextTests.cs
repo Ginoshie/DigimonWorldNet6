@@ -10,15 +10,45 @@ namespace Frontend.Web.Tests.Components;
 public sealed class ReleaseTextTests : WebTestBase
 {
     [TestCaseSource(typeof(ReleaseNotes), nameof(ReleaseNotes.Releases))]
-    public void ReleaseText_ShouldOnlyGiveTheFeaturesABullet(Release release)
+    public void ReleaseText_ShouldShowEverySectionWithItsChanges(Release release)
+    {
+        // Arrange
+        string[] titles = [.. release.Sections.Where(section => section.Title != null).Select(section => section.Title!), "Comments and suggestions"];
+        string[] changes = release.Sections.SelectMany(section => section.Changes).Select(change => change.Name == null ? change.Text : $"{change.Name}: {change.Text}").ToArray();
+
+        // Act
+        IRenderedComponent<ReleaseText> sut = Context.Render<ReleaseText>(parameters => parameters.Add(text => text.Release, release));
+
+        // Assert
+        sut.Find("h3").TextContent.ShouldBe(release.Title);
+        sut.FindAll("h4").Select(title => title.TextContent).ShouldBe(titles);
+        sut.FindAll("li").Select(change => string.Join(' ', change.TextContent.Split(default(char[]), StringSplitOptions.RemoveEmptyEntries))).ShouldBe(changes);
+        Context.JSInterop.VerifyInvoke("centerText");
+    }
+
+    [TestCaseSource(typeof(ReleaseNotes), nameof(ReleaseNotes.Releases))]
+    public void ReleaseText_ShouldLinkToItsDiscussionAndTheIdeas(Release release)
     {
         // Act
         IRenderedComponent<ReleaseText> sut = Context.Render<ReleaseText>(parameters => parameters.Add(text => text.Release, release));
 
         // Assert
-        sut.FindAll("li").Select(feature => feature.TextContent).ShouldBe(release.Features);
-        sut.FindAll("p").Select(text => text.TextContent).ShouldBe([release.Introduction, "Features:", .. release.Remarks]);
-        Context.JSInterop.VerifyInvoke("centerText");
+        sut.FindAll("a").Select(link => link.GetAttribute("href")).ShouldBe(
+        [
+            $"https://github.com/Ginoshie/DigimonWorldNet6/discussions/{release.Discussion}",
+            "https://github.com/Ginoshie/DigimonWorldNet6/discussions/4"
+        ]);
+    }
+
+    [Test]
+    public void Releases_ShouldEachHaveTheirOwnDiscussion()
+    {
+        // Act
+        int[] discussions = ReleaseNotes.Releases.Select(release => release.Discussion).ToArray();
+
+        // Assert
+        discussions.ShouldBeUnique();
+        discussions.ShouldNotContain(ReleaseNotes.IDEAS_DISCUSSION);
     }
 
     [Test]

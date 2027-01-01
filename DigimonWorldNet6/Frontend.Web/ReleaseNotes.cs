@@ -1,32 +1,52 @@
 namespace DigimonWorld.Frontend.Web;
 
-/// <summary>Only the features get a bullet, the introduction and the remarks are normal text.</summary>
-public sealed record Release(string Version, string Introduction, IReadOnlyList<string> Features, IReadOnlyList<string> Remarks);
+/// <summary>The same style as the release notes of the desktop app.</summary>
+/// <param name="Discussion">The number of its discussion on GitHub.</param>
+public sealed record Release(string Version, int Discussion, string? Introduction, string Title, IReadOnlyList<ReleaseSection> Sections);
+
+public sealed record ReleaseSection(string? Title, string? Introduction, IReadOnlyList<ReleaseChange> Changes);
+
+public sealed record ReleaseChange(string? Name, string Text);
 
 /// <summary>The releases of the website, newest first. The version on top is the version of the site, apart from the one of the desktop app in
 /// Version.props. Only add one when the owner asks for a new version, not for every release with "Website CD".</summary>
 public static class ReleaseNotes
 {
     public const string TITLE = "Release notes";
+    public const string DISCUSSIONS_ADDRESS = "https://github.com/Ginoshie/DigimonWorldNet6/discussions/";
+    public const int IDEAS_DISCUSSION = 4;
 
     public static IReadOnlyList<Release> Releases { get; } =
     [
-        new("1.0.1", "Corrections in the Digi-Wiki and the texts.",
+        new("1.0.1", 29, null, "Changes",
         [
-            "Digi-Wiki: the facts are checked against the code of the US version of the game. Corrected are finishers, sleep, tiredness, injuries, the clinic and the price of an item.",
-            "Corrected typos in the texts of the Digimon and in the tooltips."
-        ],
-        []),
-        new("1.0.0", "The first version of the website.",
+            new("Digi-Wiki", "Shellmon's facts are checked against the code of the US version of the game, and the ones that were wrong are corrected. The biggest changes:",
+            [
+                new("Finisher", "the bar only adds damage once it is more than half full, and a full bar doubles it. A finisher ignores the defense of the enemy."),
+                new("Sleep", "In-Training Digimon sleep 3 hours after being awake for 7 hours."),
+                new("Injury and sickness", "the clinic of Centarumon cures your Digimon, not Punimon. It costs 300 bits, or what you have if that is less."),
+                new("Tiredness and training", "what training does to a tired Digimon, and how much energy it costs."),
+                new("Golden Acorn", "sells for 4000 bits, not 8000.")
+            ]),
+            new("Fixes", null,
+            [
+                new(null, "Corrected typos in the texts of the Digimon and in the tooltips.")
+            ])
+        ]),
+        new("1.0.0", 24, "The first version of the website.", "Features",
         [
-            "Evolution Calculator: fill in your stats and see which Digimon you will get.",
-            "Evolution Tree: see what every evolution of your Digimon needs, and what you already have.",
-            "Digi-Wiki: Shellmon explains how the game works, in 20 topics."
-        ],
-        [
-            "Works for the original game and for Vice with its patches.",
-            "Your input is saved in your browser.",
-            "You can install the website on your computer, phone or tablet, and use it offline."
+            new(null, null,
+            [
+                new("Evolution Calculator", "fill in your stats and see which Digimon you will get."),
+                new("Evolution Tree", "see what every evolution of your Digimon needs, and what you already have."),
+                new("Digi-Wiki", "Shellmon explains how the game works, in 20 topics.")
+            ]),
+            new("Good to know", null,
+            [
+                new(null, "Works for the original game and for Vice with its patches."),
+                new(null, "Your input is saved in your browser."),
+                new(null, "You can install the website on your computer, phone or tablet, and use it offline.")
+            ])
         ])
     ];
 

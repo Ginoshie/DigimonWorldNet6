@@ -58,7 +58,7 @@
 <section class="about">
     <h2>@ReleaseNotes.TITLE</h2>
     <div class="versions">
-        @foreach (Release release in ReleaseNotes.Releases)
+        @foreach (Release release in ReleaseNotes.Releases.Reverse())
         {
             <button type="button" class="button version" aria-expanded="@(release == _openRelease ? "true" : "false")" @onclick="() => _openRelease = release == _openRelease ? null : release">@release.Version</button>
         }

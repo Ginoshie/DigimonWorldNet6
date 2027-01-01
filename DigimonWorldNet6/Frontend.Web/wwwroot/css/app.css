@@ -1466,11 +1466,34 @@ main:has(> .topics) {
 .release-text ul {
     margin: 0;
     padding-left: 18px;
-    font-size: calc(1em + 1pt);
+}
+
+/* Larger than other text, because the bold words are hard to read when they are small. */
+.release-text p,
+.release-text ul {
+    font-size: 17px;
 }
 
 .release-text li {
     margin-top: 8px;
+}
+
+.release-text h3 {
+    font-size: 20px;
+}
+
+.release-text h4 {
+    margin: 0 0 6px;
+    color: var(--title);
+    font-size: 17px;
+}
+
+.release-text p + p {
+    margin-top: 8px;
+}
+
+.release-text a {
+    color: var(--light-blue);
 }
 
 /* From one page of the menu to another. js/slide.js sets data-slide. Only the page moves, the header and the border stay in place. */
