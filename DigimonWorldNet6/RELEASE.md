@@ -12,6 +12,8 @@ The Android app has its own version, and its releases are in a repository of the
 
 Set `ApplicationDisplayVersion` in `Frontend.Android/Frontend.Android.csproj`, write `Frontend.Android/RELEASE_NOTES.md` (first line `# <version>`), push, and start the workflow by hand (or `gh workflow run release.yml --repo Ginoshie/DW1Tool-Android`). It runs the tests and builds and signs the APK at the same time, and when both succeed it publishes the release `DW1 Tool for Android <version>` with the tag `<version>` and the file `DW1Tool-Android.apk`. "Overwrite" replaces the release of the same version.
 
+The notes have the same style as those of the desktop app (`# Changes`, a `##` section for each page, and `## Fixes`), and the workflow adds the "Comments and suggestions" footer. After the release, make its discussion by hand in this repository, because that workflow cannot write here: category General, titled `DW1 Tool for Android <version>`, with the text of the release. Then link to it in the footer of the release.
+
 ### Signing key (only once)
 
 Android only installs an update when it is signed with the same key. **Without this key and its password, players must remove the app before they can install a new version**, so keep a copy of both in a safe place, and never in the repository.
