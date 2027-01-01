@@ -10,6 +10,7 @@ using DigimonWorld.Frontend.Common.TamerVision;
 using DigimonWorld.Frontend.Common.ViewModelComponents;
 using DigimonWorld.Frontend.Handheld.Inputs;
 using DigimonWorld.Frontend.Handheld.Setup;
+using DigimonWorld.Frontend.Handheld.Updates;
 using MemoryAccess.Core;
 using Shared.Enums;
 using Shared.Services;
@@ -66,6 +67,8 @@ public sealed class MainViewModel : BaseViewModel, IDisposable
 
     /// <summary>Null when the app cannot set up RetroArch, so there are only the steps to do it by hand.</summary>
     public SetupViewModel? Setup { get; }
+
+    public UpdateViewModel Update { get; } = new(AppUpdater.Current);
 
     public ICommand ConnectCommand { get; }
 

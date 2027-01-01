@@ -265,7 +265,7 @@ public class CheatSheetViewModel : BaseViewModel, INarratedPage, IDisposable
         TechnicalUpgradeCounterOffense = new MemoryValueViewModel("Upgrade Offense", () => technical().UpgradeCounterOffense >= UPGRADE_TRAINED_THRESHOLD, v => technical().UpgradeCounterOffense = v ? UPGRADE_TRAINED_THRESHOLD : 0);
         TechnicalUpgradeCounterDefense = new MemoryValueViewModel("Upgrade Defense", () => technical().UpgradeCounterDefense >= UPGRADE_TRAINED_THRESHOLD, v => technical().UpgradeCounterDefense = v ? UPGRADE_TRAINED_THRESHOLD : 0);
         TechnicalUpgradeCounterSpeed = new MemoryValueViewModel("Upgrade Speed", () => technical().UpgradeCounterSpeed >= UPGRADE_TRAINED_THRESHOLD, v => technical().UpgradeCounterSpeed = v ? UPGRADE_TRAINED_THRESHOLD : 0);
-        TechnicalGoldenPoopEnabled = new MemoryValueViewModel("Golden Poop Enabled", () => technical().GoldenPoopEnabled, v => technical().GoldenPoopEnabled = v);
+        TechnicalGoldenPoopEnabled = new MemoryValueViewModel("Golden Poop", () => technical().GoldenPoopEnabled, v => technical().GoldenPoopEnabled = v);
 
         Func<WorldTime> worldTime = () => LiveMemoryReader.Instance.WorldTime;
 
@@ -276,7 +276,7 @@ public class CheatSheetViewModel : BaseViewModel, INarratedPage, IDisposable
 
         EvolveTargets = EvolveTargetCatalog.Targets;
 
-        SelectedEvolveTarget = EvolveTargets.FirstOrDefault(target => target.Value == technical().EvolveTrigger) ?? EvolveTargets[0];
+        SelectedEvolveTarget = FindEvolveTarget() ?? EvolveTargets[0];
 
         Func<ParameterStats> parameter = () => LiveMemoryReader.Instance.ParameterStats;
 
@@ -492,7 +492,8 @@ public class CheatSheetViewModel : BaseViewModel, INarratedPage, IDisposable
                 return;
             }
 
-            if (value is not null)
+            // It can also come from the game itself.
+            if (value is not null && value.Value != LiveMemoryReader.Instance.Technical.EvolveTrigger)
             {
                 LiveMemoryReader.Instance.Technical.EvolveTrigger = value.Value;
             }
@@ -783,7 +784,13 @@ public class CheatSheetViewModel : BaseViewModel, INarratedPage, IDisposable
 
         UpdateVisibleInventorySlots();
         UpdateEvolutionTargets();
+        SelectedEvolveTarget = FindEvolveTarget() ?? SelectedEvolveTarget;
     }
+
+    /// <summary>The game forgets it after the evolution. Without a connection it is always 0, which is not a choice of the user.</summary>
+    private EvolveTargetOption? FindEvolveTarget() => LiveMemoryReader.Instance.Connected
+        ? EvolveTargets.FirstOrDefault(target => target.Value == LiveMemoryReader.Instance.Technical.EvolveTrigger)
+        : null;
 
     private void PushLockedValuesToMemory()
     {

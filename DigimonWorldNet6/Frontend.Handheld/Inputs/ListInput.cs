@@ -20,7 +20,10 @@ public sealed class ListInput : BaseViewModel
         source.PropertyChanged += (_, _) => OnPropertyChanged(nameof(Selected));
     }
 
+    /// <summary>Empty when the inputs around it already say what it is. The list then gets a row of its own.</summary>
     public string Label { get; }
+
+    public bool ShowsLabel => Label.Length > 0;
 
     public IReadOnlyList<object> Options { get; }
 

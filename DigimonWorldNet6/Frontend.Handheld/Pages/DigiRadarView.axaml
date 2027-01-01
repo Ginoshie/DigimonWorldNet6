@@ -70,12 +70,7 @@
                 <Button Classes="value" Command="{Binding ShowMapCommand}" Classes.selected="{Binding MapIsShown}" Padding="2,0"><TextBlock Text="Screen" /></Button>
                 <Button Classes="value" Command="{Binding ShowListsCommand}" Classes.selected="{Binding ListsAreShown}" Padding="2,0"><TextBlock Text="Information" /></Button>
                 <Button Classes="value" Command="{Binding ShowScreensCommand}" Classes.selected="{Binding ScreensAreShown}" Padding="2,0"><TextBlock Text="Digi-Map" /></Button>
-                <Button Classes="value" Click="OnSyncClick" Padding="2,0" IsVisible="{Binding ShowsLiveGame}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Border Classes="tickBox"><Rectangle IsVisible="{Binding SyncScreen}" /></Border>
-                        <TextBlock Text="Sync" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
+                <Button Classes="check" HorizontalContentAlignment="Center" Padding="2,0" Classes.selected="{Binding SyncScreen}" Click="OnSyncClick" IsVisible="{Binding ShowsLiveGame}"><TextBlock Text="Sync" /></Button>
                 <Button Command="{Binding ShowGameFileCommand}" Padding="2,0"><TextBlock Text="Change ROM" /></Button>
             </UniformGrid>
             <TextBlock Grid.Row="2" Classes="wrap" Margin="4" Text="{Binding FileProblem}" Foreground="#FF7A6B" IsVisible="{Binding FileProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

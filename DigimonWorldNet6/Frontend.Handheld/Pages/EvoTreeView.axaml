@@ -13,11 +13,11 @@
     <Grid RowDefinitions="Auto,*">
         <UniformGrid Rows="1">
             <Button Classes="value" Command="{Binding ShowTreeCommand}" Classes.selected="{Binding TreeIsShown}"><TextBlock Text="Tree" /></Button>
-            <Button Classes="value" Command="{Binding ShowEvolutionsCommand}" Classes.selected="{Binding EvolutionsAreShown}"><TextBlock Text="{x:Static constants:UiText.EVOLUTIONS}" /></Button>
+            <Button Classes="value" Command="{Binding ShowEvolutionsCommand}" Classes.selected="{Binding EvolutionsAreShown}"><TextBlock Text="{x:Static constants:UiText.EVOLUTION_CRITERIA}" /></Button>
             <Button Command="{Binding $parent[pages:MainView].((pages:MainViewModel)DataContext).ShowHistoricEvolutionsCommand}"><TextBlock Text="{x:Static constants:UiText.HISTORIC_EVOLUTIONS}" /></Button>
         </UniformGrid>
         <Grid Grid.Row="1" RowDefinitions="Auto,*" ColumnDefinitions="*,150" IsVisible="{Binding TreeIsShown}">
-            <controls:Narrator Grid.ColumnSpan="2" Height="132" Digimon="Gabumon" Picture="Images/Digimon/Gabumon-narrator.webp" Speech="{Binding GabumonText}" />
+            <controls:Narrator Grid.ColumnSpan="2" Height="132" PortraitWidth="106" Digimon="Gabumon" Picture="Images/Digimon/Gabumon-narrator.webp" Speech="{Binding GabumonText}" />
             <Viewbox Grid.Row="1">
                 <Panel Width="{Binding Tree.CanvasWidth}" Height="{Binding Tree.CanvasHeight}">
                     <ItemsControl ItemsSource="{Binding Tree.Connections}">

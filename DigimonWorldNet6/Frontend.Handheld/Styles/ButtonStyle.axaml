@@ -25,11 +25,11 @@
         </Setter>
     </Style>
 
-    <Style Selector="Button.selected /template/ Border#Outer, Button:pressed /template/ Border#Outer">
+    <Style Selector="Button.selected:not(.check) /template/ Border#Outer, Button:pressed /template/ Border#Outer">
         <Setter Property="BorderBrush" Value="{StaticResource DarkEdge}" />
     </Style>
 
-    <Style Selector="Button.selected /template/ Border#Inner, Button:pressed /template/ Border#Inner">
+    <Style Selector="Button.selected:not(.check) /template/ Border#Inner, Button:pressed /template/ Border#Inner">
         <Setter Property="BorderBrush" Value="{StaticResource BlueEdge}" />
     </Style>
 
@@ -52,6 +52,52 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+    </Style>
+
+    <Style Selector=":is(Control).pair">
+        <Setter Property="Margin" Value="2" />
+    </Style>
+
+    <Style Selector=":is(Control).pair Button">
+        <Setter Property="Margin" Value="0" />
+    </Style>
+
+    <Style Selector="Button.check">
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Outer" BorderBrush="{StaticResource LightEdge}" BorderThickness="3,3,0,0" Background="{TemplateBinding Background}">
+                    <Border Name="Inner" BorderBrush="{StaticResource DarkEdge}" BorderThickness="0,0,3,3" Padding="{TemplateBinding Padding}">
+                        <Grid ColumnDefinitions="Auto,*" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
+                            <Border Classes="tickBox" Margin="0,0,6,0"><Rectangle Name="Tick" IsVisible="False" /></Border>
+                            <ContentPresenter Name="PART_ContentPresenter" Grid.Column="1" Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="Button.check /template/ Border.tickBox">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Background" Value="{StaticResource PageBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource FrameColor}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Button.check /template/ Border.tickBox > Rectangle">
+        <Setter Property="Margin" Value="3" />
+        <Setter Property="Fill" Value="White" />
+        <Setter Property="RadiusX" Value="1" />
+        <Setter Property="RadiusY" Value="1" />
+    </Style>
+
+    <Style Selector="Button.check.selected /template/ Rectangle#Tick">
+        <Setter Property="IsVisible" Value="True" />
     </Style>
 
     <Style Selector="Button.icon">
@@ -91,6 +137,29 @@
 
     <Style Selector="Button.connection.waiting TextBlock">
         <Setter Property="Foreground" Value="{StaticResource DarkEdge}" />
+    </Style>
+
+    <Style Selector="Button.newVersion">
+        <Setter Property="Background" Value="{StaticResource BoxBackground}" />
+    </Style>
+
+    <Style Selector="Button.update">
+        <Setter Property="Width" Value="42" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border BorderBrush="{StaticResource DarkEdge}" BorderThickness="2" CornerRadius="8" Background="{StaticResource DarkEdge}">
+                    <Border BorderBrush="#4A9FC5" BorderThickness="2" CornerRadius="6" Background="#4A9FC5">
+                        <Border BorderBrush="{StaticResource FrameColor}" BorderThickness="2" CornerRadius="5" Background="{StaticResource FrameColor}">
+                            <Border CornerRadius="3" Background="#1F272E">
+                                <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Border>
+                    </Border>
+                </Border>
+            </ControlTemplate>
+        </Setter>
     </Style>
 
     <Style Selector="Button.bar">

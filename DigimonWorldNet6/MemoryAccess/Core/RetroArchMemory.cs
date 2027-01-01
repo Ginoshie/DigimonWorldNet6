@@ -30,6 +30,8 @@ public sealed class RetroArchMemory : ProcessMemory, IDisposable
     private const int FAST_REFRESH_IN_MS = 15;
     private const int SLOW_REFRESH_IN_MS = 400;
     private const int FORGET_AFTER_IN_MS = 3000;
+    // What was not read for a while can be older, so that is read again first.
+    private const int MAXIMUM_AGE_IN_MS = 700;
 
     private const string READ_COMMAND = "READ_CORE_MEMORY";
     private const string WRITE_COMMAND = "WRITE_CORE_MEMORY";
@@ -85,7 +87,7 @@ public sealed class RetroArchMemory : ProcessMemory, IDisposable
                 for (int i = first; i <= last; i++)
                 {
                     _pages[i].LastRead = now;
-                    isFresh &= _pages[i].LastRefresh is { } refresh && now - refresh < FORGET_AFTER_IN_MS;
+                    isFresh &= _pages[i].LastRefresh is { } refresh && now - refresh < MAXIMUM_AGE_IN_MS;
                 }
 
                 if (isFresh || !_answers || _isDisposed || now - start > READ_TIMEOUT_IN_MS)

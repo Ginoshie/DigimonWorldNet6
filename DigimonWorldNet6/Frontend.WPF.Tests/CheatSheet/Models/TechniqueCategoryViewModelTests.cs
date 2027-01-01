@@ -33,6 +33,20 @@ public sealed class TechniqueCategoryViewModelTests
         setup.Learned.ShouldBe([false, false, false]);
     }
 
+    [Test]
+    public void ToggleText_ShouldSayWhatTheButtonDoes_WhenTheLastOneChanges()
+    {
+        // Arrange
+        SetupBuilder setup = new(true, false);
+        (setup.Sut.ToggleText, setup.Sut.ToggleTooltip).ShouldBe(("Learn all Fire", "Click to learn every Fire technique."));
+
+        // Act
+        setup.Sut.ShouldTellEveryChange(() => setup.Sut.Techniques[1].Value = true);
+
+        // Assert
+        (setup.Sut.ToggleText, setup.Sut.ToggleTooltip).ShouldBe(("Forget all Fire", "Click to forget every Fire technique."));
+    }
+
     private sealed class SetupBuilder
     {
         public SetupBuilder(params bool[] initial)

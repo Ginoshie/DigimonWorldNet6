@@ -11,6 +11,8 @@ namespace DigimonWorld.Frontend.Handheld.Pages;
 /// <summary>Everything of the cheat sheet in groups, one section at a time.</summary>
 public sealed class CheatSheetPageViewModel : BaseViewModel, IDisposable
 {
+    private static readonly string[] _evolutionStats = ["Max HP", "Max MP", "Offense", "Defense", "Speed", "Brains", "Weight", "Care mistakes", "Happiness", "Discipline", "Battles", "Evo age (h)"];
+
     private IReadOnlyList<InputGroup> _groups;
 
     public CheatSheetPageViewModel()
@@ -20,7 +22,7 @@ public sealed class CheatSheetPageViewModel : BaseViewModel, IDisposable
 
         Sections = new (string Name, Func<IReadOnlyList<InputGroup>> Create)[]
         {
-            ("Digimon", () => digimon), ("Evolution", CreateEvolution), ("Moves", CreateMoves), ("Recruits", CreateRecruits), ("Tamer", CreateTamer), ("Technical", CreateTechnical), ("Combat", CreateCombat)
+            ("Digimon", () => digimon), ("Evolution", () => CreateEvolution(digimon)), ("Moves", CreateMoves), ("Recruits", CreateRecruits), ("Tamer", CreateTamer), ("Technical", CreateTechnical), ("Combat", CreateCombat)
         }.Select(section => CreateSection(section.Name, new Lazy<IReadOnlyList<InputGroup>>(section.Create))).ToList();
 
         Sections[0].SelectCommand.Execute(null);
@@ -87,7 +89,7 @@ public sealed class CheatSheetPageViewModel : BaseViewModel, IDisposable
             new NumberInput("Weight", CheatSheetInputInfo.WeightTooltip, CheatSheetInputInfo.WEIGHT_MIN, CheatSheetInputInfo.WEIGHT_MAX, Cheats.ProfileWeight),
             new NumberInput("Lives", CheatSheetInputInfo.LivesTooltip, CheatSheetInputInfo.LIVES_MIN, CheatSheetInputInfo.LIVES_MAX, Cheats.ProfileLives),
             new NumberInput("Age (days)", CheatSheetInputInfo.AgeInDaysTooltip, CheatSheetInputInfo.AGE_IN_DAYS_MIN, CheatSheetInputInfo.AGE_IN_DAYS_MAX, Cheats.TechnicalAgeInDays),
-            new NumberInput("Evolution age (h)", CheatSheetInputInfo.EvolutionAgeTooltip, CheatSheetInputInfo.EVOLUTION_AGE_MIN, CheatSheetInputInfo.EVOLUTION_AGE_MAX, Cheats.TechnicalEvolutionAgeInHours)
+            new NumberInput("Evo age (h)", CheatSheetInputInfo.EvolutionAgeTooltip, CheatSheetInputInfo.EVOLUTION_AGE_MIN, CheatSheetInputInfo.EVOLUTION_AGE_MAX, Cheats.TechnicalEvolutionAgeInHours)
         ]),
         new InputGroup("Condition",
         [
@@ -95,30 +97,28 @@ public sealed class CheatSheetPageViewModel : BaseViewModel, IDisposable
         ])
     ];
 
-    private IReadOnlyList<InputGroup> CreateEvolution() =>
+    /// <param name="digimon">The groups with every number of the Digimon.</param>
+    private IReadOnlyList<InputGroup> CreateEvolution(IReadOnlyList<InputGroup> digimon) =>
     [
-        new InputGroup("Presets",
+        new InputGroup("Evolution",
         [
-            new ActionsInput([new ActionButton("Reset timer", Cheats.ResetEvolutionTimerCommand), new ActionButton("Evolve next hour", Cheats.ReadyEvolutionTimerCommand)]),
-            new ActionsInput([new ActionButton("Ideal weight", Cheats.IdealWeightCommand), new ActionButton("Ideal mistakes", Cheats.IdealCareMistakesCommand)])
+            new ActionsInput([new ActionButton("Reset", Cheats.ResetEvolutionTimerCommand), new ActionButton("Evolve", Cheats.ReadyEvolutionTimerCommand)]),
+            new ListInput("", Cheats.EvolutionTargetOptions, Cheats, () => Cheats.SelectedEvolutionTarget, option => Cheats.SelectedEvolutionTarget = (EvolutionTargetOption)option),
+            new ActionsInput([new ActionButton("Weight", Cheats.IdealWeightCommand), new ActionButton("Mistakes", Cheats.IdealCareMistakesCommand)])
         ]),
-        new InputGroup("Targets",
-        [
-            new ListInput("Aim for", Cheats.EvolutionTargetOptions, Cheats, () => Cheats.SelectedEvolutionTarget, option => Cheats.SelectedEvolutionTarget = (EvolutionTargetOption)option),
-            new ListInput("Evolve to", Cheats.EvolveTargets, Cheats, () => Cheats.SelectedEvolveTarget, option => Cheats.SelectedEvolveTarget = (EvolveTargetOption)option)
-        ])
+        new InputGroup("Stats", _evolutionStats.Select(stat => digimon.SelectMany(group => group.Inputs).OfType<NumberInput>().Single(input => input.Label == stat)).ToList())
     ];
 
     private IReadOnlyList<InputGroup> CreateMoves() =>
     [
         new InputGroup("Presets", [new ActionsInput([new ActionButton("Learn all", Cheats.LearnAllTechniquesCommand), new ActionButton("Forget all", Cheats.ForgetAllTechniquesCommand)])]),
-        .. Cheats.TechniqueGroups.Select(group => new InputGroup(group.Name, [new ActionsInput([new ActionButton($"All {group.Name}", group.ToggleCommand)]), .. group.Techniques]))
+        .. Cheats.TechniqueGroups.Select(group => new InputGroup(group.Name, [new ActionsInput([new ActionButton(group, () => group.ToggleText, group.ToggleCommand)]), .. group.Techniques]))
     ];
 
     private IReadOnlyList<InputGroup> CreateRecruits() =>
     [
         new InputGroup("Presets", [new ActionsInput([new ActionButton("Recruit all", Cheats.RecruitAllCommand), new ActionButton("Clear all", Cheats.ClearRecruitmentsCommand)])]),
-        .. Cheats.RecruitmentZonesLeft.Concat(Cheats.RecruitmentZonesRight).Select(zone => new InputGroup(zone.Name, [new ActionsInput([new ActionButton($"All of {zone.Name}", zone.ToggleCommand)]), .. zone.Recruitments]))
+        .. Cheats.RecruitmentZonesLeft.Concat(Cheats.RecruitmentZonesRight).Select(zone => new InputGroup(zone.Name, [new ActionsInput([new ActionButton(zone, () => zone.ToggleText, zone.ToggleCommand)]), .. zone.Recruitments]))
     ];
 
     private IReadOnlyList<InputGroup> CreateTamer() =>
@@ -153,6 +153,10 @@ public sealed class CheatSheetPageViewModel : BaseViewModel, IDisposable
         [
             new NumberInput("RNG", CheatSheetInputInfo.RngTooltip, CheatSheetInputInfo.RNG_MIN, CheatSheetInputInfo.RNG_MAX, Cheats.TechnicalRng) { ShowsLabel = false }
         ]),
+        new InputGroup("Evolution",
+        [
+            new ListInput("Evolve To", Cheats.EvolveTargets, Cheats, () => Cheats.SelectedEvolveTarget, option => Cheats.SelectedEvolveTarget = (EvolveTargetOption)option)
+        ]),
         new InputGroup("Training",
         [
             Cheats.TechnicalUpgradeCounterHp,
@@ -175,7 +179,7 @@ public sealed class CheatSheetPageViewModel : BaseViewModel, IDisposable
             new NumberInput("Flatten attack", CheatSheetInputInfo.FlattenAttackTimerTooltip, CheatSheetInputInfo.COMBAT_TIMER_MIN, CheatSheetInputInfo.COMBAT_TIMER_MAX, Cheats.CombatFlattenAttackTimer),
             new NumberInput("Dumb", CheatSheetInputInfo.DumbTimerTooltip, CheatSheetInputInfo.COMBAT_TIMER_MIN, CheatSheetInputInfo.COMBAT_TIMER_MAX, Cheats.CombatDumbTimer)
         ]),
-        new InputGroup("Finisher and state",
+        new InputGroup("Combat",
         [
             new NumberInput("Finisher goal", CheatSheetInputInfo.FinisherGoalTooltip, CheatSheetInputInfo.COMBAT_TIMER_MIN, CheatSheetInputInfo.COMBAT_TIMER_MAX, Cheats.CombatFinisherGoal),
             new NumberInput("Finisher progress", CheatSheetInputInfo.FinisherProgressTooltip, CheatSheetInputInfo.COMBAT_TIMER_MIN, CheatSheetInputInfo.COMBAT_TIMER_MAX, Cheats.CombatFinisherProgress),

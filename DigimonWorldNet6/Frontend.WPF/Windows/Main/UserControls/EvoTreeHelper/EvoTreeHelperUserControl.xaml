@@ -189,7 +189,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Style="{StaticResource DefaultTitleStyle}" Text="{x:Static c:UiText.EVOLUTIONS}" Margin="60,0, 0, 10" />
+                    <TextBlock Grid.Row="0" Style="{StaticResource DefaultTitleStyle}" Text="{x:Static c:UiText.EVOLUTION_CRITERIA}" Margin="60,0, 0, 10" />
 
                     <!-- Evolution criteria panel (right side) -->
                     <Grid x:Name="CriteriaGrid" Grid.Row="1" Grid.IsSharedSizeScope="True" VerticalAlignment="Bottom">

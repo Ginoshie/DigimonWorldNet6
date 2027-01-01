@@ -24,6 +24,7 @@
         <StyleInclude Source="avares://Frontend.Handheld/Styles/ButtonStyle.axaml" />
         <StyleInclude Source="avares://Frontend.Handheld/Styles/ComboBoxStyle.axaml" />
         <StyleInclude Source="avares://Frontend.Handheld/Styles/BoxStyle.axaml" />
+        <StyleInclude Source="avares://Frontend.Handheld/Styles/ScrollBarStyle.axaml" />
         <StyleInclude Source="avares://Frontend.Handheld/Styles/MapStyle.axaml" />
     </Application.Styles>
 

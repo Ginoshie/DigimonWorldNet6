@@ -7,8 +7,6 @@
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{StaticResource TextColor}" />
         <Setter Property="Background" Value="{StaticResource BoxBackground}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BlueEdge}" />
-        <Setter Property="CornerRadius" Value="0" />
         <Setter Property="MinHeight" Value="34" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="MaxDropDownHeight" Value="330" />
@@ -20,6 +18,44 @@
                 <TextBlock Classes="wrap" Text="{Binding}" VerticalAlignment="Center" />
             </DataTemplate>
         </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border BorderBrush="{StaticResource BlueEdge}" BorderThickness="0,0,2,2">
+                        <Border BorderBrush="{StaticResource DarkEdge}" BorderThickness="2,2,0,0" Background="{TemplateBinding Background}">
+                            <Grid ColumnDefinitions="*,30">
+                                <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                                <Path Name="Arrow" Grid.Column="1" Data="M 0 0 L 6 6 L 12 0 Z" Width="12" Height="6" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{StaticResource TextColor}" />
+                            </Grid>
+                        </Border>
+                    </Border>
+                    <Popup Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}" MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}" IsLightDismissEnabled="True" InheritsTransform="True" WindowManagerAddShadowHint="False">
+                        <Border Background="{StaticResource BoxBackground}" BorderBrush="#6987A3" BorderThickness="2" CornerRadius="0,0,2,2">
+                            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                            </ScrollViewer>
+                        </Border>
+                    </Popup>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="ComboBox /template/ Path#Arrow">
+        <Setter Property="RenderTransform" Value="rotate(0deg)" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+    <Style Selector="ComboBox:dropdownopen /template/ Path#Arrow">
+        <Setter Property="RenderTransform" Value="rotate(90deg)" />
+    </Style>
+
+    <Style Selector="ComboBox:disabled">
+        <Setter Property="Opacity" Value="0.5" />
     </Style>
 
     <Style Selector="ComboBoxItem">
@@ -27,6 +63,27 @@
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="MinHeight" Value="42" />
+        <Setter Property="Padding" Value="10,4,10,1" />
+        <Setter Property="Foreground" Value="{StaticResource TextColor}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="ComboBoxItem:pointerover">
+        <Setter Property="Background" Value="#1F26A0DA" />
+        <Setter Property="BorderBrush" Value="#A826A0DA" />
+    </Style>
+
+    <Style Selector="ComboBoxItem:selected">
+        <Setter Property="Background" Value="#3D26A0DA" />
+        <Setter Property="BorderBrush" Value="#26A0DA" />
     </Style>
 
 </Styles>

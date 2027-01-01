@@ -5,21 +5,44 @@ using DigimonWorld.Frontend.Common.ViewModelComponents;
 
 namespace DigimonWorld.Frontend.Common.CheatSheet;
 
-public sealed class RecruitmentZoneViewModel(string name, IReadOnlyList<MemoryValueViewModel> recruitments)
+public sealed class RecruitmentZoneViewModel : BaseViewModel
 {
-    public string Name { get; } = name;
-
-    public IReadOnlyList<MemoryValueViewModel> Recruitments { get; } = recruitments;
-
-    public ICommand ToggleCommand { get; } = new CommandHandler(() => Toggle(recruitments));
-
-    public string ToggleTooltip { get; } = $"Click to recruit or clear everyone in {name}.";
-
-    private static void Toggle(IReadOnlyList<MemoryValueViewModel> recruitments)
+    public RecruitmentZoneViewModel(string name, IReadOnlyList<MemoryValueViewModel> recruitments)
     {
-        bool recruited = !recruitments.All(recruitment => recruitment.Value);
+        Name = name;
+        Recruitments = recruitments;
+        ToggleCommand = new CommandHandler(Toggle);
 
         foreach (MemoryValueViewModel recruitment in recruitments)
+        {
+            recruitment.PropertyChanged += (_, _) => Update();
+        }
+    }
+
+    public string Name { get; }
+
+    public IReadOnlyList<MemoryValueViewModel> Recruitments { get; }
+
+    public ICommand ToggleCommand { get; }
+
+    /// <summary>What the button does now.</summary>
+    public string ToggleText => AllAreOn ? $"Clear all of {Name}" : $"Recruit all of {Name}";
+
+    public string ToggleTooltip => AllAreOn ? $"Click to clear everyone in {Name}." : $"Click to recruit everyone in {Name}.";
+
+    private bool AllAreOn => Recruitments.All(recruitment => recruitment.Value);
+
+    private void Update()
+    {
+        OnPropertyChanged(nameof(ToggleText));
+        OnPropertyChanged(nameof(ToggleTooltip));
+    }
+
+    private void Toggle()
+    {
+        bool recruited = !AllAreOn;
+
+        foreach (MemoryValueViewModel recruitment in Recruitments)
         {
             recruitment.Value = recruited;
         }

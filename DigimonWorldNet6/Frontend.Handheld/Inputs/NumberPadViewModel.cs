@@ -32,6 +32,7 @@ public sealed class NumberPadViewModel : BaseViewModel
             OnPropertyChanged(nameof(IsShown));
             OnPropertyChanged(nameof(AllowsNegative));
             OnPropertyChanged(nameof(IsValid));
+            OnPropertyChanged(nameof(RangeIsShown));
         }
     }
 
@@ -46,10 +47,14 @@ public sealed class NumberPadViewModel : BaseViewModel
         {
             SetField(ref field, value);
             OnPropertyChanged(nameof(IsValid));
+            OnPropertyChanged(nameof(RangeIsShown));
         }
     } = string.Empty;
 
     public bool IsValid => Input != null && long.TryParse(Text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out long value) && value >= Input.Minimum && value <= Input.Maximum;
+
+    /// <summary>Only for a wrong number, so not while the user still has to type one.</summary>
+    public bool RangeIsShown => Input != null && !IsValid && Text is not ("" or "-");
 
     public void Open(NumberInput input)
     {

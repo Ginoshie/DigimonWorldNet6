@@ -15,6 +15,7 @@ public sealed class FakeEmulatorProcess : IDisposable
     public const int HP = 0x001557F0;
     public const int SLEEPY_HOUR = 0x00138464;
     public const int WAKE_UP_HOUR = 0x00138468;
+    public const int PLAYER = 0x0012F344;
     public const int AGUMON_NAME = 0x0012CF50;
 
     private readonly Process _process;

@@ -6,5 +6,5 @@ public sealed class EvolveTargetOption(int value, string name)
 
     public string Name { get; } = name;
 
-    public override string ToString() => $"{Name} ({Value})";
+    public override string ToString() => Name;
 }

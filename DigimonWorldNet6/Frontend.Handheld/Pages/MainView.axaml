@@ -6,14 +6,29 @@
              xmlns:inputs="using:DigimonWorld.Frontend.Handheld.Inputs"
              xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
              xmlns:setup="using:DigimonWorld.Frontend.Handheld.Setup"
+             xmlns:updates="using:DigimonWorld.Frontend.Handheld.Updates"
              x:DataType="pages:MainViewModel">
 
     <controls:ScaledView TextOptions.TextHintingMode="None">
         <Panel Background="{StaticResource PageBackground}">
             <Grid RowDefinitions="Auto,*,Auto">
-                <Button Classes="plain connection" Classes.waiting="{Binding WaitsForSave}" MinHeight="32" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}">
-                    <TextBlock Classes="wrap" Text="{Binding ConnectionText}" TextAlignment="Center" VerticalAlignment="Center" />
-                </Button>
+                <Grid ColumnDefinitions="*,Auto">
+                    <Button Classes="plain connection" Classes.waiting="{Binding WaitsForSave}" MinHeight="32" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}">
+                        <TextBlock Classes="wrap" Text="{Binding ConnectionText}" TextAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+                    <Button Classes="plain newVersion" MinHeight="32" Command="{Binding Update.ShowCommand}">
+                        <Button.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="IsConnected" />
+                                <Binding Path="Update.IsAvailable" />
+                            </MultiBinding>
+                        </Button.IsVisible>
+                        <TextBlock Classes="wrap" Text="{Binding Update.AvailableText}" TextAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+                    <Button Grid.Column="1" Classes="update" Command="{Binding Update.ShowCommand}" IsVisible="{Binding Update.IsAvailable}">
+                        <Path Data="M7,0 L14,7 L10,7 L10,14 L4,14 L4,7 L0,7 Z" Fill="White" />
+                    </Button>
+                </Grid>
                 <ContentControl Grid.Row="1" Margin="6,4" ClipToBounds="False" Content="{Binding Page}" />
                 <ItemsControl Grid.Row="2" ItemsSource="{Binding Tabs}" Margin="-1,0,-1,-1" Background="#1F272E">
                     <ItemsControl.ItemsPanel>
@@ -37,6 +52,7 @@
             <setup:SetupView DataContext="{Binding Setup}" IsVisible="{Binding IsShown, FallbackValue=False}" />
             <pages:HelpView IsVisible="{Binding HelpIsShown}" />
             <pages:AboutView IsVisible="{Binding AboutIsShown}" />
+            <updates:UpdateView DataContext="{Binding Update}" IsVisible="{Binding IsShown}" />
             <pages:NumberPadView DataContext="{Binding NumberPad}" IsVisible="{Binding IsShown}" />
         </Panel>
     </controls:ScaledView>

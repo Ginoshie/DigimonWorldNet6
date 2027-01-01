@@ -10,7 +10,7 @@
         <Border Classes="frame">
             <DockPanel>
                 <UniformGrid DockPanel.Dock="Bottom" Rows="1">
-                    <Button Command="{Binding ShowHelpCommand}"><TextBlock Text="Set up by hand" /></Button>
+                    <Button Command="{Binding ShowHelpCommand}"><TextBlock Text="Manual setup" /></Button>
                     <Button Command="{Binding HideCommand}"><TextBlock Text="Close" /></Button>
                 </UniformGrid>
                 <ScrollViewer>

@@ -5,7 +5,7 @@ using DigimonWorld.Frontend.Handheld.Inputs;
 
 namespace DigimonWorld.Frontend.Handheld.Controls;
 
-/// <summary>Two inputs next to each other, or as many as the page chooses. Buttons and settings get a row of their own.</summary>
+/// <summary>Two inputs next to each other, or as many as the page chooses. Buttons, settings and a list without a label get a row of their own.</summary>
 public sealed class InputsPanel : Panel
 {
     public static readonly AttachedProperty<int> ColumnsProperty = AvaloniaProperty.RegisterAttached<InputsPanel, Control, int>("Columns", 2, inherits: true);
@@ -33,7 +33,7 @@ public sealed class InputsPanel : Panel
 
         foreach (Control child in Children)
         {
-            bool isWide = child.DataContext is ActionsInput or ChoiceInput;
+            bool isWide = child.DataContext is ActionsInput or ChoiceInput or ListInput { ShowsLabel: false };
             double childWidth = isWide ? width : width / columns;
 
             if (column == columns || (isWide && column > 0))

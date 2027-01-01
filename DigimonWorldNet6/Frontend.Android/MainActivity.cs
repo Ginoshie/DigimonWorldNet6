@@ -4,6 +4,7 @@ using Android.OS;
 using Android.Views;
 using Avalonia.Android;
 using DigimonWorld.Frontend.Handheld.Setup;
+using DigimonWorld.Frontend.Handheld.Updates;
 
 namespace DigimonWorld.Frontend.Android;
 
@@ -19,12 +20,13 @@ public sealed class MainActivity : AvaloniaMainActivity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         ((AndroidRetroArch)RetroArchDevice.Current!).Activity = this;
+        ((AndroidUpdater)AppUpdater.Current!).Activity = this;
 
         base.OnCreate(savedInstanceState);
     }
 
     // RetroArch stops the game when another window takes the focus, also when that is on the other screen. So once the game has the focus, a touch on this app must not take it.
-    // Android gives this app the focus when it opens. Until the user touches the game it must take the buttons, or Android says that it does not respond.
+    // Android gives this app the focus when it opens, or when it comes back after a window of Android. Then it gives the focus back to the game, and until that is done it must take the buttons, or Android says that it does not respond.
     public override void OnTopResumedActivityChanged(bool isTopResumedActivity)
     {
         base.OnTopResumedActivityChanged(isTopResumedActivity);
@@ -32,6 +34,7 @@ public sealed class MainActivity : AvaloniaMainActivity
         if (isTopResumedActivity)
         {
             Window!.ClearFlags(WindowManagerFlags.NotFocusable);
+            RetroArchDevice.Current!.ReturnToGame();
         }
         else
         {

@@ -29,6 +29,8 @@ public sealed class PossibleSpawns(GameScript script, Func<int, bool>? isTrigger
 
     // Before the end of the intro, there are test characters of the developers in Native Forest.
     private const int INTRO_IS_OVER = 54;
+    // Only set during the intro: Jijimon and Tokomon are then in front of the house.
+    private const int INTRO_IS_IN_THE_HOUSE = 55;
 
     private readonly Dictionary<(int Position, string Variables), double> _found = [];
     private int _stepsLeft;
@@ -241,7 +243,7 @@ public sealed class PossibleSpawns(GameScript script, Func<int, bool>? isTrigger
                 continue;
             }
 
-            bool[] outcomes = IsKnown(condition, variables) ? [condition.IsMet(isTriggerSet ?? (_ => true), variable => variables[variable][0])!.Value] : [false, true];
+            bool[] outcomes = IsKnown(condition, variables) ? [condition.IsMet(isTriggerSet ?? (trigger => trigger == INTRO_IS_OVER), variable => variables[variable][0])!.Value] : [false, true];
             results = results.SelectMany(result => outcomes.Select(isMet => condition.Combine(result, isMet))).ToHashSet();
         }
 
@@ -250,5 +252,5 @@ public sealed class PossibleSpawns(GameScript script, Func<int, bool>? isTrigger
 
     private bool IsKnown(ScriptCondition condition, Dictionary<byte, byte[]> variables) => condition.ChecksVariable
         ? variables.GetValueOrDefault(condition.Variable) is { Length: 1 }
-        : condition.IsTrigger && (isTriggerSet != null || condition.Argument == INTRO_IS_OVER);
+        : condition.IsTrigger && (isTriggerSet != null || condition.Argument is INTRO_IS_OVER or INTRO_IS_IN_THE_HOUSE);
 }

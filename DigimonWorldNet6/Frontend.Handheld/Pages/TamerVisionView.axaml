@@ -70,7 +70,7 @@
                                 </Image>
                             </Panel>
                         </ContentControl>
-                        <StackPanel Grid.Column="1">
+                        <StackPanel Classes="pair" Grid.Column="1">
                             <Button Classes="value" Command="{Binding SetShowEvoCommand}" Classes.selected="{Binding ShowEvo}"><TextBlock Text="Show" /></Button>
                             <Button Classes="value" Command="{Binding SetHideEvoCommand}" Classes.selected="{Binding HideEvo}"><TextBlock Text="Hide" /></Button>
                         </StackPanel>

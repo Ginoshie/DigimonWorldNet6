@@ -16,6 +16,7 @@
                         <TextBlock Text="{Binding Text}" FontSize="24" Foreground="White" />
                     </ContentControl>
                     <TextBlock Classes="wrap" Text="{Binding Input.Hint, FallbackValue=''}" />
+                    <TextBlock Classes="wrap problem" Text="{Binding Input.Range, FallbackValue=''}" IsVisible="{Binding RangeIsShown}" />
                 </StackPanel>
                 <StackPanel Grid.Column="1">
                     <UniformGrid Columns="3">

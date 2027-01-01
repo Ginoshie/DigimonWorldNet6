@@ -33,6 +33,20 @@ public sealed class RecruitmentZoneViewModelTests
         setup.Recruited.ShouldBe([false, false, false]);
     }
 
+    [Test]
+    public void ToggleText_ShouldSayWhatTheButtonDoes_WhenTheLastOneChanges()
+    {
+        // Arrange
+        SetupBuilder setup = new(true, false);
+        (setup.Sut.ToggleText, setup.Sut.ToggleTooltip).ShouldBe(("Recruit all of Native Forest", "Click to recruit everyone in Native Forest."));
+
+        // Act
+        setup.Sut.ShouldTellEveryChange(() => setup.Sut.Recruitments[1].Value = true);
+
+        // Assert
+        (setup.Sut.ToggleText, setup.Sut.ToggleTooltip).ShouldBe(("Clear all of Native Forest", "Click to clear everyone in Native Forest."));
+    }
+
     private sealed class SetupBuilder
     {
         public SetupBuilder(params bool[] initial)

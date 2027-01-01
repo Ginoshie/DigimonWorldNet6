@@ -31,6 +31,19 @@ public sealed class PossibleSpawnsTests
         sut.GetPlaces(2).ShouldBeEmpty();
     }
 
+    [Test]
+    public void GetPlaces_ShouldLeaveOutWhoIsOnlyThereDuringTheIntro_WhenTheProgressIsNotKnown()
+    {
+        // Arrange: trigger 55 is only set while the player is in the house of Jijimon for the first time. Then place 1 is used, and otherwise place 0.
+        PossibleSpawns sut = new(new GameScript([0, 0, 1, 0, 10, 0, 0xFF, 0xFF, 0, 0,
+            0x19, 0, 0x00, 0, 55, 0, 0x10, 0, 28, 0, 0x19, 0,
+            0x47, 70, 0, 0, 0xFE, 0,
+            0x47, 71, 1, 0, 0xFE, 0]));
+
+        // Assert
+        sut.GetPlaces(1).ShouldHaveSingleItem().Place.ShouldBe((byte)0);
+    }
+
     [TestCase(true, 1)]
     [TestCase(false, 0)]
     public void GetPlaces_ShouldOnlyGiveWhoIsThere_WhenTheProgressIsKnown(bool isRecruited, byte expectedPlace)

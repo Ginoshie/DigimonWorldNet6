@@ -161,7 +161,7 @@ public sealed class MainViewTests
         _sut.Tabs[3].SelectCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         DigiRadarPageViewModel page = (DigiRadarPageViewModel)_sut.Page!;
-        Button button = _window.GetLogicalDescendants().OfType<Button>().Single(button => button.GetLogicalDescendants().OfType<Border>().Any(border => border.Classes.Contains("tickBox")));
+        Button button = _window.GetLogicalDescendants().OfType<Button>().Single(button => button.Classes.Contains("check"));
         bool original = page.SyncScreen;
 
         // Act & Assert

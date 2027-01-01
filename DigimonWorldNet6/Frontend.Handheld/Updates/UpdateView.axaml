@@ -1,0 +1,30 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Updates.UpdateView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             xmlns:updates="using:DigimonWorld.Frontend.Handheld.Updates"
+             x:DataType="updates:UpdateViewModel">
+
+    <Border Classes="cover">
+        <Border Classes="frame" VerticalAlignment="Center">
+            <StackPanel Spacing="8">
+                <Panel Height="210">
+                    <controls:Narrator PortraitWidth="130" Digimon="Jijimon" Picture="Images/Digimon/jijimon-narrator-left.webp" IsFlipped="True" Speech="{Binding Text}" IsVisible="{Binding !HasProblem}" />
+                    <controls:Narrator PortraitWidth="130" Digimon="Nanimon" Picture="Images/Digimon/Nanimon-poop.webp" IsFlipped="True" Speech="{Binding Text}" IsVisible="{Binding HasProblem}" />
+                </Panel>
+                <Panel Height="38">
+                    <UniformGrid Rows="1" IsVisible="{Binding IsAsking}">
+                        <Button Command="{Binding InstallCommand}"><TextBlock Text="Yes" /></Button>
+                        <Button Command="{Binding HideCommand}"><TextBlock Text="No" /></Button>
+                    </UniformGrid>
+                    <TextBlock Classes="centered" Text="{Binding Status}" HorizontalAlignment="Center" IsVisible="{Binding IsBusy}" />
+                    <UniformGrid Rows="1" IsVisible="{Binding HasProblem}">
+                        <Button Click="OpenWebsite"><TextBlock Text="Open website" /></Button>
+                        <Button Command="{Binding HideCommand}"><TextBlock Text="Close" /></Button>
+                    </UniformGrid>
+                </Panel>
+            </StackPanel>
+        </Border>
+    </Border>
+
+</UserControl>

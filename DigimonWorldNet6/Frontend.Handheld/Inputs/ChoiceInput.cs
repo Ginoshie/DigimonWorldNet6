@@ -6,7 +6,7 @@ using DigimonWorld.Frontend.Common.ViewModelComponents;
 namespace DigimonWorld.Frontend.Handheld.Inputs;
 
 /// <summary>A setting with a button for every choice.</summary>
-public sealed class ChoiceInput : BaseViewModel
+public sealed class ChoiceInput : BaseViewModel, ISetting
 {
     private readonly Func<bool> _isEnabled;
 
@@ -27,6 +27,9 @@ public sealed class ChoiceInput : BaseViewModel
     public string Label { get; }
 
     public IReadOnlyList<Choice> Choices { get; }
+
+    /// <summary>Two buttons are against each other, because one of them is always selected.</summary>
+    public bool IsPair => Choices.Count == 2;
 
     public bool IsEnabled => _isEnabled();
 

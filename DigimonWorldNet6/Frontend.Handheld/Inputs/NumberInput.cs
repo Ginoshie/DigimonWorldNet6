@@ -7,7 +7,7 @@ using DigimonWorld.Frontend.Common.ViewModelComponents;
 namespace DigimonWorld.Frontend.Handheld.Inputs;
 
 /// <summary>A number the user changes with the number pad.</summary>
-/// <param name="hint">What it is, and what is allowed.</param>
+/// <param name="hint">What it is. The allowed range at the end of it is left out.</param>
 public sealed class NumberInput(string label, string hint, long minimum, long maximum, Func<long> getter, Action<long> setter) : BaseViewModel
 {
     private readonly ILockableValue? _lockable;
@@ -34,7 +34,10 @@ public sealed class NumberInput(string label, string hint, long minimum, long ma
     /// <summary>Off when the title above it already says what it is. The number pad always shows it.</summary>
     public bool ShowsLabel { get; init; } = true;
 
-    public string Hint { get; } = hint;
+    /// <summary>What it is.</summary>
+    public string Hint { get; } = hint.Replace($"\n\n{GetRange(minimum, maximum)}", string.Empty);
+
+    public string Range { get; } = GetRange(minimum, maximum);
 
     public long Minimum { get; } = minimum;
 
@@ -73,4 +76,7 @@ public sealed class NumberInput(string label, string hint, long minimum, long ma
         OnPropertyChanged(nameof(Text));
         OnPropertyChanged(nameof(IsLocked));
     }
+
+    // The same text as in the tooltips of the cheat sheet.
+    private static string GetRange(long minimum, long maximum) => $"Allowed range {minimum}–{maximum}.";
 }

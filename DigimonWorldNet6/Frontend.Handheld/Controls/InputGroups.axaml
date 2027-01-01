@@ -25,13 +25,18 @@
             </Grid>
         </DataTemplate>
         <DataTemplate DataType="cheats:MemoryValueViewModel">
-            <Button Classes="value" Classes.selected="{Binding Value}" Click="OnFlagClick" Padding="4,0">
+            <Button Classes="check" Classes.selected="{Binding Value}" Click="OnFlagClick">
                 <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+            </Button>
+        </DataTemplate>
+        <DataTemplate DataType="inputs:CheckInput">
+            <Button Classes="check" Classes.selected="{Binding IsChecked}" Command="{Binding ToggleCommand}" IsEnabled="{Binding IsEnabled}">
+                <TextBlock Text="{Binding Label}" />
             </Button>
         </DataTemplate>
         <DataTemplate DataType="inputs:ListInput">
             <Grid ColumnDefinitions="Auto,*">
-                <TextBlock Classes="centered" Text="{Binding Label}" Margin="6,0" />
+                <TextBlock Classes="centered" Text="{Binding Label}" IsVisible="{Binding ShowsLabel}" Margin="6,0" />
                 <ComboBox Grid.Column="1" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" />
             </Grid>
         </DataTemplate>
@@ -54,7 +59,7 @@
         <DataTemplate DataType="inputs:ChoiceInput">
             <Grid ColumnDefinitions="152,*" IsEnabled="{Binding IsEnabled}">
                 <TextBlock Classes="centered" Text="{Binding Label}" Margin="6,0" />
-                <ItemsControl Grid.Column="1" ItemsSource="{Binding Choices}">
+                <ItemsControl Grid.Column="1" Classes.pair="{Binding IsPair}" ItemsSource="{Binding Choices}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <UniformGrid Columns="3" />

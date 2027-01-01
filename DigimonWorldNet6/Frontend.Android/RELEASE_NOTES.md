@@ -1,23 +1,19 @@
-# 1.1.0
+# 1.0.0
 
-# Changes
+The first version of DW1 Tool for Android, made for handhelds with two screens like the AYN Thor. The game runs in RetroArch on one screen, and the tool shows live data on the other.
 
-## New
-- **About & Credits:** a page that shows which version of the app you have, how to contact the maker, and who gets credit for the sprites, images and evolution criteria. You open it with the button at the bottom of the settings page.
+# Features
+- **Setup in the app:** it installs or updates RetroArch and shows the steps to connect. It can also start the game for you. You only do this once.
+- **Tamer Vision, Evolution Calculator and Evo Tree:** they follow your Digimon while you play.
+- **Digi-Radar:** shows the items, recruits, residents and enemies of every screen, and where you are. The Digi-Map shows how the screens of an area are connected.
+- **Cheat Sheet:** changes the values of your game.
+- **Updates in the app:** when there is a new version, an arrow button appears at the top. Tap it to update.
+- **Settings:** choose the page the app starts with, what the Digi-Radar shows and more.
 
-## Evo Tree
-- The tree looks like the one of the desktop app.
-- "Requirements" is now called "Evolutions" and shows everything in a clear grid. What you already meet is green, and so is the score of the Digimon you will get.
-- **Historic Evolutions:** the Digimon you have chosen are in full color and the others are faded.
+## What you need
+- Your own ROM of the US version, with or without the Vice mod.
+- A beta version ("nightly build") of RetroArch, because the normal version 1.22.2 cannot connect. The app installs it for you. Your own buttons, saves and other settings of RetroArch stay the same.
 
-## Digi-Radar
-- All lists are in alphabetical order.
-- "Lists" is now called "Information".
-- A move your Digimon already knows is just white, without "(known)" behind it.
-
-## Cheat Sheet
-- Shorter titles on the Technical page.
-
-## Fixes
-- The scroll bar of Historic Evolutions no longer covers the text of Jijimon.
-- After you choose a ROM, the app gives the focus back to the game, so it should no longer say "Not connected" until you tap the game. If it still does on your device, tap the game once, and please report it.
+## Good to know
+- The first time you update, Android asks if DW1 Tool can install apps. Google Play Protect may also scan the new version.
+- Did you install an earlier test version (1.0.1 or 1.1.0)? Remove it first, because Android does not replace an app with a lower version.

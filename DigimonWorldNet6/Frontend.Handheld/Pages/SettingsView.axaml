@@ -11,7 +11,7 @@
 
     <DockPanel>
         <UniformGrid DockPanel.Dock="Bottom" Rows="1">
-            <Button Command="{Binding $parent[pages:MainView].((pages:MainViewModel)DataContext).ConnectCommand}"><TextBlock Text="Set up RetroArch" /></Button>
+            <Button Command="{Binding $parent[pages:MainView].((pages:MainViewModel)DataContext).ConnectCommand}"><TextBlock Text="RetroArch setup" /></Button>
             <Button Command="{Binding $parent[pages:MainView].((pages:MainViewModel)DataContext).ShowAboutCommand}"><TextBlock Text="{x:Static common:AboutText.ABOUT_AND_CREDITS}" /></Button>
         </UniformGrid>
         <controls:InputGroups Groups="{Binding Groups}" />

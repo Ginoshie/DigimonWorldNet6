@@ -65,7 +65,7 @@ public sealed class EvoTreePageViewModel : BaseViewModel, IDisposable
     }
 
     public string GabumonText => Explained is { } evolution ? $"{evolution.Name}: {evolution.Description}"
-        : _isConnected ? "Here you can see what your Digimon can evolve into. Go to Evolutions to see which one you'll get.\n\nWant to know how to get a special evolution? Tap its picture on the right."
+        : _isConnected ? "Here you can see what your Digimon can evolve into. Go to Evolution Criteria to see which one you'll get.\n\nWant to know how to get a special evolution? Tap its picture on the right."
         : "Here you can see what a Digimon can evolve into. I'm the example, until you connect to your game.\n\nWant to know how to get a special evolution? Tap its picture on the right.";
 
     public void Dispose()

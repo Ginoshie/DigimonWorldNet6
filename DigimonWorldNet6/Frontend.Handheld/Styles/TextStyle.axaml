@@ -17,7 +17,7 @@
         <Setter Property="FontWeight" Value="Bold" />
     </Style>
 
-    <Style Selector="Button.value TextBlock, Button.plain TextBlock">
+    <Style Selector="Button.value TextBlock, Button.check TextBlock, Button.plain TextBlock">
         <Setter Property="FontWeight" Value="Normal" />
     </Style>
 

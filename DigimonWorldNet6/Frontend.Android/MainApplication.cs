@@ -9,6 +9,7 @@ using Android.Runtime;
 using Avalonia.Android;
 using DigimonWorld.Frontend.Handheld;
 using DigimonWorld.Frontend.Handheld.Setup;
+using DigimonWorld.Frontend.Handheld.Updates;
 using MemoryAccess.Disc;
 using Microsoft.Win32.SafeHandles;
 
@@ -26,6 +27,7 @@ public sealed class MainApplication(nint javaReference, JniHandleOwnership trans
         DiscImage.OpenFile = OpenFile;
         HandheldPlatform.Version = PackageManager!.GetPackageInfo(PackageName!, PackageInfoFlags.MatchAll)!.VersionName!;
         RetroArchDevice.Current = new AndroidRetroArch(this);
+        AppUpdater.Current = new AndroidUpdater(this);
 
         base.OnCreate();
     }

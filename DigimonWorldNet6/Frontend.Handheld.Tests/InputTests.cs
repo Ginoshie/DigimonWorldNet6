@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Shapes;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
@@ -31,7 +33,7 @@ public sealed class InputTests
         Window window = new() { Width = 600, Height = 300, Content = groups };
         window.Show();
         Dispatcher.UIThread.RunJobs();
-        List<Button> buttons = window.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("value")).ToList();
+        List<Button> buttons = window.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("value") || button.Classes.Contains("check")).ToList();
         buttons.Count.ShouldBe(3);
 
         // Act & Assert: without the main page there is no number pad.
@@ -46,8 +48,10 @@ public sealed class InputTests
 
         Tap(buttons[2]);
         isRecruited.ShouldBeTrue();
+        buttons[2].GetVisualDescendants().OfType<Rectangle>().ShouldHaveSingleItem().IsVisible.ShouldBeTrue();
         Tap(buttons[2]);
         isRecruited.ShouldBeFalse();
+        buttons[2].GetVisualDescendants().OfType<Rectangle>().ShouldHaveSingleItem().IsVisible.ShouldBeFalse();
         window.Close();
 
         void Tap(Control control)
@@ -94,6 +98,25 @@ public sealed class InputTests
 
         // Assert
         (sut.CanBeLocked, sut.IsLocked).ShouldBe((false, false));
+    }
+
+    [AvaloniaTest]
+    public void Page_ShouldScroll_WhenTheSwipeStartsNextToTheContent()
+    {
+        // Arrange
+        Window window = new() { Width = 300, Height = 200, Content = new ScrollViewer { Content = new StackPanel { Height = 1000 } } };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+
+        // Act
+        Visual? touched = window.InputHitTest(new Point(150, 100)) as Visual;
+
+        // Assert
+        touched.ShouldNotBeNull();
+        touched.GetSelfAndVisualAncestors().OfType<ScrollContentPresenter>().ShouldNotBeEmpty();
+
+        window.Close();
     }
 
     [AvaloniaTest]

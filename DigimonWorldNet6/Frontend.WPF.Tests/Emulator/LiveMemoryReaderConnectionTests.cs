@@ -59,6 +59,23 @@ public sealed class LiveMemoryReaderConnectionTests
     }
 
     [Test]
+    public void Start_ShouldConnect_WhenThePartnerHasNoStatsYetInTheFirstScenes()
+    {
+        // Arrange: a new game, in which the player already walks around.
+        Sut.Start();
+        _emulator = new FakeEmulatorProcess();
+        _emulator.WriteInt16(FakeEmulatorProcess.HP, 0);
+        _emulator.WriteInt16(FakeEmulatorProcess.PLAYER, 0x576C);
+        _emulator.WriteInt16(FakeEmulatorProcess.PLAYER + 2, unchecked((short)0x8015));
+
+        // Act
+        _emulator.InsertGame();
+
+        // Assert
+        UiThread.TryWaitUntil(() => Sut.Connected).ShouldBeTrue();
+    }
+
+    [Test]
     public void Connection_ShouldPollNewValuesAndWriteBack_WhenConnected()
     {
         // Arrange

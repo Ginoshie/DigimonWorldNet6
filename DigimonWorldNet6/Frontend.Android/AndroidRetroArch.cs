@@ -14,7 +14,6 @@ using Android.Hardware.Display;
 using Android.Provider;
 using Android.Systems;
 using Android.Views;
-using AndroidX.Core.Content;
 using DigimonWorld.Frontend.Handheld.Setup;
 using MemoryAccess.Core;
 using AndroidUri = Android.Net.Uri;
@@ -34,12 +33,10 @@ public sealed class AndroidRetroArch(Context context) : RetroArchDevice
     // The nightly build of 29 December 2026. Version 1.22.2 has no network commands on Android.
     private const long FIRST_VERSION = 1798563785;
 
-    private const string INSTALL_ACTION = "com.ginoshie.dw1tool.INSTALL";
     private const string ACTIVITY = "com.retroarch.browser.retroactivity.RetroActivityFuture";
     private const string FILES_ON_DEVICE = "com.android.externalstorage.documents";
     private const string INTERNAL_STORAGE = "primary";
     private const string MANAGE_FILES = "android:manage_external_storage";
-    private const int BUFFER_SIZE = 1 << 17;
 
     private readonly PackageManager _packages = context.PackageManager!;
 
@@ -86,7 +83,7 @@ public sealed class AndroidRetroArch(Context context) : RetroArchDevice
                     return;
                 }
 
-                await Download(DOWNLOAD_FOLDER + (name == ARM_PACKAGE ? "RetroArch_aarch64.apk" : "RetroArch.apk"), file, progress);
+                await ApkInstaller.Download(DOWNLOAD_FOLDER + (name == ARM_PACKAGE ? "RetroArch_aarch64.apk" : "RetroArch.apk"), file, progress);
 
                 if (!IsUsable(file, name))
                 {
@@ -94,7 +91,7 @@ public sealed class AndroidRetroArch(Context context) : RetroArchDevice
                 }
             });
             progress.Report(100);
-            await Install(file, name);
+            await ApkInstaller.Install(Activity ?? context, file, name, "RetroArch");
             File.Delete(file);
         }
         catch (Exception exception) when (exception is HttpRequestException or Java.Lang.Exception or OperationCanceledException)
@@ -215,97 +212,4 @@ public sealed class AndroidRetroArch(Context context) : RetroArchDevice
     private bool IsUsable(string file, string name) => File.Exists(file) && _packages.GetPackageArchiveInfo(file, PackageInfoFlags.SigningCertificates) is { LongVersionCode: >= FIRST_VERSION } package && package.PackageName == name && IsSignedByRetroArch(package);
 
     private static bool IsSignedByRetroArch(PackageInfo package) => package.SigningInfo?.GetApkContentsSigners()?.Any(signer => Convert.ToHexString(SHA256.HashData(signer.ToByteArray()!)) == SIGNER) == true;
-
-    private static async Task Download(string address, string file, IProgress<int> progress)
-    {
-        using HttpClient client = new();
-        using HttpResponseMessage response = await client.GetAsync(address, HttpCompletionOption.ResponseHeadersRead);
-        response.EnsureSuccessStatusCode();
-        long size = response.Content.Headers.ContentLength ?? long.MaxValue;
-        long done = 0;
-        int percentage = -1;
-        byte[] buffer = new byte[BUFFER_SIZE];
-
-        await using Stream source = await response.Content.ReadAsStreamAsync();
-        await using FileStream target = File.Create(file);
-
-        while (await source.ReadAsync(buffer) is var count and > 0)
-        {
-            await target.WriteAsync(buffer.AsMemory(0, count));
-            done += count;
-
-            if ((int)(done * 100 / size) is var current && current != percentage)
-            {
-                percentage = current;
-                progress.Report(percentage);
-            }
-        }
-    }
-
-    private async Task Install(string file, string name)
-    {
-        PackageInstaller installer = _packages.PackageInstaller;
-        PackageInstaller.SessionParams parameters = new(PackageInstallMode.FullInstall);
-        parameters.SetAppPackageName(name);
-        int id = installer.CreateSession(parameters);
-        using PackageInstaller.Session session = installer.OpenSession(id);
-
-        await Task.Run(() =>
-        {
-            using FileStream source = File.OpenRead(file);
-            using Stream target = session.OpenWrite(name, 0, source.Length);
-            source.CopyTo(target, BUFFER_SIZE);
-            session.Fsync(target);
-        });
-
-        InstallReceiver receiver = new(Activity ?? context);
-        ContextCompat.RegisterReceiver(context, receiver, new IntentFilter(INSTALL_ACTION), ContextCompat.ReceiverNotExported);
-
-        try
-        {
-            Intent intent = new Intent(INSTALL_ACTION).SetPackage(context.PackageName);
-            session.Commit(PendingIntent.GetBroadcast(context, id, intent, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Mutable)!.IntentSender);
-
-            if (await receiver.Result is { } problem)
-            {
-                throw new IOException(problem);
-            }
-        }
-        finally
-        {
-            context.UnregisterReceiver(receiver);
-        }
-    }
-
-    /// <summary>Shows the question of Android, and waits for the result.</summary>
-    private sealed class InstallReceiver(Context window) : BroadcastReceiver
-    {
-        private readonly TaskCompletionSource<string?> _result = new();
-
-        /// <summary>What went wrong, or null.</summary>
-        public Task<string?> Result => _result.Task;
-
-        public override void OnReceive(Context? context, Intent? intent)
-        {
-            switch ((PackageInstallStatus)intent!.GetIntExtra(PackageInstaller.ExtraStatus, (int)PackageInstallStatus.Failure))
-            {
-                case PackageInstallStatus.PendingUserAction:
-                    Intent question = (Intent)intent.GetParcelableExtra(Intent.ExtraIntent)!;
-                    window.StartActivity(question.AddFlags(ActivityFlags.NewTask));
-                    break;
-                case PackageInstallStatus.Success:
-                    _result.TrySetResult(null);
-                    break;
-                case PackageInstallStatus.FailureAborted:
-                    _result.TrySetResult("RetroArch was not installed. Try again and confirm the installation.");
-                    break;
-                case PackageInstallStatus.FailureStorage:
-                    _result.TrySetResult("There is not enough free space for RetroArch.");
-                    break;
-                default:
-                    _result.TrySetResult($"Android could not install RetroArch: {intent.GetStringExtra(PackageInstaller.ExtraStatusMessage)}");
-                    break;
-            }
-        }
-    }
 }

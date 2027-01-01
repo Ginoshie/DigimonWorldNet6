@@ -13,6 +13,11 @@ public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBa
     // The picture is large and hardly ever changes, so that is only read once per second.
     private const int POSITION_UPDATES_PER_SECOND = 60;
 
+    // Higher than 0 from the moment the screen starts to turn black. The game then moves everyone to their places on the next screen, before the number of the screen changes.
+    private const int BLACK_SCREEN_OFFSET = 0x00134CB0;
+    // 0.75 seconds, because what comes from RetroArch can be almost that old.
+    private const int UPDATES_AFTER_BLACK_SCREEN = POSITION_UPDATES_PER_SECOND * 3 / 4;
+
     private const int POINTER_MASK = 0x001FFFFF;
     private const int CURRENT_SCREEN_OFFSET = 0x00134DA8;
 
@@ -60,6 +65,7 @@ public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBa
     private byte? _screen;
     private byte[] _data = [];
     private (int X, int Z) _player;
+    private int _updatesToWait;
 
     private ScreenMap() : this(ProcessMemory.Empty, PsxRam.Empty)
     {
@@ -67,13 +73,23 @@ public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBa
 
     public static ScreenMap Empty { get; } = new();
 
+    /// <summary>False until the player starts a new game or loads a save.</summary>
+    internal bool PlayerIsThere => ReadCharacter(0) != 0;
+
     public ScreenPicture Picture { get; private set; } = ScreenPicture.Empty;
 
     protected override TimeSpan UpdateInterval => TimeSpan.FromSeconds(1d / POSITION_UPDATES_PER_SECOND);
 
     protected override void OnInterval(long count)
     {
-        if (count % POSITION_UPDATES_PER_SECOND == 0)
+        bool isVisibleAgain = _updatesToWait == 1;
+
+        if (_updatesToWait > 0)
+        {
+            _updatesToWait--;
+        }
+
+        if (isVisibleAgain || count % POSITION_UPDATES_PER_SECOND == 0)
         {
             OnUpdateData();
         } else
@@ -85,7 +101,7 @@ public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBa
     /// <summary>Only reads where everyone is, and leaves the picture as it is.</summary>
     public void UpdatePositions()
     {
-        if (Picture.Width == 0 || GameState.IsInBattle(mem, ram) || mem.ReadByte(ram.A(CURRENT_SCREEN_OFFSET)) != _screen)
+        if (ChangesScreen() || Picture.Width == 0 || GameState.IsInBattle(mem, ram) || mem.ReadByte(ram.A(CURRENT_SCREEN_OFFSET)) != _screen)
         {
             return;
         }
@@ -115,7 +131,7 @@ public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBa
 
     protected override void OnUpdateData()
     {
-        if (GameState.IsInBattle(mem, ram))
+        if (ChangesScreen() || GameState.IsInBattle(mem, ram))
         {
             return;
         }
@@ -180,6 +196,16 @@ public sealed class ScreenMap(ProcessMemory mem, PsxRam ram) : MemoryValueSyncBa
             digimon);
 
         EmulatorLinkEventHub.SignalScreenMapSynchronized();
+    }
+
+    private bool ChangesScreen()
+    {
+        if (mem.ReadInt16(ram.A(BLACK_SCREEN_OFFSET)) != 0)
+        {
+            _updatesToWait = UPDATES_AFTER_BLACK_SCREEN;
+        }
+
+        return _updatesToWait > 0;
     }
 
     private List<MapDigimon> ReadDigimon()

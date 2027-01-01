@@ -260,14 +260,15 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
                 // Before connecting, because consumers look up the Digimon of this version as soon as they are told about the connection.
                 UpdateGameVariant();
 
-                if (ParameterStats.AreValid)
+                // In the first scenes of a new game, the partner has no stats yet.
+                if (ParameterStats.AreValid || (isUsRom && ScreenMap.PlayerIsThere))
                 {
                     Connected = true;
                     failedRomChecks = 0;
                     EmulatorLinkEventHub.SignalEmulatorWaitsForSave(false);
                 } else
                 {
-                    // Keep trying: the stats are 0 until a save is loaded.
+                    // Keep trying: there is no player until a save is loaded or a new game starts.
                     Connected = false;
                     ResetMemorySyncs();
                     attachedEmulator = null;

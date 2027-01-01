@@ -5,27 +5,50 @@ using DigimonWorld.Frontend.Common.ViewModelComponents;
 
 namespace DigimonWorld.Frontend.Common.CheatSheet;
 
-public sealed class TechniqueCategoryViewModel(string name, IReadOnlyList<MemoryValueViewModel> techniques)
+public sealed class TechniqueCategoryViewModel : BaseViewModel
 {
-    public string Name { get; } = name;
-
-    public string IconPath { get; } = $"/Images/Icons/Techniques/{name.ToLowerInvariant()}-icon-1.png";
-
-    public IReadOnlyList<MemoryValueViewModel> Techniques { get; } = techniques;
-
-    public string LearnTooltip { get; } = $"Learns every {name} technique.";
-
-    public string ForgetTooltip { get; } = $"Forgets every {name} technique.";
-
-    public ICommand ToggleCommand { get; } = new CommandHandler(() => Toggle(techniques));
-
-    public string ToggleTooltip { get; } = $"Click to learn or forget every {name} technique.";
-
-    private static void Toggle(IReadOnlyList<MemoryValueViewModel> techniques)
+    public TechniqueCategoryViewModel(string name, IReadOnlyList<MemoryValueViewModel> techniques)
     {
-        bool learned = !techniques.All(technique => technique.Value);
+        Name = name;
+        Techniques = techniques;
+        ToggleCommand = new CommandHandler(Toggle);
 
         foreach (MemoryValueViewModel technique in techniques)
+        {
+            technique.PropertyChanged += (_, _) => Update();
+        }
+    }
+
+    public string Name { get; }
+
+    public string IconPath => $"/Images/Icons/Techniques/{Name.ToLowerInvariant()}-icon-1.png";
+
+    public IReadOnlyList<MemoryValueViewModel> Techniques { get; }
+
+    public string LearnTooltip => $"Learns every {Name} technique.";
+
+    public string ForgetTooltip => $"Forgets every {Name} technique.";
+
+    public ICommand ToggleCommand { get; }
+
+    /// <summary>What the button does now.</summary>
+    public string ToggleText => AllAreOn ? $"Forget all {Name}" : $"Learn all {Name}";
+
+    public string ToggleTooltip => AllAreOn ? $"Click to forget every {Name} technique." : $"Click to learn every {Name} technique.";
+
+    private bool AllAreOn => Techniques.All(technique => technique.Value);
+
+    private void Update()
+    {
+        OnPropertyChanged(nameof(ToggleText));
+        OnPropertyChanged(nameof(ToggleTooltip));
+    }
+
+    private void Toggle()
+    {
+        bool learned = !AllAreOn;
+
+        foreach (MemoryValueViewModel technique in Techniques)
         {
             technique.Value = learned;
         }

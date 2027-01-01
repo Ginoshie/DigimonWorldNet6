@@ -50,25 +50,30 @@ public sealed class PageTests
             ("Narrator mode", config => config.SpeakingSimulatorConfig.NarratorMode, [("Speech", NarratorMode.Speech), ("Instant", NarratorMode.Instant)]),
             ("Calculator sync", config => config.EmulatorLinkConfiguration.EmulatorLinkSyncMode, [("Auto", EmulatorLinkSyncMode.Auto), ("Manual", EmulatorLinkSyncMode.Manual)]),
             ("Detection", config => config.EvolutionCalculatorConfig.AutoDetectGameVariant, [("Auto detect", true), ("Manual", false)]),
-            ("Game", config => config.EvolutionCalculatorConfig.GameVariant, [("Original", GameVariant.Original), ("Vice", GameVariant.Vice)]),
-            ShowHide("Player", config => config.ShowPlayer),
-            ShowHide("Items", config => config.ShowItems),
-            ShowHide("Recruits", config => config.ShowRecruits),
-            ShowHide("Residents", config => config.ShowResidents),
-            ShowHide("Missing residents", config => config.ShowUnrecruitedResidents),
-            ShowHide("Enemies", config => config.ShowEnemies),
-            ShowHide("Item labels", config => config.ShowItemLabels),
-            ShowHide("Recruit labels", config => config.ShowRecruitLabels),
-            ShowHide("Resident labels", config => config.ShowResidentLabels),
-            ShowHide("Enemy labels", config => config.ShowEnemyLabels),
-            ShowHide("Spawn chances", config => config.ShowPercentages),
-            ShowHide("Learnable moves", config => config.ShowLearnableMoves),
-            ShowHide("Unlearnable moves", config => config.ShowUnlearnableMoves),
-            ShowHide("Walking routes", config => config.ShowRoutes)
+            ("Game", config => config.EvolutionCalculatorConfig.GameVariant, [("Original", GameVariant.Original), ("Vice", GameVariant.Vice)])
+        ];
+        (string Label, Func<DigiRadarConfig, bool> Read)[] shown =
+        [
+            ("Player", config => config.ShowPlayer),
+            ("Items", config => config.ShowItems),
+            ("Recruits", config => config.ShowRecruits),
+            ("Residents", config => config.ShowResidents),
+            ("Missing residents", config => config.ShowUnrecruitedResidents),
+            ("Enemies", config => config.ShowEnemies),
+            ("Item labels", config => config.ShowItemLabels),
+            ("Recruit labels", config => config.ShowRecruitLabels),
+            ("Resident labels", config => config.ShowResidentLabels),
+            ("Enemy labels", config => config.ShowEnemyLabels),
+            ("Spawn chances", config => config.ShowPercentages),
+            ("Learnable moves", config => config.ShowLearnableMoves),
+            ("Unlearnable moves", config => config.ShowUnlearnableMoves),
+            ("Walking routes", config => config.ShowRoutes)
         ];
         sut.Groups.Select(group => group.Title).ShouldBe(["General", "Game version", "Digi-Radar"]);
-        List<ChoiceInput> inputs = sut.Groups.SelectMany(group => group.Inputs).Cast<ChoiceInput>().ToList();
-        inputs.Select(input => input.Label).Except(settings.Select(setting => setting.Label)).ShouldBe(["Myotismon patch", "Panjyamon patch"]);
+        List<ChoiceInput> inputs = sut.Groups.SelectMany(group => group.Inputs).OfType<ChoiceInput>().ToList();
+        List<CheckInput> checks = sut.Groups.SelectMany(group => group.Inputs).OfType<CheckInput>().ToList();
+        inputs.Select(input => input.Label).ShouldBe(settings.Select(setting => setting.Label));
+        checks.Select(input => input.Label).ShouldBe(["Myotismon patch", "Panjyamon patch", .. shown.Select(setting => setting.Label)]);
 
         // Act & Assert: every choice, and then the first one again.
         foreach ((string label, Func<UserConfiguration, object> read, (string Choice, object Value)[] choices) in settings)
@@ -84,7 +89,21 @@ public sealed class PageTests
             }
         }
 
-        static (string, Func<UserConfiguration, object>, (string, object)[]) ShowHide(string label, Func<DigiRadarConfig, bool> read) => (label, config => read(config.DigiRadarConfig), [("Show", true), ("Hide", false)]);
+        // Act & Assert: every check box changes only its own setting, and then back again.
+        foreach ((string label, Func<DigiRadarConfig, bool> read) in shown)
+        {
+            CheckInput check = checks.Single(input => input.Label == label);
+            bool[] before = ReadAll();
+
+            check.ShouldTellEveryChange(() => check.ToggleCommand.Execute(null));
+            read(UserConfigurationManager.GetConfiguration().DigiRadarConfig).ShouldBe(check.IsChecked, label);
+            ReadAll().Zip(before).Count(pair => pair.First != pair.Second).ShouldBe(1, label);
+
+            check.ToggleCommand.Execute(null);
+            ReadAll().ShouldBe(before, label);
+        }
+
+        bool[] ReadAll() => shown.Select(setting => setting.Read(UserConfigurationManager.GetConfiguration().DigiRadarConfig)).ToArray();
     }
 
     [AvaloniaTest]
@@ -92,10 +111,11 @@ public sealed class PageTests
     {
         // Arrange
         using SettingsViewModel sut = new();
-        Dictionary<string, ChoiceInput> inputs = sut.Groups[1].Inputs.Cast<ChoiceInput>().ToDictionary(input => input.Label);
+        Dictionary<string, ISetting> inputs = sut.Groups[1].Inputs.Cast<ISetting>().ToDictionary(input => input.Label);
+        ChoiceInput game = (ChoiceInput)inputs["Game"];
         HashSet<string?> told = [];
-        inputs["Game"].PropertyChanged += (_, e) => told.Add(e.PropertyName);
-        inputs["Game"].Choices[0].PropertyChanged += (_, e) => told.Add(e.PropertyName);
+        game.PropertyChanged += (_, e) => told.Add(e.PropertyName);
+        game.Choices[0].PropertyChanged += (_, e) => told.Add(e.PropertyName);
 
         // Act & Assert: the patches are for Vice.
         EnabledInputs().ShouldBe(["Detection"]);
@@ -106,12 +126,12 @@ public sealed class PageTests
         EnabledInputs().ShouldBe(["Detection", "Game", "Myotismon patch", "Panjyamon patch"]);
 
         // Act & Assert: each patch is added to the rest, and taken away from it.
-        Choose("Myotismon patch", "ON");
-        Choose("Panjyamon patch", "ON");
+        Toggle("Myotismon patch", true);
+        Toggle("Panjyamon patch", true);
         UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Vice | GameVariant.MyotismonPatch | GameVariant.PanjyamonPatch);
-        Choose("Myotismon patch", "OFF");
+        Toggle("Myotismon patch", false);
         UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Vice | GameVariant.PanjyamonPatch);
-        Choose("Panjyamon patch", "OFF");
+        Toggle("Panjyamon patch", false);
         UserConfigurationManager.EvolutionCalculatorConfig.GameVariant.ShouldBe(GameVariant.Vice);
 
         // Act & Assert: the game is detected after all.
@@ -122,8 +142,16 @@ public sealed class PageTests
 
         void Choose(string label, string choice)
         {
-            inputs[label].Choices.Single(option => option.Text == choice).SelectCommand.Execute(null);
-            inputs[label].Choices.Single(option => option.IsSelected).Text.ShouldBe(choice);
+            ChoiceInput input = (ChoiceInput)inputs[label];
+            input.Choices.Single(option => option.Text == choice).SelectCommand.Execute(null);
+            input.Choices.Single(option => option.IsSelected).Text.ShouldBe(choice);
+        }
+
+        void Toggle(string label, bool expected)
+        {
+            CheckInput input = (CheckInput)inputs[label];
+            input.ToggleCommand.Execute(null);
+            input.IsChecked.ShouldBe(expected);
         }
 
         IEnumerable<string> EnabledInputs() => inputs.Values.Where(input => input.IsEnabled).Select(input => input.Label);
@@ -173,7 +201,7 @@ public sealed class PageTests
         // Arrange: the names that are shorter or clearer here than in the desktop app.
         Dictionary<string, string> others = new()
         {
-            ["HP"] = "Current HP", ["Max HP"] = "HP", ["MP"] = "Current MP", ["Max MP"] = "MP", ["Lifespan (h)"] = "Lifespan", ["Poison"] = "Poison Timer", ["Confused"] = "Confused Timer",
+            ["HP"] = "Current HP", ["Max HP"] = "HP", ["MP"] = "Current MP", ["Max MP"] = "MP", ["Lifespan (h)"] = "Lifespan", ["Evo age (h)"] = "Evolution Age (h)", ["Poison"] = "Poison Timer", ["Confused"] = "Confused Timer",
             ["Stun"] = "Stun Timer", ["Flatten"] = "Flatten Timer", ["Flatten attack"] = "Flatten Attack Timer", ["Dumb"] = "Dumb Timer"
         };
         using CheatSheetPageViewModel sut = new();
@@ -184,6 +212,7 @@ public sealed class PageTests
             .Select(value => ((string)value.GetType().GetProperty("Label")!.GetValue(value)!, value)).ToList();
         List<string> wrong = [];
         List<string> used = [];
+        HashSet<NumberInput> inputs = [];
 
         // Act
         foreach (Choice section in sut.Sections)
@@ -191,7 +220,8 @@ public sealed class PageTests
             section.SelectCommand.Execute(null);
             sut.Sections.Where(choice => choice.IsSelected).ShouldHaveSingleItem().ShouldBe(section);
 
-            foreach (NumberInput input in sut.Groups.SelectMany(group => group.Inputs).OfType<NumberInput>())
+            // What counts for the evolution is in two sections.
+            foreach (NumberInput input in sut.Groups.SelectMany(group => group.Inputs).OfType<NumberInput>().Where(inputs.Add))
             {
                 input.CanBeLocked.ShouldBeTrue();
                 input.IsLocked = true;
@@ -204,9 +234,10 @@ public sealed class PageTests
                     wrong.Add($"{input.Label} is {locked}");
                 }
 
-                if (!input.Hint.Contains($"{input.Minimum}") || !input.Hint.Contains($"{input.Maximum}"))
+                // The range is only left out of the hint when it is the same.
+                if (input.Hint.Length == 0 || input.Hint.Contains("Allowed range"))
                 {
-                    wrong.Add($"{input.Label} is from {input.Minimum} to {input.Maximum}, but its hint says {input.Hint}");
+                    wrong.Add($"{input.Label}: {input.Range} But its hint says {input.Hint}");
                 }
             }
         }
@@ -228,9 +259,9 @@ public sealed class PageTests
             ("Max stats", cheats.MaxStatsCommand), ("Heal", cheats.HealCommand), ("Max happiness", cheats.MaxHappinessCommand), ("Max discipline", cheats.MaxDisciplineCommand),
             ("Feed", cheats.FeedCommand), ("Full energy", cheats.FullEnergyCommand), ("Clear virus", cheats.ClearVirusCommand), ("Clear mistakes", cheats.CleanSlateCommand),
             ("Max lives", cheats.MaxLivesCommand), ("Age 0", cheats.NewbornCommand), ("Min lifespan", cheats.MinLifespanCommand), ("Max lifespan", cheats.MaxLifespanCommand),
-            ("Reset timer", cheats.ResetEvolutionTimerCommand), ("Evolve next hour", cheats.ReadyEvolutionTimerCommand), ("Ideal weight", cheats.IdealWeightCommand), ("Ideal mistakes", cheats.IdealCareMistakesCommand),
-            ("Learn all", cheats.LearnAllTechniquesCommand), ("Forget all", cheats.ForgetAllTechniquesCommand), .. cheats.TechniqueGroups.Select(group => ($"All {group.Name}", group.ToggleCommand)),
-            ("Recruit all", cheats.RecruitAllCommand), ("Clear all", cheats.ClearRecruitmentsCommand), .. cheats.RecruitmentZonesLeft.Concat(cheats.RecruitmentZonesRight).Select(zone => ($"All of {zone.Name}", zone.ToggleCommand)),
+            ("Reset", cheats.ResetEvolutionTimerCommand), ("Evolve", cheats.ReadyEvolutionTimerCommand), ("Weight", cheats.IdealWeightCommand), ("Mistakes", cheats.IdealCareMistakesCommand),
+            ("Learn all", cheats.LearnAllTechniquesCommand), ("Forget all", cheats.ForgetAllTechniquesCommand), .. cheats.TechniqueGroups.Select(group => ($"Learn all {group.Name}", group.ToggleCommand)),
+            ("Recruit all", cheats.RecruitAllCommand), ("Clear all", cheats.ClearRecruitmentsCommand), .. cheats.RecruitmentZonesLeft.Concat(cheats.RecruitmentZonesRight).Select(zone => ($"Recruit all of {zone.Name}", zone.ToggleCommand)),
             ("Min bits", cheats.MinBitsCommand), ("Max bits", cheats.MaxBitsCommand), ("Min level", cheats.MinTamerLevelCommand), ("Max level", cheats.MaxTamerLevelCommand)
         ];
         List<InputGroup> groups = [];
@@ -246,7 +277,7 @@ public sealed class PageTests
         List<object> inputs = groups.SelectMany(group => group.Inputs).ToList();
         inputs.OfType<ActionsInput>().SelectMany(input => input.Buttons).Select(button => (button.Text, button.Command)).ShouldBe(expected);
         groups.Select(group => group.Title).ShouldAllBe(name => name.Length > 0);
-        groups.Select(group => group.Title).Where(name => name != "Presets").ShouldBeUnique();
+        groups.Select(group => group.Title).Where(name => name is not ("Presets" or "Stats" or "Evolution")).ShouldBeUnique();
         inputs.OfType<MemoryValueViewModel>().ShouldBeUnique();
         inputs.OfType<MemoryValueViewModel>().Count().ShouldBe(cheats.ConditionFlags.Count + cheats.TechniqueGroups.Sum(group => group.Techniques.Count)
             + cheats.RecruitmentZonesLeft.Concat(cheats.RecruitmentZonesRight).Sum(zone => zone.Recruitments.Count) + 6);
@@ -257,8 +288,8 @@ public sealed class PageTests
     {
         // Arrange
         using CheatSheetPageViewModel sut = new();
-        sut.Sections.Single(section => section.Text == "Evolution").SelectCommand.Execute(null);
-        ListInput evolveTo = sut.Groups.SelectMany(group => group.Inputs).OfType<ListInput>().Single(input => input.Label == "Evolve to");
+        sut.Sections.Single(section => section.Text == "Technical").SelectCommand.Execute(null);
+        ListInput evolveTo = sut.Groups.SelectMany(group => group.Inputs).OfType<ListInput>().Single(input => input.Label == "Evolve To");
         EvolveTargetOption greymon = sut.Cheats.EvolveTargets.Single(target => target.Name == "Greymon");
         HashSet<string?> told = [];
         evolveTo.PropertyChanged += (_, e) => told.Add(e.PropertyName);
@@ -332,6 +363,15 @@ public sealed class PageTests
         sut.IsValid.ShouldBeFalse();
         sut.SaveCommand.Execute(null);
         (number, sut.IsShown).ShouldBe((42, true));
+
+        // Act & Assert: the range is only there for a wrong number.
+        (sut.RangeIsShown, input.Range).ShouldBe((true, "Allowed range -10–5000."));
+        Type("5000");
+        sut.RangeIsShown.ShouldBeFalse();
+        "back back back back minus".Split(' ').ToList().ForEach(key => Press(key));
+        sut.RangeIsShown.ShouldBeFalse();
+        Type("5001");
+        sut.RangeIsShown.ShouldBeTrue();
         "1234567890123".ToList().ForEach(digit => Press(digit.ToString()));
         sut.Text.Length.ShouldBe(12);
 
@@ -487,7 +527,7 @@ public sealed class PageTests
         EmulatorLinkEventHub.SignalEmulatorConnected(true);
         Dispatcher.UIThread.RunJobs();
         told.ShouldContain(nameof(sut.GabumonText));
-        sut.GabumonText.ShouldStartWith("Here you can see what your Digimon can evolve into. Go to Evolutions");
+        sut.GabumonText.ShouldStartWith("Here you can see what your Digimon can evolve into. Go to Evolution Criteria");
 
         // Act & Assert: another Digimon has other evolutions, and nothing is explained anymore.
         told.Clear();

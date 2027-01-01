@@ -236,6 +236,8 @@ public sealed class LayoutTests(int width, int height)
         {
             _main.NumberPad.Open(input);
             Check($"Number pad {input.Label}");
+            Enumerable.Repeat("9", 12).ToList().ForEach(_main.NumberPad.PressCommand.Execute);
+            Check($"Number pad {input.Label} with a wrong number");
             _main.NumberPad.CancelCommand.Execute(null);
         }
     }

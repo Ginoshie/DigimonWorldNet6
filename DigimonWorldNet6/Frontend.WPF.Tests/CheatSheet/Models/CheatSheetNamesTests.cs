@@ -41,7 +41,7 @@ public sealed class CheatSheetNamesTests
             (nameof(CheatSheetViewModel.TechnicalUpgradeCounterOffense), "Upgrade Offense"),
             (nameof(CheatSheetViewModel.TechnicalUpgradeCounterDefense), "Upgrade Defense"),
             (nameof(CheatSheetViewModel.TechnicalUpgradeCounterSpeed), "Upgrade Speed"),
-            (nameof(CheatSheetViewModel.TechnicalGoldenPoopEnabled), "Golden Poop Enabled"),
+            (nameof(CheatSheetViewModel.TechnicalGoldenPoopEnabled), "Golden Poop"),
             (nameof(CheatSheetViewModel.WorldYear), "Year"),
             (nameof(CheatSheetViewModel.WorldDay), "Day"),
             (nameof(CheatSheetViewModel.WorldHour), "Hour"),
@@ -107,7 +107,7 @@ public sealed class CheatSheetNamesTests
         group.Techniques.Select(technique => technique.Label).ShouldBe(expected);
         group.LearnTooltip.ShouldBe($"Learns every {type} technique.");
         group.ForgetTooltip.ShouldBe($"Forgets every {type} technique.");
-        group.ToggleTooltip.ShouldBe($"Click to learn or forget every {type} technique.");
+        group.ToggleTooltip.ShouldBe($"Click to learn every {type} technique.");
     }
 
     [Test]
@@ -116,7 +116,7 @@ public sealed class CheatSheetNamesTests
         // Act & Assert
         GetZones(_sut.RecruitmentZonesLeft).ShouldBe([("Native Forest", 7), ("Tropical Jungle", 5), ("Random Encounters", 3), ("Factorial Town", 3), ("Beetle Land", 2), ("Drill Tunnel", 2), ("Misty Trees", 2), ("Toy Town", 1)]);
         GetZones(_sut.RecruitmentZonesRight).ShouldBe([("Freezeland", 6), ("Gear Savanna", 5), ("Mt. Infinity", 4), ("Great Canyon", 3), ("File City", 2), ("Mt. Panorama", 2), ("Moving Encounters", 2), ("Greylord Mansion", 1)]);
-        _sut.RecruitmentZonesLeft[0].ToggleTooltip.ShouldBe("Click to recruit or clear everyone in Native Forest.");
+        _sut.RecruitmentZonesLeft[0].ToggleTooltip.ShouldBe("Click to recruit everyone in Native Forest.");
 
         static IEnumerable<(string, int)> GetZones(IEnumerable<RecruitmentZoneViewModel> zones) => zones.Select(zone => (zone.Name, zone.Recruitments.Count));
     }
@@ -174,10 +174,10 @@ public sealed class CheatSheetNamesTests
     }
 
     [Test]
-    public void Options_ShouldShowTheirNameAndNumber()
+    public void Options_ShouldShowTheirName()
     {
         // Assert
-        new EvolveTargetOption(5, "Greymon").ToString().ShouldBe("Greymon (5)");
+        new EvolveTargetOption(5, "Greymon").ToString().ShouldBe("Greymon");
         InventorySlotViewModel slot = new(7, () => 0, _ => { }, () => 0, _ => { });
         (slot.ItemType.Label, slot.ItemAmount.Label).ShouldBe(("Slot 7 Type", "Slot 7 Amount"));
     }

@@ -15,6 +15,7 @@ public sealed class ScreenMapTests
     private const int THIRD_PART = 0x30000;
     private const int PALETTE_COUNT = FILE + 4;
     private const int SCREEN = 0x134DA8;
+    private const int BLACK_SCREEN = 0x134CB0;
     private const int GAME_STATE = 0x134F0A;
     private const int COLUMNS = 0x150C3C;
     private const int RED = unchecked((int)0xFFFF0000);
@@ -286,6 +287,56 @@ public sealed class ScreenMapTests
         // Assert
         _sut.Picture.Pixels[0].ShouldBe(BLUE);
         _sut.Picture.Digimon.ShouldHaveSingleItem();
+    }
+
+    [Test]
+    public void Update_ShouldKeepEverythingAsItWas_WhenTheGameChangesTheScreenWhileItIsBlack()
+    {
+        // Arrange
+        WriteDigimon(2, 74, -1350, 550, true);
+        _sut.UpdateData();
+        ScreenPicture picture = _sut.Picture;
+
+        // Act: the game already moves everyone to their places on the next screen.
+        _ram.WriteByte(BLACK_SCREEN, 20);
+        _ram.WriteInt32(0x136FA0, 4000);
+        WriteDigimon(2, 74, 100, 100, true);
+        _sut.UpdatePositions();
+        _sut.UpdateData();
+
+        // Assert
+        _sut.Picture.ShouldBeSameAs(picture);
+
+        // Act: the next screen just became visible, but what was read of it can still be old.
+        _ram.WriteByte(BLACK_SCREEN, 0);
+        _ram.WriteByte(SCREEN, 110);
+        _sut.UpdatePositions();
+        _sut.UpdateData();
+
+        // Assert
+        _sut.Picture.ShouldBeSameAs(picture);
+    }
+
+    [Test]
+    public void Interval_ShouldShowTheNextScreen_WhenItIsVisibleAgain()
+    {
+        // Arrange
+        _sut.UpdateData();
+        ScreenPicture picture = _sut.Picture;
+        _ram.WriteByte(BLACK_SCREEN, 20);
+        _sut.UpdateData();
+        WriteDigimon(2, 74, 100, 100, true);
+        _ram.WriteByte(SCREEN, 110);
+        _ram.WriteByte(BLACK_SCREEN, 0);
+
+        // Act
+        EmulatorLinkEventHub.SignalEmulatorConnected(true);
+        bool isShown = UiThread.TryWaitUntil(() => !ReferenceEquals(_sut.Picture, picture), timeoutSeconds: 5);
+        EmulatorLinkEventHub.SignalEmulatorConnected(false);
+
+        // Assert
+        isShown.ShouldBeTrue();
+        _sut.Picture.Digimon.ShouldHaveSingleItem().X.ShouldBe(100);
     }
 
     [Test]
