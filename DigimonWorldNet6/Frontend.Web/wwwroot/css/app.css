@@ -314,6 +314,8 @@ main:has(> .pane) {
 
 .training-icon {
     background-image: url("../Images/Web/Menu/training.png");
+    /* The image has empty space at the top, where the dumbbell goes when it is lifted. This puts the still icon in the middle. */
+    transform: translateY(-13.75%);
 }
 
 .tamer-icon {

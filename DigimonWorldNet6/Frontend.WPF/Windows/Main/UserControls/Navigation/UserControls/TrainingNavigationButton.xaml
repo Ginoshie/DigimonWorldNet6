@@ -40,7 +40,11 @@
                                Height="{StaticResource ButtonWidth}"
                                Margin="2"
                                Stretch="Uniform"
-                               RenderOptions.BitmapScalingMode="Fant" />
+                               RenderOptions.BitmapScalingMode="Fant">
+                            <Image.RenderTransform>
+                                <TranslateTransform Y="-5.5" />
+                            </Image.RenderTransform>
+                        </Image>
                         <TextBlock Width="{StaticResource TextBlockWidth}" TextAlignment="Center" TextWrapping="Wrap" Text="{x:Static c:TrainingText.TITLE}" />
                     </StackPanel>
                 </Grid>
