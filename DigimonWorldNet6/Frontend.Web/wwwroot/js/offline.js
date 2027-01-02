@@ -49,6 +49,18 @@ if ('serviceWorker' in navigator) {
         }
     });
 
+    // The installed app works completely offline, so it downloads all images and asks the browser to keep them.
+    const downloadImages = async () => {
+        navigator.storage?.persist?.().catch(() => { });
+        (await navigator.serviceWorker.ready).active.postMessage('download-images');
+    };
+
+    addEventListener('appinstalled', downloadImages);
+
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+        downloadImages();
+    }
+
     navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).then(result => {
         registration = result;
 

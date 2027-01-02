@@ -26,7 +26,7 @@ Also available: [Windows app](../Frontend.WPF/README.md) · [Thor app](https://g
 
 You don't have to install anything: open [**dw1tool.pages.dev**](https://dw1tool.pages.dev) and start.
 
-If you like, you can install the website as an app. It then has its own icon and also works without internet.
+If you like, you can install the website as an app. It then has its own icon and works completely without internet: every page and every picture is on your device. Open it once with internet, and give it a minute to download everything (about 50 MB). Only the contact form and the links to other websites still need internet.
 
 **Windows:** open the website in Edge or Chrome and click the install icon in the address bar.<br />
 **Android:** open the website in Chrome, open the menu and choose **Add to home screen** or **Install app**.<br />

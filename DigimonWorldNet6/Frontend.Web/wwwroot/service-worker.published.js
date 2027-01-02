@@ -4,7 +4,7 @@ self.importScripts('./service-worker-assets.js');
 const CACHE = 'files';
 const INDEX = '/index.html';
 
-// Downloaded at once. Every other image is kept after the visitor has seen it: all of them together are about 40 MB.
+// Downloaded at once. Every other image is kept after the visitor has seen it, because all of them together are about 40 MB. The installed app gets those too.
 const NEEDED_AT_ONCE = [
     /^\/index\.html$/,
     /^\/manifest\.webmanifest$/,
@@ -74,9 +74,27 @@ self.addEventListener('fetch', event => {
     }
 });
 
+let downloadingImages;
+
+// What is stored already is skipped, so a download that was interrupted goes on the next time the app opens.
+async function downloadImages() {
+    const images = [...files.values()].filter(file => file.path.startsWith('/Images/'));
+
+    // A few at the same time, so the page itself stays fast.
+    await Promise.all(Array.from({ length: 6 }, async () => {
+        while (images.length > 0) {
+            await load(images.shift()).catch(() => { });
+        }
+    }));
+
+    downloadingImages = undefined;
+}
+
 // A new version waits until the page asks for it at a moment that does not interrupt the visitor, or until all tabs of the site are closed.
 self.addEventListener('message', event => {
     if (event.data === 'activate') {
         self.skipWaiting();
+    } else if (event.data === 'download-images') {
+        event.waitUntil(downloadingImages ??= downloadImages());
     }
 });

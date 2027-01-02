@@ -20,7 +20,7 @@ Choose your version to read more and to get it:
 
 **Windows app:** for your PC, reads your game in DuckStation.<br />
 **Thor app:** for the AYN Thor and other Android handhelds with two screens. Reads your game in RetroArch.<br />
-**Website:** for any device with a browser, without a link to your game.
+**Website:** for any device with a browser, without a link to your game. You can install it, and then it works completely offline.
 
 | Feature | [PC](DigimonWorldNet6/Frontend.WPF/README.md) | [Thor](https://github.com/Ginoshie/DW1Tool-Android) | [Web](DigimonWorldNet6/Frontend.Web/README.md) |
 |---|:---:|:---:|:---:|

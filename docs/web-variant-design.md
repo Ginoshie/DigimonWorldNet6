@@ -87,6 +87,7 @@ A visitor can install the site from the browser: "Install app" on Android, **Sha
 | `js/offline.js` | Starts the worker and reloads the page when it has a new version |
 
 - At install it downloads the program, style, font, all Digimon pictures, the small Digimon icons and the icons of the menu: about 200 files, 14 MB, about 8 MB compressed. All other images are only stored after the visitor has seen them, because together they are about 40 MB. Offline, one that was never on the screen is missing.
+- The installed app works completely offline: `offline.js` asks the worker for all images (`download-images`) after the installation and every time the app opens. What is stored already is skipped, so this also finishes an interrupted download and gets the changed images of a new version. Only the contact form needs a connection.
 - The build writes the list of files with their hashes in `service-worker-assets.js`. Every file is stored under its hash, so a release only downloads what changed.
 - A new version is downloaded in the background, and then the page reloads by itself: at once when the visitor did not click, type or scroll yet, otherwise when they go to another page. So the first page after a release is still the old one for a moment. During the download, a box in the corner with the hopping player says so (`#new-version` in `index.html`).
 - `index.html` is stored with its security headers, and stored again for every version. That is why a change in `_headers` alone also arrives.

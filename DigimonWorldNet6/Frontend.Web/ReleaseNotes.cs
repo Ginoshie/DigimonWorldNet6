@@ -18,6 +18,17 @@ public static class ReleaseNotes
 
     public static IReadOnlyList<Release> Releases { get; } =
     [
+        new("1.1.1", 33, null, "Changes",
+        [
+            new("Offline", null,
+            [
+                new(null, "The installed website now works completely offline, with every page and every picture. Open it once with internet, so it can download everything.")
+            ]),
+            new("Training", null,
+            [
+                new(null, "The total tiredness no longer has the number that told how many times it makes your Digimon tired.")
+            ])
+        ]),
         new("1.1.0", 30, null, "Changes",
         [
             new("Training", "A new page where Kabuterimon helps you plan your trainings:",
