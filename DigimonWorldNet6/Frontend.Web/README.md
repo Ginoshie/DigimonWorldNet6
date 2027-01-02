@@ -12,7 +12,7 @@
 
 <a href="https://dw1tool.pages.dev"><img src="../../docs/readme/theme-button-website.png" alt="Open the website" /></a>
 
-Also available: [Windows app](../Frontend.WPF/README.md) · [Android app](https://github.com/Ginoshie/DW1Tool-Android) · [All versions](../../README.md)
+Also available: [Windows app](../Frontend.WPF/README.md) · [Thor app](https://github.com/Ginoshie/DW1Tool-Android) · [All versions](../../README.md)
 
 <a href="#installation"><img src="../../docs/readme/theme-nav-installation.png" alt="Installation" width="190" /></a>
 <a href="#uninstallation"><img src="../../docs/readme/theme-nav-uninstallation.png" alt="Uninstallation" width="190" /></a>
@@ -32,7 +32,7 @@ If you like, you can install the website as an app. It then has its own icon and
 **Android:** open the website in Chrome, open the menu and choose **Add to home screen** or **Install app**.<br />
 **iPhone and iPad:** open the website in Safari, tap the share button and choose **Add to Home Screen**.
 
-The website can't read your game. For that you need the [Windows app](../Frontend.WPF/README.md) or the [Android app](https://github.com/Ginoshie/DW1Tool-Android).
+The website can't read your game. For that you need the [Windows app](../Frontend.WPF/README.md) or the [Thor app](https://github.com/Ginoshie/DW1Tool-Android).
 
 <br /><br /><a name="uninstallation"></a>
 

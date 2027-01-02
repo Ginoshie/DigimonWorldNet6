@@ -6,9 +6,9 @@ Write the notes for the release in `RELEASE_NOTES.md` (first line `# <version>`,
 
 `.github/workflows/release.yml` takes the version from `Version.props`, runs the tests, publishes, downloads the previous release (for delta packages), packs with Velopack and publishes the GitHub release (named `DW1 Tool <version>`, with only the version as its tag), sets its notes from `RELEASE_NOTES.md` and creates its discussion (category General, with the same name). It uses the built-in `GITHUB_TOKEN`, so no token is needed. The manual steps below do the same by hand.
 
-## Android app
+## DW1 Tool for Thor
 
-The Android app has its own version, and its releases are in a repository of their own, [DW1Tool-Android](https://github.com/Ginoshie/DW1Tool-Android), because GitHub has only one list of releases per repository. The code stays here. That repository only has the README of the app with its pictures and the workflow "Android CD", which builds the main branch of this one.
+The Thor app (it used to be called the Android app, and the repository and the file still have that name) has its own version, and its releases are in a repository of their own, [DW1Tool-Android](https://github.com/Ginoshie/DW1Tool-Android), because GitHub has only one list of releases per repository. The code stays here. That repository only has the README of the app with its pictures and the workflow "Thor CD", which builds the main branch of this one.
 
 Set `ApplicationDisplayVersion` in `Frontend.Android/Frontend.Android.csproj`, write `Frontend.Android/RELEASE_NOTES.md` (first line `# <version>`), push, and start the workflow by hand (or `gh workflow run release.yml --repo Ginoshie/DW1Tool-Android`). It runs the tests and builds and signs the APK at the same time, and when both succeed it publishes the release `DW1 Tool for Android <version>` with the tag `<version>` and the file `DW1Tool-Android.apk`. "Overwrite" replaces the release of the same version.
 

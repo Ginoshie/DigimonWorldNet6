@@ -16,7 +16,7 @@
 
 <a href="https://github.com/Ginoshie/DigimonWorldNet6/releases/latest/download/DW1Tool-win-Setup.exe"><img src="../../docs/readme/theme-button-app.png" alt="Download the app" /></a>
 
-Also available: [Android app](https://github.com/Ginoshie/DW1Tool-Android) · [Website](../Frontend.Web/README.md) · [All versions](../../README.md)
+Also available: [Thor app](https://github.com/Ginoshie/DW1Tool-Android) · [Website](../Frontend.Web/README.md) · [All versions](../../README.md)
 
 <a href="#installation"><img src="../../docs/readme/theme-nav-installation.png" alt="Installation" width="190" /></a>
 <a href="#uninstallation"><img src="../../docs/readme/theme-nav-uninstallation.png" alt="Uninstallation" width="190" /></a>
