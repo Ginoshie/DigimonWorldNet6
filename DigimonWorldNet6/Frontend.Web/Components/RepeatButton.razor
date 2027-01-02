@@ -1,0 +1,8 @@
+@* Goes back to the first text of a Digimon. At the top right of every text box, and the same everywhere. *@
+<button type="button" class="icon-button repeat" data-tip="@Hint" @onclick="OnClick"><img src="Images/Icons/Items/Training/Tr.manual1.png" alt="@Hint" /></button>
+
+@code {
+    [Parameter, EditorRequired] public EventCallback OnClick { get; set; }
+
+    [Parameter] public string Hint { get; set; } = UiText.REPEAT_INTRODUCTION;
+}

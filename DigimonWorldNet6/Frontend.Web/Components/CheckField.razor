@@ -1,0 +1,20 @@
+@* Something the user has or does not have. *@
+<label class="check" data-tip="@Hint">
+    <input type="checkbox" checked="@IsChecked" @onchange="OnChangeAsync" aria-label="@Label" />
+    @ChildContent
+</label>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    /// <summary>Null when the text next to it says enough.</summary>
+    [Parameter, EditorRequired] public string? Hint { get; set; }
+
+    [Parameter, EditorRequired] public bool IsChecked { get; set; }
+
+    [Parameter] public EventCallback<bool> IsCheckedChanged { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private Task OnChangeAsync(ChangeEventArgs e) => IsCheckedChanged.InvokeAsync(e.Value is true);
+}

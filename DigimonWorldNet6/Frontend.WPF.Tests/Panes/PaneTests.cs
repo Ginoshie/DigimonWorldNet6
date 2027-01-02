@@ -58,14 +58,14 @@ public sealed class PaneTests
     {
         // Arrange
         NavigationLeftPaneViewModelComponent sut = Track(new NavigationLeftPaneViewModelComponent(_ => { }));
-        sut.PaneOffset.ShouldBe(120);
+        sut.PaneOffset.ShouldBe(216);
 
         // Act & Assert
         sut.ToggleLeftPaneCommand.Execute(null);
         UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 12), "the pane is open");
 
         sut.ToggleLeftPaneCommand.Execute(null);
-        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 120), "the pane is closed");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 216), "the pane is closed");
     }
 
     [Test]
@@ -74,7 +74,7 @@ public sealed class PaneTests
         // Arrange
         NavigationLeftPaneViewModelComponent sut = Track(new NavigationLeftPaneViewModelComponent(_ => { }));
         sut.ToggleLeftPaneCommand.Execute(null);
-        UiThread.WaitUntil(() => sut.PaneOffset < 90, "the pane is opening");
+        UiThread.WaitUntil(() => sut.PaneOffset < 160, "the pane is opening");
         List<double> offsets = [];
         sut.PropertyChanged += (_, e) =>
         {
@@ -86,7 +86,7 @@ public sealed class PaneTests
 
         // Act
         sut.ToggleLeftPaneCommand.Execute(null);
-        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 120), "the pane is closed");
+        UiThread.WaitUntil(() => IsAt(sut.PaneOffset, 216), "the pane is closed");
 
         // Assert
         offsets.ShouldBeInOrder();
@@ -104,6 +104,7 @@ public sealed class PaneTests
             (sut.ShowEvoTreeHelperCommand, "EvoTreeHelperUserControl"),
             (sut.ShowDigiRadarCommand, "DigiRadarUserControl"),
             (sut.ShowCheatSheetCommand, "CheatSheetUserControl"),
+            (sut.ShowTrainingCommand, "TrainingUserControl"),
             (sut.ShowEvolutionCalculatorCommand, "EvolutionCalculatorUserControl")
         ];
 
@@ -134,6 +135,7 @@ public sealed class PaneTests
     [TestCase(StartPage.EvoTree, "EvoTreeHelperUserControl", true)]
     [TestCase(StartPage.DigiRadar, "DigiRadarUserControl", false)]
     [TestCase(StartPage.CheatSheet, "CheatSheetUserControl", false)]
+    [TestCase(StartPage.Training, "TrainingUserControl", false)]
     public void MainWindow_ShouldOpenTheStartPageWithItsPane_WhenStarted(StartPage startPage, string view, bool usesHistoricEvolutions)
     {
         // Arrange
@@ -179,12 +181,12 @@ public sealed class PaneTests
         MainWindow window = new() { Left = -8000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false };
         NavigationLeftPaneViewModelComponent pane = ((MainWindowViewModel)window.DataContext).LeftPaneViewModelComponent;
         NavigationUserControl menu = new() { DataContext = window.DataContext };
-        List<ContentControl> buttons = ((StackPanel)((Grid)menu.Content).Children[0]).Children.OfType<ContentControl>().ToList();
+        List<ContentControl> buttons = ((Panel)((Grid)menu.Content).Children[0]).Children.OfType<ContentControl>().ToList();
         window.Content = menu;
         window.Show();
         ICommand[] commands =
         [
-            pane.ShowDigiWikiCommand, pane.ShowTamerVisionCommand, pane.ShowEvoTreeHelperCommand, pane.ShowDigiRadarCommand, pane.ShowCheatSheetCommand, pane.ShowEvolutionCalculatorCommand
+            pane.ShowDigiWikiCommand, pane.ShowTamerVisionCommand, pane.ShowEvoTreeHelperCommand, pane.ShowDigiRadarCommand, pane.ShowCheatSheetCommand, pane.ShowTrainingCommand, pane.ShowEvolutionCalculatorCommand
         ];
 
         // Act & Assert

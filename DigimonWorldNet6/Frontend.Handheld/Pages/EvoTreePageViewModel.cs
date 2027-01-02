@@ -4,6 +4,7 @@ using System.Reactive.Linq;
 using System.Threading;
 using System.Windows.Input;
 using DigimonWorld.Evolution.Calculator.Core.EvolutionPaths;
+using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.Common.EvolutionTree;
 using DigimonWorld.Frontend.Common.ViewModelComponents;
 using MemoryAccess;
@@ -24,6 +25,8 @@ public sealed class EvoTreePageViewModel : BaseViewModel, IDisposable
         ShowEvolutionsCommand = new CommandHandler(() => TreeIsShown = false);
         ExplainCommand = new RelayCommand<SpecialEvolutionInfo>(evolution => Explained = Explained == evolution ? null : evolution);
 
+        RepeatIntroductionCommand = new CommandHandler(() => Explained = null);
+
         Tree.PropertyChanged += OnTreeChanged;
 
         _connection = EmulatorLinkEventHub.EmulatorConnectedObservable.ObserveOn(SynchronizationContext.Current!).Subscribe(isConnected =>
@@ -40,6 +43,8 @@ public sealed class EvoTreePageViewModel : BaseViewModel, IDisposable
     public ICommand ShowEvolutionsCommand { get; }
 
     public ICommand ExplainCommand { get; }
+
+    public ICommand RepeatIntroductionCommand { get; }
 
     public bool TreeIsShown
     {
@@ -65,8 +70,7 @@ public sealed class EvoTreePageViewModel : BaseViewModel, IDisposable
     }
 
     public string GabumonText => Explained is { } evolution ? $"{evolution.Name}: {evolution.Description}"
-        : _isConnected ? "Here you can see what your Digimon can evolve into. Go to Evolution Criteria to see which one you'll get.\n\nWant to know how to get a special evolution? Tap its picture on the right."
-        : "Here you can see what a Digimon can evolve into. I'm the example, until you connect to your game.\n\nWant to know how to get a special evolution? Tap its picture on the right.";
+        : _isConnected ? GabumonEvoTreeHelperNarratorText.HANDHELD_CONNECTED_TEXT : GabumonEvoTreeHelperNarratorText.HANDHELD_NOT_CONNECTED_TEXT;
 
     public void Dispose()
     {

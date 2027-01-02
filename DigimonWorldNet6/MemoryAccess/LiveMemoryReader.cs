@@ -42,6 +42,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
     private readonly SerialDisposable _screenMap = new();
     private readonly SerialDisposable _screenDigimon = new();
     private readonly SerialDisposable _gameProgress = new();
+    private readonly SerialDisposable _trainingStats = new();
 
     public static LiveMemoryReader Instance => _instance.Value;
 
@@ -69,6 +70,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         _screenMap.Disposable = ScreenMap.Empty;
         _screenDigimon.Disposable = ScreenDigimon.Empty;
         _gameProgress.Disposable = GameProgress.Empty;
+        _trainingStats.Disposable = TrainingStats.Empty;
     }
 
     /// <summary>Where the memory of the game comes from. Set it before <see cref="Start"/>.</summary>
@@ -174,6 +176,12 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
     {
         get => (GameProgress)_gameProgress.Disposable!;
         private set => _gameProgress.Disposable = value;
+    }
+
+    public TrainingStats TrainingStats
+    {
+        get => (TrainingStats)_trainingStats.Disposable!;
+        private set => _trainingStats.Disposable = value;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -334,6 +342,8 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         ScreenDigimon.UpdateData();
         GameProgress = new GameProgress(mem, ram);
         GameProgress.UpdateData();
+        TrainingStats = new TrainingStats(mem, ram);
+        TrainingStats.UpdateData();
 
         try
         {
@@ -383,6 +393,7 @@ public sealed class LiveMemoryReader : INotifyPropertyChanged, IDisposable
         ScreenMap = ScreenMap.Empty;
         ScreenDigimon = ScreenDigimon.Empty;
         GameProgress = GameProgress.Empty;
+        TrainingStats = TrainingStats.Empty;
     }
 
     public void Dispose()

@@ -5,7 +5,7 @@
 **Status:** phases 0 to 2 and the setup screen are done and work on a virtual phone with two screens. The app still has to be tried on a real Thor.
 
 ```
-RetroArch (PCSX ReARMed)  <-- UDP, port 55355 -->  DW1 Tool for Android
+RetroArch (PCSX ReARMed or Beetle PSX)  <-- UDP, port 55355 -->  DW1 Tool for Android
 ```
 
 Everything runs on the Thor. There is no remote service, and no data leaves the device.
@@ -17,7 +17,7 @@ Everything runs on the Thor. There is no remote service, and no data leaves the 
 | **An app of its own, not the website** | RetroArch freezes the game while another window has the focus, and a website always takes it when it is touched. An app can leave the focus with the game (`FLAG_NOT_FOCUSABLE`). As an app is needed anyway, its screens are made for the small second screen. |
 | **Same logic as the desktop app** | The view models move from `Frontend.WPF` to `Frontend.Common`, so both apps follow the same rules. Only the screens are new. |
 | **Avalonia** | C# and XAML like WPF. The screens are in `Frontend.Handheld`, which also runs on Windows for tests, and `Frontend.Android` is the app around them. |
-| **RetroArch with PCSX ReARMed only** | It gives the 2 MB of game memory for reading and writing. Android does not let an app read the memory of DuckStation. |
+| **RetroArch with PCSX ReARMed or Beetle PSX** | The player chooses. Both give the 2 MB of game memory for reading and writing. Android does not let an app read the memory of DuckStation. |
 | **Made for touch, without a keyboard** | The keyboard of Android needs the focus, and that would stop the game. Numbers are changed with buttons, or with a number pad of the app itself. |
 | **No wiki, music or sliding panes** | The screen is small, the website already has the wiki, and the music is 199 MB of copyrighted files. |
 | **The app downloads RetroArch, and does not include it** | It is 230 MB, so every update of the app would be that large too. The download is only needed once, and the player always gets the newest build. |
@@ -77,7 +77,7 @@ It opens by itself while something is missing, and later with the red bar at the
 1. **Install RetroArch**, or update it when it is older than the build of 29 December 2026. The app says that it is a beta version and checks that the file is signed by RetroArch, and Android asks to confirm.
 2. **Allow file access**, a setting of Android that only the player can turn on.
 3. **Turn on Network Commands** in RetroArch, and restart it. The app sees it when RetroArch answers.
-4. **Install the PlayStation core.** RetroArch downloads it when the app asks for it.
+4. **Install the PlayStation core**, PCSX ReARMed or Beetle PSX. RetroArch downloads it when the app asks for it.
 
 After that, the player starts the game in RetroArch or with "Start game". That button only gives the ROM and the core, moves the app to the second screen, and never closes a game that is open.
 
@@ -95,6 +95,9 @@ After that, the player starts the game in RetroArch or with "Start game". That b
 - Dated nightly builds are removed after about two weeks, so the app cannot always install the same one.
 - Network Commands only starts after a restart of RetroArch. Choose Quit in its main menu, which also saves the setting.
 - The app knows the two entries of the menu that it needs in every language of RetroArch (`RetroArchMenuText`, taken from the folder `intl` of its source code). The groups below them are always in English. Checked in English, Dutch, Finnish, Japanese, Arabic and Russian, and with the menu styles glui, ozone, xmb and rgui. After a changed translation, the app tells how to install the core by hand.
+- Beetle PSX (checked with the build of 2 January 2027): the game runs without a BIOS file and the memory is at the same addresses. It only opens a CHD file: with BIN, CUE, IMG or ISO it says "Could not load into memory", the screen stays black and RetroArch no longer answers. That is a mistake in the core on Android ([issue 1060](https://github.com/libretro/beetle-psx-libretro/issues/1060)). Try it again with a newer build, and then change the text of the setup.
+- RetroArch keeps saves in a folder for each core (`saves/PCSX-ReARMed`, `saves/Beetle PSX`), so the save of one core is not there in the other until the player copies it.
+- Once a core is installed, the menu "Load Core" also has a group "Emulator", and that list still comes back for a moment after "Download a Core" is opened.
 - The core SwanStation, made from DuckStation, also gives its memory, byte for byte the same as PCSX ReARMed. The user can start the game with it in RetroArch, but it needs a BIOS.
 
 ### DuckStation for Android (checked with build 12914, 30 December 2026)

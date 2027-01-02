@@ -77,7 +77,7 @@ public static class ShellmonDigiWikiNarratorText
                                        "- 6% of the target for every attack your Digimon blocks\n" +
                                        "- 8% of the target when one of your attacks gets blocked by the enemy\n" +
                                        "\n" +
-                                       "The second and the last one add up! When your attack gets blocked, you gain 12% in total and the enemy who blocked it gains 6%.";
+                                       "A blocked attack gives you 4% + 8%, so 12% in total, and the enemy gains 6%.";
 
         public const string SHELL_FACTS = "Shell Fact One\n" +
                                          "The finisher charge target is calculated as: 3000 - speed. Faster Digimon charge their finisher in fewer ticks!\n" +
@@ -303,7 +303,7 @@ public static class ShellmonDigiWikiNarratorText
                                        "Once the need to potty arises you'll have 12 seconds plus 0.6 seconds per discipline to find a potty.\n" +
                                        "So the minimum is 12 seconds and the maximum is 72 seconds.\n" +
                                        "\n" +
-                                       "Fail to find a potty and your Digimon will poop in the overworld. This will decrease happiness by 10 and discipline by 5, increase care mistakes and virus bar by 1.\n";
+                                       "Fail to find a potty and your Digimon will poop in the overworld. This will decrease happiness by 10 and discipline by 5, increase care mistakes and virus bar by 1.";
 
         public const string SHELL_FACTS = "Shell Fact One\n" +
                                          "The virus bar has a total value of 16.\n" +
@@ -457,7 +457,7 @@ public static class ShellmonDigiWikiNarratorText
                                        "While in a zone your Digimon dislikes the following effects are active:\n" +
                                        "- Happiness is decreased by 1 every 60 minutes\n" +
                                        "- Tiredness is increased by 1 every 60 minutes\n" +
-                                       "- Sleeping regenerates 20% less HP and MP and tiredness is reduced by 20% less ";
+                                       "- Sleep regenerates 20% less HP and MP and tiredness is reduced by 20% less";
 
         public const string SHELL_FACTS = "";
         

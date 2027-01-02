@@ -2,16 +2,13 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
+using Shared.Enums;
 
 namespace MemoryAccess.Core;
 
 /// <summary>Asks RetroArch what it has, and lets it install the core, through its network commands. Everything here waits for answers, so never use it on the thread of the screen.</summary>
 public sealed partial class RetroArchCommands(int port = RetroArchSource.DEFAULT_PORT)
 {
-    public const string CORE_FILE = "pcsx_rearmed_libretro_android.so";
-
-    private const string CORE_NAME = "PCSX ReARMed";
-
     private const string PATH = "PATH ";
 
     private const int ANSWER_TIMEOUT_IN_MS = 500;
@@ -33,12 +30,24 @@ public sealed partial class RetroArchCommands(int port = RetroArchSource.DEFAULT
     /// <returns>Null when RetroArch does not answer: it is not there, or another window has the focus.</returns>
     public bool? IsPlaying() => Ask("GET_STATUS") is { } status ? !status.Contains("CONTENTLESS", StringComparison.Ordinal) : null;
 
-    public bool HasCore() => Ask("LIST_CORES")?.Contains(CORE_FILE, StringComparison.Ordinal) == true;
+    /// <summary>The name of the core in the menu of RetroArch.</summary>
+    public static string GetName(RetroArchCore core) => core == RetroArchCore.BeetlePsx ? "Beetle PSX" : "PCSX ReARMed";
+
+    public static string GetFile(RetroArchCore core) => core == RetroArchCore.BeetlePsx ? "mednafen_psx_libretro_android.so" : "pcsx_rearmed_libretro_android.so";
+
+    public IReadOnlyList<RetroArchCore> FindCores()
+    {
+        string cores = Ask("LIST_CORES") ?? string.Empty;
+
+        return Enum.GetValues<RetroArchCore>().Where(core => cores.Contains(GetFile(core), StringComparison.Ordinal)).ToList();
+    }
 
     /// <summary>Lets RetroArch download the core with its own menu, because it does not accept one of another app.</summary>
     /// <returns>Whether the core is there.</returns>
-    public bool InstallCore()
+    public bool InstallCore(RetroArchCore core)
     {
+        string name = GetName(core);
+
         if (HasCore())
         {
             return true;
@@ -64,29 +73,36 @@ public sealed partial class RetroArchCommands(int port = RetroArchSource.DEFAULT
         {
             string[] groups = _groups[i..];
 
-            // The list of before can still be there for a moment.
-            if (!WaitUntil(() => HasEntry(CORE_NAME) || HasEntry(groups), _listTimeout))
+            // The list of before can still be there for a moment. It can also have a group "Emulator", with the cores that are installed.
+            if (!WaitUntil(() => !HasEntry(RetroArchMenuText.DownloadCore) && (HasCoreEntry() || HasEntry(groups)), _listTimeout))
             {
                 return false;
             }
 
-            if (!HasEntry(CORE_NAME) && HasEntry(groups[0]) && !Open(groups[0]))
+            if (!HasCoreEntry() && HasEntry(groups[0]) && !Open(groups[0]))
             {
                 return false;
             }
         }
 
-        return WaitUntil(() => HasEntry(CORE_NAME), _busyTimeout) && Choose(CORE_NAME) && WaitUntil(HasCore, _downloadTimeout);
+        return WaitUntil(HasCoreEntry, _busyTimeout) && Choose(IsCoreEntry) && WaitUntil(HasCore, _downloadTimeout);
+
+        bool HasCore() => FindCores().Contains(core);
+
+        bool HasCoreEntry() => FindEntry(IsCoreEntry) != null;
+
+        // The core also has the name of the console: "Sony - PlayStation (Beetle PSX)". There is a "Beetle PSX HW" too.
+        bool IsCoreEntry(string entry) => entry.EndsWith(name, StringComparison.Ordinal) || entry.Contains($"({name})", StringComparison.Ordinal);
     }
 
     /// <summary>Only the first menu of a tab has no path. In some languages the next menu has an entry with the same name.</summary>
     private bool IsMainMenu() => Ask("MENU show") is { } menu && !menu.Contains(PATH, StringComparison.Ordinal) && HasEntry(RetroArchMenuText.LoadCore);
 
-    private bool HasEntry(params string[] text) => FindEntry(text) != null;
+    private bool HasEntry(params string[] text) => FindEntry(text.Contains) != null;
 
-    private bool Choose(params string[] text)
+    private bool Choose(Func<string, bool> isEntry)
     {
-        if (Select(text) == null)
+        if (Select(isEntry) == null)
         {
             return false;
         }
@@ -99,9 +115,9 @@ public sealed partial class RetroArchCommands(int port = RetroArchSource.DEFAULT
 
     /// <summary>Between pictures, a press on another one only selects it, so that always comes first.</summary>
     /// <returns>The menu, or null when the entry is not there.</returns>
-    private string? Select(string[] text)
+    private string? Select(Func<string, bool> isEntry)
     {
-        if (FindEntry(text) is not { } entry)
+        if (FindEntry(isEntry) is not { } entry)
         {
             return null;
         }
@@ -116,7 +132,7 @@ public sealed partial class RetroArchCommands(int port = RetroArchSource.DEFAULT
 
     private bool Open(params string[] text)
     {
-        if (Select(text) is not { } menu)
+        if (Select(text.Contains) is not { } menu)
         {
             return false;
         }
@@ -130,7 +146,7 @@ public sealed partial class RetroArchCommands(int port = RetroArchSource.DEFAULT
     }
 
     /// <summary>A long list comes in pages.</summary>
-    private int? FindEntry(string[] text)
+    private int? FindEntry(Func<string, bool> isEntry)
     {
         int next = 0;
 
@@ -140,8 +156,7 @@ public sealed partial class RetroArchCommands(int port = RetroArchSource.DEFAULT
 
             foreach ((int index, string entry) in entries)
             {
-                // The core also has the name of the console, but there are more consoles with a name that starts the same.
-                if (text.Contains(entry) || (text[0] == CORE_NAME && entry.Contains(CORE_NAME, StringComparison.Ordinal)))
+                if (isEntry(entry))
                 {
                     return index;
                 }

@@ -21,6 +21,9 @@ public sealed class SetupStep(string title, string text, string buttonText, Acti
         set => SetField(ref field, value);
     } = buttonText;
 
+    /// <summary>Whether the user can choose between the cores here.</summary>
+    public bool HasCoreChoice { get; init; }
+
     public ICommand ActCommand { get; } = new CommandHandler(act);
 
     public bool IsDone

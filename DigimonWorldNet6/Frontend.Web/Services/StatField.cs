@@ -18,5 +18,15 @@ public sealed record StatField(string Label, string Hint, int Minimum, int Maxim
     public static readonly StatField Battles = new(StatLabel.BATTLES, CalculatorTooltip.BATTLES, 0, 9999, data => data.Battles, (data, value) => data.Battles = value);
     public static readonly StatField Techniques = new(StatLabel.TECHNIQUES, CalculatorTooltip.TECHNIQUES, 0, 56, data => data.Techniques, (data, value) => data.Techniques = value);
 
+    public static readonly StatField GoalHp = new(TrainingText.GetGoalTitle(StatLabel.HP), TrainingText.GOAL_TOOLTIP, 0, 9999, data => data.GoalHp, (data, value) => data.GoalHp = value);
+    public static readonly StatField GoalMp = new(TrainingText.GetGoalTitle(StatLabel.MP), TrainingText.GOAL_TOOLTIP, 0, 9999, data => data.GoalMp, (data, value) => data.GoalMp = value);
+    public static readonly StatField GoalOff = new(TrainingText.GetGoalTitle(TrainingText.OFFENSE), TrainingText.GOAL_TOOLTIP, 0, 999, data => data.GoalOff, (data, value) => data.GoalOff = value);
+    public static readonly StatField GoalDef = new(TrainingText.GetGoalTitle(TrainingText.DEFENSE), TrainingText.GOAL_TOOLTIP, 0, 999, data => data.GoalDef, (data, value) => data.GoalDef = value);
+    public static readonly StatField GoalSpeed = new(TrainingText.GetGoalTitle(StatLabel.SPEED), TrainingText.GOAL_TOOLTIP, 0, 999, data => data.GoalSpeed, (data, value) => data.GoalSpeed = value);
+    public static readonly StatField GoalBrains = new(TrainingText.GetGoalTitle(StatLabel.BRAINS), TrainingText.GOAL_TOOLTIP, 0, 999, data => data.GoalBrains, (data, value) => data.GoalBrains = value);
+
     public static IReadOnlyList<StatField> All { get; } = [Hp, Mp, Off, Def, Speed, Brains, CareMistakes, Weight, Happiness, Discipline, Battles, Techniques];
+
+    /// <summary>Only for the page Training.</summary>
+    public static IReadOnlyList<StatField> Training { get; } = [GoalHp, GoalMp, GoalOff, GoalDef, GoalSpeed, GoalBrains];
 }

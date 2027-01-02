@@ -14,16 +14,21 @@ public class HomeViewModel : BaseViewModel
     {
         _instantDisplay = instantDisplay;
         
-        speakShellmonTextAction(ShellmonDigiWikiNarratorText.HomeScreen.INTRO_TEXT, SpeakShellmonTextAction);
-        
+        SpeakIntroduction(speakShellmonTextAction);
+
         InstantDisplayCommand = new CommandHandler(InstantDisplay);
+        RepeatIntroductionCommand = new CommandHandler(() => SpeakIntroduction(speakShellmonTextAction));
     }
     
     public ICommand InstantDisplayCommand { get; }
 
+    public ICommand RepeatIntroductionCommand { get; }
+
     protected void SpeakShellmonTextAction(string speakShellmonText) => ShellmonText = speakShellmonText;
 
     protected void InstantDisplay() => _instantDisplay.Invoke();
+
+    private void SpeakIntroduction(Action<string, Action<string>> speakShellmonTextAction) => speakShellmonTextAction(ShellmonDigiWikiNarratorText.HomeScreen.INTRO_TEXT, SpeakShellmonTextAction);
 
     public string ShellmonText
     {

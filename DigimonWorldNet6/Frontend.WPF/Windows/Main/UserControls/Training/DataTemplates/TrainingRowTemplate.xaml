@@ -1,0 +1,130 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:DigimonWorld.Frontend.Common.Constants;assembly=Frontend.Common"
+                    xmlns:validation="clr-namespace:DigimonWorld.Frontend.WPF.Validation"
+                    xmlns:training="clr-namespace:DigimonWorld.Frontend.Common.Training;assembly=Frontend.Common">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultCheckboxStyle.xaml" />
+        <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultFocusStyle.xaml" />
+        <ResourceDictionary Source="/ResourceDictionaries/Styles/ToolTips/DefaultTooltipLeftStyle.xaml" />
+        <ResourceDictionary Source="/ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
+        <ResourceDictionary Source="../Styles/TrainingCellStyle.xaml" />
+        <ResourceDictionary Source="../Styles/TrainingInputStyle.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate x:Key="TrainingRowTemplate" DataType="training:TrainingRowViewModel">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="108" />
+                <ColumnDefinition Width="70" />
+                <ColumnDefinition Width="104" />
+                <ColumnDefinition Width="74" />
+                <ColumnDefinition Width="74" />
+                <ColumnDefinition Width="82" />
+                <ColumnDefinition Width="84" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid x:Name="Gains" Grid.ColumnSpan="3" Background="Transparent">
+                <Grid.InputBindings>
+                    <MouseBinding Gesture="LeftClick" Command="{Binding ClickCommand}" />
+                </Grid.InputBindings>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="108" />
+                    <ColumnDefinition Width="70" />
+                    <ColumnDefinition Width="104" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Background="Transparent">
+                    <StackPanel.ToolTip>
+                        <ToolTip Style="{StaticResource DefaultToolTipLeftStyle}">
+                            <TextBlock Text="{Binding Talent}" />
+                        </ToolTip>
+                    </StackPanel.ToolTip>
+                    <Image Width="20" Height="20" Margin="0,0,6,0" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding Icon}" />
+                    <TextBlock x:Name="Name" Text="{Binding Name}" VerticalAlignment="Center" />
+                </StackPanel>
+                <ContentControl Grid.Column="1" Style="{StaticResource TrainingGainCellStyle}" Content="{Binding Gain}">
+                    <ContentControl.ToolTip>
+                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
+                            <TextBlock Text="{x:Static c:TrainingText.GAIN_TOOLTIP}" />
+                        </ToolTip>
+                    </ContentControl.ToolTip>
+                </ContentControl>
+                <ContentControl Grid.Column="2" Style="{StaticResource TrainingGainCellStyle}" Content="{Binding Extra}">
+                    <ContentControl.ToolTip>
+                        <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
+                            <TextBlock Text="{x:Static c:TrainingText.EXTRA_TOOLTIP}" />
+                        </ToolTip>
+                    </ContentControl.ToolTip>
+                </ContentControl>
+            </Grid>
+            <TextBox Grid.Column="3" Style="{StaticResource TrainingInputStyle}" FocusVisualStyle="{StaticResource DefaultFocusStyle}"
+                     IsHitTestVisible="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                     Focusable="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                <TextBox.ToolTip>
+                    <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
+                        <TextBlock Text="{x:Static c:TrainingText.CURRENT_TOOLTIP}" />
+                    </ToolTip>
+                </TextBox.ToolTip>
+                <TextBox.Text>
+                    <Binding Path="Current" UpdateSourceTrigger="LostFocus">
+                        <Binding.ValidationRules>
+                            <validation:NumericRangeValidationRule Minimum="0" Maximum="9999" ValidationStep="RawProposedValue" />
+                        </Binding.ValidationRules>
+                    </Binding>
+                </TextBox.Text>
+            </TextBox>
+            <TextBox Grid.Column="4" Style="{StaticResource TrainingInputStyle}" FocusVisualStyle="{StaticResource DefaultFocusStyle}">
+                <TextBox.ToolTip>
+                    <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
+                        <TextBlock Text="{x:Static c:TrainingText.GOAL_TOOLTIP}" />
+                    </ToolTip>
+                </TextBox.ToolTip>
+                <TextBox.Text>
+                    <Binding Path="Goal" UpdateSourceTrigger="LostFocus">
+                        <Binding.ValidationRules>
+                            <validation:NumericRangeValidationRule Minimum="0" Maximum="9999" ValidationStep="RawProposedValue" />
+                        </Binding.ValidationRules>
+                    </Binding>
+                </TextBox.Text>
+            </TextBox>
+            <ContentControl Grid.Column="5" Style="{StaticResource TrainingCellStyle}" Content="{Binding Trainings}">
+                <ContentControl.ToolTip>
+                    <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
+                        <TextBlock Text="{x:Static c:TrainingText.TRAININGS_TOOLTIP}" />
+                    </ToolTip>
+                </ContentControl.ToolTip>
+            </ContentControl>
+            <ContentControl Grid.Column="6" Style="{StaticResource TrainingCellStyle}" Content="{Binding Tiredness}">
+                <ContentControl.ToolTip>
+                    <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
+                        <TextBlock Text="{x:Static c:TrainingText.TIREDNESS_GAIN_TOOLTIP}" />
+                    </ToolTip>
+                </ContentControl.ToolTip>
+            </ContentControl>
+            <StackPanel Grid.Column="7" Orientation="Horizontal" HorizontalAlignment="Center" Background="Transparent">
+                <StackPanel.ToolTip>
+                    <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
+                        <TextBlock Text="{x:Static c:TrainingText.UPGRADED_TOOLTIP}" />
+                    </ToolTip>
+                </StackPanel.ToolTip>
+                <CheckBox Style="{StaticResource DefaultCheckboxStyle}" FocusVisualStyle="{StaticResource DefaultFocusStyle}" VerticalAlignment="Center"
+                          IsChecked="{Binding IsUpgraded}"
+                          IsEnabled="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                          Opacity="1" />
+                <TextBlock Text="{Binding UpgradeProgress}" Width="36" TextAlignment="Right" VerticalAlignment="Center" Margin="4,0,0,0" />
+            </StackPanel>
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsGood}" Value="True">
+                <Setter TargetName="Name" Property="Foreground" Value="#7CFC00" />
+                <Setter TargetName="Gains" Property="Cursor" Value="Hand" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsBad}" Value="True">
+                <Setter TargetName="Name" Property="Foreground" Value="#FF7A6B" />
+                <Setter TargetName="Gains" Property="Cursor" Value="Hand" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+</ResourceDictionary>

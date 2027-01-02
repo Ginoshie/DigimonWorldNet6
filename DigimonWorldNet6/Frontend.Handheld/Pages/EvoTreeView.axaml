@@ -17,7 +17,7 @@
             <Button Command="{Binding $parent[pages:MainView].((pages:MainViewModel)DataContext).ShowHistoricEvolutionsCommand}"><TextBlock Text="{x:Static constants:UiText.HISTORIC_EVOLUTIONS}" /></Button>
         </UniformGrid>
         <Grid Grid.Row="1" RowDefinitions="Auto,*" ColumnDefinitions="*,150" IsVisible="{Binding TreeIsShown}">
-            <controls:Narrator Grid.ColumnSpan="2" Height="132" PortraitWidth="106" Digimon="Gabumon" Picture="Images/Digimon/Gabumon-narrator.webp" Speech="{Binding GabumonText}" />
+            <controls:Narrator Grid.ColumnSpan="2" Height="132" PortraitWidth="106" Digimon="Gabumon" Picture="Images/Digimon/Gabumon-narrator.webp" Speech="{Binding GabumonText}" CanRepeat="True" RepeatCommand="{Binding RepeatIntroductionCommand}" />
             <Viewbox Grid.Row="1">
                 <Panel Width="{Binding Tree.CanvasWidth}" Height="{Binding Tree.CanvasHeight}">
                     <ItemsControl ItemsSource="{Binding Tree.Connections}">

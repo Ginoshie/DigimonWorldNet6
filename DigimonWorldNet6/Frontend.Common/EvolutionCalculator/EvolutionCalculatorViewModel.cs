@@ -81,6 +81,7 @@ public sealed class EvolutionCalculatorViewModel : BaseViewModel, INarratedPage,
         SetEvolutionResult = new CommandHandler(CalculateEvolutionResult);
 
         InstantDisplayCommand = new CommandHandler(InstantDisplay);
+        RepeatIntroductionCommand = new CommandHandler(() => RepeatIntroduction(introText));
 
         SpeechDelay initialDelay = UserConfigurationManager.SpeakingSimulatorConfig.NarratorMode == NarratorMode.Instant ? SpeechDelay.None : SpeechDelay.Long;
 
@@ -125,6 +126,8 @@ public sealed class EvolutionCalculatorViewModel : BaseViewModel, INarratedPage,
     public ICommand SetEvolutionResult { get; }
 
     public ICommand InstantDisplayCommand { get; }
+
+    public ICommand RepeatIntroductionCommand { get; }
 
     public string CalculateButtonText => UiText.CALCULATE_BUTTON_TEXT;
 
@@ -288,6 +291,14 @@ public sealed class EvolutionCalculatorViewModel : BaseViewModel, INarratedPage,
     }
 
     private void InstantDisplay() => _speakingSimulator.RequestInstantDisplay();
+
+    private void RepeatIntroduction(string introText)
+    {
+        _ = _speakingSimulator.SpeakAsync(introText, textOutput => JijimonText = textOutput);
+
+        // Otherwise it stays hidden when he was still telling about it.
+        OnPropertyChanged(nameof(EvolutionResult));
+    }
 
     // Profile
     private void SyncAllProfileStats()

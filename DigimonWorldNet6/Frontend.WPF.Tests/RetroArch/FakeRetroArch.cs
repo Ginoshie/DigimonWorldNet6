@@ -35,7 +35,10 @@ public sealed class FakeRetroArch : IDisposable
 
     public ConcurrentQueue<string> Commands { get; } = [];
 
+    /// <summary>Whether it has PCSX ReARMed.</summary>
     public bool HasCore { get; set; }
+
+    public bool HasBeetlePsx { get; set; }
 
     /// <summary>Whether its server can be reached.</summary>
     public bool CanDownload { get; set; } = true;
@@ -51,9 +54,13 @@ public sealed class FakeRetroArch : IDisposable
     /// <summary>The same as the one above in some languages.</summary>
     public string DownloadCoreText { get; set; } = "Download a Core";
 
-    private static readonly string[] _cores = ["Sony - PlayStation (Beetle PSX)", "Sony - PlayStation (PCSX ReARMed)"];
+    private static readonly string[] _cores = ["Sony - PlayStation (Beetle PSX HW)", "Sony - PlayStation (Beetle PSX)", "Sony - PlayStation (PCSX ReARMed)"];
 
     private int _selected;
+
+    /// <summary>The list of before, which it still gives for a moment while it makes the one with the cores.</summary>
+    private string[]? _oldEntries;
+    private int _oldAnswers;
 
     public void WriteInt16(int offset, short value) => BitConverter.GetBytes(value).CopyTo(Memory, offset);
 
@@ -103,7 +110,10 @@ public sealed class FakeRetroArch : IDisposable
         switch (command[0])
         {
             case "LIST_CORES":
-                return HasCore ? "LIST_CORES\nSony - PlayStation (PCSX ReARMed)\t/cores/pcsx_rearmed_libretro_android.so" : "LIST_CORES none";
+                string cores = (HasCore ? "\nSony - PlayStation (PCSX ReARMed)\t/cores/pcsx_rearmed_libretro_android.so" : string.Empty)
+                               + (HasBeetlePsx ? "\nSony - PlayStation (Beetle PSX)\t/cores/mednafen_psx_libretro_android.so" : string.Empty);
+
+                return cores.Length > 0 ? $"LIST_CORES{cores}" : "LIST_CORES none";
             case "MENU":
                 return ExecuteMenu(command);
         }
@@ -144,12 +154,24 @@ public sealed class FakeRetroArch : IDisposable
             if (entries[_selected].Contains("PCSX"))
             {
                 HasCore = true;
+            } else if (entries[_selected].Contains("(Beetle PSX)"))
+            {
+                HasBeetlePsx = true;
             } else
             {
-                Menu.Add(Menu.Count == 2 && _selected == 0 ? "Core Downloader" : entries[_selected]);
+                Menu.Add(Menu.Count == 2 && entries[_selected] == DownloadCoreText ? "Core Downloader" : entries[_selected]);
                 _selected = 0;
-                entries = GetEntries();
+                _oldEntries = Menu[^1] == "Core Downloader" ? entries : null;
+                _oldAnswers = 0;
+                entries = _oldEntries ?? GetEntries();
             }
+        }
+
+        if (command[1] == "show" && _oldEntries != null)
+        {
+            const int OLD_ANSWERS = 8;
+            entries = _oldEntries;
+            _oldEntries = ++_oldAnswers < OLD_ANSWERS ? _oldEntries : null;
         }
 
         int first = command.Length > 3 ? int.Parse(command[3]) : 0;
@@ -161,7 +183,7 @@ public sealed class FakeRetroArch : IDisposable
     private string[] GetEntries() => Menu[^1] switch
     {
         "Main Menu" => [LoadCoreText, "Load Content"],
-        _ when Menu.Count == 2 && Menu[1] == LoadCoreText => [DownloadCoreText, "Install or Restore a Core"],
+        _ when Menu.Count == 2 && Menu[1] == LoadCoreText => [.. HasCore || HasBeetlePsx ? ["Emulator"] : Array.Empty<string>(), DownloadCoreText, "Install or Restore a Core"],
         "Core Downloader" when !CanDownload => [],
         "Core Downloader" when Groups == 2 => ["Computer", "Emulator", "Game"],
         "Core Downloader" when Groups == 0 => _cores,

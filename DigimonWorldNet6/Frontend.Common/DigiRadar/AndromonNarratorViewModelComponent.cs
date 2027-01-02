@@ -14,9 +14,12 @@ public sealed class AndromonNarratorViewModelComponent : BaseViewModel, IDisposa
     public AndromonNarratorViewModelComponent()
     {
         InstantDisplayCommand = new CommandHandler(_speakingSimulator.RequestInstantDisplay);
+        RepeatIntroductionCommand = new CommandHandler(SpeakAgain);
     }
 
     public ICommand InstantDisplayCommand { get; }
+
+    public ICommand RepeatIntroductionCommand { get; }
 
     /// <summary>What he has said so far.</summary>
     public string Text

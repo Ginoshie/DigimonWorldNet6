@@ -47,6 +47,7 @@ public sealed class ReleaseTextTests : WebTestBase
         int[] discussions = ReleaseNotes.Releases.Select(release => release.Discussion).ToArray();
 
         // Assert
+        discussions.ShouldAllBe(number => number > 0);
         discussions.ShouldBeUnique();
         discussions.ShouldNotContain(ReleaseNotes.IDEAS_DISCUSSION);
     }

@@ -36,6 +36,7 @@ public class MusicPlayerViewModel : BaseWindowViewModel, IDisposable
         ToggleRepeatSingleSongCommand = new CommandHandler(ToggleRepeatSingleSongEnabled);
         ToggleMuteEnabledCommand = new CommandHandler(ToggleMuteEnabled);
         InstantDisplayCommand = new CommandHandler(InstantDisplay);
+        RepeatIntroductionCommand = new CommandHandler(() => _ = SpeakGiromonTextAsync(GiromonMusicPlayerNarratorText.IntroText));
 
         _compositeDisposable = new CompositeDisposable(
             _speakingSimulator,
@@ -86,6 +87,8 @@ public class MusicPlayerViewModel : BaseWindowViewModel, IDisposable
     public ICommand ToggleMuteEnabledCommand { get; }
 
     public ICommand InstantDisplayCommand { get; }
+
+    public ICommand RepeatIntroductionCommand { get; }
 
     public string CurrentSongTitle
     {

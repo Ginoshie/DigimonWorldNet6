@@ -1,14 +1,20 @@
-# 1.9.2
+# 1.10.0
 
 # Changes
 
-## Digi-Wiki
-Shellmon's facts are checked against the code of the US version of the game, and the ones that were wrong are corrected. The biggest changes:
-- **Finisher:** the bar only adds damage once it is more than half full, and a full bar doubles it. A finisher ignores the defense of the enemy.
-- **Sleep:** In-Training Digimon sleep 3 hours after being awake for 7 hours.
-- **Injury and sickness:** the clinic of Centarumon cures your Digimon, not Punimon. It costs 300 bits, or what you have if that is less.
-- **Tiredness and training:** what training does to a tired Digimon, and how much energy it costs.
+## Training
+A new page where Kabuterimon helps you plan your trainings:
+- **Trainings:** what every training in the Green Gym gives your Digimon, with its type, upgrades and food counted in. Green means your Digimon gets more from it, red means less.
+- **Goals:** type a goal for a stat and see how many trainings you need, and how much time, energy and food that takes.
+- **Move learning:** the next move your Digimon can learn from training Brains, and the chance to learn it.
+- **Live:** with the emulator linked, everything is filled in for you, and Kabuterimon warns you before your Digimon gets too tired.
+
+## Repeat button
+The text boxes of the Digimon now have a button that shows their first text again.
+
+## Texts
+- Gabumon and Andromon have their own way of talking.
+- Shellmon explains the finisher in clearer words.
 
 ## Fixes
-- The Cheat Sheet now spells Panjyamon and Mojyamon correctly in the evolution targets.
-- Corrected typos in the texts of the Digimon and in the tooltips.
+- The end of Piximon's text on the Cheat Sheet is no longer cut off.

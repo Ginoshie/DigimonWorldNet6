@@ -1,6 +1,6 @@
 @inject IJSRuntime Js
 
-<label class="field digimon" data-tip="@CalculatorTooltip.DIGIMON">
+<label class="field digimon" data-tip="@Hint">
     <span>@StatLabel.DIGIMON</span>
     <select value="@TamerStorage.Current.Digimon" @onchange="OnChangeAsync">
         @foreach (EvolutionStage stage in Enum.GetValues<EvolutionStage>())
@@ -18,6 +18,8 @@
 @code {
     // A parameter, so a new version redraws the list: Blazor skips a child whose parameters did not change.
     [Parameter, EditorRequired] public GameVariant GameVariant { get; set; }
+
+    [Parameter] public string Hint { get; set; } = CalculatorTooltip.DIGIMON;
 
     private async Task OnChangeAsync(ChangeEventArgs e)
     {

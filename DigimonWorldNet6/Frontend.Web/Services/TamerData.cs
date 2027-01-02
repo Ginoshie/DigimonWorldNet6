@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using DigimonWorld.Evolution.Calculator.Core;
+using DigimonWorld.Evolution.Calculator.Core.Training;
 using Shared.Enums;
 
 namespace DigimonWorld.Frontend.Web.Services;
@@ -36,6 +37,36 @@ public sealed class TamerData
     public int Techniques { get; set; }
 
     public List<DigimonName> HistoricEvolutions { get; set; } = [];
+
+    /// <summary>The stats the user wants to reach by training. 0 when it does not matter.</summary>
+    public int GoalHp { get; set; }
+
+    public int GoalMp { get; set; }
+
+    public int GoalOff { get; set; }
+
+    public int GoalDef { get; set; }
+
+    public int GoalSpeed { get; set; }
+
+    public int GoalBrains { get; set; }
+
+    public bool KabuterimonIsRecruited { get; set; }
+
+    public bool KuwagamonIsRecruited { get; set; }
+
+    public bool HasTrainingManual { get; set; }
+
+    public List<TrainingStation> UpgradedStations { get; set; } = [];
+
+    /// <summary>The numbers of the moves, also of those that only other Digimon can have.</summary>
+    public List<byte> KnownMoves { get; set; } = [];
+
+    /// <summary>The name of the food that makes trainings better.</summary>
+    public string? Food { get; set; }
+
+    /// <summary>The name of the food the user gives for the energy of the trainings.</summary>
+    public string? EnergyFood { get; set; }
 
     public EvolutionCalculationInput ToInput() =>
         new(Digimon, Hp, Mp, Off, Def, Speed, Brains, CareMistakes, Weight, Happiness, Discipline, Battles, Techniques);

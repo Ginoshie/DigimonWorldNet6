@@ -62,6 +62,7 @@ The app looks for updates when it starts. A button appears at the top when there
 <a href="#tamer-vision"><img src="../../docs/readme/theme-tile-tamer-vision.png" alt="Tamer Vision: see hidden stats and timers live. Needs the emulator." width="266" /></a>
 <a href="#digi-radar"><img src="../../docs/readme/theme-tile-digi-radar.png" alt="Digi-Radar: see the items and Digimon on every screen. Emulator optional." width="266" /></a>
 <a href="#cheat-sheet"><img src="../../docs/readme/theme-tile-cheat-sheet.png" alt="Cheat Sheet: change and lock values in the running game. Needs the emulator." width="266" /></a>
+<a href="#training"><img src="../../docs/readme/theme-tile-training.png" alt="Training: see what each training gives and plan your goals. Emulator optional." width="266" /></a>
 <a href="#digi-wiki"><img src="../../docs/readme/theme-tile-digi-wiki.png" alt="Digi-Wiki: read how the game's mechanics work. No emulator needed." width="266" /></a>
 <a href="#giromons-jukebox"><img src="../../docs/readme/theme-tile-giromons-jukebox.png" alt="Giromon's Jukebox: listen to the music of the game. No emulator needed." width="266" /></a>
 <a href="#emulator-link"><img src="../../docs/readme/theme-tile-emulator-link.png" alt="Emulator link: let the app read your game while you play. Needs the emulator." width="266" /></a>
@@ -122,6 +123,18 @@ Change stats, techniques, recruited Digimon, items and more while you play. Righ
 <br/>
 <a name="image-cheat-sheet-recruitment"><img src="../../docs/readme/cheat-sheet-recruitment.png" alt="The recruitment page of the Cheat Sheet, with the Digimon of each area" width="100%" /></a>
 </details>
+
+<p align="center"><a href="#features"><img src="../../docs/readme/theme-back.png" alt="Back to features" /></a></p>
+
+<br /><a name="training"></a>
+
+<h4 align="center"><a name="image-theme-title-training"><img src="../../docs/readme/theme-title-training.png" alt="Training" /></a></h4>
+
+See what every training in the Green Gym gives your Digimon, and what its type is good at. Type a goal for a stat, and Kabuterimon counts how many trainings you need and how much time, energy and food that takes.
+
+It also shows the next move your Digimon can learn from training Brains, and the chance to learn it. While the emulator is linked, everything is filled in for you, and Kabuterimon warns you when your Digimon gets too tired.
+
+<a name="image-training"><img src="../../docs/readme/training.png" alt="The Training page counts the trainings that Agumon needs to reach its goals" width="100%" /></a>
 
 <p align="center"><a href="#features"><img src="../../docs/readme/theme-back.png" alt="Back to features" /></a></p>
 

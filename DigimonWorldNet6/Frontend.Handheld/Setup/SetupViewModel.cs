@@ -10,6 +10,8 @@ using DigimonWorld.Frontend.Common.ViewModelComponents;
 using DigimonWorld.Frontend.Handheld.Pages;
 using MemoryAccess.Core;
 using MemoryAccess.Disc;
+using Shared.Configuration;
+using Shared.Enums;
 using Shared.Services;
 
 namespace DigimonWorld.Frontend.Handheld.Setup;
@@ -22,13 +24,14 @@ public sealed class SetupViewModel : BaseViewModel
     private const string UPDATE_TEXT = $"Your version of RetroArch is too old to connect to.\n\n{BETA_TEXT}\n\nYour saves, buttons and other settings stay the same.";
     private const string OTHER_STORE_TEXT = "Your RetroArch comes from another store and can't be updated from here.\n\nMake a copy of your saves and settings, remove RetroArch from your device and come back here to install the right version.";
     private const string NETWORK_TEXT = "RetroArch only talks to other apps when you allow it:\n\n1. In RetroArch, open Settings, then Network.\n2. Scroll almost to the bottom and turn on Network Commands.\n3. Go back to the main menu, choose Quit and open RetroArch again.\n\nOther devices on your network can then control RetroArch too, so only play on a network you trust. Your other settings stay the same.";
-    private const string CORE_TEXT = "The core is the part of RetroArch that plays PlayStation games. RetroArch downloads it, so keep it open and don't touch it for a moment.";
+    private const string CORE_TEXT = "The core is the part of RetroArch that plays PlayStation games. PCSX ReARMed runs well on every device. Beetle PSX is more accurate, but needs a faster one.\n\nEach core has its own saves. To keep yours, copy it to the folder of the other core in RetroArch/saves.";
     private const string NO_ANSWER = "RetroArch doesn't respond. Open it, tap its screen once and try again.";
     private const string NO_CONNECTION = "RetroArch was started, but it doesn't respond. Tap its screen once. If this message stays, check the step above.";
     private const string GAME_IS_OPEN = "Save your game and close it in RetroArch first, then try again.";
-    private const string NO_CORE = "The PlayStation core could not be installed. Check your internet connection and try again.\n\nYou can also do it in RetroArch: open Load Core, then Download a Core, and choose Sony - PlayStation (PCSX ReARMed).";
-
     private const string NO_GAME = "RetroArch could not open your ROM. Try again, or choose another ROM.";
+
+    // The version of January 2027 cannot open any other file on Android, and RetroArch does not answer after it.
+    private const string NO_GAME_IN_BEETLE_PSX = "Beetle PSX could not open your ROM. Close RetroArch completely before you try again.";
 
     // Of a disc that is compressed the Digi-Radar cannot read the screens, but RetroArch can play it.
     private const string COMPRESSED_EXTENSION = ".chd";
@@ -41,8 +44,7 @@ public sealed class SetupViewModel : BaseViewModel
     private readonly SetupStep _core;
 
     // Only RetroArch itself knows these, and it is not always open. So the app remembers what it said the last time.
-    private bool _isAnswering = UserConfigurationManager.EmulatorLinkConfig.RetroArchIsSetUp;
-    private bool _hasCore = UserConfigurationManager.EmulatorLinkConfig.RetroArchIsSetUp;
+    private bool _isAnswering = Config.RetroArchIsSetUp || Config.BeetlePsxIsSetUp;
     private bool _isAsking;
     private SetupStep? _current;
 
@@ -55,10 +57,12 @@ public sealed class SetupViewModel : BaseViewModel
         _install = new SetupStep("Install RetroArch", INSTALL_TEXT, "Install beta version", Install);
         _access = new SetupStep("Allow file access", "RetroArch needs access to your files to open your ROM. Turn on the switch on the next screen and come back here.", "Open settings", device.OpenFileAccess);
         _network = new SetupStep("Turn on Network Commands", NETWORK_TEXT, "Open RetroArch", device.Open);
-        _core = new SetupStep("Install the PlayStation core", CORE_TEXT, "Install", InstallCore);
+        _core = new SetupStep("Install the PlayStation core", CORE_TEXT, "Install", InstallCore) { HasCoreChoice = true };
         Steps = [_install, _access, _network, _core];
 
         ToggleCommand = new RelayCommand<SetupStep>(step => Open(step.IsOpen ? null : step));
+        UsePcsxRearmedCommand = new CommandHandler(() => Use(RetroArchCore.PcsxRearmed));
+        UseBeetlePsxCommand = new CommandHandler(() => Use(RetroArchCore.BeetlePsx));
         ChooseGameCommand = new CommandHandler(ChooseGame);
         StartCommand = new CommandHandler(Start);
         HideCommand = new CommandHandler(() => IsShown = false);
@@ -72,6 +76,19 @@ public sealed class SetupViewModel : BaseViewModel
 
     /// <summary>Opens a step, or closes it when it is open.</summary>
     public ICommand ToggleCommand { get; }
+
+    public ICommand UsePcsxRearmedCommand { get; }
+
+    public ICommand UseBeetlePsxCommand { get; }
+
+    public bool UsesPcsxRearmed => Config.Core == RetroArchCore.PcsxRearmed;
+
+    public bool UsesBeetlePsx => Config.Core == RetroArchCore.BeetlePsx;
+
+    public string ReadyText => $"Everything is installed. Start Digimon World here, or in RetroArch with the core {RetroArchCommands.GetName(Config.Core)}. Load your save and the connection is made within a few seconds.\n\nNo connection? Check in RetroArch that Network Commands is still on: open Settings, then Network.";
+
+    /// <summary>Whether the chosen core cannot open the chosen ROM.</summary>
+    public bool NeedsOtherGame => UsesBeetlePsx && FindGamePath() is { } path && !IsCompressed(path);
 
     public ICommand ChooseGameCommand { get; }
 
@@ -118,6 +135,10 @@ public sealed class SetupViewModel : BaseViewModel
         private set => SetField(ref field, value);
     }
 
+    private static EmulatorLinkConfig Config => UserConfigurationManager.EmulatorLinkConfig;
+
+    private static bool HasCore => Config.Core == RetroArchCore.BeetlePsx ? Config.BeetlePsxIsSetUp : Config.RetroArchIsSetUp;
+
     public void Show()
     {
         ShowSteps();
@@ -163,7 +184,7 @@ public sealed class SetupViewModel : BaseViewModel
 
         if (state == RetroArchState.Missing)
         {
-            Remember(false, false);
+            Remember(false, []);
         }
 
         _install.IsDone = state == RetroArchState.Ready;
@@ -181,7 +202,7 @@ public sealed class SetupViewModel : BaseViewModel
         };
         _access.IsDone = _install.IsDone && _device.HasFileAccess;
         _network.IsDone = _install.IsDone && _isAnswering;
-        _core.IsDone = _install.IsDone && _hasCore;
+        _core.IsDone = _install.IsDone && HasCore;
 
         SetupStep? current = Steps.FirstOrDefault(step => !step.IsDone);
 
@@ -200,6 +221,21 @@ public sealed class SetupViewModel : BaseViewModel
         OnPropertyChanged(nameof(IsReady));
         OnPropertyChanged(nameof(HasGame));
         OnPropertyChanged(nameof(GameName));
+        OnPropertyChanged(nameof(NeedsOtherGame));
+    }
+
+    private void Use(RetroArchCore core)
+    {
+        Config.Core = core;
+        UserConfigurationManager.SaveConfiguration();
+        HasProblem = false;
+        Status = string.Empty;
+        ShowSteps();
+        Open(_core);
+        OnPropertyChanged(nameof(UsesPcsxRearmed));
+        OnPropertyChanged(nameof(UsesBeetlePsx));
+        OnPropertyChanged(nameof(ReadyText));
+        Refresh();
     }
 
     private void Open(SetupStep? open)
@@ -213,22 +249,22 @@ public sealed class SetupViewModel : BaseViewModel
     /// <summary>No answer says nothing: RetroArch can be closed.</summary>
     private async Task AskRetroArch()
     {
-        (bool isAnswering, bool hasCore) = await Task.Run(() => _commands.IsPlaying() == null ? (false, false) : (true, _commands.HasCore()));
+        IReadOnlyList<RetroArchCore>? cores = await Task.Run(() => _commands.IsPlaying() == null ? null : _commands.FindCores());
 
-        if (isAnswering)
+        if (cores != null)
         {
-            Remember(true, hasCore);
+            Remember(true, cores);
         }
     }
 
-    private void Remember(bool isAnswering, bool hasCore)
+    private void Remember(bool isAnswering, IReadOnlyList<RetroArchCore> cores)
     {
         _isAnswering = isAnswering;
-        _hasCore = hasCore;
+        (bool, bool) isSetUp = (cores.Contains(RetroArchCore.PcsxRearmed), cores.Contains(RetroArchCore.BeetlePsx));
 
-        if (UserConfigurationManager.EmulatorLinkConfig.RetroArchIsSetUp != hasCore)
+        if ((Config.RetroArchIsSetUp, Config.BeetlePsxIsSetUp) != isSetUp)
         {
-            UserConfigurationManager.EmulatorLinkConfig.RetroArchIsSetUp = hasCore;
+            (Config.RetroArchIsSetUp, Config.BeetlePsxIsSetUp) = isSetUp;
             UserConfigurationManager.SaveConfiguration();
         }
     }
@@ -265,12 +301,14 @@ public sealed class SetupViewModel : BaseViewModel
             return isPlaying == null ? NO_ANSWER : GAME_IS_OPEN;
         }
 
-        if (!await Task.Run(_commands.InstallCore))
+        RetroArchCore core = Config.Core;
+
+        if (!await Task.Run(() => _commands.InstallCore(core)))
         {
-            return NO_CORE;
+            return $"The PlayStation core could not be installed. Check your internet connection and try again.\n\nYou can also do it in RetroArch: open Load Core, then Download a Core, and choose Sony - PlayStation ({RetroArchCommands.GetName(core)}).";
         }
 
-        Remember(true, true);
+        Remember(true, await Task.Run(_commands.FindCores));
 
         return null;
     });
@@ -291,7 +329,7 @@ public sealed class SetupViewModel : BaseViewModel
                 return "RetroArch can't open a file from this place. Put your ROM in a folder on your device or SD card.";
             }
 
-            if (!Path.GetExtension(path).Equals(COMPRESSED_EXTENSION, StringComparison.OrdinalIgnoreCase) && await Task.Run(() => FindProblem(address)) is { } problem)
+            if (!IsCompressed(path) && await Task.Run(() => FindProblem(address)) is { } problem)
             {
                 return problem;
             }
@@ -302,6 +340,8 @@ public sealed class SetupViewModel : BaseViewModel
             return null;
         });
     }
+
+    private static bool IsCompressed(string path) => Path.GetExtension(path).Equals(COMPRESSED_EXTENSION, StringComparison.OrdinalIgnoreCase);
 
     private static string? FindProblem(string address)
     {
@@ -336,14 +376,19 @@ public sealed class SetupViewModel : BaseViewModel
                 _device.Open();
             } else
             {
-                _device.Start(gamePath);
+                _device.Start(gamePath, Config.Core);
 
                 if (await Task.Run(WaitForGame) is not true and var isPlaying)
                 {
+                    if (NeedsOtherGame)
+                    {
+                        return NO_GAME_IN_BEETLE_PSX;
+                    }
+
                     if (isPlaying == null)
                     {
                         // The user can have reset RetroArch since the setup, which turns Network Commands off.
-                        Remember(false, false);
+                        Remember(false, []);
 
                         return NO_CONNECTION;
                     }

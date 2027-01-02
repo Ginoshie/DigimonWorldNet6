@@ -15,7 +15,7 @@
     </UserControl.Resources>
 
     <Grid Background="Transparent">
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <UniformGrid Columns="2" VerticalAlignment="Center" HorizontalAlignment="Center">
             <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.EvolutionCalculatorIsSelected}">
                 <userControls:EvolutionCalculatorNavigationButton Margin="-5,-3" />
             </ContentControl>
@@ -34,6 +34,9 @@
             <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.CheatSheetIsSelected}">
                 <userControls:CheatSheetNavigationButton Margin="-5,-3" />
             </ContentControl>
-        </StackPanel>
+            <ContentControl Style="{StaticResource NavigationButtonFrameStyle}" Tag="{Binding LeftPaneViewModelComponent.TrainingIsSelected}">
+                <userControls:TrainingNavigationButton Margin="-5,-3" />
+            </ContentControl>
+        </UniformGrid>
     </Grid>
 </UserControl>

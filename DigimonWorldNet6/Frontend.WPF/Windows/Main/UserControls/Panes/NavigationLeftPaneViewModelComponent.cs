@@ -12,6 +12,7 @@ using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvolutionCalculator;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.TamerVision;
+using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Training;
 using ReactiveUI;
 using Shared.Enums;
 using Shared.Services;
@@ -21,15 +22,16 @@ namespace DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Panes;
 public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposable
 {
     private const double PANEL_OPENED_X_OFFSET = 12;
-    private const double PANEL_CLOSED_X_OFFSET = 120;
+    private const double PANEL_CLOSED_X_OFFSET = 216;
 
-    // From top to bottom in the menu.
+    // From left to right and then from top to bottom in the menu.
     private const int EVOLUTION_CALCULATOR_POSITION = 0;
     private const int DIGI_WIKI_POSITION = 1;
     private const int TAMER_VISION_POSITION = 2;
     private const int EVO_TREE_HELPER_POSITION = 3;
     private const int DIGI_RADAR_POSITION = 4;
     private const int CHEAT_SHEET_POSITION = 5;
+    private const int TRAINING_POSITION = 6;
 
     private readonly Action<UserControl> _setCurrentSelectedMainWindowContent;
     private readonly CompositeDisposable _disposable;
@@ -40,6 +42,7 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
     private readonly Lazy<EvoTreeHelperUserControl> _evoTreeHelperUserControl = new();
     private readonly Lazy<DigiRadarUserControl> _digiRadarUserControl = new();
     private readonly Lazy<CheatSheetUserControl> _cheatSheetUserControl = new();
+    private readonly Lazy<TrainingUserControl> _trainingUserControl = new();
 
     public NavigationLeftPaneViewModelComponent(Action<UserControl> setCurrentSelectedMainWindowContent)
     {
@@ -59,6 +62,8 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
         ShowCheatSheetCommand = new CommandHandler(ShowCheatSheet);
 
+        ShowTrainingCommand = new CommandHandler(ShowTraining);
+
         (SelectedPosition, InitialContent) = UserConfigurationManager.GeneralConfig.StartPage switch
         {
             StartPage.DigiWiki => (DIGI_WIKI_POSITION, (UserControl)_digiWikiUserControl.Value),
@@ -66,6 +71,7 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
             StartPage.EvoTree => (EVO_TREE_HELPER_POSITION, _evoTreeHelperUserControl.Value),
             StartPage.DigiRadar => (DIGI_RADAR_POSITION, _digiRadarUserControl.Value),
             StartPage.CheatSheet => (CHEAT_SHEET_POSITION, _cheatSheetUserControl.Value),
+            StartPage.Training => (TRAINING_POSITION, _trainingUserControl.Value),
             _ => (EVOLUTION_CALCULATOR_POSITION, _evolutionCalculatorUserControl.Value)
         };
 
@@ -94,6 +100,8 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
 
     public ICommand ShowCheatSheetCommand { get; }
 
+    public ICommand ShowTrainingCommand { get; }
+
     /// <summary>The start page that the user chose in the settings.</summary>
     public UserControl InitialContent { get; }
 
@@ -111,6 +119,7 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
             OnPropertyChanged(nameof(EvoTreeHelperIsSelected));
             OnPropertyChanged(nameof(DigiRadarIsSelected));
             OnPropertyChanged(nameof(CheatSheetIsSelected));
+            OnPropertyChanged(nameof(TrainingIsSelected));
         }
     }
 
@@ -120,6 +129,7 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
     public bool EvoTreeHelperIsSelected => SelectedPosition == EVO_TREE_HELPER_POSITION;
     public bool DigiRadarIsSelected => SelectedPosition == DIGI_RADAR_POSITION;
     public bool CheatSheetIsSelected => SelectedPosition == CHEAT_SHEET_POSITION;
+    public bool TrainingIsSelected => SelectedPosition == TRAINING_POSITION;
 
     /// <summary>These pages show which evolution the Digimon gets, and that depends on the ones the player had before.</summary>
     public bool UsesHistoricEvolutions => EvolutionCalculatorIsSelected || TamerVisionIsSelected || EvoTreeHelperIsSelected;
@@ -145,6 +155,8 @@ public class NavigationLeftPaneViewModelComponent : PaneBaseViewModel, IDisposab
     private void ShowDigiRadar() => Show(DIGI_RADAR_POSITION, _digiRadarUserControl.Value);
 
     private void ShowCheatSheet() => Show(CHEAT_SHEET_POSITION, _cheatSheetUserControl.Value);
+
+    private void ShowTraining() => Show(TRAINING_POSITION, _trainingUserControl.Value);
 
     private void Show(int position, UserControl page)
     {

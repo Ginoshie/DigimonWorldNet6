@@ -3,6 +3,7 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using DigimonWorld.Frontend.Common.Services;
 
@@ -18,6 +19,9 @@ public sealed partial class Narrator : UserControl
     public static readonly StyledProperty<string> TextProperty = AvaloniaProperty.Register<Narrator, string>(nameof(Text), string.Empty);
     public static readonly StyledProperty<string?> SpeechProperty = AvaloniaProperty.Register<Narrator, string?>(nameof(Speech));
     public static readonly StyledProperty<ICommand?> TapCommandProperty = AvaloniaProperty.Register<Narrator, ICommand?>(nameof(TapCommand));
+
+    public static readonly StyledProperty<bool> CanRepeatProperty = AvaloniaProperty.Register<Narrator, bool>(nameof(CanRepeat));
+    public static readonly StyledProperty<ICommand?> RepeatCommandProperty = AvaloniaProperty.Register<Narrator, ICommand?>(nameof(RepeatCommand));
 
     private SpeakingSimulator? _speakingSimulator;
 
@@ -69,6 +73,20 @@ public sealed partial class Narrator : UserControl
         set => SetValue(TapCommandProperty, value);
     }
 
+    /// <summary>Shows the button that says the first text again.</summary>
+    public bool CanRepeat
+    {
+        get => GetValue(CanRepeatProperty);
+        set => SetValue(CanRepeatProperty, value);
+    }
+
+    /// <summary>Goes back to the first text, for a text that changes.</summary>
+    public ICommand? RepeatCommand
+    {
+        get => GetValue(RepeatCommandProperty);
+        set => SetValue(RepeatCommandProperty, value);
+    }
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -90,7 +108,7 @@ public sealed partial class Narrator : UserControl
         if (change.Property == SpeechProperty)
         {
             Speak();
-        } else if (change.Property == TextProperty)
+        } else if (change.Property == TextProperty || change.Property == CanRepeatProperty)
         {
             ShowParagraphs();
         } else if (change.Property == IsFlippedProperty)
@@ -104,6 +122,12 @@ public sealed partial class Narrator : UserControl
         base.OnPointerPressed(e);
         _speakingSimulator?.RequestInstantDisplay();
         TapCommand?.Execute(null);
+    }
+
+    private void OnRepeatClick(object? sender, RoutedEventArgs e)
+    {
+        RepeatCommand?.Execute(null);
+        Speak();
     }
 
     /// <summary>The space between two paragraphs is lower than an empty line, so more text fits.</summary>
@@ -122,7 +146,8 @@ public sealed partial class Narrator : UserControl
                 paragraph.Text += '\n' + line;
             } else
             {
-                paragraph = new TextBlock { Classes = { "wrap" }, Text = line };
+                // The first one is next to the button.
+                paragraph = new TextBlock { Classes = { "wrap" }, Text = line, Margin = new Thickness(0, 0, CanRepeat && Paragraphs.Children.Count == 0 ? 30 : 0, 0) };
                 Paragraphs.Children.Add(paragraph);
             }
         }

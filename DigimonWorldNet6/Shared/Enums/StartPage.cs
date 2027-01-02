@@ -8,5 +8,6 @@ public enum StartPage
     TamerVision,
     EvoTree,
     DigiRadar,
-    CheatSheet
+    CheatSheet,
+    Training
 }

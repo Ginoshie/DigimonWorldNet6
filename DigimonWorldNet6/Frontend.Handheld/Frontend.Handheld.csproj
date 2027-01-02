@@ -28,6 +28,7 @@
         <AvaloniaResource Include="..\Frontend.Common\Images\Icons\Digimon\**" Link="Images\Icons\Digimon\%(RecursiveDir)%(Filename)%(Extension)" />
         <AvaloniaResource Include="..\Frontend.Common\Images\Icons\Items\ById\*" Link="Images\Icons\Items\ById\%(Filename)%(Extension)" />
         <AvaloniaResource Include="..\Frontend.Common\Images\Icons\Map\*" Link="Images\Icons\Map\%(Filename)%(Extension)" />
+        <AvaloniaResource Include="..\Frontend.Common\Images\Icons\Items\Training\Tr.manual1.png" Link="Images\Icons\Items\Training\Tr.manual1.png" />
     </ItemGroup>
 
 </Project>

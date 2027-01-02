@@ -29,6 +29,7 @@ Choose your version to read more and to get it:
 | Tamer Vision | ✅ | ✅ | ❌ |
 | Digi-Radar | ✅ | ✅ | ❌ |
 | Cheat Sheet | ✅ | ✅ | ❌ |
+| Training | ✅ | ✅ | ✅ |
 | Digi-Wiki | ✅ | ❌ | ✅ |
 | Giromon's Jukebox | ✅ | ❌ | ❌ |
 

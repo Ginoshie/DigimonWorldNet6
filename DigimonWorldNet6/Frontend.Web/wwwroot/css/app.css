@@ -275,7 +275,7 @@ main:has(> .pane) {
 /* All as wide as the widest, and as high as the highest */
 .site-header nav {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 7px;
     margin-right: auto;
 }
@@ -310,6 +310,10 @@ main:has(> .pane) {
 
 .digi-wiki-icon {
     background-image: url("../Images/Web/Menu/digi-wiki.png");
+}
+
+.training-icon {
+    background-image: url("../Images/Web/Menu/training.png");
 }
 
 .tamer-icon {
@@ -459,7 +463,32 @@ optgroup {
     background: var(--input);
 }
 
-.bevel {
+/* A tick box like the one of the desktop app. The label around it can be clicked too. */
+.check {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    cursor: pointer;
+}
+
+input[type="checkbox"] {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border: 2px solid var(--light-blue);
+    border-radius: 3px;
+    background: var(--pane);
+    appearance: none;
+    cursor: pointer;
+}
+
+input[type="checkbox"]:checked {
+    background: linear-gradient(#fff 0 0) center / 57% 57% no-repeat var(--pane);
+}
+
+.bevel,
+.upgrades .check {
     border: 3px solid;
     border-color: var(--bevel-dark) var(--bevel-blue) var(--bevel-blue) var(--bevel-dark);
     background: var(--input);
@@ -843,6 +872,242 @@ optgroup {
     background: #af642d;
 }
 
+/* Training: your Digimon with its upgrades, next to them Kabuterimon, and below them the table and the total */
+.training {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 22px;
+}
+
+/* Kabuterimon is as high as his text box. CSS cannot take a width from that height, so every width has a height in which the text fits. */
+.training .narrator {
+    --height: 276px;
+    --image: calc(var(--height) * 0.86);
+    gap: 5px;
+    grid-area: 1 / 2 / span 2;
+    width: 100%;
+}
+
+.training .narrator > img {
+    /* Without the empty sides of the picture. */
+    object-fit: cover;
+    object-position: 87%;
+}
+
+.training .speech {
+    min-height: calc(var(--height) - 12px);
+}
+
+.trainee,
+.upgrades {
+    display: grid;
+    gap: 7px 11px;
+    align-content: start;
+}
+
+.trainee .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 11px;
+}
+
+.gym,
+.totals,
+.moves {
+    grid-column: 1 / -1;
+}
+
+.trainee .fields > .field {
+    grid-column: auto;
+}
+
+/* Its tiles end where the text box ends. */
+.upgrades {
+    --picture: 44px;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: stretch;
+    padding-bottom: 6px;
+}
+
+.upgrades .title {
+    grid-column: 1 / -1;
+}
+
+/* The tiles of the desktop app */
+.upgrades .check {
+    display: grid;
+    grid-template-columns: var(--picture) auto auto;
+    gap: 5px 7px;
+    place-content: center;
+    place-items: center;
+    padding: 9px 3px;
+}
+
+.upgrades .check > :nth-child(3) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+}
+
+.upgrades .check > .bonus {
+    grid-area: 1 / 3;
+}
+
+.upgrades .check > img {
+    grid-area: 1 / 1;
+    width: var(--picture);
+    height: var(--picture);
+    object-fit: contain;
+}
+
+.upgrades input {
+    grid-area: 1 / 2;
+    width: 28px;
+    height: 28px;
+}
+
+.stats {
+    display: flex;
+    grid-row: 3;
+    grid-column: 1 / -1;
+    gap: 4px;
+}
+
+.stats img {
+    width: 18px;
+    height: 18px;
+}
+
+/* The bands run on to the black edge, like those of the evolution tree. */
+.trainings {
+    width: calc(100% + 2 * var(--space));
+    margin: 7px calc(-1 * var(--space)) 0;
+    border-spacing: 0;
+    table-layout: fixed;
+    text-align: center;
+}
+
+.trainings th {
+    padding: 0;
+    font-weight: inherit;
+}
+
+.trainings thead th {
+    padding-bottom: 5px;
+}
+
+.trainings td {
+    height: 35px;
+    padding: 0 7px;
+}
+
+.trainings tr > :first-child {
+    width: calc(130px + var(--space));
+    padding-left: var(--space);
+    text-align: left;
+}
+
+.trainings tr > :last-child {
+    padding-right: var(--space);
+}
+
+.trainings [data-tip] {
+    display: inline-block;
+}
+
+.trainings .check {
+    display: flex;
+    justify-content: center;
+}
+
+.trainings tbody th [data-tip] {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+}
+
+.trainings tbody th img {
+    width: 22px;
+    height: 22px;
+}
+
+.trainings tbody tr:nth-child(odd) {
+    background: rgb(0 0 0 / 20%);
+}
+
+.trainings input[type="number"] {
+    text-align: center;
+}
+
+.trainings input[type="checkbox"] {
+    display: block;
+}
+
+.good :is(th, .gain) {
+    color: #7cfc00;
+}
+
+.bad :is(th, .gain) {
+    color: #ff7a6b;
+}
+
+.totals {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.6fr) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.4fr) 80px;
+    gap: 7px;
+    align-items: center;
+}
+
+.totals h2 {
+    margin-right: 15px;
+}
+
+.totals .bevel {
+    display: grid;
+    place-content: center;
+    height: 29px;
+}
+
+/* The next move and its Brains, and below them the moves that the Digimon knows.
+   Room for 15 moves, the most a Digimon has, so the page keeps its height. */
+.moves {
+    display: grid;
+    grid-template-columns: auto repeat(2, minmax(0, 1fr));
+    gap: 7px 15px;
+    align-items: center;
+    align-content: start;
+    min-height: 120px;
+}
+
+.move {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 7px;
+    align-items: center;
+}
+
+.move .bevel {
+    display: grid;
+    place-content: center;
+    height: 29px;
+}
+
+/* From top to bottom, in the order in which they are learned */
+.known-moves {
+    grid-column: 2 / -1;
+    columns: 190px;
+    column-gap: 7px;
+}
+
+.known-moves .check {
+    min-height: 28px;
+    break-inside: avoid;
+}
+
+.known-moves .check img {
+    width: 20px;
+    height: 20px;
+}
+
 /* Evolution tree */
 
 .none {
@@ -1001,6 +1266,21 @@ optgroup {
     border: 1px solid var(--pane);
     background: #2f5c2f;
     color: #fff;
+}
+
+/* The last one runs on to the black edge too, like the bands */
+.criteria .met:last-child {
+    position: relative;
+}
+
+.criteria .met:last-child::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: calc(var(--space) + 2px);
+    background: inherit;
+    content: "";
 }
 
 /* The special evolutions are at the bottom of the page: the table above them takes the space that is left. */
@@ -1640,10 +1920,55 @@ main:has(> .topics) {
     }
 }
 
-/* The names of the buttons on two lines */
-@media (min-width: 991px) and (max-width: 1250px) {
+/* The long names of the buttons on two lines */
+@media (min-width: 991px) {
     .site-header nav {
-        grid-template-columns: repeat(4, 120px);
+        grid-template-columns: repeat(5, 152px);
+    }
+}
+
+@media (min-width: 991px) and (max-width: 1240px) {
+    .site-header nav {
+        grid-template-columns: repeat(5, 103px);
+        gap: 5px;
+    }
+
+    .site-header nav a {
+        gap: 4px;
+        padding: 4px 1px;
+        font-size: 12px;
+    }
+
+    .menu-icon {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+/* The page is filled: what is left goes to the rows of the table. */
+@media (min-width: 991px) {
+    main:has(> .training) {
+        align-content: stretch;
+    }
+
+    .training {
+        grid-template-rows: auto auto 1fr auto;
+        align-self: center;
+        height: 100%;
+        max-height: 900px;
+    }
+
+    .gym {
+        display: grid;
+        grid-template-rows: auto 1fr;
+    }
+
+    .trainings {
+        height: calc(100% - 7px);
+    }
+
+    .trainings thead tr {
+        height: 1px;
     }
 }
 
@@ -1658,8 +1983,79 @@ main:has(> .topics) {
     }
 }
 
+/* Next to the upgrades there is no room for Kabuterimon and his text. */
+@media (max-width: 1270px) {
+    .training .narrator {
+        --height: 190px;
+        grid-area: auto;
+        grid-column: 1 / -1;
+    }
+}
+
 /* Tablet and phone */
 @media (max-width: 990px) {
+    .training .narrator {
+        --height: 230px;
+    }
+
+    .trainee,
+    .upgrades {
+        grid-column: 1 / -1;
+    }
+
+    .trainings td {
+        height: 50px;
+        padding: 0 4px;
+    }
+
+    .trainings tr > :first-child {
+        width: calc(105px + var(--space));
+    }
+
+    /* The box stays as large, but a finger has room around it. */
+    .trainings .check {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .totals {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr) minmax(0, 1fr) minmax(0, 1.4fr);
+    }
+
+    .totals h2,
+    .moves h2 {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+
+    .moves {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        min-height: 0;
+    }
+
+    .moves > [data-tip]:not(.move) {
+        grid-column: 1 / -1;
+        justify-self: center;
+    }
+
+    .known-moves {
+        grid-column: 1 / -1;
+        columns: 165px;
+    }
+
+    .known-moves .check {
+        min-height: 44px;
+    }
+
+    .totals label {
+        grid-column: span 3;
+    }
+
+    .totals .bevel,
+    .move .bevel {
+        height: 44px;
+    }
+
     /* Large enough for a finger. With smaller text in an input, an iPhone zooms in on it. */
     .button,
     .topics a {
@@ -1879,7 +2275,165 @@ main:has(> .topics) {
     }
 }
 
+@media (min-width: 641px) and (max-width: 990px) {
+    /* The last names are the longest. */
+    .trainings tr > :nth-child(n + 6) {
+        width: 86px;
+    }
+
+    .trainings tr > :last-child {
+        width: calc(82px + var(--space));
+    }
+}
+
+/* The names above the trainings just fit next to each other. */
+@media (min-width: 641px) and (max-width: 760px) {
+    .training .narrator {
+        --height: 268px;
+    }
+
+    .trainings thead th {
+        padding-inline: 0;
+        font-size: 11px;
+    }
+
+    .trainings tr > :first-child {
+        width: calc(92px + var(--space));
+    }
+
+    .trainings tr > :nth-child(n + 6) {
+        width: 69px;
+    }
+
+    .trainings tr > :last-child {
+        width: calc(69px + var(--space));
+        padding-right: var(--space);
+    }
+
+    .trainings input[type="number"] {
+        padding-inline: 0;
+    }
+}
+
 @media (max-width: 640px) {
+    .training {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .trainee .fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Below each other: the box, the picture, the name with its stats, and the bonus at the end */
+    .upgrades {
+        --picture: 54px;
+        grid-template-rows: none;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0;
+    }
+
+    .upgrades .check {
+        grid-template-columns: auto var(--picture) 1fr auto;
+        gap: 3px 7px;
+        place-content: center stretch;
+        place-items: center start;
+        padding: 5px 7px;
+        font-size: 16px;
+    }
+
+    .upgrades .check > :nth-child(3) {
+        grid-area: 1 / 3;
+    }
+
+    .upgrades .check > .bonus {
+        grid-area: 1 / 4 / span 2;
+    }
+
+    .upgrades .check > img {
+        grid-area: 1 / 2 / span 2;
+    }
+
+    .upgrades input {
+        grid-area: 1 / 1 / span 2;
+    }
+
+    .stats {
+        grid-area: 2 / 3;
+    }
+
+    /* A table with eight columns does not fit: every training is a block, with the names of the columns in it. */
+    .trainings,
+    .trainings tbody {
+        display: block;
+    }
+
+    .trainings thead {
+        display: none;
+    }
+
+    .trainings tbody tr {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px 7px;
+        padding: 9px calc(var(--space) + 4px);
+    }
+
+    .trainings tbody tr > * {
+        width: auto;
+        height: auto;
+        padding: 0;
+    }
+
+    .trainings tbody th {
+        display: flex;
+        align-items: center;
+        font-size: 16px;
+    }
+
+    .trainings td::before {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--text);
+        font-size: 12px;
+        content: attr(data-label);
+    }
+
+    /* The tiredness: next to what the training gives, so the stat, its goal and the trainings are together. */
+    .trainings td:nth-child(7) {
+        grid-area: 2 / 3;
+    }
+
+    /* Next to the name of the training */
+    .trainings td:last-child {
+        display: flex;
+        grid-area: 1 / 2 / auto / span 2;
+        gap: 4px;
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    .trainings td:last-child::before {
+        margin: 0;
+    }
+
+    .totals {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .totals label {
+        grid-column: auto;
+    }
+
+    /* The values below each other, with their names in front */
+    .moves {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .move {
+        grid-template-columns: 90px minmax(0, 1fr);
+    }
+
     :root {
         --space: 5px;
     }
@@ -2055,11 +2609,48 @@ main:has(> .topics) {
         width: 100%;
     }
 
+    /* Three buttons, and the other two in the middle below them */
+    .site-header nav {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
     .site-header nav a {
-        flex-direction: column;
+        grid-column-end: span 2;
         gap: 4px;
-        padding: 4px 2px;
-        font-size: 13px;
+        min-height: 44px;
+        padding: 2px 1px;
+        font-size: 12px;
+    }
+
+    .site-header nav a:nth-child(4) {
+        grid-column-start: 2;
+    }
+
+    .menu-icon {
+        width: 24px;
+        height: 24px;
+    }
+}
+
+/* Kabuterimon above his text box, and as high. */
+@media (max-width: 720px) {
+    .training .narrator {
+        grid-template-columns: minmax(0, 1fr);
+        grid-auto-rows: 1fr;
+        gap: 9px;
+    }
+
+    .training .narrator > img {
+        width: 100%;
+        height: 0;
+        min-height: 100%;
+        object-fit: contain;
+        /* In the center: the picture has more empty space on its left. */
+        object-position: calc(50% - 12px);
+    }
+
+    .training .speech {
+        min-height: 0;
     }
 }
 
@@ -2074,6 +2665,12 @@ main:has(> .topics) {
 /* The names of the buttons still on two lines on the smallest phones */
 @media (max-width: 370px) {
     .site-header nav a {
-        font-size: 11.7px;
+        gap: 2px;
+        font-size: 11px;
+    }
+
+    .menu-icon {
+        width: 20px;
+        height: 20px;
     }
 }

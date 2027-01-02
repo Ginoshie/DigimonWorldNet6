@@ -56,6 +56,12 @@ Fill in the stats of your Digimon, and Jijimon tells you what it will become.
 
 Choose a Digimon to see all its evolutions and what each of them needs.
 
+<br /><a name="training"></a>
+
+<h4 align="center"><a name="image-theme-title-training"><img src="../../docs/readme/theme-title-training.png" alt="Training" /></a></h4>
+
+Fill in the stats of your Digimon and your goals, and Kabuterimon counts how many trainings in the Green Gym you need. You also see the next move your Digimon can learn from training Brains, and the chance to learn it.
+
 <br /><a name="digi-wiki"></a>
 
 <h4 align="center"><a name="image-theme-title-digi-wiki"><img src="../../docs/readme/theme-title-digi-wiki.png" alt="Digi-Wiki" /></a></h4>

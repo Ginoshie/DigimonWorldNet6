@@ -11,7 +11,7 @@
     <ContentControl Classes="box" Margin="1" Padding="6,4,6,1">
         <Grid ColumnDefinitions="Auto,*">
             <TextBlock Text="{Binding #Row.Label}" />
-            <TextBlock Grid.Column="1" Text="{Binding #Row.Value}" Foreground="White" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="1" Classes="stat" Classes.problem="{Binding #Row.IsProblem}" Text="{Binding #Row.Value}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
         </Grid>
     </ContentControl>
 

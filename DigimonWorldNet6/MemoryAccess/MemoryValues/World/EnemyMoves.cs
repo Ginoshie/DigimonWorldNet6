@@ -38,13 +38,22 @@ public static class EnemyMoves
 
     public static Partner ReadPartner(ProcessMemory mem, PsxRam ram) => new(mem.ReadByte(ram.A(PARTNER_OFFSET)), mem.ReadBytes(ram.A(LEARNED_OFFSET), LEARNED_SIZE));
 
+    /// <returns>The moves that a Digimon can have, with its finisher.</returns>
+    internal static byte[] ReadMoves(ProcessMemory mem, PsxRam ram, int digimon) => mem.ReadBytes(ram.A(DIGIMON_OFFSET + digimon * DIGIMON_ENTRY_SIZE + DIGIMON_MOVES_INDEX), DIGIMON_MOVE_COUNT);
+
+    /// <returns>Always three. 255 is none.</returns>
+    internal static byte[] ReadSpecialties(ProcessMemory mem, PsxRam ram, int digimon) => mem.ReadBytes(ram.A(DIGIMON_OFFSET + digimon * DIGIMON_ENTRY_SIZE + DIGIMON_SPECIALTIES_INDEX), SPECIALTY_COUNT);
+
+    internal static string ReadMoveName(ProcessMemory mem, PsxRam ram, byte move) =>
+        Encoding.ASCII.GetString(mem.ReadBytes(ram.A(mem.ReadInt32(ram.A(MOVE_NAME_POINTERS_OFFSET + move * 4)) & POINTER_MASK), MOVE_NAME_LENGTH)).Split('\0')[0];
+
     /// <param name="mem">Where the tables of the game are.</param>
     /// <param name="digimonOnScreen">The IDs with the animations of the moves they use.</param>
     /// <param name="partner">Null when it is not known.</param>
     public static List<EnemyMove> Read(ProcessMemory mem, PsxRam ram, IEnumerable<(int Digimon, IReadOnlyList<byte> Animations)> digimonOnScreen, Partner? partner)
     {
-        byte[] partnerMoves = partner == null ? [] : ReadMoves(partner.Digimon);
-        byte[] partnerSpecialties = partner == null ? [] : mem.ReadBytes(ram.A(DIGIMON_OFFSET + partner.Digimon * DIGIMON_ENTRY_SIZE + DIGIMON_SPECIALTIES_INDEX), SPECIALTY_COUNT);
+        byte[] partnerMoves = partner == null ? [] : ReadMoves(mem, ram, partner.Digimon);
+        byte[] partnerSpecialties = partner == null ? [] : ReadSpecialties(mem, ram, partner.Digimon);
         List<EnemyMove> moves = [];
 
         foreach ((int digimon, IReadOnlyList<byte> animations) in digimonOnScreen)
@@ -55,7 +64,7 @@ public static class EnemyMoves
             }
 
             string name = DigimonNames.Read(mem, ram, digimon);
-            byte[] ownMoves = ReadMoves(digimon);
+            byte[] ownMoves = ReadMoves(mem, ram, digimon);
 
             moves.AddRange(animations
                 .Select(animation => animation - FIRST_MOVE_ANIMATION)
@@ -67,18 +76,16 @@ public static class EnemyMoves
 
         return moves.Distinct().OrderBy(move => move.Status).ToList();
 
-        byte[] ReadMoves(int digimon) => mem.ReadBytes(ram.A(DIGIMON_OFFSET + digimon * DIGIMON_ENTRY_SIZE + DIGIMON_MOVES_INDEX), DIGIMON_MOVE_COUNT);
-
         EnemyMove CreateMove(string digimon, byte move)
         {
-            string name = Encoding.ASCII.GetString(mem.ReadBytes(ram.A(mem.ReadInt32(ram.A(MOVE_NAME_POINTERS_OFFSET + move * 4)) & POINTER_MASK), MOVE_NAME_LENGTH)).Split('\0')[0];
+            string name = ReadMoveName(mem, ram, move);
 
             if (partner == null)
             {
                 return new EnemyMove(digimon, name, MoveStatus.Unknown, 0);
             }
 
-            if ((partner.LearnedMoves[move / 8] & 1 << move % 8) != 0)
+            if (partner.Knows(move))
             {
                 return new EnemyMove(digimon, name, MoveStatus.Learned, 0);
             }

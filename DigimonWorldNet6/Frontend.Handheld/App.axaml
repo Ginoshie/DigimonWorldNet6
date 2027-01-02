@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
              xmlns:tamerVision="using:DigimonWorld.Frontend.Common.TamerVision"
+             xmlns:training="using:DigimonWorld.Frontend.Common.Training"
              RequestedThemeVariant="Dark">
 
     <Application.Resources>
@@ -43,6 +44,9 @@
         </DataTemplate>
         <DataTemplate DataType="pages:CheatSheetPageViewModel">
             <pages:CheatSheetView />
+        </DataTemplate>
+        <DataTemplate DataType="training:TrainingViewModel">
+            <pages:TrainingView />
         </DataTemplate>
         <DataTemplate DataType="pages:SettingsViewModel">
             <pages:SettingsView />

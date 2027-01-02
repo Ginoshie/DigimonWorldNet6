@@ -56,6 +56,24 @@ public sealed class CalculatorTests : WebTestBase
     }
 
     [Test]
+    public void RepeatButton_ShouldShowTheIntroductionAndKeepTheResult_WhenClicked()
+    {
+        // Arrange
+        Data.Digimon = DigimonName.Botamon;
+        IRenderedComponent<Calculator> sut = Context.Render<Calculator>();
+        sut.FindAll(".repeat").ShouldBeEmpty();
+        sut.Find(".calculate").Click();
+
+        // Act
+        sut.Find(".repeat").Click();
+
+        // Assert
+        sut.Find(".speech").TextContent.ShouldContain("Well hello there!");
+        sut.FindAll(".result img").Count.ShouldBe(2);
+        sut.FindAll(".repeat").ShouldBeEmpty();
+    }
+
+    [Test]
     public void Result_ShouldDisappear_WhenTheDataChanges()
     {
         // Arrange

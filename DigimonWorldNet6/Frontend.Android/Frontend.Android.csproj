@@ -9,7 +9,7 @@
         <LangVersion>default</LangVersion>
         <RootNamespace>DigimonWorld.Frontend.Android</RootNamespace>
         <ApplicationId>com.ginoshie.dw1tool</ApplicationId>
-        <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+        <ApplicationDisplayVersion>1.1.0</ApplicationDisplayVersion>
         <!-- Android only installs an update with a higher number: 1.2.3 is 10203. -->
         <ApplicationVersion>$([System.Version]::Parse($(ApplicationDisplayVersion)).Major)$([System.Version]::Parse($(ApplicationDisplayVersion)).Minor.ToString('00'))$([System.Version]::Parse($(ApplicationDisplayVersion)).Build.ToString('00'))</ApplicationVersion>
         <AndroidPackageFormat>apk</AndroidPackageFormat>

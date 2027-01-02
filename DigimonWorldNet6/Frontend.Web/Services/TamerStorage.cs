@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DigimonWorld.Evolution.Calculator.Core.Training;
 using Domain;
 using Microsoft.JSInterop;
 using Shared.Constants;
@@ -77,12 +78,14 @@ public static class TamerStorage
             data.GameVariant = GameVariant.Original;
         }
 
-        foreach (StatField field in StatField.All)
+        foreach (StatField field in StatField.All.Concat(StatField.Training))
         {
             field.Set(data, Math.Clamp(field.Get(data), field.Minimum, field.Maximum));
         }
 
         data.HistoricEvolutions = (data.HistoricEvolutions ?? []).Where(Enum.IsDefined).Distinct().ToList();
+        data.UpgradedStations = (data.UpgradedStations ?? []).Where(Enum.IsDefined).Distinct().ToList();
+        data.KnownMoves = (data.KnownMoves ?? []).Intersect(TrainingMoves.All).ToList();
 
         return data;
     }

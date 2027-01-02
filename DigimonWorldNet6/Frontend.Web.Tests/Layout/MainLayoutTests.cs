@@ -15,6 +15,7 @@ public sealed class MainLayoutTests : WebTestBase
 {
     [TestCase("", "Evolution Calculator")]
     [TestCase("evolutions", "Evolution Tree")]
+    [TestCase("training", "Training")]
     [TestCase("wiki", "Digi-Wiki")]
     [TestCase("wiki/weight", "Weight")]
     [TestCase("wiki/nothing", "Digi-Wiki")]
@@ -49,8 +50,8 @@ public sealed class MainLayoutTests : WebTestBase
         IRenderedComponent<MainLayout> sut = Context.Render<MainLayout>();
 
         // Assert
-        sut.FindAll("nav a").Select(link => link.TextContent).ShouldBe(["Evolution Calculator", "Evolution Tree", "Digi-Wiki", "About & Credits"]);
-        sut.FindAll("nav a .menu-icon").Count.ShouldBe(4);
+        sut.FindAll("nav a").Select(link => link.TextContent).ShouldBe(["Evolution Calculator", "Evolution Tree", "Training", "Digi-Wiki", "About & Credits"]);
+        sut.FindAll("nav a .menu-icon").Count.ShouldBe(5);
     }
 
     [TestCase("Original", GameVariant.Original)]

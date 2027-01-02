@@ -11,7 +11,7 @@
         <div>
             @if (OnRepeat.HasDelegate)
             {
-                <button type="button" class="icon-button repeat" data-tip="Tell about the topic again" @onclick="OnRepeat"><img src="Images/Icons/Items/Training/Tr.manual1.png" alt="Tell about the topic again" /></button>
+                <RepeatButton OnClick="OnRepeat" Hint="@RepeatHint" />
             }
             <strong>@Name</strong>
             <p>@Text</p>
@@ -43,6 +43,8 @@
 
     /// <summary>Goes back to the first text. Without it there is no button for it.</summary>
     [Parameter] public EventCallback OnRepeat { get; set; }
+
+    [Parameter] public string RepeatHint { get; set; } = UiText.REPEAT_INTRODUCTION;
 
     /// <summary>The text box is always as high as the longest of these needs, at any width. They are there, but invisible.</summary>
     [Parameter] public IReadOnlyList<string> ReservedTexts { get; set; } = [];

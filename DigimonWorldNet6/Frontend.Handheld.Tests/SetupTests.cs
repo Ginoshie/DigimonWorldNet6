@@ -9,6 +9,7 @@ using Frontend.WPF.Tests.DigiRadar;
 using Frontend.WPF.Tests.RetroArch;
 using MemoryAccess.Core;
 using NUnit.Framework;
+using Shared.Enums;
 using Shared.Services;
 using Shouldly;
 
@@ -26,6 +27,8 @@ public sealed class SetupTests
         _device = new FakeDevice();
         _retroArch = new FakeRetroArch { Game = null };
         UserConfigurationManager.EmulatorLinkConfig.RetroArchIsSetUp = false;
+        UserConfigurationManager.EmulatorLinkConfig.BeetlePsxIsSetUp = false;
+        UserConfigurationManager.EmulatorLinkConfig.Core = RetroArchCore.PcsxRearmed;
         UserConfigurationManager.EmulatorLinkConfig.GamePath = null;
     }
 
@@ -35,6 +38,8 @@ public sealed class SetupTests
         _retroArch.Dispose();
         RetroArchDevice.Current = null;
         UserConfigurationManager.EmulatorLinkConfig.RetroArchIsSetUp = false;
+        UserConfigurationManager.EmulatorLinkConfig.BeetlePsxIsSetUp = false;
+        UserConfigurationManager.EmulatorLinkConfig.Core = RetroArchCore.PcsxRearmed;
         UserConfigurationManager.EmulatorLinkConfig.GamePath = null;
     }
 
@@ -271,11 +276,14 @@ public sealed class SetupTests
     }
 
     [AvaloniaTest]
-    public void EveryText_ShouldFit([Values] RetroArchState state, [Values] bool isReady)
+    public void EveryText_ShouldFit([Values] RetroArchState state, [Values] bool isReady, [Values] RetroArchCore core)
     {
         // Arrange
+        UserConfigurationManager.EmulatorLinkConfig.Core = core;
+        UserConfigurationManager.EmulatorLinkConfig.BeetlePsxIsSetUp = isReady;
         SetupViewModel sut = isReady ? CreateReady() : Create();
         _device.CurrentState = state;
+        UserConfigurationManager.EmulatorLinkConfig.GamePath = isReady ? "/sdcard/dw1.bin" : null;
         sut.Show();
         Window window = new() { Width = 560, Height = 488, Content = new SetupView { DataContext = sut } };
 
@@ -290,9 +298,10 @@ public sealed class SetupTests
     }
 
     [AvaloniaTest]
-    public void EveryStep_ShouldFitWithoutScrolling([Values(0, 1, 2, 3)] int step)
+    public void EveryStep_ShouldFitWithoutScrolling([Values(0, 1, 2, 3)] int step, [Values] RetroArchCore core)
     {
         // Arrange
+        UserConfigurationManager.EmulatorLinkConfig.Core = core;
         SetupViewModel sut = Create();
         sut.ToggleCommand.Execute(sut.Steps[step]);
         sut.Steps[step].IsOpen = true;
@@ -476,6 +485,85 @@ public sealed class SetupTests
     }
 
     [AvaloniaTest]
+    public void Core_ShouldBeInstalledAndStarted_WhenTheUserChoosesBeetlePsx()
+    {
+        // Arrange
+        _retroArch.HasCore = true;
+        _device.OnStart = () => _retroArch.Game = "playstation,dw1";
+        SetupViewModel sut = CreateReady();
+        sut.Show();
+
+        // Act & Assert
+        sut.UseBeetlePsxCommand.Execute(null);
+        WaitUntil(() => !sut.IsReady && Open(sut) == "Install the PlayStation core");
+        (sut.UsesPcsxRearmed, sut.UsesBeetlePsx).ShouldBe((false, true));
+        sut.Steps.Select(step => step.IsDone).ShouldBe([true, true, true, false]);
+
+        Act(sut, 3);
+        _retroArch.HasBeetlePsx.ShouldBeTrue();
+        sut.IsReady.ShouldBeTrue();
+        sut.ReadyText.ShouldContain("core Beetle PSX");
+
+        sut.StartCommand.Execute(null);
+        WaitUntil(() => !sut.IsBusy);
+        _device.StartedCore.ShouldBe(RetroArchCore.BeetlePsx);
+    }
+
+    [AvaloniaTest]
+    public void Start_ShouldTellToUseAnotherFile_WhenBeetlePsxCannotOpenIt()
+    {
+        // Arrange
+        _retroArch.HasCore = true;
+        _retroArch.HasBeetlePsx = true;
+        UserConfigurationManager.EmulatorLinkConfig.Core = RetroArchCore.BeetlePsx;
+        UserConfigurationManager.EmulatorLinkConfig.BeetlePsxIsSetUp = true;
+        _device.OnStart = () => _retroArch.IsFrozen = true;
+        SetupViewModel sut = CreateReady();
+        UserConfigurationManager.EmulatorLinkConfig.GamePath = "/sdcard/dw1.bin";
+
+        // Act
+        sut.StartCommand.Execute(null);
+        WaitUntil(() => !sut.IsBusy);
+
+        // Assert
+        sut.Status.ShouldContain("Beetle PSX could not open your ROM");
+        sut.IsReady.ShouldBeTrue();
+    }
+
+    [TestCase(RetroArchCore.BeetlePsx, "/sdcard/dw1.bin", ExpectedResult = true)]
+    [TestCase(RetroArchCore.BeetlePsx, "/sdcard/dw1.CHD", ExpectedResult = false)]
+    [TestCase(RetroArchCore.BeetlePsx, null, ExpectedResult = false)]
+    [TestCase(RetroArchCore.PcsxRearmed, "/sdcard/dw1.bin", ExpectedResult = false)]
+    public bool NeedsOtherGame_ShouldTellWhenTheCoreCannotOpenTheRom(RetroArchCore core, string? gamePath)
+    {
+        // Arrange
+        UserConfigurationManager.DigiRadarConfig.DiscPath = null;
+        UserConfigurationManager.EmulatorLinkConfig.Core = core;
+        UserConfigurationManager.EmulatorLinkConfig.GamePath = gamePath;
+
+        // Act
+        return Create().NeedsOtherGame;
+    }
+
+    [AvaloniaTest]
+    public void Core_ShouldStayInstalled_WhenTheUserSwitchesBackWhileRetroArchIsClosed()
+    {
+        // Arrange
+        _retroArch.IsFrozen = true;
+        SetupViewModel sut = CreateReady();
+
+        // Act
+        sut.UseBeetlePsxCommand.Execute(null);
+        bool isReadyWithBeetle = sut.IsReady;
+        sut.UsePcsxRearmedCommand.Execute(null);
+
+        // Assert
+        isReadyWithBeetle.ShouldBeFalse();
+        sut.IsReady.ShouldBeTrue();
+        Create().IsShown.ShouldBeFalse();
+    }
+
+    [AvaloniaTest]
     public void Start_ShouldNotCloseAGameThatIsOpen()
     {
         // Arrange
@@ -562,6 +650,8 @@ public sealed class SetupTests
 
         public string? StartedGame { get; private set; }
 
+        public RetroArchCore? StartedCore { get; private set; }
+
         public Action? OnStart { get; set; }
 
         /// <summary>After the app asked for the state.</summary>
@@ -605,8 +695,9 @@ public sealed class SetupTests
 
         public override string? FindPath(string address) => CanFindPath ? address : null;
 
-        public override void Start(string gamePath)
+        public override void Start(string gamePath, RetroArchCore core)
         {
+            StartedCore = core;
             StartedGame = gamePath;
             OnStart?.Invoke();
         }

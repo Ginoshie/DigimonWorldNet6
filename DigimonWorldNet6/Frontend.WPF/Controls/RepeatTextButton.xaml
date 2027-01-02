@@ -1,0 +1,30 @@
+<UserControl x:Class="DigimonWorld.Frontend.WPF.Controls.RepeatTextButton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root"
+             HorizontalAlignment="Right"
+             VerticalAlignment="Top">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultFocusStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/Buttons/DefaultButtonStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Button Width="30"
+            Height="30"
+            Margin="0,4,4,0"
+            Padding="2"
+            FocusVisualStyle="{StaticResource DefaultFocusStyle}"
+            Style="{StaticResource DefaultButtonStyle}"
+            Command="{Binding Command, ElementName=Root}">
+        <Button.ToolTip>
+            <ToolTip x:Name="Tip" Style="{StaticResource DefaultToolTipRightStyle}" />
+        </Button.ToolTip>
+        <Image Source="/Images/Icons/Items/Training/Tr.manual1.png" RenderOptions.BitmapScalingMode="HighQuality" />
+    </Button>
+</UserControl>

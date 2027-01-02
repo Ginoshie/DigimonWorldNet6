@@ -1,19 +1,20 @@
-# 1.0.0
+# 1.1.0
 
-The first version of DW1 Tool for Android, made for handhelds with two screens like the AYN Thor. The game runs in RetroArch on one screen, and the tool shows live data on the other.
+# Changes
 
-# Features
-- **Setup in the app:** it installs or updates RetroArch and shows the steps to connect. It can also start the game for you. You only do this once.
-- **Tamer Vision, Evolution Calculator and Evo Tree:** they follow your Digimon while you play.
-- **Digi-Radar:** shows the items, recruits, residents and enemies of every screen, and where you are. The Digi-Map shows how the screens of an area are connected.
-- **Cheat Sheet:** changes the values of your game.
-- **Updates in the app:** when there is a new version, an arrow button appears at the top. Tap it to update.
-- **Settings:** choose the page the app starts with, what the Digi-Radar shows and more.
+## Training
+A new page that helps you plan your trainings:
+- **Trainings:** what every training in the Green Gym gives your Digimon, with its type, upgrades and food counted in. Green means your Digimon gets more from it, red means less.
+- **Goals:** choose a goal for a stat and see how many trainings you need, and how much time, energy and food that takes.
+- **Move learning:** the next move your Digimon can learn from training Brains, and the chance to learn it.
+- **Live:** everything follows your game, and the tiredness turns red before your Digimon gets too tired.
 
-## What you need
-- Your own ROM of the US version, with or without the Vice mod.
-- A beta version ("nightly build") of RetroArch, because the normal version 1.22.2 cannot connect. The app installs it for you. Your own buttons, saves and other settings of RetroArch stay the same.
+## Setup
+- **Choose your core:** PCSX ReARMed is still the default, and you can now choose Beetle PSX instead. It is more accurate, but needs a faster device.
+- Beetle PSX only opens CHD files right now, because of a bug in that core. The app tells you when your ROM does not work with it.
+- Each core has its own saves. The setup tells you how to keep yours.
 
-## Good to know
-- The first time you update, Android asks if DW1 Tool can install apps. Google Play Protect may also scan the new version.
-- Did you install an earlier test version (1.0.1 or 1.1.0)? Remove it first, because Android does not replace an app with a lower version.
+## Other changes
+- The text boxes of the Digimon now have a button that shows their first text again.
+- You can close the bar at the top that tells why there is no connection.
+- Gabumon and Andromon have their own way of talking.

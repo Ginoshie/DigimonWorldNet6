@@ -22,7 +22,7 @@ public sealed class SettingsViewModel : BaseViewModel, IDisposable
         [
             new InputGroup("General",
             [
-                Create("Start page", [CreateStartPage("Tamer Vision", StartPage.TamerVision), CreateStartPage("Calculator", StartPage.EvolutionCalculator), CreateStartPage("Evo Tree", StartPage.EvoTree), CreateStartPage("Digi-Radar", StartPage.DigiRadar), CreateStartPage("Cheat Sheet", StartPage.CheatSheet)]),
+                Create("Start page", [CreateStartPage("Tamer Vision", StartPage.TamerVision), CreateStartPage("Calculator", StartPage.EvolutionCalculator), CreateStartPage("Evo Tree", StartPage.EvoTree), CreateStartPage("Digi-Radar", StartPage.DigiRadar), CreateStartPage("Cheat Sheet", StartPage.CheatSheet), CreateStartPage("Training", StartPage.Training)]),
                 Create("Narrator mode", [CreateNarratorMode("Speech", NarratorMode.Speech), CreateNarratorMode("Instant", NarratorMode.Instant)]),
                 Create("Calculator sync", [CreateSyncMode("Auto", EmulatorLinkSyncMode.Auto), CreateSyncMode("Manual", EmulatorLinkSyncMode.Manual)])
             ]),

@@ -17,7 +17,7 @@
         <controls:InputGroups Grid.Row="1" controls:InputsPanel.Columns="3" Groups="{Binding Groups}" />
         <Button Grid.Row="2" Margin="2,-6,2,2" Command="{Binding Calculator.SetEvolutionResult}"><TextBlock Text="{x:Static constants:UiText.CALCULATE_BUTTON_TEXT}" /></Button>
         <Grid Grid.Row="3" ColumnDefinitions="*,180">
-            <controls:Narrator PortraitWidth="106" Margin="0,-2,0,-3" Digimon="Jijimon" Picture="Images/Digimon/jijimon-narrator-left.webp" IsFlipped="True" Text="{Binding Calculator.JijimonText}" TapCommand="{Binding Calculator.InstantDisplayCommand}" />
+            <controls:Narrator PortraitWidth="106" Margin="0,-2,0,-3" Digimon="Jijimon" Picture="Images/Digimon/jijimon-narrator-left.webp" IsFlipped="True" Text="{Binding Calculator.JijimonText}" TapCommand="{Binding Calculator.InstantDisplayCommand}" CanRepeat="True" RepeatCommand="{Binding Calculator.RepeatIntroductionCommand}" />
             <ContentControl Grid.Column="1" Classes="box" Padding="0">
                 <Image Source="{Binding Calculator.EvolutionResult, Converter={x:Static c:Convert.EvolutionArt}}" />
             </ContentControl>

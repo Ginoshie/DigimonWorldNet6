@@ -16,6 +16,7 @@ using Android.Systems;
 using Android.Views;
 using DigimonWorld.Frontend.Handheld.Setup;
 using MemoryAccess.Core;
+using Shared.Enums;
 using AndroidUri = Android.Net.Uri;
 
 namespace DigimonWorld.Frontend.Android;
@@ -145,7 +146,7 @@ public sealed class AndroidRetroArch(Context context) : RetroArchDevice
         }
     }
 
-    public override void Start(string gamePath)
+    public override void Start(string gamePath, RetroArchCore core)
     {
         if (FindPackage() is not { PackageName: { } name, ApplicationInfo.DataDir: { } folder })
         {
@@ -157,7 +158,7 @@ public sealed class AndroidRetroArch(Context context) : RetroArchDevice
             .SetClassName(name, ACTIVITY)
             .AddFlags(ActivityFlags.NewTask)
             .PutExtra("ROM", gamePath)
-            .PutExtra("LIBRETRO", $"{folder}/cores/{RetroArchCommands.CORE_FILE}");
+            .PutExtra("LIBRETRO", $"{folder}/cores/{RetroArchCommands.GetFile(core)}");
 
         MoveToSecondScreen();
         StartOn(intent, Display.DefaultDisplay);

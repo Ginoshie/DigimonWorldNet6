@@ -15,7 +15,7 @@
 
         <section class="outcome" aria-label="Result" tabindex="-1" @ref="_outcome">
             <div aria-live="polite" tabindex="-1" @ref="_narrator">
-                <Narrator Name="Jijimon" Image="Images/Web/Digimon/jijimon-narrator-left.webp" Text="@_text" IsFlipped="_result != EvolutionResult.Unknown" />
+                <Narrator Name="Jijimon" Image="Images/Web/Digimon/jijimon-narrator-left.webp" Text="@_text" IsFlipped="_result != EvolutionResult.Unknown" OnRepeat="@(_text == INTRO_TEXT ? default : EventCallback.Factory.Create(this, () => _text = INTRO_TEXT))" />
             </div>
             <div class="result" tabindex="-1" @ref="_images">
                 <div class="bevel"><img src="@ImagePath.DigimonArt(TamerStorage.Current.Digimon.ToString())" alt="@TamerStorage.Current.Digimon" /></div>

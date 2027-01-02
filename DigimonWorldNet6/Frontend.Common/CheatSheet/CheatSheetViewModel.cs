@@ -356,6 +356,7 @@ public class CheatSheetViewModel : BaseViewModel, INarratedPage, IDisposable
 
         _speakingSimulator = new SpeakingSimulator();
         InstantDisplayCommand = new CommandHandler(InstantDisplay);
+        RepeatIntroductionCommand = new CommandHandler(() => SpeakIntroduction(SpeechDelay.None));
         MinLifespanCommand = new CommandHandler(() => CareLifespan.Value = CheatSheetInputInfo.LIFESPAN_DEATH_NEXT_HOUR);
         MaxLifespanCommand = new CommandHandler(() => CareLifespan.Value = CheatSheetInputInfo.LIFESPAN_99_DAYS);
         ResetEvolutionTimerCommand = new CommandHandler(() => TechnicalEvolutionAgeInHours.Value = 0);
@@ -404,7 +405,7 @@ public class CheatSheetViewModel : BaseViewModel, INarratedPage, IDisposable
             ? SpeechDelay.None
             : SpeechDelay.Long;
 
-        _ = _speakingSimulator.SpeakAsync(PiximonCheatSheetNarratorText.INTRO_TEXT, text => PiximonText = text, initialDelay);
+        SpeakIntroduction(initialDelay);
 
         SelectSectionCommand = new RelayCommand<string>(section => SelectedSection = section);
 
@@ -551,6 +552,8 @@ public class CheatSheetViewModel : BaseViewModel, INarratedPage, IDisposable
     public ObservableCollection<InventorySlotViewModel> InventorySlotsColumn3 { get; } = [];
 
     public ICommand InstantDisplayCommand { get; }
+
+    public ICommand RepeatIntroductionCommand { get; }
 
     public ICommand MinLifespanCommand { get; }
 
@@ -774,6 +777,8 @@ public class CheatSheetViewModel : BaseViewModel, INarratedPage, IDisposable
     }
 
     private void InstantDisplay() => _speakingSimulator.RequestInstantDisplay();
+
+    private void SpeakIntroduction(SpeechDelay delay) => _ = _speakingSimulator.SpeakAsync(PiximonCheatSheetNarratorText.INTRO_TEXT, text => PiximonText = text, delay);
 
     private void RefreshValues()
     {

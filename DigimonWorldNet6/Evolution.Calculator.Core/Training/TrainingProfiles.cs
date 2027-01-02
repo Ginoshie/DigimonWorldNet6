@@ -1,0 +1,81 @@
+using System.Collections.Generic;
+using Shared.Enums;
+
+namespace DigimonWorld.Evolution.Calculator.Core.Training;
+
+/// <summary>How every Digimon trains, for when there is no connection. The US game and Vice have the same numbers.</summary>
+public static class TrainingProfiles
+{
+    private static readonly Dictionary<DigimonName, TrainingProfile> _profiles = new()
+    {
+        [DigimonName.Agumon] = new(0, 40, 5),
+        [DigimonName.Airdramon] = new(2, 80, 6),
+        [DigimonName.Andromon] = new(2, 80, 6),
+        [DigimonName.Angemon] = new(2, 80, 4),
+        [DigimonName.Bakemon] = new(2, 80, 8),
+        [DigimonName.Betamon] = new(3, 40, 5),
+        [DigimonName.Birdramon] = new(1, 80, 8),
+        [DigimonName.Biyomon] = new(2, 40, 5),
+        [DigimonName.Botamon] = new(0, 25, 3),
+        [DigimonName.Centarumon] = new(2, 80, 8),
+        [DigimonName.Coelamon] = new(1, 80, 7),
+        [DigimonName.Devimon] = new(0, 80, 6),
+        [DigimonName.Digitamamon] = new(0, 80, 14),
+        [DigimonName.Drimogemon] = new(1, 80, 12),
+        [DigimonName.Elecmon] = new(1, 40, 6),
+        [DigimonName.Etemon] = new(1, 80, 10),
+        [DigimonName.Frigimon] = new(2, 80, 11),
+        [DigimonName.Gabumon] = new(3, 40, 8),
+        [DigimonName.Garurumon] = new(0, 80, 8),
+        [DigimonName.Giromon] = new(1, 80, 6),
+        [DigimonName.Greymon] = new(0, 80, 9),
+        [DigimonName.HerculesKabuterimon] = new(3, 80, 9),
+        [DigimonName.Kabuterimon] = new(1, 80, 9),
+        [DigimonName.Kokatorimon] = new(3, 80, 8),
+        [DigimonName.Koromon] = new(0, 25, 3),
+        [DigimonName.Kunemon] = new(1, 40, 5),
+        [DigimonName.Kuwagamon] = new(3, 80, 9),
+        [DigimonName.Leomon] = new(0, 80, 7),
+        [DigimonName.Mamemon] = new(0, 80, 5),
+        [DigimonName.Megadramon] = new(0, 80, 11),
+        [DigimonName.MegaSeadramon] = new(1, 80, 8),
+        [DigimonName.Meramon] = new(1, 80, 8),
+        [DigimonName.MetalGreymon] = new(0, 80, 11),
+        [DigimonName.MetalMamemon] = new(3, 80, 5),
+        [DigimonName.Mojyamon] = new(0, 80, 8),
+        [DigimonName.Monochromon] = new(3, 80, 12),
+        [DigimonName.Monzaemon] = new(3, 80, 8),
+        [DigimonName.Nanimon] = new(4, 80, 9),
+        [DigimonName.Ninjamon] = new(1, 80, 6),
+        [DigimonName.Numemon] = new(4, 80, 11),
+        [DigimonName.Ogremon] = new(1, 80, 12),
+        [DigimonName.Palmon] = new(2, 40, 6),
+        [DigimonName.Patamon] = new(0, 40, 5),
+        [DigimonName.Penguinmon] = new(0, 40, 6),
+        [DigimonName.Phoenixmon] = new(2, 80, 7),
+        [DigimonName.Piximon] = new(2, 80, 5),
+        [DigimonName.Poyomon] = new(1, 25, 3),
+        [DigimonName.Punimon] = new(3, 25, 3),
+        [DigimonName.Seadramon] = new(3, 80, 11),
+        [DigimonName.Shellmon] = new(3, 80, 14),
+        [DigimonName.SkullGreymon] = new(1, 80, 4),
+        [DigimonName.Sukamon] = new(4, 80, 11),
+        [DigimonName.Tanemon] = new(2, 25, 3),
+        [DigimonName.Tokomon] = new(1, 25, 3),
+        [DigimonName.Tsunomon] = new(3, 25, 3),
+        [DigimonName.Tyrannomon] = new(0, 80, 14),
+        [DigimonName.Unimon] = new(0, 80, 7),
+        [DigimonName.Vademon] = new(2, 80, 7),
+        [DigimonName.Vegiemon] = new(2, 80, 10),
+        [DigimonName.Machinedramon] = new(0, 96, 7),
+        [DigimonName.Weregarurumon] = new(0, 80, 7),
+        [DigimonName.Whamon] = new(3, 80, 13),
+        [DigimonName.Yuramon] = new(2, 25, 3),
+        [DigimonName.Gigadramon] = new(0, 80, 11),
+        [DigimonName.MetalEtemon] = new(1, 80, 10),
+        [DigimonName.Myotismon] = new(0, 96, 7),
+        [DigimonName.Panjyamon] = new(1, 80, 7)
+    };
+
+    public static TrainingProfile Get(DigimonName digimon) => _profiles[digimon];
+}

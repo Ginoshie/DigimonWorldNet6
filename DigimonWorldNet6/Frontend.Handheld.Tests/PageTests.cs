@@ -1,7 +1,10 @@
 using System.Globalization;
 using System.Windows.Input;
+using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using DigimonWorld.Evolution.Calculator.Core.EvolutionPaths;
 using DigimonWorld.Frontend.Common.CheatSheet;
 using DigimonWorld.Frontend.Common.Constants;
@@ -46,7 +49,7 @@ public sealed class PageTests
         using SettingsViewModel sut = new();
         (string Label, Func<UserConfiguration, object> Read, (string Choice, object Value)[] Choices)[] settings =
         [
-            ("Start page", config => config.GeneralConfig.StartPage, [("Tamer Vision", StartPage.TamerVision), ("Calculator", StartPage.EvolutionCalculator), ("Evo Tree", StartPage.EvoTree), ("Digi-Radar", StartPage.DigiRadar), ("Cheat Sheet", StartPage.CheatSheet)]),
+            ("Start page", config => config.GeneralConfig.StartPage, [("Tamer Vision", StartPage.TamerVision), ("Calculator", StartPage.EvolutionCalculator), ("Evo Tree", StartPage.EvoTree), ("Digi-Radar", StartPage.DigiRadar), ("Cheat Sheet", StartPage.CheatSheet), ("Training", StartPage.Training)]),
             ("Narrator mode", config => config.SpeakingSimulatorConfig.NarratorMode, [("Speech", NarratorMode.Speech), ("Instant", NarratorMode.Instant)]),
             ("Calculator sync", config => config.EmulatorLinkConfiguration.EmulatorLinkSyncMode, [("Auto", EmulatorLinkSyncMode.Auto), ("Manual", EmulatorLinkSyncMode.Manual)]),
             ("Detection", config => config.EvolutionCalculatorConfig.AutoDetectGameVariant, [("Auto detect", true), ("Manual", false)]),
@@ -416,10 +419,14 @@ public sealed class PageTests
         // Arrange
         using MainViewModel sut = new();
         Dispatcher.UIThread.RunJobs();
-        (sut.IsConnected, sut.WaitsForSave, sut.ConnectionText).ShouldBe((false, false, "Not connected. Start the game in RetroArch, or tap here for the setup."));
+        (sut.IsConnected, sut.WaitsForSave, sut.ConnectionText).ShouldBe((false, false, "Not connected. Start the game, or tap here for the setup."));
 
         // Act & Assert
+        sut.ConnectionIsShown.ShouldBeTrue();
+        sut.ShouldTellEveryChange(() => sut.CloseConnectionCommand.Execute(null));
+        sut.ConnectionIsShown.ShouldBeFalse();
         Signal(() => EmulatorLinkEventHub.SignalEmulatorWaitsForSave(true), "the game is found");
+        sut.ConnectionIsShown.ShouldBeTrue();
         (sut.WaitsForSave, sut.ConnectionText).ShouldBe((true, "Game found. Load your save, or start a new game, to connect."));
         Signal(() => EmulatorLinkEventHub.SignalEmulatorConnected(true), "the save is loaded");
         sut.IsConnected.ShouldBeTrue();
@@ -438,7 +445,7 @@ public sealed class PageTests
     {
         // Arrange
         MainViewModel sut = new();
-        sut.Tabs.Select(tab => tab.Name).ShouldBe(["Tamer Vision", "Calculator", "Evo Tree", "Digi-Radar", "Cheat Sheet", "Settings"]);
+        sut.Tabs.Select(tab => tab.Name).ShouldBe(["Tamer Vision", "Calculator", "Evo Tree", "Digi-Radar", "Cheat Sheet", "Training", "Settings"]);
         sut.Tabs.ShouldAllBe(tab => DigimonWorld.Frontend.Handheld.HandheldPlatform.GetImage(tab.IconPath) != null);
         sut.Tabs.Where(tab => tab.IsOpened).ShouldHaveSingleItem().Name.ShouldBe("Calculator");
 
@@ -475,6 +482,27 @@ public sealed class PageTests
     }
 
     [AvaloniaTest]
+    public void RepeatButton_ShouldGoBackToTheIntroduction_WhenJijimonToldTheResult()
+    {
+        // Arrange
+        using MainViewModel sut = new();
+        Window window = new() { Width = 720, Height = 1240, Content = new MainView { DataContext = sut } };
+        window.Show();
+        CalculatorPageViewModel page = (CalculatorPageViewModel)sut.Page!;
+        page.Calculator.SetEvolutionResult.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        page.Calculator.JijimonText.ShouldNotContain("Then tap Calculate");
+
+        // Act
+        Button button = window.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "Repeat");
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        // Assert
+        page.Calculator.JijimonText.ShouldContain("Then tap Calculate");
+        window.Close();
+    }
+
+    [AvaloniaTest]
     public void Page_ShouldSayItsTextAgain_WhenTheUserComesBack()
     {
         // Arrange
@@ -500,7 +528,7 @@ public sealed class PageTests
         using EvoTreePageViewModel sut = new();
         Dispatcher.UIThread.RunJobs();
         string intro = sut.GabumonText;
-        intro.ShouldStartWith("Here you can see what a Digimon can evolve into. I'm the example, until you connect to your game.");
+        intro.ShouldBe(GabumonEvoTreeHelperNarratorText.HANDHELD_NOT_CONNECTED_TEXT);
         SpecialEvolutionInfo special = sut.Tree.SpecialEvolutions.First();
 
         // Act & Assert
@@ -527,7 +555,7 @@ public sealed class PageTests
         EmulatorLinkEventHub.SignalEmulatorConnected(true);
         Dispatcher.UIThread.RunJobs();
         told.ShouldContain(nameof(sut.GabumonText));
-        sut.GabumonText.ShouldStartWith("Here you can see what your Digimon can evolve into. Go to Evolution Criteria");
+        sut.GabumonText.ShouldBe(GabumonEvoTreeHelperNarratorText.HANDHELD_CONNECTED_TEXT);
 
         // Act & Assert: another Digimon has other evolutions, and nothing is explained anymore.
         told.Clear();
@@ -539,7 +567,7 @@ public sealed class PageTests
         sut.Dispose();
         EmulatorLinkEventHub.SignalEmulatorConnected(false);
         Dispatcher.UIThread.RunJobs();
-        sut.GabumonText.ShouldStartWith("Here you can see what your Digimon");
+        sut.GabumonText.ShouldBe(GabumonEvoTreeHelperNarratorText.HANDHELD_CONNECTED_TEXT);
     }
 
     [AvaloniaTest]

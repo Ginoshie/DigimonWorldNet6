@@ -33,6 +33,13 @@
                                                     <Border Classes="speech" Padding="8,8,8,4">
                                                         <StackPanel Classes="afterSlide" Classes.open="{Binding IsOpen}" Spacing="4">
                                                             <TextBlock Classes="wrap" Text="{Binding Text}" />
+                                                            <UniformGrid Classes="pair" Rows="1" IsVisible="{Binding HasCoreChoice}">
+                                                                <Button Classes="value" Command="{Binding $parent[UserControl].((setup:SetupViewModel)DataContext).UsePcsxRearmedCommand}" Classes.selected="{Binding $parent[UserControl].((setup:SetupViewModel)DataContext).UsesPcsxRearmed}"><TextBlock Text="PCSX ReARMed" /></Button>
+                                                                <Button Classes="value" Command="{Binding $parent[UserControl].((setup:SetupViewModel)DataContext).UseBeetlePsxCommand}" Classes.selected="{Binding $parent[UserControl].((setup:SetupViewModel)DataContext).UsesBeetlePsx}"><TextBlock Text="Beetle PSX" /></Button>
+                                                            </UniformGrid>
+                                                            <Panel IsVisible="{Binding HasCoreChoice}">
+                                                                <TextBlock Classes="wrap problem" IsVisible="{Binding $parent[UserControl].((setup:SetupViewModel)DataContext).UsesBeetlePsx}" Text="Because of a bug, Beetle PSX only opens CHD files right now. Other files give a black screen." />
+                                                            </Panel>
                                                             <Button Command="{Binding ActCommand}" IsVisible="{Binding !IsDone}" IsEnabled="{Binding IsCurrent}"><TextBlock Text="{Binding ButtonText}" /></Button>
                                                         </StackPanel>
                                                     </Border>
@@ -43,11 +50,14 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Classes="wrap" IsVisible="{Binding IsReady}" Text="Everything is installed. Start Digimon World here, or in RetroArch with the core PCSX ReARMed. Load your save and the connection is made within a few seconds.&#10;&#10;No connection? Check in RetroArch that Network Commands is still on: open Settings, then Network." />
+                        <TextBlock Classes="wrap" IsVisible="{Binding IsReady}" Text="{Binding ReadyText}" />
                         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsReady}">
                             <TextBlock Text="{Binding GameName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="4,0" />
                             <Button Grid.Column="1" Command="{Binding ChooseGameCommand}" IsEnabled="{Binding IsIdle}"><TextBlock Text="Choose ROM" /></Button>
                         </Grid>
+                        <Panel IsVisible="{Binding IsReady}">
+                            <TextBlock Classes="wrap problem" IsVisible="{Binding NeedsOtherGame}" Text="Beetle PSX can't open this ROM right now, because it is not a CHD file. Choose a CHD file, or choose PCSX ReARMed in the last step above." />
+                        </Panel>
                         <StackPanel IsVisible="{Binding IsReady}" IsEnabled="{Binding IsIdle}">
                             <Button Command="{Binding StartCommand}" IsEnabled="{Binding HasGame}"><TextBlock Classes="title" Text="Start game" /></Button>
                         </StackPanel>

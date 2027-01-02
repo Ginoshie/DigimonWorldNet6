@@ -5,8 +5,10 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading;
 using System.Windows.Input;
+using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.Common.HistoricEvolutionPicker;
 using DigimonWorld.Frontend.Common.TamerVision;
+using DigimonWorld.Frontend.Common.Training;
 using DigimonWorld.Frontend.Common.ViewModelComponents;
 using DigimonWorld.Frontend.Handheld.Inputs;
 using DigimonWorld.Frontend.Handheld.Setup;
@@ -32,11 +34,13 @@ public sealed class MainViewModel : BaseViewModel, IDisposable
             new PageTab("Evo Tree", "Images/Icons/Menu/evo-tree-helper-menu.png", () => new EvoTreePageViewModel(), Select),
             new PageTab("Digi-Radar", "Images/Icons/Menu/digi-radar-menu.png", () => new DigiRadarPageViewModel(), Select),
             new PageTab("Cheat Sheet", "Images/Icons/Menu/cheat-engine-menu.png", () => new CheatSheetPageViewModel(), Select),
+            new PageTab(TrainingText.TITLE, "Images/Icons/Menu/training-menu.png", () => new TrainingViewModel(), Select),
             new PageTab("Settings", "Images/Icons/Menu/settings-menu.png", () => new SettingsViewModel(), Select)
         ];
 
         Setup = RetroArchDevice.Current is { } device ? new SetupViewModel(device, new RetroArchCommands(), () => HelpIsShown = true) : null;
         ConnectCommand = new CommandHandler(Connect);
+        CloseConnectionCommand = new CommandHandler(() => ConnectionIsClosed = true);
         HideHelpCommand = new CommandHandler(() => HelpIsShown = false);
         ShowAboutCommand = new CommandHandler(() => AboutIsShown = true);
         HideAboutCommand = new CommandHandler(() => AboutIsShown = false);
@@ -72,6 +76,9 @@ public sealed class MainViewModel : BaseViewModel, IDisposable
 
     public ICommand ConnectCommand { get; }
 
+    /// <summary>Closes the bar at the top until it has something else to tell, or the connection is lost again.</summary>
+    public ICommand CloseConnectionCommand { get; }
+
     public ICommand HideHelpCommand { get; }
 
     public ICommand ShowAboutCommand { get; }
@@ -103,7 +110,24 @@ public sealed class MainViewModel : BaseViewModel, IDisposable
     public bool IsConnected
     {
         get;
-        private set => SetField(ref field, value);
+        private set
+        {
+            SetField(ref field, value);
+            ConnectionIsClosed = false;
+        }
+    }
+
+    /// <summary>Whether the bar at the top tells why there is no connection.</summary>
+    public bool ConnectionIsShown => !IsConnected && !ConnectionIsClosed;
+
+    private bool ConnectionIsClosed
+    {
+        get;
+        set
+        {
+            field = value;
+            OnPropertyChanged(nameof(ConnectionIsShown));
+        }
     }
 
     /// <summary>Whether the game is found, but no save is loaded yet.</summary>
@@ -116,13 +140,19 @@ public sealed class MainViewModel : BaseViewModel, IDisposable
     public string ConnectionText
     {
         get;
-        private set => SetField(ref field, value);
+        private set
+        {
+            if (SetField(ref field, value))
+            {
+                ConnectionIsClosed = false;
+            }
+        }
     } = string.Empty;
 
     private void OnWaitsForSaveChanged(bool waitsForSave)
     {
         WaitsForSave = waitsForSave;
-        ConnectionText = waitsForSave ? "Game found. Load your save, or start a new game, to connect." : "Not connected. Start the game in RetroArch, or tap here for the setup.";
+        ConnectionText = waitsForSave ? "Game found. Load your save, or start a new game, to connect." : "Not connected. Start the game, or tap here for the setup.";
     }
 
     private void Connect()
@@ -143,6 +173,7 @@ public sealed class MainViewModel : BaseViewModel, IDisposable
         StartPage.EvoTree => 2,
         StartPage.DigiRadar => 3,
         StartPage.CheatSheet => 4,
+        StartPage.Training => 5,
         _ => 1
     };
 

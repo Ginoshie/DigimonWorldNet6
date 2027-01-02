@@ -1,0 +1,37 @@
+<UserControl x:Class="DigimonWorld.Frontend.Handheld.Controls.TabBar"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:DigimonWorld.Frontend.Handheld.Conversion"
+             xmlns:controls="using:DigimonWorld.Frontend.Handheld.Controls"
+             xmlns:pages="using:DigimonWorld.Frontend.Handheld.Pages"
+             x:DataType="pages:MainViewModel">
+
+    <Grid ColumnDefinitions="Auto,*,Auto" Background="#1F272E">
+        <Button Name="Left" Classes="value" Width="28" Padding="0" Margin="1" Click="OnLeftClick" VerticalAlignment="Stretch">
+            <Path Data="M10,0 L0,8 L10,16 Z" Fill="{StaticResource TextColor}" />
+        </Button>
+        <ScrollViewer Name="Viewer" Grid.Column="1" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" ScrollChanged="OnScrollChanged">
+            <ItemsControl Name="Items" ItemsSource="{Binding Tabs}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="pages:PageTab">
+                        <Button Classes="value" Width="90" Command="{Binding SelectCommand}" Classes.selected="{Binding IsSelected}" Padding="0,4,0,2" Margin="1">
+                            <StackPanel Spacing="3">
+                                <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" Height="22" />
+                                <TextBlock FontSize="11" Padding="0" Text="{Binding Name}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <Button Name="Right" Grid.Column="2" Classes="value" Width="28" Padding="0" Margin="1" Click="OnRightClick" VerticalAlignment="Stretch">
+            <Path Data="M0,0 L10,8 L0,16 Z" Fill="{StaticResource TextColor}" />
+        </Button>
+    </Grid>
+
+</UserControl>

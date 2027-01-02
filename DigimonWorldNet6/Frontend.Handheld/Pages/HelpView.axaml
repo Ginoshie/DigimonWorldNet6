@@ -15,7 +15,7 @@
                     <StackPanel Spacing="10" Margin="4">
                         <TextBlock Classes="title" Text="Connect to RetroArch" />
                         <TextBlock Classes="wrap" Text="1. Install RetroArch from its website. You need a beta version (nightly build), or a version later than 1 . 22 . 2. The version in the Play Store does not work." />
-                        <TextBlock Classes="wrap" Text="2. In RetroArch, open Load Core, then Download a Core, and choose Sony - PlayStation (PCSX ReARMed)." />
+                        <TextBlock Classes="wrap" Text="2. In RetroArch, open Load Core, then Download a Core, and choose Sony - PlayStation (PCSX ReARMed) or Sony - PlayStation (Beetle PSX)." />
                         <TextBlock Classes="wrap" Text="3. Open Settings, Network, and turn on Network Commands, almost at the bottom. Leave the port on 55355. Then choose Quit in the main menu and open RetroArch again. Only play on a network you trust, because other devices on it can then control RetroArch too." />
                         <TextBlock Classes="wrap" Text="4. Start the US version of Digimon World, with or without the Vice mod, and load your save." />
                         <TextBlock Classes="wrap" Text="Put RetroArch on one screen and this app on the other. The connection is made within a few seconds." />

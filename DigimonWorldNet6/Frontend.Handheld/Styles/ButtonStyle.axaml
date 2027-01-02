@@ -139,6 +139,17 @@
         <Setter Property="Foreground" Value="{StaticResource DarkEdge}" />
     </Style>
 
+    <Style Selector="Path.close">
+        <Setter Property="Stroke" Value="{StaticResource TextColor}" />
+        <Setter Property="StrokeThickness" Value="3" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Button.connection.waiting Path.close">
+        <Setter Property="Stroke" Value="{StaticResource DarkEdge}" />
+    </Style>
+
     <Style Selector="Button.newVersion">
         <Setter Property="Background" Value="{StaticResource BoxBackground}" />
     </Style>

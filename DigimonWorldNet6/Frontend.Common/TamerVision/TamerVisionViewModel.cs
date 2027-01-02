@@ -49,6 +49,7 @@ public class TamerVisionViewModel : BaseViewModel, INarratedPage, IDisposable
         _uiSynchronizationContext = SynchronizationContext.Current!;
 
         InstantDisplayCommand = new CommandHandler(InstantDisplay);
+        RepeatIntroductionCommand = new CommandHandler(() => SpeakIntroduction(SpeechDelay.None));
         SetShowEvoCommand = new CommandHandler(SetShowEvo);
         SetHideEvoCommand = new CommandHandler(SetHideEvo);
         SetEvoResultMaskNoneCommand = new CommandHandler(() => SetEvoResultMaskCommand(EvoResultMask.None));
@@ -63,10 +64,7 @@ public class TamerVisionViewModel : BaseViewModel, INarratedPage, IDisposable
 
         SpeechDelay initialDelay = UserConfigurationManager.SpeakingSimulatorConfig.NarratorMode == NarratorMode.Instant ? SpeechDelay.None : SpeechDelay.Long;
 
-        _ = _speakingSimulator.SpeakAsync(
-            AnalogmanTamerVisionNarratorText.INTRO_TEXT,
-            textOutput => AnalogmanText = textOutput,
-            initialDelay);
+        SpeakIntroduction(initialDelay);
 
         _disposables = new CompositeDisposable(
             _speakingSimulator,
@@ -176,6 +174,8 @@ public class TamerVisionViewModel : BaseViewModel, INarratedPage, IDisposable
     } = string.Empty;
 
     public ICommand InstantDisplayCommand { get; }
+
+    public ICommand RepeatIntroductionCommand { get; }
 
     public ICommand SetShowEvoCommand { get; }
     public ICommand SetHideEvoCommand { get; }
@@ -515,6 +515,8 @@ public class TamerVisionViewModel : BaseViewModel, INarratedPage, IDisposable
 
 
     private void InstantDisplay() => _speakingSimulator.RequestInstantDisplay();
+
+    private void SpeakIntroduction(SpeechDelay delay) => _ = _speakingSimulator.SpeakAsync(AnalogmanTamerVisionNarratorText.INTRO_TEXT, textOutput => AnalogmanText = textOutput, delay);
 
     private void SetShowEvo()
     {

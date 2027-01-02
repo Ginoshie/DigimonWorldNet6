@@ -1,13 +1,17 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless.NUnit;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DigimonWorld.Evolution.Calculator.Core.EvolutionPaths;
+using DigimonWorld.Evolution.Calculator.Core.Training;
 using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.Common.DigiRadar;
 using DigimonWorld.Frontend.Common.TamerVision;
+using DigimonWorld.Frontend.Common.Training;
+using DigimonWorld.Frontend.Handheld.Controls;
 using DigimonWorld.Frontend.Handheld.Inputs;
 using DigimonWorld.Frontend.Handheld.Pages;
 using Domain;
@@ -135,6 +139,83 @@ public sealed class LayoutTests(int width, int height)
 
         _main.ShowHistoricEvolutionsCommand.Execute(null);
         Check("Historic evolutions");
+        Finish();
+    }
+
+    [AvaloniaTest]
+    public void Training_ShouldFit([Values] bool isConnected)
+    {
+        // Arrange
+        Show(StartPage.Training);
+        TrainingViewModel page = (TrainingViewModel)_main.Page!;
+        Dispatcher.UIThread.RunJobs();
+
+        // Act
+        typeof(MainViewModel).GetProperty(nameof(MainViewModel.IsConnected))!.SetValue(_main, isConnected);
+        page.CanEdit = !isConnected;
+        page.KabuterimonIsRecruited = page.KuwagamonIsRecruited = page.HasTrainingManual = true;
+        (page.Energy, page.NextMove, page.MoveChance, page.MoveBrains) = ("100/100", "Prominence Beam", "25%", "998/999 (100 trainings)");
+        page.SelectedFood = page.Foods[^1];
+        page.SelectedEnergyFood = page.EnergyFoods[24];
+        ScrollViewer[] parts = _window.GetVisualDescendants().OfType<ScrollViewer>().Where(view => view.Name is "TrainingsPart" or "UpgradesPart" or "MovesPart").ToArray();
+
+        foreach (TrainingRowViewModel row in page.Rows)
+        {
+            row.IsUpgraded = true;
+            row.Goal = row.Maximum;
+        }
+
+        foreach (DigimonName digimon in page.AvailableDigimon)
+        {
+            page.SelectedDigimon = digimon;
+            (page.Tiredness, page.NextMove, page.MoveChance, page.MoveBrains) = ("69 (tired at 70)", "Ultimate Poop Hell", "25%", "998/999 (100 trainings)");
+
+            foreach (ScrollViewer part in parts.Reverse())
+            {
+                parts.ToList().ForEach(other => other.IsVisible = other == part);
+                Check($"{part.Name} {digimon}");
+            }
+        }
+
+        foreach (FoodEnergy food in page.EnergyFoods)
+        {
+            page.SelectedEnergyFood = food;
+            Check($"Training {food}");
+        }
+
+        // Assert
+        ScrollViewer view = parts[0];
+        view.Extent.Height.ShouldBeLessThanOrEqualTo(view.Viewport.Height + 1);
+        Finish();
+    }
+
+    [AvaloniaTest]
+    public void Menu_ShouldScrollWithItsArrows()
+    {
+        // Arrange
+        Show(StartPage.EvolutionCalculator);
+        Dispatcher.UIThread.RunJobs();
+        TabBar menu = _window.GetVisualDescendants().OfType<TabBar>().Single();
+        ScrollViewer viewer = menu.GetVisualDescendants().OfType<ScrollViewer>().First();
+        Button left = menu.GetVisualDescendants().OfType<Button>().First(button => button.Name == "Left");
+        Button right = menu.GetVisualDescendants().OfType<Button>().First(button => button.Name == "Right");
+        (left.IsEnabled, right.IsEnabled).ShouldBe((false, true));
+
+        // Act & Assert
+        right.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        viewer.Offset.X.ShouldBe(viewer.Extent.Width - viewer.Viewport.Width, 1);
+        (left.IsEnabled, right.IsEnabled).ShouldBe((true, false));
+
+        left.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        viewer.Offset.X.ShouldBe(0);
+        Finish();
+
+        // A start page at the end is in view.
+        Show(StartPage.Training);
+        Dispatcher.UIThread.RunJobs();
+        _window.GetVisualDescendants().OfType<TabBar>().Single().GetVisualDescendants().OfType<ScrollViewer>().First().Offset.X.ShouldBeGreaterThan(0);
         Finish();
     }
 

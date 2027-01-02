@@ -35,8 +35,20 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
+    <Style Selector="TextBlock.gain">
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="TextBlock.stat">
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
     <Style Selector="TextBlock.problem">
         <Setter Property="Foreground" Value="#FF7A6B" />
+    </Style>
+
+    <Style Selector="TextBlock.good">
+        <Setter Property="Foreground" Value="#7CFC00" />
     </Style>
 
     <Style Selector="TextBlock.small">

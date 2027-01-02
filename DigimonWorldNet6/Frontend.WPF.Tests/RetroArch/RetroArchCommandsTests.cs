@@ -1,5 +1,6 @@
 using MemoryAccess.Core;
 using NUnit.Framework;
+using Shared.Enums;
 using Shouldly;
 
 namespace Frontend.WPF.Tests.RetroArch;
@@ -38,7 +39,7 @@ public sealed class RetroArchCommandsTests
         _retroArch.Menu.AddRange(["Load Content", "sdcard"]);
 
         // Act
-        bool result = _sut.InstallCore();
+        bool result = _sut.InstallCore(RetroArchCore.PcsxRearmed);
 
         // Assert
         result.ShouldBeTrue();
@@ -54,8 +55,32 @@ public sealed class RetroArchCommandsTests
         _retroArch.Groups = groups;
 
         // Act & Assert
-        _sut.InstallCore().ShouldBeTrue();
+        _sut.InstallCore(RetroArchCore.PcsxRearmed).ShouldBeTrue();
         _retroArch.HasCore.ShouldBeTrue();
+    }
+
+    [Test]
+    public void InstallCore_ShouldInstallBeetlePsx_AndNotTheOtherVersionOfIt()
+    {
+        // Act
+        bool result = _sut.InstallCore(RetroArchCore.BeetlePsx);
+
+        // Assert
+        result.ShouldBeTrue();
+        _sut.FindCores().ShouldBe([RetroArchCore.BeetlePsx]);
+        _retroArch.Menu.ShouldBe(["Main Menu", "Load Core", "Core Downloader", "Sony - PlayStation"]);
+    }
+
+    [Test]
+    public void InstallCore_ShouldNotUseTheListOfBefore_WhenAnotherCoreIsInstalled()
+    {
+        // Arrange
+        _retroArch.HasCore = true;
+        _retroArch.Groups = 2;
+
+        // Act & Assert
+        _sut.InstallCore(RetroArchCore.BeetlePsx).ShouldBeTrue();
+        _sut.FindCores().ShouldBe([RetroArchCore.PcsxRearmed, RetroArchCore.BeetlePsx]);
     }
 
     [TestCase("Laad core", "Een Core Downloaden")]
@@ -69,7 +94,7 @@ public sealed class RetroArchCommandsTests
         _retroArch.Menu.Add(loadCore);
 
         // Act & Assert
-        _sut.InstallCore().ShouldBeTrue();
+        _sut.InstallCore(RetroArchCore.PcsxRearmed).ShouldBeTrue();
         _retroArch.HasCore.ShouldBeTrue();
     }
 
@@ -80,7 +105,7 @@ public sealed class RetroArchCommandsTests
         _retroArch.HasCore = true;
 
         // Act
-        bool result = _sut.InstallCore();
+        bool result = _sut.InstallCore(RetroArchCore.PcsxRearmed);
 
         // Assert
         result.ShouldBeTrue();
@@ -96,7 +121,7 @@ public sealed class RetroArchCommandsTests
         _retroArch.DownloadCoreText = downloadCore;
 
         // Act & Assert
-        _sut.InstallCore().ShouldBeFalse();
+        _sut.InstallCore(RetroArchCore.PcsxRearmed).ShouldBeFalse();
         _retroArch.HasCore.ShouldBeFalse();
     }
 
@@ -107,7 +132,7 @@ public sealed class RetroArchCommandsTests
         _retroArch.IsFrozen = true;
 
         // Act & Assert
-        _sut.InstallCore().ShouldBeFalse();
+        _sut.InstallCore(RetroArchCore.PcsxRearmed).ShouldBeFalse();
     }
 
     [Test]

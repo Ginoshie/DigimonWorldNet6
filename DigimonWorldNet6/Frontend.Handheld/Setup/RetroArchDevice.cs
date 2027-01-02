@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Shared.Enums;
 
 namespace DigimonWorld.Frontend.Handheld.Setup;
 
@@ -28,7 +29,7 @@ public abstract class RetroArchDevice
     public abstract string? FindPath(string address);
 
     /// <summary>Starts the game in RetroArch, with the settings of the user.</summary>
-    public abstract void Start(string gamePath);
+    public abstract void Start(string gamePath, RetroArchCore core);
 
     /// <summary>Gives the focus back to the game on the other screen, because RetroArch pauses without it.</summary>
     public abstract void ReturnToGame();

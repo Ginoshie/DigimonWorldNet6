@@ -20,6 +20,9 @@ public sealed class GameProgress(ProcessMemory mem, PsxRam ram) : MemoryValueSyn
 
     public Progress Progress { get; private set; } = new(_ => false, null);
 
+    /// <summary>What the partner can learn from training its brains. Null when there is nothing left to learn.</summary>
+    public TrainingMove? TrainingMove { get; private set; }
+
     protected override void OnUpdateData()
     {
         byte[] triggers = _scripts.ReadTriggerBytes();
@@ -31,6 +34,7 @@ public sealed class GameProgress(ProcessMemory mem, PsxRam ram) : MemoryValueSyn
 
         _triggers = triggers;
         Progress = new Progress(ScreenScripts.CreateTriggers(triggers), partner);
+        TrainingMove = BrainTraining.FindMove(mem, ram, partner);
 
         if (isChanged)
         {

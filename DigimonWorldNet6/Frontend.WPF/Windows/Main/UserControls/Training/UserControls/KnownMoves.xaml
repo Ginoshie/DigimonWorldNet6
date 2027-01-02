@@ -1,0 +1,42 @@
+<UserControl x:Class="DigimonWorld.Frontend.WPF.Windows.Main.UserControls.Training.UserControls.KnownMoves"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:c="clr-namespace:DigimonWorld.Frontend.Common.Constants;assembly=Frontend.Common"
+             xmlns:training="clr-namespace:DigimonWorld.Frontend.Common.Training;assembly=Frontend.Common"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=training:TrainingViewModel}">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/DefaultFocusStyle.xaml" />
+                <ResourceDictionary Source="/ResourceDictionaries/Styles/ToolTips/DefaultTooltipRightStyle.xaml" />
+                <ResourceDictionary Source="../Styles/KnownMovesButtonStyle.xaml" />
+                <ResourceDictionary Source="../DataTemplates/KnownMoveTemplate.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <ToggleButton x:Name="OpenButton" Style="{StaticResource KnownMovesButtonStyle}" FocusVisualStyle="{StaticResource DefaultFocusStyle}" Content="{Binding KnownMoveCount}" IsEnabled="{Binding HasMoves}">
+            <ToggleButton.ToolTip>
+                <ToolTip Style="{StaticResource DefaultToolTipRightStyle}">
+                    <TextBlock Text="{x:Static c:TrainingText.KNOWN_MOVES_TOOLTIP}" />
+                </ToolTip>
+            </ToggleButton.ToolTip>
+        </ToggleButton>
+        <Popup IsOpen="{Binding IsChecked, ElementName=OpenButton}" PlacementTarget="{Binding ElementName=OpenButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Slide">
+            <Border x:Name="MoveList" Background="#354A5B" BorderBrush="#6987A3" BorderThickness="2" CornerRadius="0,0,2,2" Padding="6">
+                <ItemsControl ItemsSource="{Binding KnownMovesInColumns}" ItemTemplate="{StaticResource KnownMoveTemplate}" Focusable="False" IsEnabled="{Binding CanEdit}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </Border>
+        </Popup>
+    </StackPanel>
+</UserControl>

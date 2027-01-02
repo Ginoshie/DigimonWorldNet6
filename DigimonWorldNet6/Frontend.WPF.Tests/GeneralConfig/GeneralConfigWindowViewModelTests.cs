@@ -195,6 +195,7 @@ public sealed class GeneralConfigWindowViewModelTests
             (_sut.SetStartPageEvoTreeCommand, StartPage.EvoTree),
             (_sut.SetStartPageDigiRadarCommand, StartPage.DigiRadar),
             (_sut.SetStartPageCheatSheetCommand, StartPage.CheatSheet),
+            (_sut.SetStartPageTrainingCommand, StartPage.Training),
             (_sut.SetStartPageEvolutionCalculatorCommand, StartPage.EvolutionCalculator)
         ];
 
@@ -206,7 +207,7 @@ public sealed class GeneralConfigWindowViewModelTests
             // Assert
             _sut.SaveCommand.Execute(null);
             UserConfigurationManager.GetConfiguration().GeneralConfig.StartPage.ShouldBe(page);
-            new[] { _sut.StartPageIsEvolutionCalculator, _sut.StartPageIsDigiWiki, _sut.StartPageIsTamerVision, _sut.StartPageIsEvoTree, _sut.StartPageIsDigiRadar, _sut.StartPageIsCheatSheet }.Count(isSelected => isSelected).ShouldBe(1);
+            new[] { _sut.StartPageIsEvolutionCalculator, _sut.StartPageIsDigiWiki, _sut.StartPageIsTamerVision, _sut.StartPageIsEvoTree, _sut.StartPageIsDigiRadar, _sut.StartPageIsCheatSheet, _sut.StartPageIsTraining }.Count(isSelected => isSelected).ShouldBe(1);
         }
     }
 

@@ -53,6 +53,12 @@
                             Command="{Binding SetStartPageCheatSheetCommand}"
                             Tag="{Binding StartPageIsCheatSheet}" />
                 </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource ConfigurationOptionButtonStyle}"
+                            Content="Training"
+                            Command="{Binding SetStartPageTrainingCommand}"
+                            Tag="{Binding StartPageIsTraining}" />
+                </StackPanel>
             </StackPanel>
         </StackPanel>
         <StackPanel Style="{StaticResource ConfigurationRowStyle}">

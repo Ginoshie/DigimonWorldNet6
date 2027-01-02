@@ -18,6 +18,20 @@ public static class ReleaseNotes
 
     public static IReadOnlyList<Release> Releases { get; } =
     [
+        new("1.1.0", 30, null, "Changes",
+        [
+            new("Training", "A new page where Kabuterimon helps you plan your trainings:",
+            [
+                new("Trainings", "what every training in the Green Gym gives your Digimon, with its type, upgrades and food counted in. Green means your Digimon gets more from it, red means less."),
+                new("Goals", "type a goal for a stat and see how many trainings you need, and how much time, energy and food that takes."),
+                new("Move learning", "the next move your Digimon can learn from training Brains, and the chance to learn it.")
+            ]),
+            new("Other changes", null,
+            [
+                new(null, "When a Digimon tells you something new, a button shows its first text again."),
+                new(null, "Shellmon explains the finisher in clearer words.")
+            ])
+        ]),
         new("1.0.1", 29, null, "Changes",
         [
             new("Digi-Wiki", "Shellmon's facts are checked against the code of the US version of the game, and the ones that were wrong are corrected. The biggest changes:",

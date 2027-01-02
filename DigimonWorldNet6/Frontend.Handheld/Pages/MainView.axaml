@@ -12,41 +12,28 @@
     <controls:ScaledView TextOptions.TextHintingMode="None">
         <Panel Background="{StaticResource PageBackground}">
             <Grid RowDefinitions="Auto,*,Auto">
-                <Grid ColumnDefinitions="*,Auto">
-                    <Button Classes="plain connection" Classes.waiting="{Binding WaitsForSave}" MinHeight="32" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                    <Button Classes="plain connection" Classes.waiting="{Binding WaitsForSave}" MinHeight="32" Command="{Binding ConnectCommand}" IsVisible="{Binding ConnectionIsShown}">
                         <TextBlock Classes="wrap" Text="{Binding ConnectionText}" TextAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+                    <Button Grid.Column="1" Classes="plain connection" Classes.waiting="{Binding WaitsForSave}" Width="40" MinHeight="32" Command="{Binding CloseConnectionCommand}" IsVisible="{Binding ConnectionIsShown}">
+                        <Path Classes="close" Data="M0,0 L12,12 M12,0 L0,12" />
                     </Button>
                     <Button Classes="plain newVersion" MinHeight="32" Command="{Binding Update.ShowCommand}">
                         <Button.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                <Binding Path="IsConnected" />
+                                <Binding Path="!ConnectionIsShown" />
                                 <Binding Path="Update.IsAvailable" />
                             </MultiBinding>
                         </Button.IsVisible>
                         <TextBlock Classes="wrap" Text="{Binding Update.AvailableText}" TextAlignment="Center" VerticalAlignment="Center" />
                     </Button>
-                    <Button Grid.Column="1" Classes="update" Command="{Binding Update.ShowCommand}" IsVisible="{Binding Update.IsAvailable}">
+                    <Button Grid.Column="2" Classes="update" Command="{Binding Update.ShowCommand}" IsVisible="{Binding Update.IsAvailable}">
                         <Path Data="M7,0 L14,7 L10,7 L10,14 L4,14 L4,7 L0,7 Z" Fill="White" />
                     </Button>
                 </Grid>
                 <ContentControl Grid.Row="1" Margin="6,4" ClipToBounds="False" Content="{Binding Page}" />
-                <ItemsControl Grid.Row="2" ItemsSource="{Binding Tabs}" Margin="-1,0,-1,-1" Background="#1F272E">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Rows="1" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="pages:PageTab">
-                            <Button Classes="value" Command="{Binding SelectCommand}" Classes.selected="{Binding IsSelected}" Padding="0,4,0,2" Margin="1">
-                                <StackPanel Spacing="3">
-                                    <Image Source="{Binding IconPath, Converter={x:Static c:Convert.Image}}" Height="22" />
-                                    <TextBlock FontSize="11" Padding="0" Text="{Binding Name}" HorizontalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <controls:TabBar Grid.Row="2" Margin="-1,0,-1,-1" />
             </Grid>
             <pages:HistoricEvolutionsView IsVisible="{Binding HistoricEvolutionsAreShown}" />
             <setup:SetupView DataContext="{Binding Setup}" IsVisible="{Binding IsShown, FallbackValue=False}" />

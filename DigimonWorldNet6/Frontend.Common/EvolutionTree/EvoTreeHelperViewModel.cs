@@ -37,6 +37,7 @@ public class EvoTreeHelperViewModel : BaseViewModel, INarratedPage, IDisposable
         _speakingSimulator = new SpeakingSimulator();
 
         InstantDisplayCommand = new CommandHandler(InstantDisplay);
+        RepeatIntroductionCommand = new CommandHandler(SpeakAgain);
 
         _disposables = new CompositeDisposable(
             _speakingSimulator,
@@ -83,6 +84,8 @@ public class EvoTreeHelperViewModel : BaseViewModel, INarratedPage, IDisposable
     public double CanvasHeight => EvolutionTreeLayout.HEIGHT;
 
     public ICommand InstantDisplayCommand { get; }
+
+    public ICommand RepeatIntroductionCommand { get; }
 
     public IReadOnlyList<EvoTreeNode> Nodes
     {

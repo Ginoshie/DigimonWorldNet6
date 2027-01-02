@@ -61,6 +61,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
         SetStartPageEvoTreeCommand = new CommandHandler(() => StartPage = StartPage.EvoTree);
         SetStartPageDigiRadarCommand = new CommandHandler(() => StartPage = StartPage.DigiRadar);
         SetStartPageCheatSheetCommand = new CommandHandler(() => StartPage = StartPage.CheatSheet);
+        SetStartPageTrainingCommand = new CommandHandler(() => StartPage = StartPage.Training);
 
         SetNarratorModeSpeechCommand = new CommandHandler(() => SetNarratorMode(NarratorMode.Speech));
         SetNarratorModeInstantCommand = new CommandHandler(() => SetNarratorMode(NarratorMode.Instant));
@@ -181,6 +182,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
             OnPropertyChanged(nameof(StartPageIsEvoTree));
             OnPropertyChanged(nameof(StartPageIsDigiRadar));
             OnPropertyChanged(nameof(StartPageIsCheatSheet));
+            OnPropertyChanged(nameof(StartPageIsTraining));
         }
     }
 
@@ -190,6 +192,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     public bool StartPageIsEvoTree => StartPage == StartPage.EvoTree;
     public bool StartPageIsDigiRadar => StartPage == StartPage.DigiRadar;
     public bool StartPageIsCheatSheet => StartPage == StartPage.CheatSheet;
+    public bool StartPageIsTraining => StartPage == StartPage.Training;
 
     #endregion
 
@@ -373,6 +376,7 @@ public class GeneralConfigWindowViewModel : BaseViewModel, IDisposable
     public ICommand SetStartPageEvoTreeCommand { get; }
     public ICommand SetStartPageDigiRadarCommand { get; }
     public ICommand SetStartPageCheatSheetCommand { get; }
+    public ICommand SetStartPageTrainingCommand { get; }
     public ICommand SetNarratorModeSpeechCommand { get; }
     public ICommand SetNarratorModeInstantCommand { get; }
     public ICommand SetMuteOnCommand { get; }

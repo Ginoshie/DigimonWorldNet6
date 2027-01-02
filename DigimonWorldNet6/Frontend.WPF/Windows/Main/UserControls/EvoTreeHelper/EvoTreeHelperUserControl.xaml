@@ -4,6 +4,7 @@
              xmlns:c="clr-namespace:DigimonWorld.Frontend.Common.Constants;assembly=Frontend.Common"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:DigimonWorld.Frontend.WPF.Controls"
              xmlns:evoTreeHelper="clr-namespace:DigimonWorld.Frontend.Common.EvolutionTree;assembly=Frontend.Common"
              xmlns:conversion="clr-namespace:DigimonWorld.Frontend.WPF.Conversion"
              xmlns:uc="clr-namespace:DigimonWorld.Frontend.WPF.Windows.Main.UserControls.EvoTreeHelper.UserControls"
@@ -66,23 +67,26 @@
                                     <Border.InputBindings>
                                         <MouseBinding Gesture="LeftClick" Command="{Binding InstantDisplayCommand}" />
                                     </Border.InputBindings>
-                                    <StackPanel Margin="5">
-                                        <TextBlock Text="Gabumon"
-                                                   Foreground="#D4D604"
-                                                   FontSize="15"
-                                                   HorizontalAlignment="Left"
-                                                   VerticalAlignment="Top"
-                                                   Margin="0,5,0,5"
-                                                   TextWrapping="Wrap" />
-                                        <TextBlock
-                                            Text="{Binding GabumonText}"
-                                            Foreground="#B3B5B1"
-                                            FontSize="14"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Top"
-                                            Margin="0,5"
-                                            TextWrapping="Wrap" />
-                                    </StackPanel>
+                                    <Grid Background="Transparent">
+                                        <StackPanel Margin="5">
+                                            <TextBlock Text="Gabumon"
+                                                       Foreground="#D4D604"
+                                                       FontSize="15"
+                                                       HorizontalAlignment="Left"
+                                                       VerticalAlignment="Top"
+                                                       Margin="0,5,0,9"
+                                                       TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Text="{Binding GabumonText}"
+                                                Foreground="#B3B5B1"
+                                                FontSize="14"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                Margin="0,5"
+                                                TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <controls:RepeatTextButton Command="{Binding RepeatIntroductionCommand}" />
+                                    </Grid>
                                 </Border>
                             </Border>
                         </Border>

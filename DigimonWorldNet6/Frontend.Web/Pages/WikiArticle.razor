@@ -37,7 +37,7 @@
     <div class="told" aria-live="polite" tabindex="-1" @ref="_narrator">
         <Narrator Name="Shellmon" Image="Images/Web/Digimon/Shellmon-right.webp" Text="@(_told ?? _topic.WikiText)" ReservedTexts="_wikiTexts"
                   OnImageClick="@(_topic.ShellFacts.Length > 0 ? EventCallback.Factory.Create(this, () => TellAsync(_topic.ShellFacts)) : default)"
-                  OnRepeat="@(_told is null ? default : EventCallback.Factory.Create(this, () => TellAsync(null)))" />
+                  RepeatHint="Tell about the topic again" OnRepeat="@(_told is null ? default : EventCallback.Factory.Create(this, () => TellAsync(null)))" />
     </div>
 
     <div class="details">

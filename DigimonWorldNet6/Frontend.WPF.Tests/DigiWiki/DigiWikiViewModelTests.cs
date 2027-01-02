@@ -1,10 +1,16 @@
 using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 using DigimonWorld.Frontend.Common.Constants;
 using DigimonWorld.Frontend.WPF;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki;
 using DigimonWorld.Frontend.WPF.Windows.Main.UserControls.DigiWiki.UserControls;
 using NUnit.Framework;
+using Shared.Enums;
+using Shared.Services;
 using Shouldly;
 
 namespace Frontend.WPF.Tests.DigiWiki;
@@ -17,7 +23,7 @@ public sealed class DigiWikiViewModelTests
 
     private static IEnumerable<string> TopicCommands => CommandNames(typeof(DigiWikiViewModel)).Where(name => name.EndsWith("TopicCommand"));
 
-    private static IEnumerable<Type> Topics => typeof(App).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(TopicViewModelBase)));
+    private static IEnumerable<System.Type> Topics => typeof(App).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(TopicViewModelBase)));
 
     [SetUp]
     public void SetUp()
@@ -62,7 +68,7 @@ public sealed class DigiWikiViewModelTests
     }
 
     [TestCaseSource(nameof(Topics))]
-    public void TopicSpeakCommands_ShouldEachShowADifferentText_WhenExecuted(Type topicType)
+    public void TopicSpeakCommands_ShouldEachShowADifferentText_WhenExecuted(System.Type topicType)
     {
         // Arrange
         TopicViewModelBase topic = CreateTopic(topicType);
@@ -81,7 +87,7 @@ public sealed class DigiWikiViewModelTests
     }
 
     [TestCaseSource(nameof(Topics))]
-    public void Topic_ShouldOpenWithItsOwnText_WhenCreated(Type topicType)
+    public void Topic_ShouldOpenWithItsOwnText_WhenCreated(System.Type topicType)
     {
         // Arrange
         TopicViewModelBase topic = CreateTopic(topicType);
@@ -97,6 +103,45 @@ public sealed class DigiWikiViewModelTests
         topic.ShellmonText.ShouldNotBeNullOrWhiteSpace();
     }
 
+    [TestCaseSource(nameof(TopicCommands))]
+    public void Texts_ShouldFitInTheTextBox_ForEveryTopic(string commandName)
+    {
+        // Arrange
+        NarratorMode originalMode = UserConfigurationManager.SpeakingSimulatorConfig.NarratorMode;
+        UserConfigurationManager.SetNarratorMode(NarratorMode.Instant);
+        DigiWikiUserControl page = new();
+        DigiWikiViewModel wiki = (DigiWikiViewModel)page.DataContext;
+
+        try
+        {
+            Execute(wiki, commandName);
+            Size size = new(1093, 565);
+            page.Measure(size);
+            page.Arrange(new Rect(size));
+            UserControl content = wiki.CurrentSelectedDigiWikiContent;
+            TopicViewModelBase topic = (TopicViewModelBase)content.DataContext;
+
+            foreach (string speakCommand in CommandNames(topic.GetType()).Where(name => name.StartsWith("Speak")))
+            {
+                // Act
+                Execute(topic, speakCommand);
+                page.UpdateLayout();
+                UiThread.ProcessQueue();
+                page.UpdateLayout();
+
+                // Assert
+                TextBlock text = FindTexts(content).Single(block => BindingOperations.GetBinding(block, TextBlock.TextProperty)?.Path.Path == nameof(TopicViewModelBase.ShellmonText));
+                text.Text.ShouldBe(topic.ShellmonText);
+                FrameworkElement box = (FrameworkElement)VisualTreeHelper.GetParent(VisualTreeHelper.GetParent(text));
+                text.TranslatePoint(new Point(0, text.ActualHeight), box).Y.ShouldBeLessThanOrEqualTo(box.ActualHeight, $"{speakCommand}: {topic.ShellmonText}");
+            }
+        } finally
+        {
+            wiki.Dispose();
+            UserConfigurationManager.SetNarratorMode(originalMode);
+        }
+    }
+
     [Test]
     public void Links_ShouldAllBeSecureWebAddresses()
     {
@@ -110,14 +155,32 @@ public sealed class DigiWikiViewModelTests
         }
     }
 
-    private static TopicViewModelBase CreateTopic(Type topicType)
+    private static IEnumerable<TextBlock> FindTexts(DependencyObject parent)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+
+            if (child is TextBlock text)
+            {
+                yield return text;
+            }
+
+            foreach (TextBlock descendant in FindTexts(child))
+            {
+                yield return descendant;
+            }
+        }
+    }
+
+    private static TopicViewModelBase CreateTopic(System.Type topicType)
     {
         Action<string, Action<string>> speak = (text, update) => update(text);
 
         return (TopicViewModelBase)Activator.CreateInstance(topicType, speak, speak, () => { })!;
     }
 
-    private static IEnumerable<string> CommandNames(Type type) => type.GetProperties().Where(property => property.PropertyType == typeof(ICommand)).Select(property => property.Name);
+    private static IEnumerable<string> CommandNames(System.Type type) => type.GetProperties().Where(property => property.PropertyType == typeof(ICommand)).Select(property => property.Name);
 
     private static void Execute(object viewModel, string commandName) => ((ICommand)viewModel.GetType().GetProperty(commandName)!.GetValue(viewModel)!).Execute(null);
 }

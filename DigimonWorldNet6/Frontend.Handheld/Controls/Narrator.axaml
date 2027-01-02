@@ -11,12 +11,17 @@
         <Border Grid.Column="1" Classes="speechEdge">
             <Border Classes="speechFrame">
                 <Border Classes="speech">
-                    <DockPanel>
-                        <TextBlock Classes="strong" DockPanel.Dock="Top" Text="{Binding Digimon}" Foreground="{StaticResource TitleColor}" Margin="0,0,0,3" />
-                        <ScrollViewer>
-                            <StackPanel Name="Paragraphs" Spacing="7" />
-                        </ScrollViewer>
-                    </DockPanel>
+                    <Panel>
+                        <DockPanel>
+                            <TextBlock Classes="strong" DockPanel.Dock="Top" Text="{Binding Digimon}" Foreground="{StaticResource TitleColor}" Margin="0,0,0,3" />
+                            <ScrollViewer>
+                                <StackPanel Name="Paragraphs" Spacing="7" />
+                            </ScrollViewer>
+                        </DockPanel>
+                        <Button Name="Repeat" Classes="icon" Width="32" Height="32" Margin="0,-1,-5,0" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="{Binding CanRepeat}" Click="OnRepeatClick">
+                            <Image Margin="3" Source="{Binding Source=Images/Icons/Items/Training/Tr.manual1.png, Converter={x:Static c:Convert.Image}}" />
+                        </Button>
+                    </Panel>
                 </Border>
             </Border>
         </Border>

@@ -146,7 +146,7 @@ public sealed class MusicPlayerViewModelTests
         bool isShuffled = Player.ShuffleMode == ShuffleMode.Shuffle;
         bool isRepeated = Player.RepeatMode == RepeatMode.Single;
         System.Windows.Input.ICommand shuffle = Find("Shuffle");
-        System.Windows.Input.ICommand repeat = Find("Repeat");
+        System.Windows.Input.ICommand repeat = Find("RepeatSingleSong");
 
         for (int press = 0; press < 2; press++)
         {

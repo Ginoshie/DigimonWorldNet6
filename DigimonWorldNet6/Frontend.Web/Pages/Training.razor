@@ -1,0 +1,239 @@
+@page "/training"
+@using DigimonWorld.Evolution.Calculator.Core
+@using DigimonWorld.Evolution.Calculator.Core.Training
+@using DigimonWorld.Frontend.Common.Training
+@using Shared
+@inject IJSRuntime Js
+@implements IDisposable
+
+<PageTitle>@TrainingText.TITLE - @UiText.TOOL_NAME</PageTitle>
+
+<h1 class="visually-hidden">@TrainingText.TITLE</h1>
+
+<div class="training">
+    <Narrator Name="@TrainingText.KABUTERIMON" Image="Images/Web/Digimon/Kabuterimon.webp" Text="@(_told ?? KabuterimonTrainingNarratorText.INTRO_TEXT_WITH_EXTRA_COST)" OnRepeat="@(_told == null ? default : EventCallback.Factory.Create(this, () => _told = null))" ReservedTexts="_longestText" />
+
+    <section class="trainee">
+        <h2 class="title">@UiText.YOUR_DIGIMON</h2>
+        <div class="fields">
+            <DigimonSelect GameVariant="Data.GameVariant" Hint="@TrainingText.DIGIMON_TOOLTIP" />
+            <label class="field" data-tip="@TrainingText.FOOD_TOOLTIP">
+                <span>@TrainingText.FOOD</span>
+                <select value="@_food.Name" @onchange="e => SaveAsync(() => Data.Food = (string?)e.Value)">
+                    @foreach (FoodBoost food in FoodBoost.All)
+                    {
+                        <option value="@food.Name">@food.Name</option>
+                    }
+                </select>
+            </label>
+        </div>
+    </section>
+
+    <section class="upgrades">
+        <h2 class="title">@TrainingText.UPGRADES</h2>
+        @foreach (Upgrade upgrade in _upgrades)
+        {
+            <CheckField Label="@upgrade.Name" Hint="@upgrade.Hint" IsChecked="upgrade.Get(Data)" IsCheckedChanged="value => SaveUpgradeAsync(() => upgrade.Set(Data, value), value, upgrade.Explanation)">
+                <img src="@upgrade.Image" alt="" />
+                <span>@upgrade.Name</span>
+                <span class="bonus">@upgrade.Bonus</span>
+                <span class="stats">
+                    @foreach (TrainingRowViewModel row in _rows.Where(row => upgrade.Stations.Contains(row.Station)))
+                    {
+                        <img src="@GetIcon(row)" alt="@row.Name" />
+                    }
+                </span>
+            </CheckField>
+        }
+    </section>
+
+    <section class="gym">
+        <h2 class="title">@TrainingText.GREEN_GYM</h2>
+        <table class="trainings">
+            <thead>
+                <tr>
+                    <td></td>
+                    <th scope="col"><span data-tip="@TrainingText.GAIN_TOOLTIP">@TrainingText.GIVES</span></th>
+                    <th scope="col"><span data-tip="@TrainingText.EXTRA_TOOLTIP">@TrainingText.EXTRA</span></th>
+                    <th scope="col"><span data-tip="@TrainingText.CURRENT_TOOLTIP">@TrainingText.NOW</span></th>
+                    <th scope="col"><span data-tip="@TrainingText.GOAL_TOOLTIP">@TrainingText.GOAL</span></th>
+                    <th scope="col"><span data-tip="@TrainingText.TRAININGS_TOOLTIP">@TrainingText.TRAININGS</span></th>
+                    <th scope="col"><span data-tip="@TrainingText.TIREDNESS_GAIN_TOOLTIP">@TrainingText.TIREDNESS</span></th>
+                    <th scope="col"><span data-tip="@TrainingText.UPGRADED_TOOLTIP">@TrainingText.UPGRADED</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (TrainingRowViewModel row in _rows)
+                {
+                    <tr @key="row.Station" class="@(row.IsGood ? "good" : row.IsBad ? "bad" : null)">
+                        <th scope="row"><span data-tip="@row.Talent"><img src="@GetIcon(row)" alt="" />@row.Name</span></th>
+                        <td class="gain" data-label="@TrainingText.GIVES">@row.Gain</td>
+                        <td class="gain" data-label="@TrainingText.EXTRA">@row.Extra</td>
+                        <td data-label="@TrainingText.NOW"><NumberField Field="_fields[row.Station].Current" /></td>
+                        <td data-label="@TrainingText.GOAL"><NumberField Field="_fields[row.Station].Goal" /></td>
+                        <td data-label="@TrainingText.TRAININGS">@row.Trainings</td>
+                        <td data-label="@TrainingText.TIREDNESS">@row.Tiredness</td>
+                        <td data-label="@TrainingText.UPGRADED">
+                            <CheckField Label="@($"{row.Name} upgraded")" Hint="@TrainingText.UPGRADED_TOOLTIP" IsChecked="IsUpgraded(row.Station)" IsCheckedChanged="value => SaveUpgradeAsync(() => SetUpgraded(row.Station, value), value, KabuterimonTrainingNarratorText.UPGRADED_TEXT)" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    <section class="totals">
+        <h2 data-tip="@TrainingText.TOTAL_TOOLTIP">@TrainingText.TOTAL</h2>
+        <span class="bevel">@_totals.Trainings</span>
+        <span class="bevel">@_totals.Time</span>
+        <span class="bevel" data-tip="@TrainingText.TOTAL_ENERGY_TOOLTIP">@_totals.Energy</span>
+        <span class="bevel" data-tip="@TrainingText.TOTAL_TIREDNESS_TOOLTIP">@_totals.Tiredness</span>
+        <label data-tip="@TrainingText.TOTAL_FOOD_TOOLTIP">
+            <span class="visually-hidden">Food for the energy</span>
+            <select value="@_energyFood.Name" @onchange="e => SaveAsync(() => Data.EnergyFood = (string?)e.Value)">
+                @foreach (FoodEnergy food in FoodEnergy.All)
+                {
+                    <option value="@food.Name">@food</option>
+                }
+            </select>
+        </label>
+        <span class="bevel">@_totals.Food</span>
+    </section>
+
+    <section class="moves">
+        <h2>@TrainingText.MOVE_LEARNING</h2>
+        <span class="move" data-tip="@TrainingText.MOVE_TOOLTIP">@TrainingText.NEXT_MOVE <span class="bevel">@_learning.MoveWithChance</span></span>
+        <span class="move" data-tip="@TrainingText.BRAINS_TOOLTIP">@StatLabel.BRAINS <span class="bevel">@_learning.Brains</span></span>
+        <span data-tip="@TrainingText.KNOWN_MOVES_HINT">@TrainingText.KNOWN_MOVES</span>
+        <div class="known-moves">
+            @foreach (KnownMoveViewModel move in _moves)
+            {
+                <CheckField @key="move.Move" Label="@move.Name" Hint="@null" IsChecked="move.IsKnown" IsCheckedChanged="value => SaveAsync(() => SetKnown(move.Move, value))">
+                    <img src="@move.Icon.TrimStart('/')" alt="" />
+                    <span>@move.Name</span>
+                </CheckField>
+            }
+            @if (_moves.Count == 0)
+            {
+                <span>@MoveLearning.NO_MOVE</span>
+            }
+        </div>
+    </section>
+</div>
+
+@code {
+    private sealed record Upgrade(string Name, string Hint, string Explanation, string Image, string Bonus, TrainingStation[] Stations, Func<TamerData, bool> Get, Action<TamerData, bool> Set);
+
+    private static readonly Upgrade[] _upgrades =
+    [
+        new(TrainingText.KABUTERIMON, TrainingText.KABUTERIMON_TOOLTIP, KabuterimonTrainingNarratorText.KABUTERIMON_TEXT, ImagePath.DigimonIcon("Kabuterimon"), TrainingText.GYM_BONUS, [TrainingStation.Hp, TrainingStation.Defense, TrainingStation.Speed], data => data.KabuterimonIsRecruited, (data, value) => data.KabuterimonIsRecruited = value),
+        new(TrainingText.KUWAGAMON, TrainingText.KUWAGAMON_TOOLTIP, KabuterimonTrainingNarratorText.KUWAGAMON_TEXT, ImagePath.DigimonIcon("Kuwagamon"), TrainingText.GYM_BONUS, [TrainingStation.Mp, TrainingStation.Offense, TrainingStation.Brains], data => data.KuwagamonIsRecruited, (data, value) => data.KuwagamonIsRecruited = value),
+        new(TrainingText.TRAINING_MANUAL, TrainingText.MANUAL_TOOLTIP, KabuterimonTrainingNarratorText.MANUAL_TEXT, "Images/Icons/Items/Training/Tr.manual1.png", TrainingText.MANUAL_BONUS, Enum.GetValues<TrainingStation>(), data => data.HasTrainingManual, (data, value) => data.HasTrainingManual = value)
+    ];
+
+    // The stats are those of the calculator.
+    private static readonly Dictionary<TrainingStation, (StatField Current, StatField Goal)> _fields = new()
+    {
+        [TrainingStation.Hp] = (StatField.Hp, StatField.GoalHp),
+        [TrainingStation.Mp] = (StatField.Mp, StatField.GoalMp),
+        [TrainingStation.Offense] = (StatField.Off, StatField.GoalOff),
+        [TrainingStation.Defense] = (StatField.Def, StatField.GoalDef),
+        [TrainingStation.Speed] = (StatField.Speed, StatField.GoalSpeed),
+        [TrainingStation.Brains] = (StatField.Brains, StatField.GoalBrains)
+    };
+
+    // Keeps the height of the text box, so the page does not jump when the user ticks something below it.
+    private static readonly string[] _longestText = [KabuterimonTrainingNarratorText.INTRO_TEXT_WITH_EXTRA_COST];
+
+    private readonly IReadOnlyList<TrainingRowViewModel> _rows = TrainingRowViewModel.CreateAll(_ => { }, _ => { }, () => { });
+
+    private FoodBoost _food = FoodBoost.None;
+    private FoodEnergy _energyFood = FoodEnergy.All[0];
+    // What Kabuterimon tells about the last upgrade that the user ticked. Null for the introduction.
+    private string? _told;
+
+    private TrainingTotals _totals = null!;
+    private MoveLearning _learning = null!;
+    private IReadOnlyList<KnownMoveViewModel> _moves = [];
+
+    private static TamerData Data => TamerStorage.Current;
+
+    private static bool IsVice => Data.GameVariant.HasFlag(GameVariant.Vice);
+
+    protected override void OnInitialized()
+    {
+        TamerStorage.Changed += OnChanged;
+        Refresh();
+    }
+
+    public void Dispose() => TamerStorage.Changed -= OnChanged;
+
+    private void OnChanged()
+    {
+        Refresh();
+        StateHasChanged();
+    }
+
+    private void Refresh()
+    {
+        _food = FoodBoost.All.FirstOrDefault(food => food.Name == Data.Food) ?? FoodBoost.None;
+        _energyFood = FoodEnergy.All.FirstOrDefault(food => food.Name == Data.EnergyFood) ?? FoodEnergy.All[0];
+
+        TrainingProfile profile = TrainingProfiles.Get(Data.Digimon);
+        TrainingInput input = new(profile, EvolutionStageMapper.Get(Data.Digimon), Data.KabuterimonIsRecruited, Data.KuwagamonIsRecruited, Data.UpgradedStations.ToHashSet(), Data.HasTrainingManual, _food, 0, IsVice);
+        IReadOnlyDictionary<TrainingStation, int> plan = TrainingPlanner.Plan(_fields.ToDictionary(pair => pair.Key, pair => pair.Value.Goal.Get(Data) - pair.Value.Current.Get(Data)), input);
+
+        foreach (TrainingRowViewModel row in _rows)
+        {
+            row.Show(TrainingCalculator.Calculate(row.Station, input));
+            row.Trainings = plan[row.Station];
+        }
+
+        _totals = TrainingTotals.Create(plan, profile.EnergyUsage + TrainingCalculator.EXTRA_ENERGY, _energyFood, IsVice);
+        _learning = MoveLearning.Create(TrainingMoves.FindNext(Data.Digimon, IsVice, Data.KnownMoves.ToHashSet()), Data.Brains, TrainingCalculator.Calculate(TrainingStation.Brains, input).Gains.Brains);
+        _moves = KnownMoveViewModel.CreateAll(Data.Digimon, IsVice, () => { });
+
+        foreach (KnownMoveViewModel move in _moves)
+        {
+            move.IsKnown = Data.KnownMoves.Contains(move.Move);
+        }
+    }
+
+    private static string GetIcon(TrainingRowViewModel row) => row.Icon.TrimStart('/');
+
+    private static bool IsUpgraded(TrainingStation station) => Data.UpgradedStations.Contains(TrainingCalculator.GetUpgradedStation(station, IsVice));
+
+    private static void SetUpgraded(TrainingStation station, bool isUpgraded)
+    {
+        TrainingStation upgraded = TrainingCalculator.GetUpgradedStation(station, IsVice);
+        Data.UpgradedStations.Remove(upgraded);
+
+        if (isUpgraded)
+        {
+            Data.UpgradedStations.Add(upgraded);
+        }
+    }
+
+    private static void SetKnown(byte move, bool isKnown)
+    {
+        Data.KnownMoves.Remove(move);
+
+        if (isKnown)
+        {
+            Data.KnownMoves.Add(move);
+        }
+    }
+
+    private Task SaveUpgradeAsync(Action change, bool isTicked, string explanation)
+    {
+        _told = isTicked ? explanation : null;
+
+        return SaveAsync(change);
+    }
+
+    private async Task SaveAsync(Action change)
+    {
+        change();
+        await TamerStorage.SaveAsync(Js);
+    }
+}
