@@ -16,5 +16,6 @@ A new page that helps you plan your trainings:
 
 ## Other changes
 - The text boxes of the Digimon now have a button that shows their first text again.
+- The menu now has arrows at its sides that slide it to the other pages.
 - You can close the bar at the top that tells why there is no connection.
 - Gabumon and Andromon have their own way of talking.

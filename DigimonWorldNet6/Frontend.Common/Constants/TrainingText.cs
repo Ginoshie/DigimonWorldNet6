@@ -54,7 +54,7 @@ public static class TrainingText
     public const string TRAININGS_TOOLTIP = "How often to do this training to reach all your goals.\n\nWhat other trainings give extra for this stat is counted too.";
     public const string TOTAL_TOOLTIP = "For all your goals together, with the gains your Digimon has now. Every training takes 1 hour.";
     public const string TOTAL_ENERGY_TOOLTIP = "The energy that all these trainings cost together.";
-    public const string TOTAL_TIREDNESS_TOOLTIP = "How tired all these trainings make your Digimon together. The number behind it is how many times that makes it tired, from 0 to 70 (80 in Vice), so let it rest in between.";
+    public const string TOTAL_TIREDNESS_TOOLTIP = "How tired all these trainings make your Digimon together. It gets tired at 70 (80 in Vice), so let it rest in between.";
     public const string TOTAL_FOOD_TOOLTIP = "How much of this food gives the energy for all these trainings.\n\nThe number behind a food is its energy. Your Digimon gets 40% more from its favorite food, which is not counted.";
 
     public const string COLORS = "Your Digimon gets more from a green training, and less from a red one.";

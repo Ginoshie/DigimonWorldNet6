@@ -29,7 +29,7 @@ public sealed class TrainingTests : WebTestBase
         GetCells(sut, "Offense").ShouldBe(["+10", "+2 Speed", "7", "+9"]);
         sut.FindAll("tr.good th").Select(name => name.TextContent).ShouldBe(["Offense", "Speed"]);
         sut.FindAll("tr.bad th").Select(name => name.TextContent).ShouldBe(["MP", "Brains"]);
-        GetTotals(sut).ShouldBe(["24 trainings", "24h", "216 energy", "199 tiredness (2.8x)", "18x"]);
+        GetTotals(sut).ShouldBe(["24 trainings", "24h", "216 energy", "199 tiredness", "18x"]);
     }
 
     [Test]
@@ -125,7 +125,7 @@ public sealed class TrainingTests : WebTestBase
 
         // Assert
         GetCells(sut, "HP")[0].ShouldBe("+120");
-        GetTotals(sut).ShouldBe(["7 trainings", "7h", "42 energy", "70 tiredness (1x)", "2x"]);
+        GetTotals(sut).ShouldBe(["7 trainings", "7h", "42 energy", "70 tiredness", "2x"]);
         (GetSavedData().Food, GetSavedData().EnergyFood).ShouldBe(("Digipine", "Giant Meat"));
     }
 

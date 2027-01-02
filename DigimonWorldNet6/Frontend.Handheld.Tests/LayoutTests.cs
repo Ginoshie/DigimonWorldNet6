@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -190,7 +192,7 @@ public sealed class LayoutTests(int width, int height)
     }
 
     [AvaloniaTest]
-    public void Menu_ShouldScrollWithItsArrows()
+    public async Task Menu_ShouldSlideWithItsArrows()
     {
         // Arrange
         Show(StartPage.EvolutionCalculator);
@@ -202,20 +204,38 @@ public sealed class LayoutTests(int width, int height)
         (left.IsEnabled, right.IsEnabled).ShouldBe((false, true));
 
         // Act & Assert
+        double end = viewer.Extent.Width - viewer.Viewport.Width;
         right.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Dispatcher.UIThread.RunJobs();
-        viewer.Offset.X.ShouldBe(viewer.Extent.Width - viewer.Viewport.Width, 1);
+        List<double> steps = await Slide(viewer, end);
+        steps.ShouldBeInOrder();
+        steps.ShouldContain(step => step > 1 && step < end - 1, "the menu jumps");
         (left.IsEnabled, right.IsEnabled).ShouldBe((true, false));
 
         left.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Dispatcher.UIThread.RunJobs();
-        viewer.Offset.X.ShouldBe(0);
+        (await Slide(viewer, 0)).ShouldBeInOrder(SortDirection.Descending);
         Finish();
 
         // A start page at the end is in view.
         Show(StartPage.Training);
         Dispatcher.UIThread.RunJobs();
         _window.GetVisualDescendants().OfType<TabBar>().Single().GetVisualDescendants().OfType<ScrollViewer>().First().Offset.X.ShouldBeGreaterThan(0);
+        Finish();
+    }
+
+    [AvaloniaTest]
+    public void Training_ShouldOnlyLookLikeAChoice_WhenTheUserCanChoose([Values] bool isConnected)
+    {
+        // Arrange
+        Show(StartPage.Training);
+        Dispatcher.UIThread.RunJobs();
+
+        // Act
+        ((TrainingViewModel)_main.Page!).CanEdit = !isConnected;
+        Dispatcher.UIThread.RunJobs();
+
+        // Assert - the food of the total can always be chosen
+        ComboBox[] boxes = _window.GetVisualDescendants().OfType<ComboBox>().ToArray();
+        boxes.Select(box => box.GetVisualDescendants().OfType<Control>().Single(control => control.Name == "Arrow").IsVisible).ShouldBe([!isConnected, !isConnected, true]);
         Finish();
     }
 
@@ -347,5 +367,21 @@ public sealed class LayoutTests(int width, int height)
         _window.Close();
         _main.Dispose();
         _problems.ShouldBeEmpty(string.Join(Environment.NewLine, _problems.Prepend("")));
+    }
+
+    private static async Task<List<double>> Slide(ScrollViewer viewer, double target)
+    {
+        List<double> steps = [];
+        Stopwatch time = Stopwatch.StartNew();
+
+        while (Math.Abs(viewer.Offset.X - target) > 0.5)
+        {
+            time.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(5), "the menu does not arrive");
+            await Task.Delay(10);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            steps.Add(viewer.Offset.X);
+        }
+
+        return steps;
     }
 }

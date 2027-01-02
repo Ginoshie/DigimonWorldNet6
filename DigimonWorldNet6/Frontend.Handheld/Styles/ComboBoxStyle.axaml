@@ -54,6 +54,10 @@
         <Setter Property="RenderTransform" Value="rotate(90deg)" />
     </Style>
 
+    <Style Selector="ComboBox[IsHitTestVisible=False] /template/ Path#Arrow">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
     <Style Selector="ComboBox:disabled">
         <Setter Property="Opacity" Value="0.5" />
     </Style>

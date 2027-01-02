@@ -57,6 +57,10 @@
                                                             <Path.Style>
                                                                 <Style TargetType="Path">
                                                                     <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsHitTestVisible, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                                                     Value="False">
+                                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                                        </DataTrigger>
                                                                         <DataTrigger Binding="{Binding IsDropDownOpen, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                                                                      Value="True">
                                                                             <DataTrigger.EnterActions>

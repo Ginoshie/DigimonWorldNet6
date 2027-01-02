@@ -28,14 +28,14 @@
                     <RowDefinition Height="*" MaxHeight="10" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Grid ColumnDefinitions="5*,4*" IsHitTestVisible="{Binding CanEdit}">
+                <Grid ColumnDefinitions="5*,4*">
                     <Grid ColumnDefinitions="Auto,*" Margin="0,0,6,0">
                         <TextBlock Classes="centered" Text="{x:Static constants:StatLabel.DIGIMON}" Margin="6,0" />
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding AvailableDigimon}" SelectedItem="{Binding SelectedDigimon}" />
+                        <ComboBox Grid.Column="1" IsHitTestVisible="{Binding CanEdit}" ItemsSource="{Binding AvailableDigimon}" SelectedItem="{Binding SelectedDigimon}" />
                     </Grid>
                     <Grid Grid.Column="1" ColumnDefinitions="Auto,*">
                         <TextBlock Classes="centered" Text="{x:Static constants:TrainingText.FOOD}" Margin="6,0" />
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding Foods}" SelectedItem="{Binding SelectedFood}" />
+                        <ComboBox Grid.Column="1" IsHitTestVisible="{Binding CanEdit}" ItemsSource="{Binding Foods}" SelectedItem="{Binding SelectedFood}" />
                     </Grid>
                 </Grid>
                 <StackPanel Grid.Row="2">

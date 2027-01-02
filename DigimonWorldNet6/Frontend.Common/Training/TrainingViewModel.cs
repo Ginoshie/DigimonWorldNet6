@@ -575,7 +575,7 @@ public sealed class TrainingViewModel : BaseViewModel, INarratedPage, IDisposabl
             row.Trainings = plan[row.Station];
         }
 
-        TrainingTotals totals = TrainingTotals.Create(plan, EnergyCost, SelectedEnergyFood, _isVice);
+        TrainingTotals totals = TrainingTotals.Create(plan, EnergyCost, SelectedEnergyFood);
         PlanTrainings = totals.Trainings;
         PlanTime = totals.Time;
         PlanEnergy = totals.Energy;

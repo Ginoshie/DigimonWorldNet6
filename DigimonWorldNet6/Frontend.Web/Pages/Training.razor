@@ -189,7 +189,7 @@
             row.Trainings = plan[row.Station];
         }
 
-        _totals = TrainingTotals.Create(plan, profile.EnergyUsage + TrainingCalculator.EXTRA_ENERGY, _energyFood, IsVice);
+        _totals = TrainingTotals.Create(plan, profile.EnergyUsage + TrainingCalculator.EXTRA_ENERGY, _energyFood);
         _learning = MoveLearning.Create(TrainingMoves.FindNext(Data.Digimon, IsVice, Data.KnownMoves.ToHashSet()), Data.Brains, TrainingCalculator.Calculate(TrainingStation.Brains, input).Gains.Brains);
         _moves = KnownMoveViewModel.CreateAll(Data.Digimon, IsVice, () => { });
 

@@ -115,7 +115,7 @@ public sealed class TrainingViewModelWithoutConnectionTests
 
         // Act & Assert: 10 trainings of offense also give 20 speed.
         _sut.Rows.Select(row => row.Trainings).ShouldBe([0, 0, 10, 0, 2, 0]);
-        (_sut.PlanTrainings, _sut.PlanTime, _sut.PlanEnergy, _sut.PlanTiredness, _sut.PlanFood).ShouldBe(("12 trainings", "12h", "72 energy", "106 tiredness (1.5x)", "6x"));
+        (_sut.PlanTrainings, _sut.PlanTime, _sut.PlanEnergy, _sut.PlanTiredness, _sut.PlanFood).ShouldBe(("12 trainings", "12h", "72 energy", "106 tiredness", "6x"));
 
         _sut.SelectedEnergyFood = _sut.EnergyFoods[1];
         _sut.PlanFood.ShouldBe("3x");
@@ -236,11 +236,11 @@ public sealed class TrainingViewModelWithoutConnectionTests
         // Act & Assert
         _sut.Rows[0].Goal = 800;
         _sut.Tiredness.ShouldBe("Tired at 70");
-        _sut.PlanTiredness.ShouldBe("100 tiredness (1.4x)");
+        _sut.PlanTiredness.ShouldBe("100 tiredness");
 
         UserConfigurationManager.SetEvolutionCalculatorMode(GameVariant.Vice);
         UiThread.WaitUntil(() => _sut.Tiredness == "Tired at 80", "Vice has another limit");
-        _sut.PlanTiredness.ShouldBe("100 tiredness (1.3x)");
+        _sut.PlanTiredness.ShouldBe("100 tiredness");
     }
 
     [Test]
